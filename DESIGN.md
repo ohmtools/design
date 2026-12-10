@@ -245,6 +245,11 @@ where an app and this file disagree, this file wins and the app gets fixed.
     opens as a page one level deeper; its back arrow returns to the list.
 - Page, header, bars, sheets and toasts pad by `env(safe-area-inset-*)`
   (needs `viewport-fit=cover` in the viewport meta).
+- **No haze over the status bar.** iOS 26 blurs and darkens the top edge of
+  an installed web app (the "scroll edge effect") unless a fixed box over
+  10px tall paints one colour at the top edge. `AppShell` puts a band of
+  the ground there, as tall as the status bar plus 6px, in installed iOS
+  apps only, under every popup (found in zeiteisen, 2026-12-10).
 - Transient feedback is a toast (sonner), never a panel: on phones above the
   bottom bar, elsewhere bottom right.
 - Every state has a way forward: an empty state names what to do with its
@@ -539,6 +544,11 @@ after every regeneration:
 - `TabsList` (default variant): one indicator span glides to the active tab;
   the active tab has no fill, border or shadow of its own.
 - `Checkbox`: a minus for `indeterminate`.
+- `Input`: date and time fields without their native appearance (and
+  WebKit's `::-webkit-date-and-time-value` without margin, minimum width,
+  centring). WebKit's own minimum size ignored the field's width and height,
+  so two time fields side by side ran into each other and out of a dialog
+  on an iPad (found in zeiteisen, 2026-12-10).
 - `sonner`: `theme="system"`, no `next-themes`.
 
 ## Documents (PDF, LaTeX, slides)
