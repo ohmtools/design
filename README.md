@@ -13,9 +13,9 @@ nichts: Das Repository gibt nur das Nötigste vor. Fest sind das Farbschema (sha
 `primary` und Rot `accent-red` als Markenfarbe), das Verhalten der Oberfläche
 von Web-Apps (drei Stufen von Telefon bis Desktop, je Aufgabe dasselbe
 Element: Drawer, Popup, Panel, Toast …, als geteilte Komponenten auf shadcn/ui
-`base-vega`), keine Großbuchstaben und das Logo, dazu die Grundregeln der
-Barrierefreiheit. Die drei Schriftgrößen (12, 14 und 16 px), Abstände und
-Bewegung der geteilten Komponenten übernehmen andere Projekte, wo es geht. Alles Übrige gehört dem jeweiligen Entwurf und steht, wenn es
+`base-vega`), keine Großbuchstaben, keine scharfen Ecken und das Logo, dazu
+die Grundregeln der Barrierefreiheit. Die drei Schriftgrößen (12, 14 und
+16 px), Abstände, die Radien (6, 8 und 10 px) und Bewegung der geteilten Komponenten übernehmen andere Projekte, wo es geht. Alles Übrige gehört dem jeweiligen Entwurf und steht, wenn es
 festgehalten wird, im Projekt selbst.
 
 | Pfad | Inhalt |
@@ -84,7 +84,7 @@ dessen DESIGN.md. Von dort kommt nur, was alle Projekte teilen: das Farbschema
 (Farben über dessen Tokens, Rot `accent-red` als Markenfarbe), in Web-Apps die
 geteilten Komponenten für alles, was sich öffnet, schließt und navigiert, das
 Abstandsraster, die drei Schriftgrößen (12, 14 und 16 px), keine
-Großbuchstaben und das Logo. Alles andere ist offen und wird hier entschieden;
+Großbuchstaben, keine scharfen Ecken und das Logo. Alles andere ist offen und wird hier entschieden;
 was festgehalten werden soll, steht in `DESIGN.md` hier. Das Aussehen anderer
 ohmtools-Projekte nicht ungefragt übernehmen.
 ```

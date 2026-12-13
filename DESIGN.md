@@ -5,10 +5,10 @@ beyond it. Two projects should look related and work alike; they need not
 look the same.
 
 **Fixed:** the colour scheme ("Colour"), how the interface of a web app
-behaves ("App shell", "Light and dark"), no uppercase text and the logo;
-beside them the accessibility baseline. The three type sizes, spacing and
-motion are what the shared components use, and other projects keep to them
-where they can.
+behaves ("App shell", "Light and dark"), no uppercase text, no sharp
+corners and the logo; beside them the accessibility baseline. The three
+type sizes, spacing, the radii and motion are what the shared components
+use, and other projects keep to them where they can.
 Whatever is not named here belongs to the design.
 
 The values live in [`tokens/`](tokens/), the web apps' shared components in
@@ -68,6 +68,20 @@ can, so the rhythm is the same from an app to a printed sheet.
   aligned.
 - On paper the same scale, shrunk with the type. A dense sheet goes down
   the scale rather than off it.
+
+## Shape
+
+- **No sharp corners.** Anything with a border or a fill is rounded:
+  buttons, fields, badges, tiles, boxes, cards, images, dialogs. Lines,
+  axes and edges that run to the page or screen edge stay straight.
+- Three radii, the components' own: 6px for small parts (badges, tiles,
+  blocks), 8px for controls (buttons, fields, menus), 10px for surfaces
+  (boxes, cards, frames, dialogs). Small parts may be fully round
+  (pills); check boxes may go down to 4px.
+- Nested shapes keep their corners parallel: the inner radius is the
+  outer one minus the gap between them.
+- On paper the radii scale with the type: at 14px text they are 0.4, 0.6
+  and 0.7em, at 10pt text about 4, 6 and 7pt.
 
 ## Light and dark
 
@@ -134,8 +148,6 @@ Ask in this order; the first yes decides:
   the button for it, an error offers "Try again".
 - An app in the `AppShell` is one viewport tall: the page never scrolls,
   its regions do.
-- Content inside an app takes the components' radii: 6px for small parts
-  (badges, blocks), 8px for controls, 10px for frames and overlays.
 
 ### Popups
 

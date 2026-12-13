@@ -10,8 +10,8 @@ markers). How other repos use it: `README.md`.
 
 - **This repo prescribes the bare minimum and nothing else** (user
   decisions, 2026-12-13). `DESIGN.md` fixes the colour scheme, the app
-  shell's element groups, no uppercase text and the logo. The three type
-  sizes, spacing and motion are what the shared components use; other
+  shell's element groups, no uppercase text, no sharp corners and the logo.
+  The three type sizes, spacing, the radii and motion are what the shared components use; other
   projects keep to them where they can. Whatever is not named belongs to each design. Designs
   made from a long rule list came out monotone; that is why the list is
   gone.
