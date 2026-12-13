@@ -50,8 +50,8 @@ token names, never the values.
 - **Three sizes: 12, 14 and 16px**, so type is mostly the same from project
   to project: 14px for text and controls, 12px for captions, hints and
   dense content, 16px for headings and, on phones, for inputs (it keeps iOS
-  from zooming in). Reading pages and paper may add sizes for their
-  headings.
+  from zooming in). On paper the three sizes may shrink together, in the
+  same ratio. Reading pages and paper may add sizes for their headings.
 - **No uppercase text.**
 - Weights and letter spacing belong to the design.
 
@@ -73,7 +73,9 @@ can, so the rhythm is the same from an app to a printed sheet.
 
 - **No sharp corners.** Anything with a border or a fill is rounded:
   buttons, fields, badges, tiles, boxes, cards, images, dialogs. Lines,
-  axes and edges that run to the page or screen edge stay straight.
+  axes and edges that run to the page or screen edge stay straight, and so
+  do areas inside a drawing (a medium, a region of a plot): they are
+  content, not interface.
 - Three radii, the components' own: 6px for small parts (badges, tiles,
   blocks), 8px for controls (buttons, fields, menus), 10px for surfaces
   (boxes, cards, frames, dialogs). Small parts may be fully round
