@@ -46,7 +46,13 @@ token names, never the values.
 - An app's interface (controls, menus, dialogs) stays in Geist, so the apps
   feel alike. Content, titles and documents may take another typeface where
   it gives the project its character.
-- Sizes, weights, case and letter spacing belong to the design.
+- **Three sizes: 12, 14 and 16px**, so type is mostly the same from project
+  to project: 14px for text and controls, 12px for captions, hints and
+  dense content, 16px for headings and, on phones, for inputs (it keeps iOS
+  from zooming in). Reading pages and paper may add sizes for their
+  headings.
+- **No uppercase text.**
+- Weights and letter spacing belong to the design.
 
 ## Spacing
 

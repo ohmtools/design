@@ -181,6 +181,27 @@ export function checkComponentsJson(text) {
   );
 }
 
+// --- No uppercase text -------------------------------------------------------
+
+const UPPERCASE = [
+  { ext: [".css", ".scss"], pattern: /text-transform\s*:\s*uppercase/ },
+  {
+    ext: [".tsx", ".jsx", ".ts", ".js", ".mjs", ".html", ".vue", ".svelte", ".astro"],
+    pattern: /\buppercase\b/,
+  },
+  { ext: [".tex", ".cls", ".sty"], pattern: /\\(?:MakeUppercase|uppercase)\b/ },
+];
+
+export function checkUppercase(text, file) {
+  const rule = UPPERCASE.find((r) => r.ext.includes(path.extname(file)));
+  if (!rule) return [];
+  return text
+    .split("\n")
+    .flatMap((line, i) =>
+      rule.pattern.test(line) ? [`line ${i + 1}: uppercase text`] : [],
+    );
+}
+
 // --- A file ---------------------------------------------------------------------
 
 export function checkFile(file) {
@@ -192,5 +213,6 @@ export function checkFile(file) {
     if (/@import\s+["']tailwindcss["']/.test(text)) problems.push(...checkShell(text));
   }
   problems.push(...checkCopy(text));
+  problems.push(...checkUppercase(text, file));
   return problems;
 }

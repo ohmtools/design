@@ -84,7 +84,8 @@ Gehört zur ohmtools-Familie: https://github.com/ohmtools/design, Regeln in
 dessen DESIGN.md. Von dort kommt nur, was alle Projekte teilen: das Farbschema
 (Farben über dessen Tokens, Rot `accent-red` als Markenfarbe), in Web-Apps die
 geteilten Komponenten für alles, was sich öffnet, schließt und navigiert, das
-Abstandsraster und das Logo. Alles andere ist offen und wird hier entschieden;
+Abstandsraster, die drei Schriftgrößen (12, 14 und 16 px), keine
+Großbuchstaben und das Logo. Alles andere ist offen und wird hier entschieden;
 was festgehalten werden soll, steht in `DESIGN.md` hier. Das Aussehen anderer
 ohmtools-Projekte nicht ungefragt übernehmen.
 ```
@@ -100,9 +101,11 @@ Projekts aufgerufen, endet mit 1, wenn
   Varianten `compact`, `wide` und `short` und `popup-glass`),
 - `components.json` einen anderen Stil, eine andere Grundfarbe, andere Icons
   oder Menü-Einstellungen verwendet,
-- eine von `add` kopierte Datei von ihrer Quelle hier abweicht.
+- eine von `add` kopierte Datei von ihrer Quelle hier abweicht,
+- eine Datei Text in Großbuchstaben setzt (`uppercase`, `text-transform`,
+  `\MakeUppercase`).
 
-Stilregeln prüft sie nicht. Für reproduzierbare CI einen Commit festlegen
+Weitere Stilregeln prüft sie nicht. Für reproduzierbare CI einen Commit festlegen
 (`github:ohmtools/design#<ref>`).
 
 ## Das Design ändern

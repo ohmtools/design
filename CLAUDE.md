@@ -48,9 +48,9 @@ markers). How other repos use it: `README.md`.
 - Section names of `DESIGN.md` that the shared components' comments point
   to stay as they are: "App shell", "Which group", "Popups", "Light and
   dark", "Motion".
-- `ohmtools-design check` enforces only what is fixed: the theme's values,
-  the shadcn style settings and that copied components are unchanged. It
-  has no style rules (the uppercase check went with the rule).
+- `ohmtools-design check` enforces what is fixed (the theme's values, the
+  shadcn style settings, that copied components are unchanged) and one
+  style rule: no uppercase text.
 - Tokens are DTCG 2025.10 (`$type`, `$value`, `$description`). Colours are
   what zeiteisen's `src/index.css` writes: sRGB (`hex` plus matching
   `components`, checked on load) for the theme, OKLCH with shadcn's numbers
