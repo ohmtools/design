@@ -7,7 +7,6 @@ import {
   latexSty,
   shadcnCss,
   tokensCss,
-  tokensJson,
   withColourTable,
 } from "./outputs.mjs";
 import { loadTokens, root } from "./tokens.mjs";
@@ -19,7 +18,6 @@ export function generated() {
     [DESIGN_CSS, shadcnCss(t)],
     ["shadcn/index.css", appCss()],
     ["dist/tokens.css", tokensCss(t)],
-    ["dist/tokens.json", tokensJson(t)],
     ["dist/ohmtools-colors.sty", latexSty(t)],
     ["DESIGN.md", withColourTable(design, t)],
   ];

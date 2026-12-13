@@ -1,5 +1,5 @@
 {
-  "$description": "ohmtools theme, light mode: zeiteisen's redesign on shadcn base-vega (white ground, neutral primary, red as the one accent). Generated outputs: npm run build.",
+  "$description": "ohmtools theme, light mode: white ground, neutral primary, red as the brand colour; shadcn's names (base-vega) plus the design's own. Generated outputs: npm run build.",
   "color": {
     "$type": "color",
     "background": {
@@ -24,7 +24,7 @@
         "components": [0.9804, 0.9804, 0.9804],
         "hex": "#fafafa"
       },
-      "$description": "Card surface, a step above the ground. Sections drop it (no boxes), so it is rarely seen."
+      "$description": "Card surface, a step above the ground: boxes, tiles and cards."
     },
     "card-foreground": {
       "$value": {
@@ -40,7 +40,7 @@
         "components": [0.9804, 0.9804, 0.9804],
         "hex": "#fafafa"
       },
-      "$description": "Floating surfaces (popovers, menus, dialogs, sheets, drawers, toasts), always as frosted glass: at 72 % over a blurred backdrop (`popup-glass`)."
+      "$description": "Floating surfaces (popovers, menus, dialogs, sheets, drawers, toasts). The shared components show it as frosted glass: at 72 % over a blurred backdrop (`popup-glass`)."
     },
     "popover-foreground": {
       "$value": {
@@ -56,7 +56,7 @@
         "components": [0.0392, 0.0392, 0.0392],
         "hex": "#0a0a0a"
       },
-      "$description": "The main action: neutral, black on light, white on dark. Red is never primary (accent-red)."
+      "$description": "An app's main action: neutral, black on light, white on dark."
     },
     "primary-foreground": {
       "$value": {
@@ -267,7 +267,7 @@
         "components": [0.8627, 0.149, 0.149],
         "hex": "#dc2626"
       },
-      "$description": "The one accent, the same in both modes: marks that must stand out (today, the now-line, the picked day, the app tile, an update waiting) and the fill of destructive buttons. Tailwind: bg-red, text-red.",
+      "$description": "The brand colour, the same in both modes: what must stand out (today, a now-line, a heading, the app tile) and the fill of destructive buttons. How much of it a project shows is the project's call. Tailwind: bg-red, text-red.",
       "$extensions": {
         "dev.ohmtools": {
           "tailwind": "red"
@@ -293,7 +293,7 @@
         "components": [0.7059, 0.3255, 0.0353],
         "hex": "#b45309"
       },
-      "$description": "Hints and warnings: amber text, never a fill."
+      "$description": "Hints and warnings, as amber text."
     },
     "surface": {
       "$value": {

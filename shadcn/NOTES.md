@@ -1,0 +1,57 @@
+# Hand-edits to shadcn's components
+
+shadcn generates the components in `components/ui/`; these hand-edits are
+part of the design (zeiteisen's `src/components/ui/NOTES.md`) and go back in
+after every regeneration:
+
+- `uppercase` and `tracking-wider` / `tracking-widest` stripped.
+- `Button` variant `destructive`: filled red, `bg-red text-red-foreground
+  hover:bg-red/90`.
+- `AlertDialogCancel` defaults to `ghost`.
+- The overlays of `Dialog`, `AlertDialog`, `Sheet` and `Drawer`: a plain
+  scrim, `bg-black/40 dark:bg-black/70`, no blur.
+- `popup-glass` instead of `bg-popover` (and shadcn's shadow) on
+  `PopoverContent`, `DialogContent`, `AlertDialogContent`, `SheetContent`,
+  `DrawerContent` (its bleed the same glass colour) and `SelectContent`
+  (its `before:` blur layer removed); the ring `ring-foreground/30`, on
+  sheets and drawers `border-foreground/30`. Sonner's toasts:
+  `--normal-bg` the glass colour, `--normal-border` `foreground` at 30 %,
+  `popup-glass` on the toast.
+- `DialogContent`: centred from `compact:` on, at most 28rem. Below
+  `compact:` it falls back to a sheet from the bottom edge, full width,
+  scrolling inside itself; apps never show it there (phones get a drawer,
+  `ResponsiveDialog`). `DialogFooter` stacks below `compact:` (main button
+  on top) and is a row from there. `DialogHeader` carries `pr-10` for the
+  close button.
+- `DialogContent` and `SheetContent` take `closeLabel`, the close button's
+  name in the app's language.
+- `Drawer`: free corners 10px, 560 ms in on its own easing (a swipe's close
+  keeps its own speed), `popup-glass` with its bleed in the same colour.
+  `DrawerContent` wraps its viewport in Base UI's
+  `Drawer.VirtualKeyboardProvider` (`@base-ui/react` 1.9 or later): a
+  drawer from the bottom stands on `--drawer-keyboard-inset`, above the
+  on-screen keyboard, which covers the page rather than resizing it
+  (`interactive-widget=resizes-visual`), also for a field focused as it
+  opens.
+- `DropdownMenuContent`, `TooltipContent`, `PopoverContent`, `SelectContent`
+  and the centred dialogs: 200 ms.
+- `TabsList` (default variant): one indicator span glides to the active tab;
+  the active tab has no fill, border or shadow of its own.
+- `Checkbox`: a minus for `indeterminate`.
+- `Input`: date and time fields without their native appearance (and
+  WebKit's `::-webkit-date-and-time-value` without margin, minimum width,
+  centring). WebKit's own minimum size ignored the field's width and height,
+  so two time fields side by side ran into each other and out of a dialog
+  on an iPad (found in zeiteisen, 2026-12-10).
+- `sonner`: `theme="system"`, no `next-themes`.
+
+## A component the design does not have
+
+Add it with `npx shadcn@latest add <name>` and put the hand-edits above in.
+Where the shadcn registry cannot be reached (sandboxed environments such as
+Claude Code on the web answer HTTP 403), rebuild it from
+[shadcn-ui/ui](https://github.com/shadcn-ui/ui) the way the registry does:
+take `apps/v4/registry/bases/base/ui/<name>.tsx`, replace every class
+`cn-…` by its `@apply` list from `apps/v4/registry/styles/style-vega.css`
+and `IconPlaceholder` by the lucide icon named. When a second app needs the
+same component, it belongs here.

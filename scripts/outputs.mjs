@@ -275,28 +275,6 @@ ${decls(t.dark, "    ")}
 `;
 }
 
-// --- dist/tokens.json ---------------------------------------------------------
-
-export function tokensJson(t) {
-  const mode = (list) =>
-    Object.fromEntries(list.map(({ name, value }) => [name, { css: cssColor(value), hex: hex(value) }]));
-  const json = {
-    $description: `ohmtools design tokens. ${SOURCE}. Colours per mode as CSS (hex, or oklch() for the chart colours) and sRGB hex.`,
-    font: { sans: t.font, mono: t.mono },
-    radius: cssDimension(t.radius),
-    space: { divider: cssDimension(t.divider), "divider-narrow": cssDimension(t.dividerNarrow) },
-    motion: {
-      easing: cssEasing(t.easing),
-      "duration-in": cssDimension(t.durationIn),
-      "duration-out": cssDimension(t.durationOut),
-    },
-    light: mode(t.light),
-    dark: mode(t.dark),
-    roles: Object.fromEntries(t.light.map((c) => [c.name, c.description])),
-  };
-  return `${JSON.stringify(json, null, 2)}\n`;
-}
-
 // --- dist/ohmtools-colors.sty -----------------------------------------------------
 
 // `chart-1` -> `ohmChart1`: xcolor names stay letters and digits.

@@ -8,7 +8,7 @@
     },
     "mono": {
       "$value": ["Geist Mono Variable", "ui-monospace", "monospace"],
-      "$description": "Only for times, rooms, dates, week numbers, group numbers, version numbers and file endings. Bundled (@fontsource-variable/geist-mono)."
+      "$description": "Numbers read as data: times, dates, values, version numbers, file endings. Bundled (@fontsource-variable/geist-mono)."
     }
   },
   "radius": {
@@ -33,7 +33,7 @@
     "easing": {
       "$type": "cubicBezier",
       "$value": [0.2, 0, 0, 1],
-      "$description": "The one easing: fast out, gentle landing. For every movement."
+      "$description": "The shared components' easing: fast out, gentle landing."
     },
     "duration-in": {
       "$type": "duration",

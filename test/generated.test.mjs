@@ -6,7 +6,6 @@ import {
   checkComponentsJson,
   checkCss,
   checkShell,
-  checkUppercase,
   sameValue,
   themeDeclarations,
 } from "../scripts/check.mjs";
@@ -90,17 +89,4 @@ test("components.json: another style is reported", () => {
   assert.deepEqual(checkComponentsJson(JSON.stringify(config)), [
     'style is "new-york", expected "base-vega"',
   ]);
-});
-
-test("uppercase is found per file type", () => {
-  assert.deepEqual(checkUppercase('<p className="text-xs uppercase">', "a.tsx"), [
-    "line 1: uppercase or wide letter spacing",
-  ]);
-  assert.deepEqual(checkUppercase("a {\n  text-transform: uppercase;\n}", "a.css"), [
-    "line 2: uppercase or wide letter spacing",
-  ]);
-  assert.deepEqual(checkUppercase("\\MakeUppercase{Gegeben}", "a.cls"), [
-    "line 1: uppercase or wide letter spacing",
-  ]);
-  assert.deepEqual(checkUppercase("s.toUpperCase()", "a.ts"), []);
 });
