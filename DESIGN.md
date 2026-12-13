@@ -248,8 +248,11 @@ where an app and this file disagree, this file wins and the app gets fixed.
 - **No haze over the status bar.** iOS 26 blurs and darkens the top edge of
   an installed web app (the "scroll edge effect") unless a fixed box over
   10px tall paints one colour at the top edge. `AppShell` puts a band of
-  the ground there, as tall as the status bar plus 6px, in installed iOS
-  apps only, under every popup (found in zeiteisen, 2026-12-10).
+  the ground there, 12px under the status bar (the header's top padding,
+  2px more of it there), in installed iOS apps only and not on `short:`
+  screens, under every popup (found in zeiteisen, 2026-12-10). The status
+  bar of an installed app is no part of the page unless an app sets
+  `black-translucent`, which the design does not: the top inset is 0 there.
 - Transient feedback is a toast (sonner), never a panel: on phones above the
   bottom bar, elsewhere bottom right.
 - Every state has a way forward: an empty state names what to do with its
