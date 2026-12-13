@@ -9,14 +9,13 @@
 > [Claude Code](https://claude.com/claude-code) entstanden.
 
 Was Apps, Webseiten und Dokumente von ohmtools gemeinsam haben, und sonst
-nichts: Das Repository gibt nur das Nötigste vor. Fest sind drei Dinge: das
-Farbschema (shadcns Farben mit Weiß und OLED-Schwarz als Grund, neutralem
+nichts: Das Repository gibt nur das Nötigste vor. Fest sind das Farbschema (shadcns Farben mit Weiß und OLED-Schwarz als Grund, neutralem
 `primary` und Rot `accent-red` als Markenfarbe), das Verhalten der Oberfläche
 von Web-Apps (drei Stufen von Telefon bis Desktop, je Aufgabe dasselbe
 Element: Drawer, Popup, Panel, Toast …, als geteilte Komponenten auf shadcn/ui
-`base-vega`) und das Logo, dazu die Grundregeln der Barrierefreiheit. Schrift,
-Abstände und Bewegung der geteilten Komponenten übernehmen andere Projekte, wo
-es geht. Alles Übrige gehört dem jeweiligen Entwurf und steht, wenn es
+`base-vega`), keine Großbuchstaben und das Logo, dazu die Grundregeln der
+Barrierefreiheit. Die drei Schriftgrößen (12, 14 und 16 px), Abstände und
+Bewegung der geteilten Komponenten übernehmen andere Projekte, wo es geht. Alles Übrige gehört dem jeweiligen Entwurf und steht, wenn es
 festgehalten wird, im Projekt selbst.
 
 | Pfad | Inhalt |

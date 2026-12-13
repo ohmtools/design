@@ -4,10 +4,11 @@ What ohmtools apps, web pages and documents have in common, and nothing
 beyond it. Two projects should look related and work alike; they need not
 look the same.
 
-**Three things are fixed:** the colour scheme ("Colour"), how the interface
-of a web app behaves ("App shell", "Light and dark") and the logo; beside
-them the accessibility baseline. Type, spacing and motion are what the
-shared components use, and other projects take them over where they can.
+**Fixed:** the colour scheme ("Colour"), how the interface of a web app
+behaves ("App shell", "Light and dark"), no uppercase text and the logo;
+beside them the accessibility baseline. The three type sizes, spacing and
+motion are what the shared components use, and other projects keep to them
+where they can.
 Whatever is not named here belongs to the design.
 
 The values live in [`tokens/`](tokens/), the web apps' shared components in

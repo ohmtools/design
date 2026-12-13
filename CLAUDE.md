@@ -9,10 +9,10 @@ markers). How other repos use it: `README.md`.
 ## Non-negotiables
 
 - **This repo prescribes the bare minimum and nothing else** (user
-  decisions, 2026-12-13). `DESIGN.md` fixes three things: the colour
-  scheme, the app shell's element groups and the logo. Type, spacing and
-  motion are what the shared components use; other projects take them over
-  where they can. Whatever is not named belongs to each design. Designs
+  decisions, 2026-12-13). `DESIGN.md` fixes the colour scheme, the app
+  shell's element groups, no uppercase text and the logo. The three type
+  sizes, spacing and motion are what the shared components use; other
+  projects keep to them where they can. Whatever is not named belongs to each design. Designs
   made from a long rule list came out monotone; that is why the list is
   gone.
   - A decision made while working on one project belongs to that project
@@ -47,7 +47,10 @@ markers). How other repos use it: `README.md`.
   design or on what is left open (user decisions, 2026-12-13).
 - Section names of `DESIGN.md` that the shared components' comments point
   to stay as they are: "App shell", "Which group", "Popups", "Light and
-  dark", "Motion".
+  dark", "Motion". Two names in those comments are not headings of
+  `DESIGN.md`: "Which popup" means "Popups", "Elements by step" is in
+  `specs/app-shell.md`. Leave the comments: changing a shared component
+  makes every app copy it again.
 - `ohmtools-design check` enforces what is fixed (the theme's values, the
   shadcn style settings, that copied components are unchanged) and one
   style rule: no uppercase text.
