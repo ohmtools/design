@@ -2,7 +2,7 @@
   <img src="assets/logo/icon.svg" alt="OhmTools" width="128">
 </p>
 
-# ohmtools design
+# OhmTools Design
 
 > **Hinweis:** Dieses Projekt wurde größtenteils mit KI generiert: Code,
 > Konfiguration und Dokumentation sind mit
