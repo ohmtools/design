@@ -55,8 +55,8 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   | Step | When | Devices | Layout |
   | --- | --- | --- | --- |
   | Narrow (base) | below 40rem | phones upright, narrow windows | one column; header on top, the view's tabs and controls in a bar at the bottom, within thumb reach; panels and settings are pages of their own with a back arrow; every popup is a drawer |
-  | Compact (`compact:`) | from 40rem, or under 600px height in landscape | phones turned sideways, iPads upright (744–834px), small laptops | one header row with everything; panels as a 380px sheet from the right, over the content; popups; settings a page |
-  | Wide (`wide:`) | from 64rem AND 700px height | large iPads upright (1024px), iPads in landscape, desktops | panels as a 340px sidebar beside the content, closable; settings a dialog |
+  | Compact (`compact:`) | from 40rem, or under 600px height in landscape | phones turned sideways, iPads upright (744–834px), small laptops | one header row with everything; panels as a sheet from the right (380px, or the panel's width if wider), over the content; popups; settings a page |
+  | Wide (`wide:`) | from 64rem AND 700px height | large iPads upright (1024px), iPads in landscape, desktops | panels as a sidebar beside the content (340px unless the panel names its width), closable; two side by side from 100rem where the app allows; settings a dialog |
 
   Wide only where the content and the sidebar fit side by side: at 1024px a
   week of five days plus the 340px sidebar fit, at 834px they do not (user
@@ -126,7 +126,7 @@ own on wide screens** except the views behind tabs.
 | --- | :---: | :---: | :---: |
 | Drawer from the bottom | ✓ | ✗ | ✗ |
 | Popup: popover, menu, a select's list, dialog, question | ✗ | ✓ | ✓ |
-| Sidebar | ✗ | ✓ a sheet from the right over the content, 380px, full height | ✓ beside the content, 340px |
+| Sidebar | ✗ | ✓ a sheet from the right over the content, 380px (or the panel's width), full height, one at a time | ✓ beside the content, 340px (or the panel's width); from 100rem up to two side by side |
 | Page of its own (a panel, the settings) | ✓ | settings only | ✗ |
 | Views behind tabs | ✓ in the bar at the bottom | ✓ in the header | ✓ in the header |
 | Editing in the page | ✓ where it fits, else a drawer | ✓ where it fits, else a sheet from the right | ✓ |
@@ -296,8 +296,8 @@ popup. Inside an `AppShell`:
 | --- | --- | --- | --- | --- |
 | View | `Views` (tabs), `ViewControls` (the view's own controls) | bar at the bottom | header | header |
 | Editing in the page | `PageEditor` | in the page where it `fits`, else a drawer | in the page where it `fits`, else a sheet from the right | in the page |
-| Panel | `Panel` with `usePanel()` | page of its own | sheet from the right over the content | sidebar beside the content |
-| Area | `Area` with `useArea()` | page of sections | page of sections | large dialog |
+| Panel | `Panel` with `usePanel()`, several with `usePanels()` | page of its own | sheet from the right over the content | sidebar beside the content |
+| Area | `Area` with `useArea()` (`showSection(key)` opens it at a section) | page of sections | page of sections | large dialog |
 | Toast | `toast()` (`lib/ohmtools/toast.ts`) | above the bar | bottom right | bottom right |
 | Expanding | `Expand` | in the page | in the page | in the page |
 | Popup | `Popup` with `kind` `menu`, `select`, `popover`, `dialog` or `question` (rows: `PopupItem`, `PopupGroup`, `PopupSeparator`) | drawer | the `kind`'s popup | the `kind`'s popup |
@@ -316,6 +316,33 @@ popup. Inside an `AppShell`:
 A panel's sub view (zeiteisen's category of the groups) passes `onBack` to
 `Panel`: its back arrow shows on every step and returns to the panel's main
 view; the close button stays from compact on.
+
+**Panel widths and two panels.** `Panel width={278}` sets the sidebar's
+width on wide screens (340px by default): narrower for a few values, wider
+for a large chart or map. On compact screens the sheet takes that width from
+380px on (never wider than the screen less 2rem); on phones a panel is a
+page and the width does not count. An app with several panels uses
+`usePanels()` instead of one `usePanel()` each: from 100rem
+(`TWO_PANELS_QUERY`, wide and 1600px) it keeps up to two open side by side,
+each a column of its own with the line on its left, the newer one on the
+right; opening a third closes the one opened first. Below 100rem, on compact
+screens and on phones it keeps one: opening another replaces it (on phones
+the new page comes in from the right, back closes it, there is never a
+second page under it). When the window narrows, the panel opened last stays.
+
+```tsx
+const panels = usePanels<"measure" | "map">(["measure"]);
+<Panel open={panels.isOpen("measure")} onClose={() => panels.hide("measure")} title={m.measure} width={278}>…</Panel>
+<Panel open={panels.isOpen("map")} onClose={() => panels.hide("map")} title={m.map} width={458}>…</Panel>
+```
+
+**An area at a section.** `useArea().showSection(key)` opens the area at one
+section, for a button outside the area that leads to it ("Constants
+changed" opening the constants): the dialog with that section selected and
+focused on wide screens; on phones and compact screens that section's page,
+whose back arrow leads to the list of sections (back again closes the area,
+as always). Pass `section={area.section}` to `Area`; `show()` opens it as it
+was.
 
 `AppShell` is the app shell of "App shell": one viewport tall, the header
 (brand left, actions right, the views between them from compact on, in a
