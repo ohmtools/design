@@ -85,7 +85,8 @@ markers). How other repos use it: `README.md`.
   and 1440 × 900. `steps.ts` must name the same queries as the variants of
   the stylesheet (a test checks it). The element groups (`app-shell`,
   `views`, `panel`, `area`, `page-editor`, `expand`, `popup`,
-  `lib/ohmtools/toast`) are the API apps use; the rest is what they are
-  built from.
+  `lib/ohmtools/toast`, with `lib/ohmtools/open-state` holding the open
+  state of panels and areas) are the API apps use; the rest is what they
+  are built from.
 - `README.md` in German (user decision); `DESIGN.md`, `specs/`, this file
   and code comments in English, like zeiteisen.

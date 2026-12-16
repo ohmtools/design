@@ -296,8 +296,8 @@ popup. Inside an `AppShell`:
 | --- | --- | --- | --- | --- |
 | View | `Views` (tabs), `ViewControls` (the view's own controls) | bar at the bottom | header | header |
 | Editing in the page | `PageEditor` | in the page where it `fits`, else a drawer | in the page where it `fits`, else a sheet from the right | in the page |
-| Panel | `Panel` with `usePanel()`, several with `usePanels()` | page of its own | sheet from the right over the content | sidebar beside the content |
-| Area | `Area` with `useArea()` (`showSection(key)` opens it at a section) | page of sections | page of sections | large dialog |
+| Panel | `Panel` with `usePanels()` | page of its own | sheet from the right over the content | sidebar beside the content |
+| Area | `Area` with `useArea()` | page of sections | page of sections | large dialog |
 | Toast | `toast()` (`lib/ohmtools/toast.ts`) | above the bar | bottom right | bottom right |
 | Expanding | `Expand` | in the page | in the page | in the page |
 | Popup | `Popup` with `kind` `menu`, `select`, `popover`, `dialog` or `question` (rows: `PopupItem`, `PopupGroup`, `PopupSeparator`) | drawer | the `kind`'s popup | the `kind`'s popup |
@@ -306,8 +306,8 @@ popup. Inside an `AppShell`:
 <AppShell title="Faltung" brand={<Brand />} actions={<SettingsButton />}>
   <Views value={view} onValueChange={setView} items={VIEWS} label={m.views} />
   <PageEditor title={m.functions} editLabel={m.edit} summary={<Summary />}>…</PageEditor>
-  <Panel open={notes.open} onClose={notes.hide} title={m.notes}>…</Panel>
-  <Area open={settings.open} onClose={settings.hide} title={m.settings} sections={SECTIONS} />
+  <Panel open={panels.isOpen("notes")} onClose={() => panels.hide("notes")} title={m.notes}>…</Panel>
+  <Area state={settings} title={m.settings} sections={SECTIONS} />
   <Popup kind="question" open={…} onOpenChange={…} title={m.delete_q} action={m.delete}
     destructive cancel={m.cancel} onAction={…} />
 </AppShell>
@@ -321,17 +321,26 @@ view; the close button stays from compact on.
 width on wide screens (340px by default): narrower for a few values, wider
 for a large chart or map. On compact screens the sheet takes that width from
 380px on (never wider than the screen less 2rem); on phones a panel is a
-page and the width does not count. An app with several panels uses
-`usePanels()` instead of one `usePanel()` each: from 100rem
-(`TWO_PANELS_QUERY`, wide and 1600px) it keeps up to two open side by side,
-each a column of its own with the line on its left, the newer one on the
-right; opening a third closes the one opened first. Below 100rem, on compact
-screens and on phones it keeps one: opening another replaces it (on phones
-the new page comes in from the right, back closes it, there is never a
-second page under it). When the window narrows, the panel opened last stays.
+page and the width does not count.
+
+**Open state.** `usePanels()` (`lib/ohmtools/open-state.ts`) holds which of an app's panels are open and
+moves the change the design's way. It keeps one open, the one opened last:
+opening another replaces it (on phones the new page comes in from the
+right, back closes it, there is never a second page under it). With
+`max: 2` it keeps up to two open side by side from 100rem
+(`TWO_PANELS_QUERY`, wide and 1600px), each a column of its own with the
+line on its left, the newer one on the right; opening a third closes the
+one opened first. When the window narrows, the panel opened last stays and
+the others close; they do not come back when it widens again. `show`,
+`hide`, `toggle` and `hideAll` take `{ also, motion }` (`Change` in
+`lib/ohmtools/motion.ts`): `also` changes more inside the same transition,
+`motion: false` changes at once (while rendering, or for a shortcut that
+focuses what it opens). `useArea()`, from the same file, takes the same;
+the file holds no component, so an app can keep the state in its first load
+and load what the groups show later.
 
 ```tsx
-const panels = usePanels<"measure" | "map">(["measure"]);
+const panels = usePanels<"measure" | "map">({ initial: ["measure"], max: 2 });
 <Panel open={panels.isOpen("measure")} onClose={() => panels.hide("measure")} title={m.measure} width={278}>…</Panel>
 <Panel open={panels.isOpen("map")} onClose={() => panels.hide("map")} title={m.map} width={458}>…</Panel>
 ```
@@ -341,8 +350,8 @@ section, for a button outside the area that leads to it ("Constants
 changed" opening the constants): the dialog with that section selected and
 focused on wide screens; on phones and compact screens that section's page,
 whose back arrow leads to the list of sections (back again closes the area,
-as always). Pass `section={area.section}` to `Area`; `show()` opens it as it
-was.
+as always). `show()` opens it as it was. `Area` takes the whole state
+(`state={settings}`).
 
 `AppShell` is the app shell of "App shell": one viewport tall, the header
 (brand left, actions right, the views between them from compact on, in a

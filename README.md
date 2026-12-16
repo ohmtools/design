@@ -39,11 +39,12 @@ festgehalten wird, im Projekt selbst.
    kommt unter den Import in `src/index.css`.
 2. Die Oberfläche aus den Elementgruppen bauen (DESIGN.md, „Which group“):
    `AppShell` außen, darin `Views`, `PageEditor`, `Panel`, `Area`, `Expand`,
-   `Popup` und `toast()`.
+   `Popup` und `toast()`; den Zustand von `Panel` und `Area` halten
+   `usePanels()` und `useArea()` aus `lib/ohmtools/open-state.ts`.
 
    ```sh
    npx --yes github:ohmtools/design list              # was es gibt
-   npx --yes github:ohmtools/design add app-shell views panel area popup
+   npx --yes github:ohmtools/design add app-shell views panel area open-state popup
    ```
 
    `add` kopiert die Komponenten samt allem, was sie importieren, nach `src/`
