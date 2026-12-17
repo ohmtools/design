@@ -8,24 +8,39 @@ A logo is one glyph. The app, the web page and every platform show the same
 glyph; what changes is the ground under it.
 
 - **Glyph** ([`assets/app-icon.svg`](../assets/app-icon.svg) as template):
-  drawn on 512 × 512, flat, shapes rounded like the UI (`rx` 12 at this
-  size). Colours: the ink (white `#FAFAFA` on dark grounds, `#0A0A0A` on
-  light ones), the red accent `#DC2626` and the data colours' borders as dark
-  mode has them (orange `#F97316`, …). It mixes what the three platforms ask
-  for, so that it stands out on none: one simple, centred subject with no
-  text (Apple), built from geometric shapes with even stroke weights
-  (Material), in few planes that overlap (Fluent). It stays inside the
-  maskable safe zone, a circle of 40 % radius around the centre.
-- **Family trait**: a line in the ink that ends in a round terminal (radius
-  30 at this size) in the red accent, as the omega's right foot does. One
-  red terminal per glyph, and no other red.
-- **Without a backdrop** (in the app, on a web page): the glyph alone, its
-  ink following the ground. Never a plate behind it.
-- **Favicon** and the manifest's `any` icons (`icon-192.png`,
-  `icon-512.png`, which Windows and desktop browsers show on a ground of
-  their own): the glyph alone (`viewBox` cropped to it for the favicon) in
-  the white ink, with a black halo behind the ink so it shows on light
-  grounds too.
+  drawn on 512 × 512 without a backdrop, shapes rounded like the UI. It
+  mixes what the three platforms ask for, so that it stands out on none: one
+  simple, centred subject with no text (Apple), built from geometric shapes
+  with even stroke weights (Material), in few planes that overlap, lit from
+  above (Fluent). It stays inside the maskable safe zone, a circle of 40 %
+  radius around the centre.
+- **Family trait**: a line in the ink that ends in a round terminal
+  (radius 30) in the red, as the omega's right foot does. One red terminal
+  per glyph, and no other red.
+- **Colours**, each a light gradient from top to bottom:
+
+  | | top | bottom |
+  | --- | --- | --- |
+  | ink on dark grounds | `#FFFFFF` | `#DBDBDB` |
+  | ink on light grounds | `#333333` | `#0A0A0A` |
+  | red, around `accent-red` | `#F04444` | `#C81E1E` |
+  | orange | `#FB923C` | `#EA580C` |
+  | blue | `#4C8DF6` | `#1D4ED8` |
+  | violet | `#9166F8` | `#6D28D9` |
+
+  The ink's gradient runs over the whole glyph (y 96 to 416), a colour's
+  over its own shape. A part that steps back is grey (`#B4B4B4` to
+  `#8F8F8F`). No app owns a colour.
+- **Shadow**: the shapes once more in black, 8 lower, at 32 % (14 % on
+  light grounds). Nothing else: no gloss, no metal, no outline.
+- **Without a backdrop** (in the app, on a web page): the glyph alone,
+  cropped to it, its ink following the ground (in the app the text colour).
+  Never a plate behind it.
+- **Favicon** (`favicon.svg`) and the manifest's `any` icons
+  (`icon-192.png`, `icon-512.png`, which Windows and desktop browsers show
+  on a ground of their own): the glyph cropped to it, in the white ink,
+  without its shadow, with a black halo 14 around the ink so it
+  shows on light grounds too.
 - **Apple** (`apple-touch-icon.png`, 180 × 180): the glyph on the backdrop
   of Apple's dark icons, a vertical gradient from `#313131` at the top to
   `#141414` at the bottom. Full-bleed and square, no rim: iOS rounds the
@@ -34,6 +49,10 @@ glyph; what changes is the ground under it.
 - **Android** (`icon-maskable-512.png`, `purpose: maskable`): the glyph on
   the dark Material surface, flat `#1F1F1F` (the theme's `secondary` in dark
   mode). Full-bleed: Android crops it to its own shape.
+- **Android, themed** (`icon-monochrome-512.png`, `purpose: monochrome`):
+  the glyph in white on transparency, without its shadow, the ink opaque and
+  each colour at an opacity that follows its lightness. Android tints it
+  with the wallpaper's colour where it shows themed icons.
 - Web app manifest: `theme_color` and `background_color` `#000000` (the
   splash screen is the dark ground).
 - **Link preview** (Open Graph image): 1200 × 630 PNG under 300 KB (WhatsApp

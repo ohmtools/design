@@ -192,8 +192,9 @@ Ask in this order; the first yes decides:
   gradient of Apple's own dark icons, on Android the dark Material surface.
 - The glyph is drawn to stand out on none of them, from what Apple's,
   Google's and Microsoft's guidelines share: simple and centred, geometric,
-  in few planes. What makes it one of the family: a line in the ink that
-  ends in a round terminal in the red, as the omega does.
+  in few planes, lit from above with a soft shadow. What makes it one of
+  the family: a line in the ink that ends in a round terminal in the red,
+  as the omega does.
 - Backdrops, sizes and files: [`specs/icons.md`](specs/icons.md); the
   template is [`assets/app-icon.svg`](assets/app-icon.svg).
 - Icons are [lucide](https://lucide.dev) by default; the shared components
