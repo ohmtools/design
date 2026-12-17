@@ -121,7 +121,7 @@ step. An app names the group, never the element.
 | --- | --- | --- | --- | --- |
 | View | `Views` | tabs in a bar at the bottom | tabs in the header | tabs in the header |
 | Editing in the page | `PageEditor` | in the page where it fits, else a drawer | in the page where it fits, else a sheet from the right | in the page |
-| Panel | `Panel` | page of its own | sheet from the right, over the content | sidebar beside the content |
+| Panel | `Panel` | page of its own | sheet from the right, over the content | sidebar beside the content, as wide as the person drags it |
 | Area | `Area` | page of sections | page of sections | large dialog |
 | Toast | `toast()` | above the bar | bottom right | bottom right |
 | Expanding | `Expand` | in the page | in the page | in the page |

@@ -1,6 +1,6 @@
 {
   "name": "@ohmtools/design",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "What OhmTools projects share: a colour scheme, shared UI components and a few rules.",
   "license": "BSD-3-Clause",

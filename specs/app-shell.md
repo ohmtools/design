@@ -56,7 +56,7 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   | --- | --- | --- | --- |
   | Narrow (base) | below 40rem | phones upright, narrow windows | one column; header on top, the view's tabs and controls in a bar at the bottom, within thumb reach; panels and settings are pages of their own with a back arrow; every popup is a drawer |
   | Compact (`compact:`) | from 40rem, or under 600px height in landscape | phones turned sideways, iPads upright (744–834px), small laptops | one header row with everything; panels as a sheet from the right (380px, or the panel's width if wider), over the content; popups; settings a page |
-  | Wide (`wide:`) | from 64rem AND 700px height | large iPads upright (1024px), iPads in landscape, desktops | panels as a sidebar beside the content (340px unless the panel names its width), closable; two side by side from 100rem where the app allows; settings a dialog |
+  | Wide (`wide:`) | from 64rem AND 700px height | large iPads upright (1024px), iPads in landscape, desktops | panels as a sidebar beside the content (340px unless the panel names its width; the person drags it within the panel's range, at most half the window), closable; two side by side from 100rem where the app allows; settings a dialog |
 
   Wide only where the content and the sidebar fit side by side: at 1024px a
   week of five days plus the 340px sidebar fit, at 834px they do not (user
@@ -126,7 +126,7 @@ own on wide screens** except the views behind tabs.
 | --- | :---: | :---: | :---: |
 | Drawer from the bottom | ✓ | ✗ | ✗ |
 | Popup: popover, menu, a select's list, dialog, question | ✗ | ✓ | ✓ |
-| Sidebar | ✗ | ✓ a sheet from the right over the content, 380px (or the panel's width), full height, one at a time | ✓ beside the content, 340px (or the panel's width); from 100rem up to two side by side |
+| Sidebar | ✗ | ✓ a sheet from the right over the content, 380px (or the panel's width), full height, one at a time | ✓ beside the content, 340px (or the panel's width), the person drags it wider or narrower; from 100rem up to two side by side |
 | Page of its own (a panel, the settings) | ✓ | settings only | ✗ |
 | Views behind tabs | ✓ in the bar at the bottom | ✓ in the header | ✓ in the header |
 | Editing in the page | ✓ where it fits, else a drawer | ✓ where it fits, else a sheet from the right | ✓ |
@@ -317,11 +317,23 @@ A panel's sub view (zeiteisen's category of the groups) passes `onBack` to
 `Panel`: its back arrow shows on every step and returns to the panel's main
 view; the close button stays from compact on.
 
-**Panel widths and two panels.** `Panel width={278}` sets the sidebar's
-width on wide screens (340px by default): narrower for a few values, wider
-for a large chart or map. On compact screens the sheet takes that width from
-380px on (never wider than the screen less 2rem); on phones a panel is a
-page and the width does not count.
+**Panel widths and two panels.** On wide screens the person sets a
+sidebar's width: they drag its left edge (the line), or focus the edge and
+use the arrow keys (16px, 64px with Shift), Home and End; a double click
+returns it to the panel's own width. The width stays on this device, in
+localStorage under the panel's `storageKey` (the app's own prefix, one key
+per panel), and is never shared. The code only bounds it:
+`Panel width={{ min: 300, max: 520, initial: 340 }}` gives the range and
+where it starts (`initial`, else 340 within the range; without `width`
+280–480 from 340). The sidebar takes at most half the window, so the
+content keeps the other half: where two columns or a narrower window leave
+less room, the columns give way down to their `min`, and dragging stops
+there. The edge is an 8px strip inside the column over the line (16px for a
+finger, `pointer: coarse`), a 2px `ring` line while hovered, focused or
+dragged; `role="separator"` with the width as its value, named by
+`resizeLabel`. On compact screens the sheet takes `initial` from 380px on
+(never wider than the screen less 2rem) and is not resized; on phones a
+panel is a page and the width does not count.
 
 **Open state.** `usePanels()` (`lib/ohmtools/open-state.ts`) holds which of an app's panels are open and
 moves the change the design's way. It keeps one open, the one opened last:
@@ -341,8 +353,10 @@ and load what the groups show later.
 
 ```tsx
 const panels = usePanels<"measure" | "map">({ initial: ["measure"], max: 2 });
-<Panel open={panels.isOpen("measure")} onClose={() => panels.hide("measure")} title={m.measure} width={278}>…</Panel>
-<Panel open={panels.isOpen("map")} onClose={() => panels.hide("map")} title={m.map} width={458}>…</Panel>
+<Panel open={panels.isOpen("measure")} onClose={() => panels.hide("measure")} title={m.measure}
+  storageKey="bandkante:width-measure" width={{ min: 280, max: 560, initial: 340 }}>…</Panel>
+<Panel open={panels.isOpen("map")} onClose={() => panels.hide("map")} title={m.map}
+  storageKey="bandkante:width-map" width={{ min: 300, max: 560, initial: 360 }}>…</Panel>
 ```
 
 **An area at a section.** `useArea().showSection(key)` opens the area at one
