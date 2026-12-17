@@ -66,25 +66,25 @@ glyph; what changes is the ground under it.
 ## ohmtools logo
 
 The organisation's own sign, in [`assets/logo/`](../assets/logo/); the apps
-keep their own icons.
+keep their own logos.
 
-- **The mark**: an omega drawn as one 40px stroke (at 512) with a terminal
-  at each foot, the left one in the ink, the right one `accent-red`. Ink is
-  `#FAFAFA` on dark grounds, `#0A0A0A` on light ones
-  (`mark-on-dark.svg`, `mark-on-light.svg`).
+- **The mark** (`mark-on-dark.svg`, `mark-on-light.svg`): the logo, a glyph
+  as above. An omega drawn as one 40px stroke (at 512) with a terminal at
+  each foot, the left one in the ink, the right one the red. The omega is a
+  resistor: on its arc three colour bands as wide as the stroke, 20° each,
+  blue at -40°, violet at the top, orange at 40°. Nothing else: no circuit
+  around it.
 - **The wordmark**: the mark, then "OhmTools" (that spelling), "Ohm" in Geist
   bold and "Tools" in Geist light, both in the ink; never red, never another
   weight (`wordmark-on-dark.svg`, `wordmark-on-light.svg`, the text as
   paths).
-- **The icon** (`icon.svg`, `avatar-512.png` full-bleed for GitHub): the app
-  icon template with the mark on a circuit board in `#333333`: a capacitor,
-  a switch, a series resistor and a wiper that makes the omega a
-  potentiometer. Every line ends at a terminal of the omega or at a pad, and
-  none crosses the omega. The drawing sits halfway between the omega
-  centred and the whole drawing centred. The circuit belongs to the icon
-  only.
-- **Favicon** (`favicon.svg`): the mark alone with a black halo.
+- **The icon** (`icon.svg`, rendered to `avatar-512.png` for GitHub): the
+  mark on the backdrop of Apple's dark icons, full-bleed. Only where a
+  picture must fill a square; everywhere else the mark stands without a
+  backdrop.
+- **Favicon** (`favicon.svg`): the mark without its shadow, with a black
+  halo.
 - **Social preview** (`social-preview.png`, 1280 × 640, GitHub's size): the
-  link preview rules above with the icon, "OhmTools" as in the wordmark, the
+  link preview rules above with the mark, "OhmTools" as in the wordmark, the
   tagline and `github.com/ohmtools` in `#A3A3A3`.
 - Never recoloured, outlined, rotated or set in another font.

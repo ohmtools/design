@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/logo/icon.svg" alt="OhmTools" width="128">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/mark-on-dark.svg">
+    <img src="assets/logo/mark-on-light.svg" alt="OhmTools" width="128">
+  </picture>
 </p>
 
 # OhmTools Design
