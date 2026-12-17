@@ -66,7 +66,11 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   popups at the element are what iPads do. Orientation counts only for
   `short:`; a tall, narrow desktop window takes the step of its width. Put
   `interactive-widget=resizes-visual` into the viewport meta, so the
-  on-screen keyboard never changes the step.
+  on-screen keyboard never changes the step. It covers the page instead, and
+  Safari does not reliably move a field out from under it (iPad, found in
+  bandkante, 2026-12-17): call `keepFieldsAboveKeyboard()` from
+  `lib/ohmtools/keyboard.ts` once at the start, which lifts the page while a
+  covered field is typed in.
 
   `short:` (under 600px height in landscape) lowers the header and puts less
   in each line. What only cares about width keeps `lg:` / `md:`.

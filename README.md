@@ -45,8 +45,12 @@ festgehalten wird, im Projekt selbst.
 
    ```sh
    npx --yes github:ohmtools/design list              # was es gibt
-   npx --yes github:ohmtools/design add app-shell views panel area open-state popup
+   npx --yes github:ohmtools/design add app-shell views panel area open-state popup keyboard
    ```
+
+   `keepFieldsAboveKeyboard()` aus `lib/ohmtools/keyboard.ts` einmal beim Start
+   aufrufen (`main.tsx`): Es hebt die Seite an, solange die Bildschirmtastatur
+   das Feld verdeckt, in das getippt wird.
 
    `add` kopiert die Komponenten samt allem, was sie importieren, nach `src/`
    und nennt die npm-Pakete, die noch fehlen. Eine eigene Datei der App
