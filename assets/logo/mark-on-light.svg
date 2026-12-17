@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="96 96 320 320" width="64" height="64">
-  <!-- The ohmtools logo (specs/icons.md, "ohmtools logo") for light grounds: the
+  <!-- The OhmTools logo (specs/icons.md, "OhmTools logo") for light grounds: the
        omega as a resistor with its colour bands, no backdrop. -->
   <defs>
     <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="96" x2="0" y2="416"><stop offset="0" stop-color="#333333"/><stop offset="1" stop-color="#0A0A0A"/></linearGradient>

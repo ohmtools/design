@@ -42,7 +42,7 @@ export function shadcnCss(t) {
       return c.name === "chart-5" ? [line, `  --radius: ${cssDimension(t.radius)};`] : [line];
     });
   return `/* ohmtools/design: ${DESIGN_CSS} (copied by \`ohmtools-design add\`, do not edit) */
-/* ohmtools design: shadcn base-vega, zeiteisen's theme, the app shell's
+/* OhmTools design: shadcn base-vega, zeiteisen's theme, the app shell's
    steps, frosted glass and motion.
    ${SOURCE}.
    The app's src/index.css imports it (shadcn/index.css). */
@@ -250,7 +250,7 @@ html[data-transition="view-previous"]::view-transition-new(view) {
 // Plain custom properties for pages without shadcn / Tailwind. Dark through
 // the media query alone: no class, no script, no toggle.
 export function tokensCss(t) {
-  return `/* ohmtools design tokens.
+  return `/* OhmTools design tokens.
    ${SOURCE}.
    For pages without shadcn / Tailwind: light by default, dark when the device
    prefers it. Use the custom properties, never the values. */
@@ -287,13 +287,13 @@ export function latexSty(t) {
     if ((value.alpha ?? 1) < 1) throw new Error(`latex: ${name} has alpha`);
     return `\\definecolor{${latexName(name)}}{HTML}{${hex(value).slice(1).toUpperCase()}}`;
   });
-  return `% ohmtools design colours for LaTeX.
+  return `% OhmTools design colours for LaTeX.
 % ${SOURCE}.
 % Paper is light: these are the light-mode values. Use the names, never the
 % values: \\usepackage{ohmtools-colors}, then \\color{ohmAccentRed},
 % \\textcolor{ohmMutedForeground}{...}, \\arrayrulecolor{ohmBorder}.
 \\NeedsTeXFormat{LaTeX2e}
-\\ProvidesPackage{ohmtools-colors}[ohmtools design colours]
+\\ProvidesPackage{ohmtools-colors}[OhmTools design colours]
 \\RequirePackage{xcolor}
 
 ${lines.join("\n")}

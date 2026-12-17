@@ -9,7 +9,7 @@
 > Konfiguration und Dokumentation sind mit
 > [Claude Code](https://claude.com/claude-code) entstanden.
 
-Was Apps, Webseiten und Dokumente von ohmtools gemeinsam haben, und sonst
+Was Apps, Webseiten und Dokumente von OhmTools gemeinsam haben, und sonst
 nichts: Das Repository gibt nur das Nötigste vor. Fest sind das Farbschema (shadcns Farben mit Weiß und OLED-Schwarz als Grund, neutralem
 `primary` und Rot `accent-red` als Markenfarbe), das Verhalten der Oberfläche
 von Web-Apps (drei Stufen von Telefon bis Desktop, je Aufgabe dasselbe
@@ -81,14 +81,14 @@ In die `CLAUDE.md` des Projekts aufnehmen:
 ```md
 ## Design
 
-Gehört zur ohmtools-Familie: https://github.com/ohmtools/design, Regeln in
+Gehört zur OhmTools-Familie: https://github.com/ohmtools/design, Regeln in
 dessen DESIGN.md. Von dort kommt nur, was alle Projekte teilen: das Farbschema
 (Farben über dessen Tokens, Rot `accent-red` als Markenfarbe), in Web-Apps die
 geteilten Komponenten für alles, was sich öffnet, schließt und navigiert, das
 Abstandsraster, die drei Schriftgrößen (12, 14 und 16 px), keine
 Großbuchstaben, keine scharfen Ecken und das Logo. Alles andere ist offen und wird hier entschieden;
 was festgehalten werden soll, steht in `DESIGN.md` hier. Das Aussehen anderer
-ohmtools-Projekte nicht ungefragt übernehmen.
+OhmTools-Projekte nicht ungefragt übernehmen.
 ```
 
 ## Die Prüfung

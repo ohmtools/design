@@ -75,7 +75,7 @@ glyph; what changes is the ground under it.
   tagline in two lines, one line of secondary text, the illustration on the
   right half. In the README's language.
 
-## ohmtools logo
+## OhmTools logo
 
 The organisation's own sign, in [`assets/logo/`](../assets/logo/); the apps
 keep their own logos.

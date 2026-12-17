@@ -1,6 +1,6 @@
-# ohmtools design
+# OhmTools design
 
-What ohmtools apps, web pages and documents have in common, and nothing
+What OhmTools apps, web pages and documents have in common, and nothing
 beyond it. Two projects should look related and work alike; they need not
 look the same.
 
@@ -184,7 +184,9 @@ Ask in this order; the first yes decides:
 
 - The OhmTools mark and wordmark ([`assets/logo/`](assets/logo/)) are used
   as drawn, never recoloured, outlined, rotated or set in another
-  font. The name is written "OhmTools".
+  font. The name is written "OhmTools", capital O and capital T, in
+  every text, comment and image; only identifiers stay in lower case (the
+  GitHub organisation `ohmtools`, URLs, paths, packages and commands).
 - A logo is a glyph without a backdrop. In an app and on a web page it
   stands on the ground as it is, its ink following the ground.
 - An app icon is that glyph on the backdrop of the platform it is installed

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The ohmtools design for another project, from that project's root or CI:
+// The OhmTools design for another project, from that project's root or CI:
 //   npx --yes github:ohmtools/design check src/index.css components.json src/components/**/*.tsx
 //   npx --yes github:ohmtools/design add responsive-dialog settings
 import { parseArgs } from "node:util";
@@ -43,11 +43,11 @@ if (values.help) {
   }
   if (failed) {
     console.error(
-      `${failed} of ${args.length} files do not follow the ohmtools design (DESIGN.md)`,
+      `${failed} of ${args.length} files do not follow the OhmTools design (DESIGN.md)`,
     );
     process.exit(1);
   }
-  console.log(`${args.length} files follow the ohmtools design`);
+  console.log(`${args.length} files follow the OhmTools design`);
 } else if (command === "add" && (args.length || values.all)) {
   const names = values.all ? components().map((c) => c.name) : args;
   let outcome;

@@ -1,5 +1,5 @@
 {
-  "$description": "ohmtools tokens that do not change with light and dark mode. Generated outputs: npm run build.",
+  "$description": "OhmTools tokens that do not change with light and dark mode. Generated outputs: npm run build.",
   "font": {
     "$type": "fontFamily",
     "sans": {

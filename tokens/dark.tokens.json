@@ -1,5 +1,5 @@
 {
-  "$description": "ohmtools theme, dark mode: OLED black, surfaces a step above it. Generated outputs: npm run build.",
+  "$description": "OhmTools theme, dark mode: OLED black, surfaces a step above it. Generated outputs: npm run build.",
   "color": {
     "$type": "color",
     "background": {

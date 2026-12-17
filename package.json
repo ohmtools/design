@@ -2,7 +2,7 @@
   "name": "@ohmtools/design",
   "version": "2.0.0",
   "private": true,
-  "description": "What ohmtools projects share: a colour scheme, shared UI components and a few rules.",
+  "description": "What OhmTools projects share: a colour scheme, shared UI components and a few rules.",
   "license": "BSD-3-Clause",
   "type": "module",
   "repository": "github:ohmtools/design",

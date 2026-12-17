@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- ohmtools logo template (DESIGN.md, "Logo and icons"; values in
+  <!-- OhmTools logo template (DESIGN.md, "Logo and icons"; values in
        specs/icons.md). A logo is the glyph alone: no backdrop here. An app's
        icon script puts it on each platform's ground (Apple's dark gradient,
        the dark Material surface) and makes the monochrome icon; it finds the

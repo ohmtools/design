@@ -1,6 +1,6 @@
-# ohmtools design — working notes
+# OhmTools design — working notes
 
-What every ohmtools repo shares. Rules: `DESIGN.md`. Values: `tokens/`.
+What every OhmTools repo shares. Rules: `DESIGN.md`. Values: `tokens/`.
 Detail of the shared components: `specs/`. Generated from the tokens:
 `shadcn/src/styles/ohmtools.css` (with the template `shadcn/index.css`),
 `dist/*` and the colour table in `DESIGN.md` (between the `tokens:`
