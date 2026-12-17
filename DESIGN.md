@@ -110,7 +110,7 @@ Three steps, the same content in other containers:
 | --- | --- | --- |
 | Narrow | below 40rem | phones upright, narrow windows |
 | Compact (`compact:`) | from 40rem, or under 600px height in landscape | phones turned sideways, iPads upright, small laptops |
-| Wide (`wide:`) | from 64rem and 600px height | iPads in landscape (also under Safari's bars), desktops |
+| Wide (`wide:`) | from 64rem, at any height | iPads in landscape, desktops |
 
 ### Which group
 
