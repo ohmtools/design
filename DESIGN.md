@@ -185,9 +185,17 @@ Ask in this order; the first yes decides:
 - The OhmTools mark and wordmark ([`assets/logo/`](assets/logo/)) are used
   as drawn, never recoloured, outlined, rotated or set in another
   font. The name is written "OhmTools".
-- App icons start from [`assets/app-icon.svg`](assets/app-icon.svg): flat,
-  on OLED black, with the red. Sizes and files:
-  [`specs/icons.md`](specs/icons.md).
+- A logo is a glyph without a backdrop. In an app and on a web page it
+  stands on the ground as it is, its ink following the ground.
+- An app icon is that glyph on the backdrop of the platform it is installed
+  on, and follows that platform's guidelines: on Apple devices the dark
+  gradient of Apple's own dark icons, on Android the dark Material surface.
+- The glyph is drawn to stand out on none of them, from what Apple's,
+  Google's and Microsoft's guidelines share: simple and centred, geometric,
+  in few planes. What makes it one of the family: a line in the ink that
+  ends in a round terminal in the red, as the omega does.
+- Backdrops, sizes and files: [`specs/icons.md`](specs/icons.md); the
+  template is [`assets/app-icon.svg`](assets/app-icon.svg).
 - Icons are [lucide](https://lucide.dev) by default; the shared components
   use it.
 

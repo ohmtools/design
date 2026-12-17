@@ -4,22 +4,36 @@ The measurements behind "Logo and icons" in [`DESIGN.md`](../DESIGN.md).
 
 ## App icon, favicon, link preview
 
-Flat, in the theme's colours: no gradients, no metal.
+A logo is one glyph. The app, the web page and every platform show the same
+glyph; what changes is the ground under it.
 
-- **App icon** ([`assets/app-icon.svg`](../assets/app-icon.svg) as template):
-  512 × 512, a squircle backdrop (`rx` 112) in OLED black `#000000` with a
-  1.5px white rim at 12 % opacity. The glyph is drawn flat in white
-  `#FAFAFA`, the dark face `#0A0A0A`, the red accent `#DC2626` and the data
-  colours' borders as dark mode has them (orange `#F97316`, …), shapes
-  rounded like the UI (`rx` 12 at this size), and stays inside the maskable
-  safe zone: a circle of 40 % radius around the centre.
-- **Favicon**: the glyph alone, no backdrop (`viewBox` cropped to it), with a
-  black halo behind white parts so they show on light tab strips.
-- PNGs rendered from the SVG: `apple-touch-icon.png` 180 × 180 full-bleed
-  (square backdrop, no rim: iOS rounds the corners itself and paints
-  transparency black; iOS reads only this `<link>`, never the manifest),
-  `icon-192.png` and `icon-512.png` as drawn, `icon-maskable-512.png`
-  full-bleed (Android crops it to its own shape).
+- **Glyph** ([`assets/app-icon.svg`](../assets/app-icon.svg) as template):
+  drawn on 512 × 512, flat, shapes rounded like the UI (`rx` 12 at this
+  size). Colours: the ink (white `#FAFAFA` on dark grounds, `#0A0A0A` on
+  light ones), the red accent `#DC2626` and the data colours' borders as dark
+  mode has them (orange `#F97316`, …). It mixes what the three platforms ask
+  for, so that it stands out on none: one simple, centred subject with no
+  text (Apple), built from geometric shapes with even stroke weights
+  (Material), in few planes that overlap (Fluent). It stays inside the
+  maskable safe zone, a circle of 40 % radius around the centre.
+- **Family trait**: a line in the ink that ends in a round terminal (radius
+  30 at this size) in the red accent, as the omega's right foot does. One
+  red terminal per glyph, and no other red.
+- **Without a backdrop** (in the app, on a web page): the glyph alone, its
+  ink following the ground. Never a plate behind it.
+- **Favicon** and the manifest's `any` icons (`icon-192.png`,
+  `icon-512.png`, which Windows and desktop browsers show on a ground of
+  their own): the glyph alone (`viewBox` cropped to it for the favicon) in
+  the white ink, with a black halo behind the ink so it shows on light
+  grounds too.
+- **Apple** (`apple-touch-icon.png`, 180 × 180): the glyph on the backdrop
+  of Apple's dark icons, a vertical gradient from `#313131` at the top to
+  `#141414` at the bottom. Full-bleed and square, no rim: iOS rounds the
+  corners itself and paints transparency black. iOS reads only this
+  `<link>`, never the manifest, and takes one image for light and dark mode.
+- **Android** (`icon-maskable-512.png`, `purpose: maskable`): the glyph on
+  the dark Material surface, flat `#1F1F1F` (the theme's `secondary` in dark
+  mode). Full-bleed: Android crops it to its own shape.
 - Web app manifest: `theme_color` and `background_color` `#000000` (the
   splash screen is the dark ground).
 - **Link preview** (Open Graph image): 1200 × 630 PNG under 300 KB (WhatsApp
