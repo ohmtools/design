@@ -57,11 +57,23 @@ glyph; what changes is the ground under it.
   splash screen is the dark ground).
 - **Link preview** (Open Graph image): 1200 × 630 PNG under 300 KB (WhatsApp
   takes no SVG and nothing bigger), OLED black, an 8px `#DC2626` bar along
-  the top edge, the favicon glyph and the app name in Geist semibold
+  the top edge, the glyph and the app name in Geist semibold
   `#FAFAFA`, the tagline in `#FAFAFA`, secondary text in `#A3A3A3`, an
   illustration in the dark theme's colours (blocks with data-colour fills and
   borders, `#1F1F1F` lines). German only: a URL has one card, it cannot
   follow the viewer's language.
+- **Social preview** (GitHub, 1280 × 640, uploaded by hand in the
+  repository settings): the link preview centred on it, the ground and the
+  red bar full width, the repository (`github.com/ohmtools/…`) in
+  `#A3A3A3` under the tagline.
+- **Banner** (the header of a repository's `README.md`, 1280 × 400 drawn at
+  twice the size): the link preview as a card of its own, corners rounded
+  (24) with a 2px border in the theme's `border`, one per colour scheme
+  (`banner-dark.png`, `banner-light.png` in a `<picture>`): on the light one
+  the ground, text and illustration take the light theme's colours and the
+  glyph its ink for light grounds. The glyph and name in the top left, the
+  tagline in two lines, one line of secondary text, the illustration on the
+  right half. In the README's language.
 
 ## ohmtools logo
 
@@ -84,7 +96,8 @@ keep their own logos.
   backdrop.
 - **Favicon** (`favicon.svg`): the mark without its shadow, with a black
   halo.
-- **Social preview** (`social-preview.png`, 1280 × 640, GitHub's size): the
-  link preview rules above with the mark, "OhmTools" as in the wordmark, the
-  tagline and `github.com/ohmtools` in `#A3A3A3`.
+- **Social preview** (`social-preview.png`) and **banner**
+  (`banner-dark.png`, `banner-light.png`, in this repository's README): as
+  above with the mark and "OhmTools" as in the wordmark; the illustration is
+  the apps' glyphs with their names in `#A3A3A3`.
 - Never recoloured, outlined, rotated or set in another font.

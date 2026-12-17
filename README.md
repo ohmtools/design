@@ -1,9 +1,7 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/mark-on-dark.svg">
-    <img src="assets/logo/mark-on-light.svg" alt="OhmTools" width="128">
-  </picture>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/banner-dark.png">
+  <img src="assets/logo/banner-light.png" alt="OhmTools: das gemeinsame Design aller Werkzeuge">
+</picture>
 
 # OhmTools Design
 
@@ -28,7 +26,7 @@ festgehalten wird, im Projekt selbst.
 | [`shadcn/`](shadcn/) | Für shadcn-Apps: `components.json`, die Vorlage `index.css` und unter `src/` die geteilten Komponenten samt `styles/ohmtools.css`, dem ganzen CSS des Designs (erzeugt). Handanpassungen an shadcns Komponenten: [`NOTES.md`](shadcn/NOTES.md) |
 | [`dist/`](dist/) | Erzeugt: `tokens.css` (CSS-Variablen für Seiten ohne shadcn) und `ohmtools-colors.sty` (die Farben für LaTeX) |
 | [`specs/`](specs/) | Was für DESIGN.md zu lang ist: die App-Shell im Detail, Maße und Dateien für Icons |
-| [`assets/`](assets/) | Das Logo (Icon, Favicon, Zeichen, Wortmarke, Avatar, Vorschaubild) und die Vorlage für App-Icons |
+| [`assets/`](assets/) | Das Logo (Icon, Favicon, Zeichen, Wortmarke, Avatar, Vorschaubild, Banner) und die Vorlage für App-Icons |
 
 ## Verwendung
 
