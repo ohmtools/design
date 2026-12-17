@@ -56,12 +56,17 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   | --- | --- | --- | --- |
   | Narrow (base) | below 40rem | phones upright, narrow windows | one column; header on top, the view's tabs and controls in a bar at the bottom, within thumb reach; panels and settings are pages of their own with a back arrow; every popup is a drawer |
   | Compact (`compact:`) | from 40rem, or under 600px height in landscape | phones turned sideways, iPads upright (744–834px), small laptops | one header row with everything; panels as a sheet from the right (380px, or the panel's width if wider), over the content; popups; settings a page |
-  | Wide (`wide:`) | from 64rem AND 700px height | large iPads upright (1024px), iPads in landscape, desktops | panels as a sidebar beside the content (340px unless the panel names its width; the person drags it within the panel's range, at most half the window), closable; two side by side from 100rem where the app allows; settings a dialog |
+  | Wide (`wide:`) | from 64rem AND 600px height | large iPads upright (1024px), iPads in landscape (also under Safari's tab and favourites bars), desktops and laptops | panels as a sidebar beside the content (340px unless the panel names its width; the person drags it within the panel's range, at most half the window), closable; two side by side from 100rem where the app allows; settings a dialog |
 
   Wide only where the content and the sidebar fit side by side: at 1024px a
   week of five days plus the 340px sidebar fit, at 834px they do not (user
-  decision, 2026-10-25). 700px: a laptop with about 650px under the browser's
-  bars is a small laptop and takes the compact step. iPads upright take the
+  decision, 2026-10-25). 600px (user decision, 2026-12-17; was 700px, which
+  gave a laptop with about 650px under the browser's bars the compact step):
+  an iPad in landscape in Safari with its tab and favourites bars has about
+  1194 × 667 (an iPad Air about 1180 × 653) and keeps its sidebars; small
+  laptops take the wide step too. Below 600px a landscape window is
+  `short:` (an iPad mini in landscape under Safari's bars, about 1133 × 577,
+  is one). iPads upright take the
   compact step, not the phone's: their width holds the whole content, and
   popups at the element are what iPads do. Orientation counts only for
   `short:`; a tall, narrow desktop window takes the step of its width. Put
