@@ -4,7 +4,6 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -15,9 +14,9 @@ import { cn } from "@/lib/utils";
 import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
-import { withoutMotion } from "@/lib/ohmtools/motion";
-import { followHistory, openLevel, type Layer } from "@/lib/ohmtools/page-history";
+import { followHistory } from "@/lib/ohmtools/page-history";
 import { useStep } from "@/lib/ohmtools/steps";
+import { useBack } from "@/lib/ohmtools/use-back";
 
 // The app shell of DESIGN.md, "App shell": one viewport tall, a header, the
 // content, a sidebar on wide screens, a bar at the bottom on phones, pages
@@ -41,17 +40,8 @@ export function useShell(): Shell {
   return shell;
 }
 
-// While `open`, the browser's back does `back` instead of leaving the app
-// (`lib/ohmtools/page-history.ts`): what the back arrow of a page of its own
-// does. `layer`: the page, a sub view on it, or a dialog's page over both,
-// each a level of its own.
-export function useBack(open: boolean, layer: Layer, back: () => void) {
-  const onBack = useEffectEvent((seen: boolean) => (seen ? withoutMotion(back) : back()));
-  useEffect(() => (open ? openLevel(layer, (seen) => onBack(seen)) : undefined), [open, layer]);
-}
-
 // Marks a page of its own as open while `active`. `onBack` is what its back
-// arrow does; the browser's back then does the same.
+// arrow does; the browser's back then does the same (`useBack`).
 export function usePage(active: boolean, onBack?: () => void) {
   const { addPage } = useShell();
   useEffect(() => (active ? addPage() : undefined), [active, addPage]);

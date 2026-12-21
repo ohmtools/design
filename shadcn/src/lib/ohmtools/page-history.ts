@@ -4,7 +4,7 @@
 // phones, the settings, a long dialog: specs/app-shell.md, "Back"). To the
 // browser an app is one page, so back left the app instead of the page. Every
 // open level (the page, a panel's sub view or a section of the settings on it,
-// a dialog's page over both) reports here (`useBack` in `app-shell.tsx`) and
+// a dialog's page over both) reports here (`useBack` in `use-back.ts`) and
 // gets one history entry; back then does what the level's back arrow does.
 // The number of our entries up to the current one always follows the number
 // of open levels:

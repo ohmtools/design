@@ -284,7 +284,8 @@ left the app while a page filled the screen (found in zeiteisen,
 
 The groups do it by themselves (`Panel`, `Area`, `Popup kind="dialog"
 page`); a page an app builds itself passes what its arrow does to
-`usePage(open, onBack)`, a level on it uses `useBack(open, "sub", onBack)`.
+`usePage(open, onBack)`, a level on it uses `useBack(open, "sub", onBack)`
+(`lib/ohmtools/use-back.ts`).
 
 ## Motion
 
@@ -437,8 +438,8 @@ hand-edits); the step-switching popups `ResponsiveDialog`,
 `BottomBar`, `AppToaster`, `ThemeProvider`, `GitHubLink`; and in
 `lib/ohmtools/` `steps.ts` (the step queries, `useStep()`, `useMedia()`),
 `motion.ts` (the easing, view transitions, `slideIn`, `withoutMotion`,
-`easeInOut`), `page-history.ts` (the browser's back on a page, "Back") and
-`bottom-bar-height.ts`. Texts come in as props (`closeLabel`, `backLabel`,
+`easeInOut`), `use-back.ts` on `page-history.ts` (the browser's back on a
+page, "Back") and `bottom-bar-height.ts`. Texts come in as props (`closeLabel`, `backLabel`,
 `toasterLabel`, titles), in the app's language.
 
 **The stylesheet** `styles/ohmtools.css` (generated from `tokens/`) holds
@@ -451,7 +452,7 @@ variants, `popup-glass`, the view transitions (`panel`, `forward`, `back`,
 An app copies all of it with `npx --yes github:ohmtools/design add <name>…`
 (`--all`, `list`), which also copies what a file imports and names the npm
 packages still to install; the app brings `@/lib/utils` (`cn`) from
-`shadcn init`. A copy starts with a marker naming its source and is never
+`shadcn init` and React 19.2 or later (`useEffectEvent`). A copy starts with a marker naming its source and is never
 edited in the app: `ohmtools-design check` fails when it differs, and a
 change goes into the design first, for every app. Apps leave the copies out
 of their formatter.

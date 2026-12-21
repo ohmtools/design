@@ -43,6 +43,8 @@ test("resolve takes what a component imports", () => {
   for (const used of ["responsive-dialog", "dialog", "button", "phone-drawer", "drawer", "steps"]) {
     assert.ok(names.includes(used), used);
   }
+  // An app may take the settings alone, without the whole shell.
+  assert.ok(!resolve(["settings"]).some((c) => c.name === "app-shell"));
   assert.throws(() => resolve(["nope"]), /unknown component: nope/);
 });
 

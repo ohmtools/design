@@ -37,7 +37,8 @@ festgehalten wird, im Projekt selbst.
    [`shadcn/components.json`](shadcn/components.json) und `src/index.css`
    durch [`shadcn/index.css`](shadcn/index.css) ersetzen und das Stylesheet
    holen: `npx --yes github:ohmtools/design add ohmtools`. App-eigenes CSS
-   kommt unter den Import in `src/index.css`.
+   kommt unter den Import in `src/index.css`. Die Komponenten brauchen React
+   19.2 oder neuer (`useEffectEvent`).
 2. Die Oberfläche aus den Elementgruppen bauen (DESIGN.md, „Which group“):
    `AppShell` außen, darin `Views`, `PageEditor`, `Panel`, `Area`, `Expand`,
    `Popup` und `toast()`; den Zustand von `Panel` und `Area` halten
