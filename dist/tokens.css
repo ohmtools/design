@@ -1,7 +1,4 @@
-/* OhmTools design tokens.
-   github.com/ohmtools/design, generated from tokens/ by `npm run build`.
-   For pages without shadcn / Tailwind: light by default, dark when the device
-   prefers it. Use the custom properties, never the values. */
+/* github.com/ohmtools/design, generated from tokens/ by `npm run build`. */
 :root {
   color-scheme: light dark;
   --font-sans: "Geist Variable", system-ui, sans-serif;

@@ -4,9 +4,7 @@ import { hex, loadTokens, splitShadcn } from "../scripts/tokens.mjs";
 
 const oklch = (...components) => ({ colorSpace: "oklch", components });
 
-test("hex matches Tailwind's published sRGB values", () => {
-  // Red and neutral as Tailwind v4 lists them; red-600 and red-500 lie
-  // outside sRGB and come out clipped, like Tailwind's.
+test("hex matches Tailwind v4's published sRGB values, clipped like them outside the gamut", () => {
   const known = [
     ["#fef2f2", oklch(0.971, 0.013, 17.38)],
     ["#fb2c36", oklch(0.637, 0.237, 25.331)],

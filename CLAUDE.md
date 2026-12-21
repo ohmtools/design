@@ -1,6 +1,7 @@
 # OhmTools design — working notes
 
-What every OhmTools repo shares. Rules: `DESIGN.md`. Values: `tokens/`.
+What every OhmTools repo shares. Rules: `DESIGN.md` (the look),
+`CONVENTIONS.md` (language and code). Values: `tokens/`.
 Detail of the shared components: `specs/`. Generated from the tokens:
 `shadcn/src/styles/ohmtools.css` (with the template `shadcn/index.css`),
 `dist/*` and the colour table in `DESIGN.md` (between the `tokens:`
@@ -40,17 +41,31 @@ markers). How other repos use it: `README.md`.
 - No npm dependencies: other repos run `bin/ohmtools-design.mjs` straight
   from git (`npx github:ohmtools/design check …`).
 
+## Language and comments
+
+Rules for every OhmTools repo, this one included: [`CONVENTIONS.md`](CONVENTIONS.md)
+(user decision, 2026-12-21). In short:
+
+- Documents for users (the README and the like) are German first, with an
+  English second version: `README.md` and `README.en.md`, same content,
+  always changed in the same commit.
+- Code is English, all of it: identifiers, comments, test names, script
+  output, configuration, workflows. Interface texts and names already in use
+  outside the repo (storage keys, link parameters, file formats) are not
+  affected.
+- Comments are minimal: the code explains itself (names, types, small
+  functions). That something is built in a particular way is held by a test
+  whose name says why. A comment stays only where neither works (a browser
+  workaround, the source of a formula, a directive), in one or two lines.
+
 ## Details
 
 - `DESIGN.md` says once, in its intro, what is fixed. Its sections do not
   label themselves "fixed" or "default", and it has no section on how to
   design or on what is left open (user decisions, 2026-12-13).
-- Section names of `DESIGN.md` that the shared components' comments point
-  to stay as they are: "App shell", "Which group", "Popups", "Light and
-  dark", "Motion". Two names in those comments are not headings of
-  `DESIGN.md`: "Which popup" means "Popups", "Elements by step" is in
-  `specs/app-shell.md`. Leave the comments: changing a shared component
-  makes every app copy it again.
+- The shared components' comments point to "App shell" in
+  `specs/app-shell.md`: keep that heading. Changing a shared component, even
+  a comment, makes every app copy it again.
 - `ohmtools-design check` enforces what is fixed (the theme's values, the
   shadcn style settings, that copied components are unchanged) and one
   style rule: no uppercase text.
@@ -88,5 +103,4 @@ markers). How other repos use it: `README.md`.
   `lib/ohmtools/toast`, with `lib/ohmtools/open-state` holding the open
   state of panels and areas) are the API apps use; the rest is what they
   are built from.
-- `README.md` in German (user decision); `DESIGN.md`, `specs/`, this file
-  and code comments in English, like zeiteisen.
+- `DESIGN.md`, `CONVENTIONS.md`, `specs/` and this file are in English.

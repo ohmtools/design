@@ -1,6 +1,3 @@
-// Reads the DTCG token files in `tokens/` and turns their values into the
-// strings every output needs. No dependencies: the outputs are plain text,
-// and other repos run `bin/ohmtools-design.mjs` straight from git.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -9,12 +6,8 @@ export const root = path.resolve(import.meta.dirname, "..");
 const read = (name) =>
   JSON.parse(fs.readFileSync(path.join(root, "tokens", `${name}.tokens.json`), "utf8"));
 
-// Tokens of a group in file order, `$`-keys dropped.
 const entries = (group) => Object.entries(group).filter(([key]) => !key.startsWith("$"));
 
-// The theme is sRGB hex as zeiteisen writes it; the chart colours stay the
-// OKLCH shadcn writes. An sRGB token carries `hex` (what the outputs use) and
-// `components` (DTCG's required form) that must say the same.
 function checkColour(value, where) {
   if (value?.colorSpace === "oklch" && value.components?.length === 3) return;
   if (value?.colorSpace === "srgb" && /^#[0-9a-f]{6}$/.test(value.hex ?? "")) {
@@ -33,8 +26,6 @@ function colors(file, mode) {
       name,
       value,
       description: token.$description,
-      // The Tailwind colour name, when it is not the token's own
-      // (`accent-red` -> `bg-red`).
       utility: token.$extensions?.["dev.ohmtools"]?.tailwind ?? name,
     };
   });
@@ -62,17 +53,12 @@ export function loadTokens() {
   };
 }
 
-// shadcn's own colours end with `sidebar-ring`; what follows is the design's
-// own (red accent, warning, data colours, …).
 export function splitShadcn(list) {
   const end = list.findIndex((c) => c.name === "sidebar-ring") + 1;
   if (end === 0) throw new Error("tokens: sidebar-ring missing");
   return { shadcn: list.slice(0, end), own: list.slice(end) };
 }
 
-// --- CSS strings ------------------------------------------------------------
-
-// Numbers as shadcn writes them: shortest form, no trailing zeros.
 const num = (n) => String(Number(n.toFixed(3)));
 
 export function cssColor(value) {
@@ -87,8 +73,7 @@ export const cssDimension = ({ value, unit }) => `${value}${unit}`;
 
 export const cssEasing = (points) => `cubic-bezier(${points.join(", ")})`;
 
-// Font names with spaces are quoted, generic families are not.
-const GENERIC = new Set([
+const GENERIC_FAMILIES = new Set([
   "serif",
   "sans-serif",
   "monospace",
@@ -97,13 +82,9 @@ const GENERIC = new Set([
   "ui-monospace",
 ]);
 export const cssFont = (families) =>
-  families.map((f) => (GENERIC.has(f) ? f : `"${f}"`)).join(", ");
+  families.map((f) => (GENERIC_FAMILIES.has(f) ? f : `"${f}"`)).join(", ");
 
-// --- sRGB ---------------------------------------------------------------------
-
-// OKLCH -> sRGB (Björn Ottosson's OKLab matrices), channels clipped to the
-// sRGB gamut. Tailwind's red sits partly outside sRGB; its published hex
-// values are clipped the same way.
+// Björn Ottosson's OKLab matrices.
 export function srgb({ components: [L, C, H] }) {
   const h = (H * Math.PI) / 180;
   const a = C * Math.cos(h);
@@ -126,7 +107,6 @@ function hex2(n) {
   return n.toString(16).padStart(2, "0");
 }
 
-// `#rrggbb`, or `#rrggbbaa` for a colour with alpha.
 export function hex(value) {
   if (value.colorSpace === "srgb") return value.hex;
   const alpha = value.alpha ?? 1;

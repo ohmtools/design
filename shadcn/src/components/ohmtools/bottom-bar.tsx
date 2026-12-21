@@ -3,10 +3,6 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
 
-// Phones: the view's tabs and controls at the bottom, within thumb reach,
-// under a divider and inside the safe areas (DESIGN.md, "App shell"). Its
-// height goes to `--bottom-bar`, so toasts stand above it. Hide it from
-// `compact:` on, where the header carries everything.
 export function BottomBar({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <div
