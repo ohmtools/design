@@ -58,6 +58,7 @@ export function AppShell({
   title,
   brand,
   actions,
+  toasterLabel,
   className,
   children,
 }: {
@@ -68,6 +69,9 @@ export function AppShell({
   brand: ReactNode;
   // Right in the header: the panels' icon buttons, the settings last.
   actions?: ReactNode;
+  // The name of the region the toasts appear in, in the app's language (the
+  // shortcut that leads there is added to it); "Notifications" without it.
+  toasterLabel?: string;
   className?: string;
   // The content. The element groups go anywhere inside.
   children: ReactNode;
@@ -233,7 +237,7 @@ export function AppShell({
             aria-hidden
             className="fixed inset-x-0 top-0 z-40 hidden h-[calc(env(safe-area-inset-top)+12px)] bg-background supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:block"
           />
-          <AppToaster />
+          <AppToaster containerAriaLabel={toasterLabel} />
         </div>
       </ThemeProvider>
     </ShellContext>

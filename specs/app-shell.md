@@ -386,10 +386,10 @@ as always). `show()` opens it as it was. `Area` takes the whole state
 (brand left, actions right, the views between them from compact on, in a
 second row where one does not hold them), the content, the wide sidebar,
 the bar at the bottom on phones, pages of their own over everything (the
-rest inert under them), the toaster and the colour scheme. The groups place
-themselves into it. Which popup `kind` fits is the person's task ("Popups");
-the step is never the app's business, except where content itself changes
-with the width (`useStep()`).
+rest inert under them), the toaster (its region named by `toasterLabel`)
+and the colour scheme. The groups place themselves into it. Which popup
+`kind` fits is the person's task ("Popups"); the step is never the app's
+business, except where content itself changes with the width (`useStep()`).
 
 **Underneath**, for what the groups do not cover: `components/ui/`, shadcn's
 components with the hand-edits below (zeiteisen's; `dropdown-menu` and
@@ -402,7 +402,7 @@ hand-edits); the step-switching popups `ResponsiveDialog`,
 `lib/ohmtools/` `steps.ts` (the step queries, `useStep()`, `useMedia()`),
 `motion.ts` (the easing, view transitions, `slideIn`, `easeInOut`) and
 `bottom-bar-height.ts`. Texts come in as props (`closeLabel`, `backLabel`,
-titles), in the app's language.
+`toasterLabel`, titles), in the app's language.
 
 **The stylesheet** `styles/ohmtools.css` (generated from `tokens/`) holds
 all of the design's CSS: Tailwind, shadcn, the fonts, the theme, the step
