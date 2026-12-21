@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -14,6 +15,8 @@ import { cn } from "@/lib/utils";
 import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
+import { withoutMotion } from "@/lib/ohmtools/motion";
+import { followHistory, openLevel, type Layer } from "@/lib/ohmtools/page-history";
 import { useStep } from "@/lib/ohmtools/steps";
 
 // The app shell of DESIGN.md, "App shell": one viewport tall, a header, the
@@ -38,19 +41,32 @@ export function useShell(): Shell {
   return shell;
 }
 
-// Marks a page of its own as open while `active`.
-export function usePage(active: boolean) {
-  const { addPage } = useShell();
-  useEffect(() => (active ? addPage() : undefined), [active, addPage]);
+// While `open`, the browser's back does `back` instead of leaving the app
+// (`lib/ohmtools/page-history.ts`): what the back arrow of a page of its own
+// does. `layer`: the page, a sub view on it, or a dialog's page over both,
+// each a level of its own.
+export function useBack(open: boolean, layer: Layer, back: () => void) {
+  const onBack = useEffectEvent((seen: boolean) => (seen ? withoutMotion(back) : back()));
+  useEffect(() => (open ? openLevel(layer, (seen) => onBack(seen)) : undefined), [open, layer]);
 }
 
-// The shell's place for pages of its own, marked as open while `active`;
-// `null` outside an `AppShell` (a popup on an error screen), where the caller
-// falls back to another element.
-export function usePageSlot(active: boolean): HTMLElement | null {
+// Marks a page of its own as open while `active`. `onBack` is what its back
+// arrow does; the browser's back then does the same.
+export function usePage(active: boolean, onBack?: () => void) {
+  const { addPage } = useShell();
+  useEffect(() => (active ? addPage() : undefined), [active, addPage]);
+  useBack(active && onBack !== undefined, "page", () => onBack?.());
+}
+
+// The shell's place for a dialog's page (`ResponsiveDialog page`), over every
+// other page, marked as open while `active`, `onBack` as in `usePage`; `null`
+// outside an `AppShell` (a popup on an error screen), where the caller falls
+// back to another element.
+export function usePageSlot(active: boolean, onBack?: () => void): HTMLElement | null {
   const shell = useContext(ShellContext);
   const addPage = shell?.addPage;
   useEffect(() => (active && addPage ? addPage() : undefined), [active, addPage]);
+  useBack(active && shell !== null && onBack !== undefined, "dialog", () => onBack?.());
   return shell?.slots.page ?? null;
 }
 
@@ -114,6 +130,7 @@ export function AppShell({
     return () => setPages((n) => n - 1);
   }, []);
   const shell = useMemo(() => ({ slots, addPage }), [slots, addPage]);
+  useEffect(followHistory, []);
 
   // From compact on, `short:` screens too: when one header row does not hold
   // the brand, the views and the actions, the views take a second row. What

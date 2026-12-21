@@ -113,7 +113,8 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
     "Settings"), listing the sections as 56px rows: a 20px muted icon, the
     name, what is set now muted at the right (language, mode, version in
     mono), a chevron; lines between the rows from the name on. A section
-    opens as a page one level deeper; its back arrow returns to the list.
+    opens as a page one level deeper; its back arrow and the browser's back
+    return to the list ("Back").
 - Page, header, bars, sheets and toasts pad by `env(safe-area-inset-*)`
   (needs `viewport-fit=cover` in the viewport meta).
 - **No haze over the status bar.** iOS 26 blurs and darkens the top edge of
@@ -246,10 +247,44 @@ and then → popup.
 - Popups scroll inside themselves. On phones a dialog longer than one screen
   or with several steps becomes a page of its own (`Popup kind="dialog"
   page`): over everything, a panel's page too, coming in from the right,
-  its back arrow and Esc run Cancel, the buttons at the bottom as in a
-  drawer.
+  its back arrow, the browser's back ("Back") and Esc run Cancel, the
+  buttons at the bottom as in a drawer.
 - Drawers: the content starts 16px under the swipe handle and keeps the
   bottom safe area; buttons 44px.
+
+### Back
+
+On a page of its own the browser's back (its button, the gesture, a mouse's
+back key) does what the page's back arrow does, one level at a time: from a
+panel's sub view to the panel, from a section of the settings to the list,
+then the page closes. A dialog shown as a page runs Cancel; without a Cancel
+it stays. To the browser the app is a single page, so without this, back
+left the app while a page filled the screen (found in zeiteisen,
+2026-12-21).
+
+- **Pages only.** Beside a sidebar, a sheet or a popup the content stays in
+  sight and back means the app: those get no entry, nor does the settings
+  dialog on wide screens. A panel's page that becomes a sheet because the
+  phone is turned gives its entry back.
+- **One history entry per open level**, added while the tap that opened it
+  still counts: browsers skip entries added without one. A page open on the
+  first render gets its entry with the next tap. Closed any other way (the
+  arrow, Esc, the app), a level takes its entry back, so no back press is
+  left that does nothing. Forward does not bring a closed page back.
+- **The address stays the app's**, and so does `history.state`: the entries
+  carry whatever is there. An app that writes its state into the hash
+  (`replaceState`) keeps the newest one when a page closes and gets no
+  `hashchange` for it; entries the app adds itself are never passed over.
+- After a swipe back, which the browser shows itself
+  (`hasUAVisualTransition`), the page is gone at once: a second movement
+  would play the same step twice.
+- It needs the Navigation API: only that tells the address of an entry
+  already left. Where it is missing (Safari before 26.2, Firefox before
+  147), back leaves the app as before.
+
+The groups do it by themselves (`Panel`, `Area`, `Popup kind="dialog"
+page`); a page an app builds itself passes what its arrow does to
+`usePage(open, onBack)`, a level on it uses `useBack(open, "sub", onBack)`.
 
 ## Motion
 
@@ -379,17 +414,18 @@ section, for a button outside the area that leads to it ("Constants
 changed" opening the constants): the dialog with that section selected and
 focused on wide screens; on phones and compact screens that section's page,
 whose back arrow leads to the list of sections (back again closes the area,
-as always). `show()` opens it as it was. `Area` takes the whole state
-(`state={settings}`).
+as always; the browser's back does the same). `show()` opens it as it was.
+`Area` takes the whole state (`state={settings}`).
 
 `AppShell` is the app shell of "App shell": one viewport tall, the header
 (brand left, actions right, the views between them from compact on, in a
 second row where one does not hold them), the content, the wide sidebar,
 the bar at the bottom on phones, pages of their own over everything (the
-rest inert under them), the toaster (its region named by `toasterLabel`)
-and the colour scheme. The groups place themselves into it. Which popup
-`kind` fits is the person's task ("Popups"); the step is never the app's
-business, except where content itself changes with the width (`useStep()`).
+rest inert under them, the browser's back closing them, "Back"), the
+toaster (its region named by `toasterLabel`) and the colour scheme. The
+groups place themselves into it. Which popup `kind` fits is the person's
+task ("Popups"); the step is never the app's business, except where content
+itself changes with the width (`useStep()`).
 
 **Underneath**, for what the groups do not cover: `components/ui/`, shadcn's
 components with the hand-edits below (zeiteisen's; `dropdown-menu` and
@@ -400,7 +436,8 @@ hand-edits); the step-switching popups `ResponsiveDialog`,
 `PanelHeader`, `SettingsDialog`, `SettingsPage`, `LanguageTabs`,
 `BottomBar`, `AppToaster`, `ThemeProvider`, `GitHubLink`; and in
 `lib/ohmtools/` `steps.ts` (the step queries, `useStep()`, `useMedia()`),
-`motion.ts` (the easing, view transitions, `slideIn`, `easeInOut`) and
+`motion.ts` (the easing, view transitions, `slideIn`, `withoutMotion`,
+`easeInOut`), `page-history.ts` (the browser's back on a page, "Back") and
 `bottom-bar-height.ts`. Texts come in as props (`closeLabel`, `backLabel`,
 `toasterLabel`, titles), in the app's language.
 
