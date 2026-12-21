@@ -37,6 +37,10 @@ after every regeneration:
   and the centred dialogs: 200 ms.
 - `TabsList` (default variant): one indicator span glides to the active tab;
   the active tab has no fill, border or shadow of its own.
+- `CalendarDayButton`: its `ref` is on the button. shadcn's Base UI version
+  makes the ref and never attaches it (its Radix version does), so the arrow
+  keys moved react-day-picker's day but not the focus, and Enter picked the
+  day the focus had stayed on.
 - `Checkbox`: a minus for `indeterminate`.
 - `Input`: date and time fields without their native appearance (and
   WebKit's `::-webkit-date-and-time-value` without margin, minimum width,
