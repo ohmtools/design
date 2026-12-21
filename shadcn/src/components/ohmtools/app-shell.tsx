@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
-import { useMedia, useStep, SHORT_QUERY } from "@/lib/ohmtools/steps";
+import { useStep } from "@/lib/ohmtools/steps";
 
 // The app shell of DESIGN.md, "App shell": one viewport tall, a header, the
 // content, a sidebar on wide screens, a bar at the bottom on phones, pages
@@ -73,13 +73,11 @@ export function AppShell({
   children: ReactNode;
 }) {
   const step = useStep();
-  const short = useMedia(SHORT_QUERY);
   const [slots, setSlots] = useState<Shell["slots"]>({});
   const [pages, setPages] = useState(0);
   const header = useRef<HTMLDivElement>(null);
   const brandRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
-  const viewsRef = useRef<HTMLDivElement | null>(null);
   // One stable ref per slot: a new function each render would unset and
   // set the slot again, a state change every render.
   const refs = useMemo(() => {
@@ -93,10 +91,7 @@ export function AppShell({
       return () => set(name, undefined);
     };
     return {
-      views: (element: HTMLDivElement | null) => {
-        viewsRef.current = element;
-        return ref("views")(element);
-      },
+      views: ref("views"),
       sidebar: ref("sidebar"),
       page: ref("page"),
       bar: (element: HTMLElement | null) => {
@@ -116,35 +111,41 @@ export function AppShell({
   }, []);
   const shell = useMemo(() => ({ slots, addPage }), [slots, addPage]);
 
-  // Compact screens that are not short: when one header row does not hold
-  // the brand, the views and the actions, the views take a second row.
+  // From compact on, `short:` screens too: when one header row does not hold
+  // the brand, the views and the actions, the views take a second row. What
+  // is measured is the same in both: brand and actions stand in the first
+  // row either way, and the views keep their own width (`w-max shrink-0`)
+  // wherever they stand, so the answer cannot flip the question. Moving the
+  // views makes a new element of them (`slots.views`), observed from then on.
   const [wrap, setWrap] = useState(false);
+  const viewsSlot = slots.views;
   useLayoutEffect(() => {
     const row = header.current;
-    if (!row || step === "narrow" || short) {
+    if (!row || step === "narrow") {
       setWrap(false);
       return;
     }
     const measure = () => {
-      const views = viewsRef.current?.scrollWidth ?? 0;
-      // Three 16px gaps and the 1px divider between brand, views and actions.
+      const views = viewsSlot?.offsetWidth ?? 0;
+      // Three 16px gaps and the 1px divider between brand, views and actions,
+      // less the 8px the actions reach into the padding (`-mr-2`).
       const need =
-        (brandRef.current?.offsetWidth ?? 0) + views + (actionsRef.current?.offsetWidth ?? 0) + 49;
+        (brandRef.current?.offsetWidth ?? 0) + views + (actionsRef.current?.offsetWidth ?? 0) + 41;
       const style = getComputedStyle(row);
       const room = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       setWrap(views > 0 && need > room);
     };
     const observer = new ResizeObserver(measure);
-    for (const element of [row, brandRef.current, actionsRef.current, viewsRef.current]) {
+    for (const element of [row, brandRef.current, actionsRef.current, viewsSlot]) {
       if (element) observer.observe(element);
     }
     measure();
     return () => observer.disconnect();
-  }, [step, short]);
+  }, [step, viewsSlot]);
 
   const inert = pages > 0;
   const views = (
-    <div ref={refs.views} className="flex w-max min-w-0 items-center gap-4 empty:hidden" />
+    <div ref={refs.views} className="flex w-max shrink-0 items-center gap-4 empty:hidden" />
   );
 
   return (

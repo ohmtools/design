@@ -55,7 +55,7 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   | Step | When | Devices | Layout |
   | --- | --- | --- | --- |
   | Narrow (base) | below 40rem | phones upright, narrow windows | one column; header on top, the view's tabs and controls in a bar at the bottom, within thumb reach; panels and settings are pages of their own with a back arrow; every popup is a drawer |
-  | Compact (`compact:`) | from 40rem, or under 600px height in landscape | phones turned sideways, iPads upright (744–834px), small laptops | one header row with everything; panels as a sheet from the right (380px, or the panel's width if wider), over the content; popups; settings a page |
+  | Compact (`compact:`) | from 40rem, or under 600px height in landscape | phones turned sideways, iPads upright (744–834px), small laptops | one header row with everything (the views take a second one where it does not hold them); panels as a sheet from the right (380px, or the panel's width if wider), over the content; popups; settings a page |
   | Wide (`wide:`) | from 64rem, at any height | large iPads upright (1024px), iPads in landscape (also under Safari's tab and favourites bars), desktops and laptops | panels as a sidebar beside the content (340px unless the panel names its width; the person drags it within the panel's range, at most half the window), closable; two side by side from 100rem where the app allows; settings a dialog |
 
   Wide only where the content and the sidebar fit side by side: at 1024px a
@@ -83,11 +83,16 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
 - **A header**, 56px (48px on `short:` screens): left the app tile (red,
   with the name) or what the view belongs to, then the view's tabs and
   navigation from compact on; right the panels' icon buttons, then the
-  settings last. When one row does not hold everything on a compact screen
-  that is not `short:` (an iPad upright in German), the view's switches move
-  to a second row under it; on `short:` screens the row puts less in each
-  part instead. On phones the left part gives way to the buttons (a long
-  name truncates). The page has one `<h1>`, `sr-only` if nothing shows it.
+  settings last. When one row does not hold everything from compact on (an
+  iPad upright in German, a small phone turned sideways), the view's tabs
+  and controls move to a second row under it. `short:` screens put less in
+  each part first, a second row costs height they lack; but what still does
+  not fit goes there too, it never lies over the buttons. The views are
+  measured at their own full width, wherever they stand, so the header does
+  not waver between one row and two; a part that may truncate (a long name)
+  needs a `max-w-*` of the app's to do so. On phones the left part gives way
+  to the buttons (a long name truncates). The page has one `<h1>`, `sr-only`
+  if nothing shows it.
 - **Settings are never a panel**, so an app can grow its settings without
   crowding a sidebar: a dialog on wide screens, a page on phones and compact
   screens (user decision, 2026-10-25). One section per topic, the same
