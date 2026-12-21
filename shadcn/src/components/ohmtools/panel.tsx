@@ -65,7 +65,7 @@ export function Panel({
   const { slots } = useShell();
   const page = open && step === "narrow";
   usePage(page, onClose);
-  useBack(page && onBack !== undefined, "sub", () => onBack?.());
+  useBack(page && onBack !== undefined, "sub", onBack);
   const range = { min: width.min, max: Math.max(width.min, width.max) };
   const initial = clamp(width.initial ?? DEFAULT_WIDTH.initial, range);
   const [stored, setStored] = useState(() => ({ key: storageKey, width: readWidth(storageKey) }));

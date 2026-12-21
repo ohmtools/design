@@ -258,14 +258,19 @@ On a page of its own the browser's back (its button, the gesture, a mouse's
 back key) does what the page's back arrow does, one level at a time: from a
 panel's sub view to the panel, from a section of the settings to the list,
 then the page closes. A dialog shown as a page runs Cancel; without a Cancel
-it stays. To the browser the app is a single page, so without this, back
-left the app while a page filled the screen (found in zeiteisen,
-2026-12-21).
+it stays. A popup over a page (every kind of `Popup`, `PageEditor`'s editor)
+is a level, too: back leaves it as Esc does and the page under it stays, a
+question over a dialog before the dialog. To the browser the app is a single
+page, so without this, back left the app while a page filled the screen
+(found in zeiteisen, 2026-12-21).
 
-- **Pages only.** Beside a sidebar, a sheet or a popup the content stays in
-  sight and back means the app: those get no entry, nor does the settings
-  dialog on wide screens. A panel's page that becomes a sheet because the
-  phone is turned gives its entry back.
+- **Pages and what lies over them.** Beside a sidebar, a sheet or a popup
+  over the plain content that content stays in sight and back means the app:
+  those get no entry, nor does the settings dialog on wide screens. (Android's
+  back closes a drawer anywhere, before it comes to the history: Base UI's
+  `CloseWatcher`. Over a page the drawer then takes its entry back like any
+  other.) A panel's page that becomes a sheet because the phone is turned
+  gives its entry back, and so do the popups over it.
 - **One history entry per open level**, added while the tap that opened it
   still counts: browsers skip entries added without one. A page open on the
   first render gets its entry with the next tap. Closed any other way (the
@@ -288,10 +293,12 @@ left the app while a page filled the screen (found in zeiteisen,
   Where it is missing (Safari before 26.2, Firefox before 147), back leaves
   the app as before.
 
-The groups do it by themselves (`Panel`, `Area`, `Popup kind="dialog"
-page`); a page an app builds itself passes what its arrow does to
-`usePage(open, onBack)`, a level on it uses `useBack(open, "sub", onBack)`
-(`lib/ohmtools/use-back.ts`).
+The groups do it by themselves (`Panel`, `Area`, `Popup`, `PageEditor`); a
+page an app builds itself passes what its arrow does to
+`usePage(open, onBack)`. `useBack` (`lib/ohmtools/use-back.ts`) is for a level
+on it, `useBack(open, "sub", onBack)`, and for a drawer or sheet of the app's
+own over a page, `useBack(open, "popup", onCancel)`; given `undefined`
+instead of a function the level stays.
 
 ## Motion
 

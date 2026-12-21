@@ -45,18 +45,19 @@ export function useShell(): Shell {
 export function usePage(active: boolean, onBack?: () => void) {
   const { addPage } = useShell();
   useEffect(() => (active ? addPage() : undefined), [active, addPage]);
-  useBack(active && onBack !== undefined, "page", () => onBack?.());
+  useBack(active && onBack !== undefined, "page", onBack);
 }
 
 // The shell's place for a dialog's page (`ResponsiveDialog page`), over every
-// other page, marked as open while `active`, `onBack` as in `usePage`; `null`
-// outside an `AppShell` (a popup on an error screen), where the caller falls
-// back to another element.
+// other page, marked as open while `active`. The browser's back runs `onBack`,
+// the dialog's Cancel; without one the dialog stays. `null` outside an
+// `AppShell` (a popup on an error screen), where the caller falls back to
+// another element.
 export function usePageSlot(active: boolean, onBack?: () => void): HTMLElement | null {
   const shell = useContext(ShellContext);
   const addPage = shell?.addPage;
   useEffect(() => (active && addPage ? addPage() : undefined), [active, addPage]);
-  useBack(active && shell !== null && onBack !== undefined, "dialog", () => onBack?.());
+  useBack(active, "dialog", onBack);
   return shell?.slots.page ?? null;
 }
 

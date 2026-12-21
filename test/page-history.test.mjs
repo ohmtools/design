@@ -179,16 +179,20 @@ class Browser {
 
 const settled = () => new Promise((done) => setTimeout(done, 5));
 
-// A page the app shows: `close()` as its arrow, `asked` and `seen` for what
-// back did.
-function page(browser, name, layer = "page", { stays = false } = {}) {
+// A page (or a popup) the app shows: `close()` as its arrow, `asked` and `seen`
+// for what back did. `cancel: false`: it has no way back. `instead`: what the
+// app does on back instead of closing it.
+function page(browser, name, layer = "page", { cancel = true, instead } = {}) {
   const it = { open: false, asked: 0, seen: undefined };
   it.show = () => {
     it.open = true;
     it.closed = browser.pages.openLevel(layer, (seen) => {
+      if (!cancel) return false;
       it.asked++;
       it.seen = seen;
-      if (!stays) it.close();
+      if (instead) instead();
+      else it.close();
+      return true;
     });
   };
   it.close = () => {
@@ -254,6 +258,7 @@ test("back over two levels at once closes both, the upper one first", async () =
     const close = browser.pages.openLevel(layer, () => {
       order.push(layer);
       close();
+      return true;
     });
     return close;
   });
@@ -312,7 +317,7 @@ test("a page still waiting for its entry closes, too", async () => {
 
 test("a page that stays gets a new entry, with the next tap", async () => {
   const browser = await app();
-  const dialog = page(browser, "dialog", "dialog", { stays: true });
+  const dialog = page(browser, "dialog", "dialog", { instead: () => {} });
   await browser.tap(dialog.show);
   browser.tapped = true;
   await browser.back();
@@ -321,6 +326,81 @@ test("a page that stays gets a new entry, with the next tap", async () => {
   assert.equal(browser.depth, 1);
   await browser.back();
   assert.deepEqual([dialog.asked, browser.gone], [2, false]);
+});
+
+test("back closes a popup over a page alone, nested ones one by one", async () => {
+  const browser = await app();
+  const [groups, category] = [page(browser, "groups"), page(browser, "category", "sub")];
+  const [rename, sure] = [page(browser, "rename", "popup"), page(browser, "sure?", "popup")];
+  await browser.tap(groups.show);
+  await browser.tap(category.show);
+  await browser.tap(rename.show);
+  await browser.tap(sure.show);
+  assert.equal(browser.depth, 4);
+  const shown = () => [groups, category, rename, sure].map((one) => one.open);
+  await browser.back();
+  assert.deepEqual([shown(), browser.depth], [[true, true, true, false], 3]);
+  // Its button, or Android's back, which Base UI's drawer takes by itself.
+  await browser.tap(rename.close);
+  assert.deepEqual([shown(), browser.depth], [[true, true, false, false], 2]);
+  // A menu whose item opens a dialog.
+  await browser.tap(rename.show);
+  const { key } = browser.now;
+  await browser.tap(() => {
+    sure.show();
+    rename.close();
+  });
+  assert.equal(browser.now.key, key);
+  await browser.back();
+  await browser.back();
+  assert.deepEqual([shown(), browser.depth], [[true, false, false, false], 1]);
+  assert.deepEqual([rename.asked, sure.asked], [0, 2]);
+});
+
+test("a popup without a Cancel stays, and so does the page under it", async () => {
+  const browser = await app();
+  const groups = page(browser, "groups");
+  const wait = page(browser, "wait", "popup", { cancel: false });
+  await browser.tap(groups.show);
+  await browser.tap(wait.show);
+  // Twice without a tap in between, then again after one.
+  await browser.back();
+  await browser.back();
+  assert.deepEqual([wait.open, groups.open, browser.depth], [true, true, 0]);
+  await browser.tap();
+  assert.equal(browser.depth, 2);
+  browser.go(-2);
+  await settled();
+  assert.deepEqual([wait.open, groups.open, groups.asked], [true, true, 0]);
+  await browser.tap(wait.close);
+  await browser.back();
+  assert.deepEqual([groups.open, browser.depth, browser.gone], [false, 0, false]);
+});
+
+test("a dialog that asks instead of closing: back answers the question only", async () => {
+  const browser = await app();
+  const groups = page(browser, "groups");
+  const sure = page(browser, "sure?", "popup");
+  const edit = page(browser, "edit", "popup", { instead: () => sure.show() });
+  await browser.tap(groups.show);
+  await browser.tap(edit.show);
+  await browser.back();
+  await browser.back();
+  assert.deepEqual([groups.open, edit.open, sure.open, sure.asked], [true, true, false, 1]);
+});
+
+test("a popup over the plain content gets no entry", async () => {
+  const browser = await app();
+  const [menu, notes] = [page(browser, "menu", "popup"), page(browser, "notes")];
+  await browser.tap(menu.show);
+  assert.equal(browser.depth, 0);
+  // A phone turned with a popup over the page: beside a sheet it is none.
+  await browser.tap(notes.show);
+  assert.equal(browser.depth, 2);
+  await browser.tap(notes.close);
+  assert.deepEqual([browser.depth, menu.asked], [0, 0]);
+  await browser.back();
+  assert.ok(browser.gone);
 });
 
 test("forward onto a closed page returns at once", async () => {

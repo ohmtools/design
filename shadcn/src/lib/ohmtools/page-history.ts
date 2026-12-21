@@ -4,9 +4,9 @@
 // phones, the settings, a long dialog: specs/app-shell.md, "Back"). To the
 // browser an app is one page, so back left the app instead of the page. Every
 // open level (the page, a panel's sub view or a section of the settings on it,
-// a dialog's page over both) reports here (`useBack` in `use-back.ts`) and
-// gets one history entry; back then does what the level's back arrow does. The
-// entries follow the open levels:
+// a dialog's page over both, a popup over any of them) reports here (`useBack`
+// in `use-back.ts`) and gets one history entry; back then does what the
+// level's back arrow or its Cancel does. The entries follow the open levels:
 //
 // - A level opens: an entry is added, but only while the browser counts a tap
 //   or a key. Browsers skip entries added without one, so a page open on the
@@ -42,11 +42,12 @@ type Navigation = EventTarget & {
 };
 
 // From the bottom up, whatever order they open in.
-const LAYERS = ["page", "sub", "dialog"] as const;
+const LAYERS = ["page", "sub", "dialog", "popup"] as const;
 export type Layer = (typeof LAYERS)[number];
 
-// `seen`: the browser has shown the way back itself (a swipe).
-type Back = (seen: boolean) => void;
+// `seen`: the browser has shown the way back itself (a swipe). `false`: the
+// level has no way back (no Cancel) and stays.
+type Back = (seen: boolean) => boolean;
 
 type Level = { layer: Layer; back: Back; asked: boolean };
 
@@ -130,9 +131,13 @@ const isOwn = (entry: Entry | undefined): entry is Entry =>
 
 const isLeftover = (entry: Entry | undefined) => isOwn(entry) && !held.includes(entry.key);
 
+// The levels that get an entry: a popup only over a page. Over the plain
+// content back means the app.
+const counted = () => (levels[0]?.layer === "popup" ? [] : levels);
+
 function sync(forward = false) {
   if (!navigation || target !== null) return;
-  held = held.slice(0, levels.length);
+  held = held.slice(0, counted().length);
   // On a leftover: on to an entry of the app's behind it when the person came
   // forward, else down from it. Never from an entry of the app's: added while
   // the page was open, it stays the current one.
@@ -146,7 +151,7 @@ function sync(forward = false) {
     travel(navigation, entry.key);
     return;
   }
-  const missing = levels.length - held.length;
+  const missing = counted().length - held.length;
   if (missing === 0) {
     waiting = false;
     return;
@@ -205,25 +210,26 @@ function onPopState(event: PopStateEvent) {
   remember();
   const arrived = target !== null && navigation.currentEntry?.key === target;
   if (arrived) target = null;
+  const before = held.length;
   const reached = entries()
     .slice(0, here() + 1)
     .map((entry) => entry.key);
   held = held.filter((key) => reached.includes(key));
-  if (here() < from && !arrived) goBack(event.hasUAVisualTransition === true);
+  if (here() < from && !arrived) goBack(before - held.length, event.hasUAVisualTransition === true);
   sync(here() > from);
 }
 
-// The person went back: the levels whose entries lie ahead now close, the
-// uppermost first.
-function goBack(seen: boolean) {
-  const above = levels.slice(held.length).reverse();
-  // A page may take its time to close (a transition) or stay (a dialog
-  // without a Cancel): that shows by the next tap.
+// The person went back over the entries of `count` levels: as many close, the
+// uppermost first, and at least one where the levels still wait for entries.
+function goBack(count: number, seen: boolean) {
+  const above = counted().slice(held.length).reverse();
+  // A page may take its time to close (a transition) or stay: that shows by
+  // the next tap.
   if (above.length > 0) waiting = true;
-  for (const level of above) {
-    if (level.asked) continue;
+  for (const level of above.filter((one) => !one.asked).slice(0, Math.max(count, 1))) {
+    // It stays, and so does what lies under it.
+    if (!level.back(seen)) break;
     level.asked = true;
-    level.back(seen);
   }
 }
 
