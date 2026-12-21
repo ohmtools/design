@@ -270,17 +270,23 @@ left the app while a page filled the screen (found in zeiteisen,
   still counts: browsers skip entries added without one. A page open on the
   first render gets its entry with the next tap. Closed any other way (the
   arrow, Esc, the app), a level takes its entry back, so no back press is
-  left that does nothing. Forward does not bring a closed page back.
-- **The address stays the app's**, and so does `history.state`: the entries
-  carry whatever is there. An app that writes its state into the hash
-  (`replaceState`) keeps the newest one when a page closes and gets no
-  `hashchange` for it; entries the app adds itself are never passed over.
+  left that does nothing. The browser keeps that entry in its list, ahead or
+  under an entry the app added meanwhile, also after a reload or in an
+  earlier document of the tab. It counts for nothing and is passed over: back
+  goes on to what lies under it, forward to the app's entry behind it. With
+  none there, forward stays where it was and brings no closed page back.
+- **The address stays the app's**, and so does `history.state`: a new entry
+  carries whatever is there, and the newest of both moves along when a page
+  closes. An app that keeps its state there (`replaceState`) hears nothing of
+  the move, no `popstate` and no `hashchange`, as long as it adds its
+  listeners after importing the shell (the body of `main.tsx` is late
+  enough). Entries the app adds itself are never passed over.
 - After a swipe back, which the browser shows itself
   (`hasUAVisualTransition`), the page is gone at once: a second movement
   would play the same step twice.
-- It needs the Navigation API: only that tells the address of an entry
-  already left. Where it is missing (Safari before 26.2, Firefox before
-  147), back leaves the app as before.
+- It needs the Navigation API: only that tells the history's entries apart.
+  Where it is missing (Safari before 26.2, Firefox before 147), back leaves
+  the app as before.
 
 The groups do it by themselves (`Panel`, `Area`, `Popup kind="dialog"
 page`); a page an app builds itself passes what its arrow does to
