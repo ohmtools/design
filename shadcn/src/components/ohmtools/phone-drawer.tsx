@@ -29,7 +29,7 @@ export function dismissible(
   };
 }
 
-function leave(dismiss: Exclude<Dismiss, "block">, onOpenChange: (open: boolean) => void) {
+export function leave(dismiss: Exclude<Dismiss, "block">, onOpenChange: (open: boolean) => void) {
   if (dismiss !== "close") dismiss();
   onOpenChange(false);
 }

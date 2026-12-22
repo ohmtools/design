@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { usePageSlot } from "@/components/ohmtools/app-shell";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
-import { PhoneDrawer, dismissible, usePopupBack } from "@/components/ohmtools/phone-drawer";
+import { PhoneDrawer, dismissible, leave, usePopupBack } from "@/components/ohmtools/phone-drawer";
 import { slideIn } from "@/lib/ohmtools/motion";
 import { goesBack } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
@@ -47,7 +47,8 @@ export function ResponsiveDialog({
   const narrow = useStep() === "narrow";
   const paged = narrow && page;
   const dismiss = onCancel ?? "block";
-  const slot = usePageSlot(open && paged, onCancel);
+  const cancel = onCancel && (() => leave(onCancel, onOpenChange));
+  const slot = usePageSlot(open && paged, cancel);
   usePopupBack(open && !paged, dismiss, onOpenChange);
 
   if (paged && slot) {
@@ -57,7 +58,7 @@ export function ResponsiveDialog({
         title={title}
         description={description}
         footer={footer}
-        onCancel={onCancel}
+        onCancel={cancel}
         backLabel={backLabel}
         className={className}
       >
