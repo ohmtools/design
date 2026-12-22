@@ -3,6 +3,8 @@ import {
   cloneElement,
   createContext,
   useContext,
+  useEffect,
+  useEffectEvent,
   useId,
   useRef,
   type ReactElement,
@@ -113,6 +115,16 @@ export function ResponsiveMenu({
   );
 }
 
+// Its own scrolling: `focus()` and `scrollIntoView()` would move the page, too.
+function focusInLongMenu(item: HTMLElement) {
+  const menu = item.closest("[role=menu]");
+  const first = menu?.firstElementChild;
+  if (!menu || !(first instanceof HTMLElement) || menu.scrollHeight <= menu.clientHeight) return;
+  item.focus({ preventScroll: true });
+  const top = item.offsetTop - first.offsetTop;
+  menu.scrollTop = top - (menu.clientHeight - item.offsetHeight) / 2;
+}
+
 export function ResponsiveMenuItem({
   onSelect,
   checked,
@@ -129,6 +141,15 @@ export function ResponsiveMenuItem({
   children: ReactNode;
 }) {
   const { narrow, open, close, checks } = useContext(Context);
+  const item = useRef<HTMLDivElement>(null);
+  const showPicked = useEffectEvent(() => {
+    if (checks && checked && item.current) focusInLongMenu(item.current);
+  });
+  useEffect(() => {
+    if (!open) return;
+    const placed = requestAnimationFrame(showPicked);
+    return () => cancelAnimationFrame(placed);
+  }, [open]);
   const selectOnce = () => {
     if (!open) return;
     onSelect();
@@ -165,6 +186,7 @@ export function ResponsiveMenuItem({
   }
   return (
     <DropdownMenuItem
+      ref={item}
       variant={destructive ? "destructive" : "default"}
       disabled={disabled}
       aria-current={checked || undefined}
