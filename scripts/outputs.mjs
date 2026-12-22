@@ -128,14 +128,17 @@ ${decls(t.dark)}
   animation-timing-function: ${cssEasing(t.easing)};
 }
 
+/* Without its own shot what stands still takes clicks while the rest moves. */
+html[data-transition="panel"],
+html[data-transition^="view-"] {
+  view-transition-name: none;
+}
+html::view-transition {
+  pointer-events: none;
+}
+
 html[data-transition="panel"] [data-vt="panel"] {
   view-transition-name: panel;
-}
-html[data-transition="panel"]::view-transition-old(root) {
-  display: none;
-}
-html[data-transition="panel"]::view-transition-new(root) {
-  animation: none;
 }
 html[data-transition="panel"]::view-transition-new(panel):only-child {
   animation-name: ohm-in-right;
@@ -163,8 +166,6 @@ html[data-transition="back"]::view-transition-new(root) {
 html[data-transition^="view-"] [data-vt="view"] {
   view-transition-name: view;
 }
-html[data-transition^="view-"]::view-transition-old(root),
-html[data-transition^="view-"]::view-transition-new(root),
 html[data-transition^="view-"]::view-transition-group(view) {
   animation: none;
 }

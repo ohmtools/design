@@ -375,9 +375,12 @@ The app moves where state changes, never for decoration.
   scrollbar flashes; of overlapping slides only the last one releases it.
 - A View Transition names its parts (`view-transition-name`) only while it
   runs (`html[data-transition]` set for its duration, the design's
-  stylesheet). For a sidebar the old shot of the page is hidden and
-  the new one stands at once; only the sidebar slides (a crossfade of the
-  page's two widths shows every line twice).
+  stylesheet). For a sidebar and for the
+  views the page itself has no shot: it stands at once, only the sidebar or
+  the content slides (a crossfade of the page's two widths shows every line
+  twice), and what stands takes clicks meanwhile. With a shot of the page, or
+  with a layer of shots that takes the pointer, every click of that half
+  second is lost.
 - **`prefers-reduced-motion`: no movement anywhere**, the app's own or
   shadcn's; state changes still show, at once (the rule at the end of
   the design's stylesheet).
