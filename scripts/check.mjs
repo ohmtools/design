@@ -8,6 +8,7 @@ import { cssColor, cssDimension, cssFont, loadTokens, root } from "./tokens.mjs"
 const CONDITION = /^@(?:media|supports|container|variant)\b/;
 const COLOR_SCHEME =
   /^@media\s*(?:(?:only\s+)?(?:screen|all)\s+and\s*)?\(\s*prefers-color-scheme\s*:\s*(?:dark|light)\s*\)$/;
+const DARK = new Set([".dark", ":root.dark", ".dark:root", "html.dark"]);
 
 export function themeDeclarations(css) {
   const text = stripComments(css, ".css");
@@ -21,7 +22,10 @@ export function themeDeclarations(css) {
     const [, name, value] = match;
     const conditional = stack.some((p) => CONDITION.test(p) && !COLOR_SCHEME.test(p));
     const selector = stack.at(-1) ?? "";
-    const inTheme = selector === ":root" || selector === ".dark";
+    const scopes = selector.split(",").map((part) => part.trim());
+    const isDark = scopes.some((scope) => DARK.has(scope));
+    const isRoot = scopes.includes(":root");
+    const inTheme = isRoot || isDark;
     const applies = (key, atBase = inTheme) => {
       if (conditional || !atBase) return !unconditional.has(key);
       unconditional.add(key);
@@ -32,8 +36,13 @@ export function themeDeclarations(css) {
     if (name === "font-mono" && applies(name, setsFont)) found.mono = value.trim();
     const darkMedia = stack.some((p) => /prefers-color-scheme\s*:\s*dark/.test(p));
     if (!inTheme) return;
-    const mode = selector === ".dark" || darkMedia ? "dark" : "light";
-    if (applies(`${mode} ${name}`)) found[mode].set(name, value.trim());
+    const modes = new Set([
+      ...(isRoot ? [darkMedia ? "dark" : "light"] : []),
+      ...(isDark ? ["dark"] : []),
+    ]);
+    for (const mode of modes) {
+      if (applies(`${mode} ${name}`)) found[mode].set(name, value.trim());
+    }
   };
   for (const ch of text) {
     if (ch === "{") {
@@ -53,30 +62,47 @@ export function themeDeclarations(css) {
   return found;
 }
 
-function parseHex(value) {
-  const m = value.trim().match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
-  if (!m) return null;
-  const digits = m[1].length <= 4 ? [...m[1]].map((d) => d + d).join("") : m[1];
-  const bytes = digits.match(/../g).map((b) => parseInt(b, 16));
-  return [...bytes.slice(0, 3), bytes.length === 4 ? bytes[3] : 255];
+const BYTE = String.raw`(25[0-5]|2[0-4]\d|1?\d?\d)`;
+const ALPHA = String.raw`\s*(?:[/,]\s*([\d.]+)(%?)\s*)?`;
+const RGB = new RegExp(
+  String.raw`^rgba?\(\s*${BYTE}\s*([,\s])\s*${BYTE}\s*\2\s*${BYTE}${ALPHA}\)$`,
+  "i",
+);
+const OKLCH = new RegExp(
+  String.raw`^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)(%?)\s+([\d.]+)(?:deg)?${ALPHA}\)$`,
+  "i",
+);
+const NAMED = { white: [255, 255, 255, 1], black: [0, 0, 0, 1] };
+
+const alphaOf = (number, percent) =>
+  number === undefined ? 1 : Number(number) / (percent ? 100 : 1);
+
+function parseSrgb(value) {
+  const named = NAMED[value.toLowerCase()];
+  if (named) return named;
+  const rgb = value.match(RGB);
+  if (rgb) return [...[rgb[1], rgb[3], rgb[4]].map(Number), alphaOf(rgb[5], rgb[6])];
+  const hex = value.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+  if (!hex) return null;
+  const digits = hex[1].length <= 4 ? [...hex[1]].map((d) => d + d).join("") : hex[1];
+  const [r, g, b, alpha = 255] = digits.match(/../g).map((byte) => parseInt(byte, 16));
+  return [r, g, b, alpha / 255];
 }
 
 function parseOklch(value) {
-  const m = value.match(
-    /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+)(%?))?\s*\)$/i,
-  );
+  const m = value.match(OKLCH);
   if (!m) return null;
-  const alpha = m[4] === undefined ? 1 : Number(m[4]) / (m[5] ? 100 : 1);
-  return [Number(m[1]), Number(m[2]), Number(m[3]), alpha];
+  const lightness = Number(m[1]) / (m[2] ? 100 : 1);
+  const chroma = Number(m[3]) * (m[4] ? 0.004 : 1);
+  return [lightness, chroma, Number(m[5]), alphaOf(m[6], m[7])];
 }
 
 export function sameValue(actual, expected) {
-  const a = parseOklch(actual);
-  const e = parseOklch(expected);
-  if (a && e) return a.every((n, i) => Math.abs(n - e[i]) < 1e-6);
-  const ha = parseHex(actual);
-  const he = parseHex(expected);
-  if (ha && he) return ha.every((n, i) => n === he[i]);
+  for (const parse of [parseOklch, parseSrgb]) {
+    const a = parse(actual);
+    const e = parse(expected);
+    if (a && e) return a.every((n, i) => Math.abs(n - e[i]) < 1e-6);
+  }
   const even = (v) =>
     v
       .replace(/\s+/g, " ")

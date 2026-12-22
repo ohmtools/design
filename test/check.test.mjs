@@ -192,3 +192,38 @@ test("a stylesheet under the import may add variables but not change the theme's
     assert.deepEqual(problems(css), [], css);
   }
 });
+
+test("the same value or scope in another spelling is no change", () => {
+  const written = theme
+    .replace("--background: #ffffff;", "--background: White;")
+    .replace("--foreground: #0a0a0a;", "--foreground: rgb(10 10 10);")
+    .replace("--card: #fafafa;", "--card: rgba(250, 250, 250, 1);")
+    .replace("--background: #000000;", "--background: rgb(0 0 0 / 100%);")
+    .replace("oklch(0.808 0.114 19.571)", "oklch(80.8% 28.5% 19.571deg)");
+  for (const [light, dark] of [
+    [":root", ".dark"],
+    [":root, :host", ":root.dark"],
+    [":host,\n:root", "html.dark, .dark"],
+  ]) {
+    const css = written.replace("\n:root {", `\n${light} {`).replace("\n.dark {", `\n${dark} {`);
+    assert.deepEqual(checkCss(css), [], `${light} ${dark}`);
+  }
+});
+
+test("another value or scope is a change in every spelling", () => {
+  for (const [from, to] of [
+    ["--background: #ffffff;", "--background: black;"],
+    ["--background: #ffffff;", "--background: rgb(255 255 254);"],
+    ["--background: #ffffff;", "--background: rgb(255 255 255 / 0.5);"],
+    ["--background: #ffffff;", "--background: rgb(255 255 256);"],
+    ["--background: #ffffff;", "--background: rgb(255, 255 255);"],
+    ["--background: #ffffff;", "--background: #ffffff80;"],
+    ["--chart-1: oklch(0.808 0.114 19.571);", "--chart-1: oklch(80.9% 0.114 19.571);"],
+    ["--chart-1: oklch(0.808 0.114 19.571);", "--chart-1: oklch(0.808 0.114 19.571 / 50%);"],
+  ]) {
+    assert.equal(checkCss(theme.replace(from, to)).length, 1, to);
+  }
+  assert.ok(checkCss(theme.replace("\n:root {", "\n.page {")).length > 1);
+  assert.match(checkCss(`${theme}:root, .dark { --ring: #fff; }`).join("\n"), /^light.*\ndark/);
+  assert.match(checkCss(`${theme}:root.dark { --ring: #fff; }`).join("\n"), /^dark: --ring/);
+});
