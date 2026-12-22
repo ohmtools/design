@@ -44,6 +44,8 @@ after every regeneration:
   out of a list that got narrower); the active tab has no fill, border or
   shadow of its own. Measured by the list itself: Base UI's `Tabs.Indicator`
   cost 3 KB gzip of the first load.
+- `SelectContent` gives its `aria-label` to the list inside: Base UI's popup
+  around it is only presentational.
 - `CalendarDayButton`: its `ref` is on the button. shadcn's Base UI version
   makes the ref and never attaches it (its Radix version does), so the arrow
   keys moved react-day-picker's day but not the focus, and Enter picked the

@@ -52,11 +52,16 @@ export function ResponsiveSelect<Value extends string>({
           if (open || !narrow) setShown(open);
         }}
       >
-        <SelectTrigger id={id} className={cn("w-full", className)}>
+        <SelectTrigger
+          id={id}
+          aria-label={id === undefined ? title : undefined}
+          {...(narrow && { "aria-haspopup": "dialog", "aria-expanded": shown })}
+          className={cn("w-full", className)}
+        >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         {!narrow && (
-          <SelectContent>
+          <SelectContent aria-label={title}>
             {items.map((item) => (
               <SelectItem key={item.value} value={item.value}>
                 {item.label}

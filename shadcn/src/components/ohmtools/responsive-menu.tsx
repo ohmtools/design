@@ -1,5 +1,12 @@
 // ohmtools/design: shadcn/src/components/ohmtools/responsive-menu.tsx (copied by `ohmtools-design add`, do not edit)
-import { cloneElement, createContext, useContext, type ReactElement, type ReactNode } from "react";
+import {
+  cloneElement,
+  createContext,
+  useContext,
+  useId,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { Check } from "lucide-react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@/lib/utils";
@@ -162,11 +169,16 @@ export function ResponsiveMenuGroup({
   children: ReactNode;
 }) {
   const { narrow } = useContext(Context);
+  const labelId = useId();
   if (narrow) {
     return (
       <li>
-        <div className="px-2 pt-2 pb-1 text-xs text-muted-foreground">{label}</div>
-        <ul className="flex flex-col">{children}</ul>
+        <div id={labelId} className="px-2 pt-2 pb-1 text-xs text-muted-foreground">
+          {label}
+        </div>
+        <ul aria-labelledby={labelId} className="flex flex-col">
+          {children}
+        </ul>
       </li>
     );
   }
