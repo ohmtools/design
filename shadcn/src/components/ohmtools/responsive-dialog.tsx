@@ -1,5 +1,5 @@
 // ohmtools/design: shadcn/src/components/ohmtools/responsive-dialog.tsx (copied by `ohmtools-design add`, do not edit)
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import {
@@ -21,7 +21,13 @@ import {
 } from "@/components/ohmtools/phone-drawer";
 import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
 import { slideIn } from "@/lib/ohmtools/motion";
-import { focusAfter, focusInSight, goesBack, unlessFocused } from "@/lib/ohmtools/page-focus";
+import {
+  firstTabbable,
+  focusAfter,
+  focusInSight,
+  goesBack,
+  unlessFocused,
+} from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useInTurn, useOpening } from "@/lib/ohmtools/use-back";
 
@@ -137,6 +143,7 @@ export function ResponsiveDialog({
             footer={footer}
             onCancel={cancel}
             backLabel={backLabel}
+            initialFocus={initialFocus}
             className={className}
           >
             {place}
@@ -157,6 +164,7 @@ function DialogPage({
   footer,
   onCancel,
   backLabel,
+  initialFocus,
   className,
   children,
 }: {
@@ -165,6 +173,7 @@ function DialogPage({
   footer?: ReactNode;
   onCancel?: () => void;
   backLabel: string;
+  initialFocus?: InitialFocus;
   className?: string;
   children?: ReactNode;
 }) {
@@ -172,13 +181,19 @@ function DialogPage({
   const scroller = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descriptionId = useId();
+  const focusFirst = useEffectEvent(() => {
+    if (!ref.current || !scroller.current) return;
+    const asked = unlessFocused(ref, initialFocus ?? scroller)("");
+    if (asked === false) return;
+    const first = asked === true ? firstTabbable(scroller.current) : asked;
+    if (!first || first === scroller.current) scroller.current.tabIndex = -1;
+    (first ?? scroller.current).focus({ preventScroll: true });
+  });
   useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    slideIn(element, 1, { distance: 48 });
-    if (!scroller.current || element.contains(document.activeElement)) return;
-    scroller.current.tabIndex = -1;
-    scroller.current.focus({ preventScroll: true });
+    if (!ref.current) return;
+    slideIn(ref.current, 1, { distance: 48 });
+    // The content comes just after the page.
+    queueMicrotask(() => focusFirst());
   }, []);
   useEffect(() => {
     if (!onCancel) return;

@@ -301,7 +301,8 @@ and then → popup.
   Cancel, the buttons at the bottom as in a drawer. In a drawer and on a
   dialog's page the part that scrolls has the focus first, so the arrow keys
   and Page Down scroll a text without controls; the next Tab is the first
-  control, on the page Shift and Tab the back arrow.
+  control, on the page Shift and Tab the back arrow. `initialFocus` and a field
+  that focuses itself go before that, on every step.
 - A dialog's close button stays in its corner while the dialog scrolls.
 - Drawers: the content starts 16px under the swipe handle and keeps the
   bottom safe area; buttons 44px.
