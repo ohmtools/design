@@ -1,5 +1,6 @@
 // ohmtools/design: shadcn/src/components/ohmtools/responsive-popover.tsx (copied by `ohmtools-design add`, do not edit)
 import { cloneElement, useState, type ReactElement, type ReactNode } from "react";
+import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { PhoneDrawer, useOpenState } from "@/components/ohmtools/phone-drawer";
@@ -34,11 +35,13 @@ export function ResponsivePopover({
   if (narrow) {
     return (
       <>
-        {cloneElement(trigger, {
-          "aria-haspopup": "dialog",
-          "aria-expanded": shown,
-          onClick: () => setShown(true),
-        })}
+        {cloneElement(
+          trigger,
+          mergeProps(
+            { "aria-haspopup": "dialog", "aria-expanded": shown, onClick: () => setShown(true) },
+            trigger.props,
+          ),
+        )}
         <PhoneDrawer
           open={shown}
           onOpenChange={setShown}

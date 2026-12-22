@@ -1,6 +1,7 @@
 // ohmtools/design: shadcn/src/components/ohmtools/responsive-menu.tsx (copied by `ohmtools-design add`, do not edit)
 import { cloneElement, createContext, useContext, type ReactElement, type ReactNode } from "react";
 import { Check } from "lucide-react";
+import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -52,11 +53,13 @@ export function ResponsiveMenu({
   if (narrow) {
     return (
       <Context.Provider value={context}>
-        {cloneElement(trigger, {
-          "aria-haspopup": "dialog",
-          "aria-expanded": shown,
-          onClick: () => setShown(true),
-        })}
+        {cloneElement(
+          trigger,
+          mergeProps(
+            { "aria-haspopup": "dialog", "aria-expanded": shown, onClick: () => setShown(true) },
+            trigger.props,
+          ),
+        )}
         <PhoneDrawer
           open={shown}
           onOpenChange={setShown}
