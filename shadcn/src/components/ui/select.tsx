@@ -68,7 +68,7 @@ function SelectContent({
     "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
   >) {
   return (
-    <SelectPrimitive.Portal className="relative z-50">
+    <SelectPrimitive.Portal className="absolute inset-x-0 top-0 z-50">
       <SelectPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}

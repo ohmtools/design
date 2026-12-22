@@ -25,7 +25,7 @@ function PopoverContent({
     "align" | "alignOffset" | "side" | "sideOffset" | "anchor"
   >) {
   return (
-    <PopoverPrimitive.Portal className="relative z-50">
+    <PopoverPrimitive.Portal className="absolute inset-x-0 top-0 z-50">
       <PopoverPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}

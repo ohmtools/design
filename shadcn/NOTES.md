@@ -43,9 +43,10 @@ after every regeneration:
   (`data-closed:fill-mode-forwards`), or the scrim springs back for a frame
   before it goes.
 - `SelectContent`, `DropdownMenuContent` and `PopoverContent`: the portal is
-  `relative z-50`. The layer Base UI puts under a modal popup has no `z-index`
-  and lay below a dialog's scrim, so a press outside the list closed the
-  dialog, too.
+  `absolute inset-x-0 top-0 z-50`. The layer Base UI puts under a modal popup
+  has no `z-index` and lay below a dialog's scrim, so a press outside the list
+  closed the dialog, too. At the top, not `relative`: there the popup lay below
+  the page until it was placed, and its first focus scrolled the app away.
 - `SelectContent`: `data-[side=none]:[--available-height:none]`. A list that
   lies over its trigger gets its height from Base UI, which counts on the
   whole window; the space beside the trigger as its limit hid the selected
