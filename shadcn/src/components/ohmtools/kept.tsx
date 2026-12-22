@@ -139,7 +139,7 @@ function createHolder({ entered, left }: Moves): Holder {
     lost = undefined;
     entered(name);
   };
-  const leave = () => {
+  const leave = (place: HTMLElement) => {
     if (at && !lost) {
       const { name } = at;
       lost = {
@@ -151,7 +151,12 @@ function createHolder({ entered, left }: Moves): Holder {
       };
     }
     at = undefined;
-    left(moving);
+    if (moving) left(true);
+    // `Suspense` and `Activity` let go of the place only to hide it: the content stays in it.
+    else
+      queueMicrotask(() => {
+        if (!at && !place.isConnected) left(false);
+      });
   };
   return {
     element,
@@ -180,7 +185,7 @@ function createHolder({ entered, left }: Moves): Holder {
         ((place: HTMLElement | null) => {
           if (!place) return;
           enter(name, place);
-          return leave;
+          return () => leave(place);
         });
       refs.set(name, ref);
       return ref;
