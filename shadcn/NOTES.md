@@ -71,6 +71,11 @@ after every regeneration:
   styles: vertical ones move with the up and down keys.
 - `Toggle` and `ToggleGroupItem`: `accent` when pressed instead of `muted`,
   which stays the hover of one that is not.
+- `TabsList` and `TabsTrigger` read their own orientation
+  (`not-data-vertical:`), not that of a group around them
+  (`group-data-horizontal/tabs:`): tabs may lie in others that run the other
+  way. `not-` and not `data-horizontal:`, which would win over an app's
+  `sm:h-*`.
 - `ToggleGroup`: an app's `style` is added to the one with `--gap`, instead
   of replacing it.
 - `SelectContent` gives its `aria-label` to the list inside: Base UI's popup
