@@ -65,7 +65,10 @@ after every regeneration:
   `animate-none`: the list fades and grows like the other popups, also over
   its trigger.
 - `SelectItem`: a long entry wraps, beside the check mark (shadcn's
-  `shrink-0 whitespace-nowrap` ran under it and out of the list).
+  `shrink-0 whitespace-nowrap` ran under it and out of the list). It has the
+  whole window for that: `SelectContent` is as wide as its longest entry
+  (`w-max max-w-(--available-width)`), never narrower than its trigger. At the
+  trigger's own width even the chosen entry, which fits there, broke.
   `SelectTrigger`: a value of text only ends in an ellipsis; one with
   elements in it needs `truncate` on its own text.
 - `DropdownMenu`'s rows and label: `data-inset={inset || undefined}`, so
