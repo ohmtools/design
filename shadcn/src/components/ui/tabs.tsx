@@ -33,12 +33,14 @@ const tabsListVariants = cva(
 );
 
 function TabsList({
+  ref: appRef,
   className,
   variant = "default",
   children,
   ...props
 }: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
   const ref = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(appRef, () => ref.current!, []);
   const [active, setActive] = React.useState<{
     left: number;
     top: number;
