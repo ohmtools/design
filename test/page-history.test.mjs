@@ -206,7 +206,10 @@ class Browser {
 
 const soon = () => new Promise((done) => setTimeout(done));
 
-const settled = () => new Promise((done) => setTimeout(done, 15));
+// A timer per step, as in the shell: under load a longer one overtakes them.
+async function settled() {
+  for (let i = 0; i < 12; i++) await soon();
+}
 
 function page(browser, name, layer = "page", { cancel = true, instead, opening } = {}) {
   const it = { open: false, asked: 0, seen: undefined };
