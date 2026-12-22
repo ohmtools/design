@@ -160,3 +160,35 @@ test("a components.json with a byte order mark is read like one without", () => 
   const config = fs.readFileSync(path.join(repo, "shadcn/components.json"), "utf8");
   assert.deepEqual(checkComponentsJson(`\uFEFF${config}`), []);
 });
+
+test("a stylesheet under the import may add variables but not change the theme's values", (t) => {
+  const problems = (css) =>
+    checkFile(path.join(folder(t, { "index.css": `@import "./styles/ohmtools.css";\n${css}` }), "index.css"));
+  for (const [css, expected] of [
+    [".dark { --background: #101010; }", "dark: --background is #101010, expected #000000"],
+    ["@layer base { :root { --border: red } }", "light: --border is red, expected #e5e5e5"],
+    [":root { --radius: 0; }", "light: --radius is 0, expected 0.625rem"],
+    [".dark { --radius: 0; }", "dark: --radius is 0, expected 0.625rem"],
+    [
+      "@theme { --font-mono: Courier; }",
+      '--font-mono is Courier, expected "Geist Mono Variable", ui-monospace, monospace',
+    ],
+    [
+      "@media (prefers-color-scheme: dark) { :root { --card: #111 } }",
+      "dark: --card is #111, expected #0a0a0a",
+    ],
+  ]) {
+    assert.deepEqual(problems(css), [expected], css);
+  }
+  for (const css of [
+    "",
+    ":root { --page-width: 40rem; --brand: #123456; }",
+    ".dark { --background: #000; }",
+    "@media print { .dark { --background: #ffffff; } :root { --font-sans: serif; } }",
+    ".map { --background: #101010; --radius: 0; --font-sans: serif; }",
+    ".dark .map { --background: #101010; }",
+    "/* .dark { --background: #101010; } */",
+  ]) {
+    assert.deepEqual(problems(css), [], css);
+  }
+});

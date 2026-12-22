@@ -11,8 +11,8 @@ const COLOR_SCHEME =
 
 export function themeDeclarations(css) {
   const text = stripComments(css, ".css");
-  const found = { light: new Map(), dark: new Map(), font: null, mono: null };
-  const unconditional = new Set();
+  const found = { light: new Map(), dark: new Map(), font: null, mono: null, unconditional: new Set() };
+  const { unconditional } = found;
   const stack = [];
   let buffer = "";
   const declare = (raw) => {
@@ -20,16 +20,18 @@ export function themeDeclarations(css) {
     if (!match) return;
     const [, name, value] = match;
     const conditional = stack.some((p) => CONDITION.test(p) && !COLOR_SCHEME.test(p));
-    const applies = (key) => {
-      if (conditional) return !unconditional.has(key);
+    const selector = stack.at(-1) ?? "";
+    const inTheme = selector === ":root" || selector === ".dark";
+    const applies = (key, atBase = inTheme) => {
+      if (conditional || !atBase) return !unconditional.has(key);
       unconditional.add(key);
       return true;
     };
-    if (name === "font-sans" && applies(name)) found.font = value.trim();
-    if (name === "font-mono" && applies(name)) found.mono = value.trim();
-    const selector = stack.at(-1);
+    const setsFont = inTheme || /^@theme\b/.test(selector);
+    if (name === "font-sans" && applies(name, setsFont)) found.font = value.trim();
+    if (name === "font-mono" && applies(name, setsFont)) found.mono = value.trim();
     const darkMedia = stack.some((p) => /prefers-color-scheme\s*:\s*dark/.test(p));
-    if (selector !== ":root" && selector !== ".dark") return;
+    if (!inTheme) return;
     const mode = selector === ".dark" || darkMedia ? "dark" : "light";
     if (applies(`${mode} ${name}`)) found[mode].set(name, value.trim());
   };
@@ -85,29 +87,25 @@ export function sameValue(actual, expected) {
   return even(actual) === even(expected);
 }
 
-export function checkCss(css, t = loadTokens()) {
+export function checkCss(css, t = loadTokens(), { partial = false } = {}) {
   const found = themeDeclarations(css);
   const problems = [];
-  const expect = (mode, name, expected) => {
-    const actual = found[mode].get(name);
-    if (actual === undefined) problems.push(`${mode}: --${name} missing, expected ${expected}`);
-    else if (!sameValue(actual, expected)) {
-      problems.push(`${mode}: --${name} is ${actual}, expected ${expected}`);
+  const compare = (label, key, actual, expected, optional = partial) => {
+    const declared = partial ? found.unconditional.has(key) : actual != null;
+    if (!declared) {
+      if (!optional) problems.push(`${label} missing, expected ${expected}`);
+    } else if (!sameValue(actual, expected)) {
+      problems.push(`${label} is ${actual}, expected ${expected}`);
     }
   };
+  const expect = (mode, name, expected, optional) =>
+    compare(`${mode}: --${name}`, `${mode} ${name}`, found[mode].get(name), expected, optional);
   for (const c of t.light) expect("light", c.name, cssColor(c.value));
   for (const c of t.dark) expect("dark", c.name, cssColor(c.value));
   expect("light", "radius", cssDimension(t.radius));
-  for (const [key, name, families] of [
-    ["font", "font-sans", t.font],
-    ["mono", "font-mono", t.mono],
-  ]) {
-    const expected = cssFont(families);
-    const actual = found[key];
-    if (actual === null) problems.push(`--${name} missing, expected ${expected}`);
-    else if (!sameValue(actual, expected))
-      problems.push(`--${name} is ${actual}, expected ${expected}`);
-  }
+  expect("dark", "radius", cssDimension(t.radius), true);
+  compare("--font-sans", "font-sans", found.font, cssFont(t.font));
+  compare("--font-mono", "font-mono", found.mono, cssFont(t.mono));
   return problems;
 }
 
@@ -212,7 +210,9 @@ const READ_ERRORS = { ENOENT: "no such file", EISDIR: "a directory, name the fil
 
 function checkStylesheet(text) {
   const css = stripComments(text, ".css");
-  if (!/(?:^|[{};])\s*--primary\s*:/.test(css)) return [];
+  if (!/(?:^|[{};])\s*--primary\s*:/.test(css)) {
+    return checkCss(text, undefined, { partial: true });
+  }
   const shell = /@import\s+["']tailwindcss["']/.test(css) ? checkShell(text) : [];
   return [...checkCss(text), ...shell];
 }
