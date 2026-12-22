@@ -101,7 +101,10 @@ function DialogFooter({
     >
       {children}
       {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="outline" />}>
+        <DialogPrimitive.Close
+          className="order-first compact:order-none"
+          render={<Button variant="outline" />}
+        >
           {closeLabel}
         </DialogPrimitive.Close>
       )}

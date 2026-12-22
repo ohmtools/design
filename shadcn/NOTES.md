@@ -22,7 +22,7 @@ after every regeneration:
   `compact:` it falls back to a sheet from the bottom edge, full width,
   scrolling inside itself; apps never show it there (phones get a drawer,
   `ResponsiveDialog`). `DialogFooter` stacks below `compact:` (main button
-  on top) and is a row from there. `DialogHeader` carries `pr-10` for the
+  on top, the one of `showCloseButton` at the bottom) and is a row from there. `DialogHeader` carries `pr-10` for the
   close button.
 - `DialogContent`, `DialogFooter` and `SheetContent` take `closeLabel`, the
   close button's name in the app's language.
