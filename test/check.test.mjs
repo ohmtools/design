@@ -302,3 +302,23 @@ test("--help names every file type in which uppercase text is looked for", (t) =
   for (const extension of named) assert.ok(checkUppercase(text, `a${extension}`).length, extension);
   assert.equal(named.length, 17);
 });
+
+test("--primary in another selector or under a condition makes no stylesheet a theme", (t) => {
+  const problems = (css) => checkFile(path.join(folder(t, { "index.css": css }), "index.css"));
+  for (const css of [
+    ".marke { --primary: #ff0000; }",
+    ".dark .marke { --primary: #ff0000; }",
+    "@media print { :root { --primary: #000000; } }",
+    '@import "tailwindcss";\n.marke { --primary: #ff0000; }',
+  ]) {
+    assert.deepEqual(problems(css), [], css);
+  }
+  for (const css of [
+    ":root, :host { --primary: #0a0a0a; }",
+    ":root.dark { --primary: #fafafa; }",
+    "@layer base { :root { --primary: #0a0a0a; } }",
+    "@media (prefers-color-scheme: dark) { :root { --primary: #fafafa; } }",
+  ]) {
+    assert.match(problems(css).join("\n"), /^light: --background missing/, css);
+  }
+});

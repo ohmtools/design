@@ -8,8 +8,9 @@ const USAGE = `usage: ohmtools-design check <file>...
        ohmtools-design list
 
 check: exits 1 when a file does not follow the design
-  *.css            a file that declares --primary must carry the theme unchanged
-                   (with tailwindcss: also the step variants and popup-glass);
+  *.css            a file that declares --primary in :root or .dark must carry
+                   the theme unchanged (with tailwindcss: also the step variants
+                   and popup-glass);
                    in any other, a theme value set in :root or .dark (a font
                    also in @theme) must be the design's
   components.json  the shadcn style settings must match shadcn/components.json

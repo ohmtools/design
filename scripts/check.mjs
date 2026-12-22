@@ -262,7 +262,8 @@ const READ_ERRORS = { ENOENT: "no such file", EISDIR: "a directory, name the fil
 
 function checkStylesheet(text) {
   const css = stripComments(text, ".css");
-  if (!/(?:^|[{};])\s*--primary\s*:/.test(css)) {
+  const { unconditional } = themeDeclarations(text);
+  if (!unconditional.has("light primary") && !unconditional.has("dark primary")) {
     return checkCss(text, undefined, { partial: true });
   }
   const shell = /@import\s+["']tailwindcss["']/.test(css) ? checkShell(text) : [];

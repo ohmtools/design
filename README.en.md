@@ -120,8 +120,8 @@ Rules for all OhmTools repos: https://github.com/ohmtools/design, `CONVENTIONS.m
 `npx --yes github:ohmtools/design check <file>…`, run in the project's root
 directory, exits with 1 if
 
-- a CSS file that declares `--primary` does not contain all theme colours,
-  the radius and both fonts unchanged, light and dark (variables of the app's
+- a CSS file that declares `--primary` in `:root` or `.dark` does not contain
+  all theme colours, the radius and both fonts unchanged, light and dark (variables of the app's
   own are allowed; if it imports `tailwindcss`, this also covers the variants
   `compact`, `wide` and `short` and `popup-glass`),
 - another CSS file, such as the `src/index.css` with the import, sets a theme
