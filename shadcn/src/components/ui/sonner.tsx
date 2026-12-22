@@ -30,7 +30,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: "rounded-2xl popup-glass",
+          toast: "rounded-2xl popup-glass text-sm!",
+          description: "text-xs!",
         },
       }}
       {...props}

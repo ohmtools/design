@@ -102,6 +102,11 @@ after every regeneration:
   so two time fields side by side ran into each other and out of a dialog
   on an iPad (found in zeiteisen, 2026-12-10).
 - `sonner`: `theme="system"`, no `next-themes`.
+- Three type sizes, 12, 14 and 16px (`DESIGN.md`, "Type"): the titles of
+  `Dialog`, `AlertDialog`, `Sheet`, `Drawer`, `Popover` and `Empty`
+  `text-base`, the calendar's weekdays and week numbers `text-xs`, a toast
+  `text-sm!` with its description `text-xs!` (Sonner's own unlayered 13px
+  would win).
 
 ## A component the design does not have
 

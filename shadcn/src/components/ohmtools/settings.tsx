@@ -160,14 +160,14 @@ export function SettingsPage({
                 <button
                   ref={one === last ? lastRow : undefined}
                   type="button"
-                  className="flex h-14 w-full items-center gap-3.5 pl-4 text-left text-[0.9375rem] font-medium outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent compact:pl-6"
+                  className="flex h-14 w-full items-center gap-3.5 pl-4 text-left text-sm font-medium outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent compact:pl-6"
                   onClick={() => go(one)}
                 >
                   <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
                   <span className="flex h-full min-w-0 flex-1 items-center gap-2 border-b pr-4 group-last:border-b-0 compact:pr-6">
                     <span className="flex-1 truncate">{label}</span>
                     {value && (
-                      <span className="shrink-0 text-[0.8125rem] font-normal text-muted-foreground">
+                      <span className="shrink-0 text-xs font-normal text-muted-foreground">
                         {value}
                       </span>
                     )}
