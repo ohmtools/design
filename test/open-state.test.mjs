@@ -49,8 +49,8 @@ let wide = true;
 globalThis.matchMedia = (query) => ({ matches: query.includes("reduce") ? false : wide });
 globalThis.document = {};
 
-// Takes its shots later, as the browser does.
-const animated = async (run) => {
+// Takes its shots later, as the browser does. `use` renders after the handler and after each update.
+const animated = async (run, use = () => {}) => {
   const kinds = [];
   const documentElement = { dataset: {} };
   globalThis.document = {
@@ -58,11 +58,12 @@ const animated = async (run) => {
     visibilityState: "visible",
     startViewTransition: (update) => {
       kinds.push(documentElement.dataset.transition);
-      const ready = Promise.resolve().then(update);
+      const ready = Promise.resolve().then(() => (update(), render(use)));
       return { ready, finished: ready };
     },
   };
-  await run();
+  run();
+  render(use);
   await new Promise((done) => setTimeout(done));
   globalThis.document = {};
   return kinds;
@@ -88,13 +89,25 @@ for (const max of [1, 2]) {
       [],
       ({ show, hide }) => (show("notes"), hide("notes", { motion: false })),
     ],
+    "a panel opened without motion and closed at once": [
+      [],
+      ({ show, hide }) => (show("notes", { motion: false }), hide("notes")),
+    ],
+    "a panel that takes the place of one closed without motion": [
+      ["map"],
+      ({ show, hide }) => (
+        show("notes", { motion: false }),
+        hide("notes", { motion: false }),
+        show("map")
+      ),
+    ],
   };
   for (const [name, [open, run]] of Object.entries(cases)) {
     test(`${name} count one after the other, up to ${max} open`, async () => {
       for (const play of [(run) => run(), animated]) {
         wide = true;
         render(use).hideAll();
-        await play(() => run(render(use)));
+        await play(() => run(render(use)), use);
         assert.deepEqual(render(use).open, open);
       }
     });
@@ -133,4 +146,39 @@ test("settings opened and closed at once stay closed", async () => {
     hide();
   });
   assert.equal(render(useArea).open, false);
+});
+
+test("a panel opened by what another one changes along with it stays", async () => {
+  wide = false;
+  render(usePanels).hideAll();
+  await animated(() => {
+    const { show } = render(usePanels);
+    show("notes", { also: () => show("map") });
+  }, usePanels);
+  assert.deepEqual(render(usePanels).open, ["map"]);
+});
+
+test("settings opened without motion go to the section asked for at once", async () => {
+  wide = false;
+  render(useArea).hide();
+  await animated(() => {
+    const { show, showSection } = render(useArea);
+    show({ motion: false });
+    showSection("about");
+  }, useArea);
+  assert.equal(render(useArea).section, "about");
+});
+
+test("a panel dropped as the window got narrower stays closed when another one opens", () => {
+  const two = () => usePanels({ max: 2 });
+  wide = true;
+  render(two).hideAll();
+  render(two).show("notes");
+  render(two).show("map");
+  wide = false;
+  assert.deepEqual(render(two).open, ["map"]);
+  render(two);
+  wide = true;
+  render(two).show("ruler", { motion: false });
+  assert.deepEqual(render(two).open, ["map", "ruler"]);
 });

@@ -13,16 +13,6 @@ export type PanelsState<Key extends string> = {
   hideAll: (how?: Change) => void;
 };
 
-// The last state asked for: the one rendered lags behind it within a handler and until a view
-// transition takes its shot.
-function useLatest<State>(state: State) {
-  const latest = useRef(state);
-  useLayoutEffect(() => {
-    latest.current = state;
-  }, [state]);
-  return latest;
-}
-
 export function usePanels<Key extends string>({
   initial = [],
   max = 1,
@@ -37,7 +27,12 @@ export function usePanels<Key extends string>({
   // Dropped, not only hidden: they stay closed when the window widens again.
   if (keys.length > room) setKeys(keys.slice(-room));
   const open = keys.slice(-room);
-  const latest = useLatest(keys);
+  // The last state asked for: the one rendered lags behind it within a handler and until a view
+  // transition takes its shot.
+  const latest = useRef(keys);
+  useLayoutEffect(() => {
+    latest.current = latest.current.slice(-room);
+  }, [room]);
   const asked = () => latest.current.slice(-room);
 
   const set = (next: readonly Key[], how?: Change) => {
@@ -86,7 +81,7 @@ export type AreaState = {
 
 export function useArea(initial = false): AreaState {
   const [state, setState] = useState<{ open: boolean; section?: string }>({ open: initial });
-  const latest = useLatest(state);
+  const latest = useRef(state);
   const set = (open: boolean, section: string | undefined, how?: Change) => {
     const same = open === latest.current.open && section === latest.current.section;
     const kind = same || currentStep() === "wide" ? null : open ? "forward" : "back";
