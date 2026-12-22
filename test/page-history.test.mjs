@@ -14,6 +14,10 @@ class Browser {
   store = {};
   // Documents left are kept as they were, not loaded again.
   keeps = false;
+  // The app keeps the browser waiting: a `hashchange` comes only when it is
+  // `idle` again, after the next step even.
+  busy = false;
+  late = [];
 
   // Loads the app in a new document, on an entry of its own or in place of the
   // current one, which keeps its key.
@@ -143,8 +147,15 @@ class Browser {
     this.fire("currententrychange", { navigationType: "traverse", from: left });
     this.fire("popstate", { state: this.now.state, hasUAVisualTransition });
     if (new URL(from.url).hash !== new URL(newURL).hash) {
-      this.fire("hashchange", { oldURL: from.url, newURL });
+      const tell = () => this.fire("hashchange", { oldURL: from.url, newURL });
+      if (this.busy) this.late.push(tell);
+      else tell();
     }
+  }
+
+  idle() {
+    this.busy = false;
+    for (const tell of this.late.splice(0)) tell();
   }
 
   async back(seen) {
@@ -462,6 +473,30 @@ test("the address stays the app's, however the page closes", async () => {
     assert.deepEqual([browser.depth, history.state], [0, null]);
     assert.deepEqual([browser.loaded, browser.heard], [[], []]);
   }
+});
+
+test("a busy app hears nothing of the moves either", async () => {
+  const browser = await app("https://app/#old");
+  const [settings, section] = [page(browser, "settings"), page(browser, "section", "sub")];
+  await browser.tap(settings.show);
+  await browser.tap(section.show);
+  history.replaceState({ at: "new" }, "", "#new");
+  browser.busy = true;
+  await browser.back();
+  await browser.back();
+  assert.deepEqual([settings.open, section.open, browser.late.length], [false, false, 2]);
+  browser.idle();
+  assert.deepEqual([location.href, browser.loaded], ["https://app/#new", []]);
+  // The app's own move comes first, then ours over the closed page's entry.
+  await browser.tap(settings.show);
+  history.replaceState({ at: "newer" }, "", "#newer");
+  history.pushState(null, "", "#view2");
+  await browser.tap(settings.close);
+  browser.busy = true;
+  await browser.back();
+  assert.deepEqual([browser.depth, browser.late.length], [0, 2]);
+  browser.idle();
+  assert.deepEqual([location.href, browser.loaded], ["https://app/#newer", ["https://app/#newer"]]);
 });
 
 test("an address typed or a link followed still reaches the app", async () => {

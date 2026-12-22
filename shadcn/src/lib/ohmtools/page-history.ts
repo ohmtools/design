@@ -67,8 +67,9 @@ let waiting = false;
 let target: string | null = null;
 // The current entry as the app left it: once it is left, nothing tells.
 let last: { index: number; url: string; state: unknown } | undefined;
-// The address the browser went to and we took back.
-let undone: string | null = null;
+// The addresses the browser went to and we took back, each with its
+// `hashchange` still to come: in a busy app that may be after the next step.
+const undone: string[] = [];
 
 // Reports a level as open; what it returns reports it as closed.
 export function openLevel(layer: Layer, back: Back): () => void {
@@ -244,19 +245,20 @@ function moveAlong(): boolean {
   if (passed.length === 0 || !passed.every(isOwn)) return false;
   const gone = location.href;
   if (url === gone && state === history.state) return true;
-  if (new URL(gone).hash !== new URL(url).hash) undone = gone;
   try {
     history.replaceState(state, "", url);
   } catch {
-    undone = null;
     return false;
   }
+  if (new URL(gone).hash !== new URL(url).hash) undone.push(gone);
   return true;
 }
 
 function onHashChange(event: HashChangeEvent) {
-  if (event.newURL === undone) event.stopImmediatePropagation();
-  undone = null;
+  const at = undone.indexOf(event.newURL);
+  if (at === -1) return;
+  undone.splice(at, 1);
+  event.stopImmediatePropagation();
 }
 
 // Back from another document, which kept this one as it was, on our way there.
