@@ -5,6 +5,7 @@ import { test } from "node:test";
 import {
   checkComponentsJson,
   checkCss,
+  checkFile,
   checkShell,
   checkUppercase,
   sameValue,
@@ -51,6 +52,18 @@ test("the check wants the step variants and popup-glass of the design stylesheet
     `@custom-variant compact differs from ${DESIGN_CSS}`,
     `@utility popup-glass missing, copy it from ${DESIGN_CSS}`,
   ]);
+});
+
+test("comments and spacing inside a step variant are no difference", () => {
+  const css = read(DESIGN_CSS).replace(
+    "@custom-variant compact {",
+    "@custom-variant compact { /* phones turned sideways; iPads */\n\n",
+  );
+  assert.deepEqual(checkShell(css), []);
+});
+
+test("a page without Tailwind needs neither the step variants nor popup-glass", () => {
+  assert.deepEqual(checkFile(path.join(root, "dist/tokens.css")), []);
 });
 
 test("dark comes from .dark and from a prefers-color-scheme :root", () => {

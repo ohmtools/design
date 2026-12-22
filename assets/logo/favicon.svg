@@ -1,6 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="80 80 352 352" width="32" height="32">
-  <!-- The logo without its shadow, with a black halo behind the ink so it
-       shows on light tab strips. -->
   <defs>
     <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="96" x2="0" y2="416"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBDBDB"/></linearGradient>
     <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F04444"/><stop offset="1" stop-color="#C81E1E"/></linearGradient>
@@ -10,9 +8,7 @@
   </defs>
   <path d="M128 366H200L212 334.3A104 104 0 1 1 300 334.3L312 366H384" fill="none" stroke="#000000" stroke-width="68" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="128" cy="366" r="44" fill="#000000"/>
-  <!-- Omega: the line, its right terminal the red -->
   <path d="M128 366H200L212 334.3A104 104 0 1 1 300 334.3L312 366H384" fill="none" stroke="url(#ink)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- A resistor's colour bands -->
   <path d="M176.3 173.2A104 104 0 0 1 204 149.9" fill="none" stroke="url(#blue)" stroke-width="40"/>
   <path d="M237.9 137.6A104 104 0 0 1 274.1 137.6" fill="none" stroke="url(#violet)" stroke-width="40"/>
   <path d="M308 149.9A104 104 0 0 1 335.7 173.2" fill="none" stroke="url(#orange)" stroke-width="40"/>

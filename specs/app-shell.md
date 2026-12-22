@@ -76,7 +76,8 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   Safari does not reliably move a field out from under it (iPad, found in
   bandkante, 2026-12-17): call `keepFieldsAboveKeyboard()` from
   `lib/ohmtools/keyboard.ts` once at the start, which lifts the page while a
-  covered field is typed in.
+  covered field is typed in. It cannot show a field taller than what the
+  keyboard leaves (a long text area): the app shortens that one itself.
 
   `short:` (under 600px height in landscape) lowers the header and puts less
   in each line, on compact and wide screens alike. What only cares about width keeps `lg:` / `md:`.
@@ -107,8 +108,9 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
     one filled `accent` and semibold (`aria-current="page"`), a `border`
     line on their right. Right the open section's title (16px semibold)
     with the close button, its content below, scrolling inside the dialog.
-    Groups within a section are split by lines, 24px around each. Dialogs
-    the settings open stand over them.
+    Groups within a section are split by lines, 24px around each: give each
+    group an element of its own, the section draws the lines. Dialogs the
+    settings open stand over them.
   - Narrow and compact: a page in place of the view (back arrow, title
     "Settings"), listing the sections as 56px rows: a 20px muted icon, the
     name, what is set now muted at the right (language, mode, version in
@@ -225,7 +227,7 @@ and then → popup.
 
 | Kind | When | Leaving it |
 | --- | --- | --- |
-| **Menu** (`Popup kind="menu"`, `kind="select"`) | a list of actions, or one choice that closes once picked | closes |
+| **Menu** (`Popup kind="menu"`, `kind="select"`) | a list of actions, or one choice that closes once picked (`checks`: the picked item carries a tick) | closes |
 | **Popover** (`Popup kind="popover"`) | details or small settings of one element, taking effect at once | closes |
 | **Dialog** (`Popup kind="dialog"`) | a task with an end: inputs count only with the main button; or reading too long for a popover | runs Cancel, or nothing |
 | **Question** (`Popup kind="question"`) | before something that cannot be undone | runs Cancel |
@@ -240,7 +242,8 @@ and then → popup.
   with "Undo" instead of asking; the question stays for what cannot be
   undone.
 - The main button: in a drawer on top, full width, 44px; in a dialog bottom
-  right. Red only when it destroys something, next to Cancel.
+  right (put it last in `footer` for both). Red only when it destroys
+  something, next to Cancel.
 - **At most one level on top**: over a panel, a page or the settings a
   popup; over a popup only a dialog or a question (on phones a second
   drawer, stacked). Never three.
@@ -289,6 +292,9 @@ page, so without this, back left the app while a page filled the screen
   open: a jump in the browser's history list over the entries of closed pages
   to the app's entry behind them. They keep the address and state they had, and
   back from there brings those back instead of the newest.
+- While the app reloads or is left for another page, the levels that close
+  keep their entries: taking one back would cancel the reload (found in
+  zeiteisen, 2026-12-21: a restored backup did not show).
 - After a swipe back, which the browser shows itself
   (`hasUAVisualTransition`), the page is gone at once: a second movement
   would play the same step twice.
@@ -361,7 +367,7 @@ popup. Inside an `AppShell`:
 
 | Group | Component | Narrow | Compact | Wide |
 | --- | --- | --- | --- | --- |
-| View | `Views` (tabs), `ViewControls` (the view's own controls) | bar at the bottom | header | header |
+| View | `Views` (tabs), `ViewControls` (the view's own controls; `narrow`: those only phones need) | bar at the bottom | header | header |
 | Editing in the page | `PageEditor` | in the page where it `fits`, else a drawer | in the page where it `fits`, else a sheet from the right | in the page |
 | Panel | `Panel` with `usePanels()` | page of its own | sheet from the right over the content | sidebar beside the content |
 | Area | `Area` with `useArea()` | page of sections | page of sections | large dialog |
@@ -375,6 +381,9 @@ popup. Inside an `AppShell`:
   <PageEditor title={m.functions} editLabel={m.edit} summary={<Summary />}>…</PageEditor>
   <Panel open={panels.isOpen("notes")} onClose={() => panels.hide("notes")} title={m.notes}>…</Panel>
   <Area state={settings} title={m.settings} sections={SECTIONS} />
+  <Popup kind="menu" trigger={<Button variant="outline">{m.example}</Button>} title={m.examples} checks>
+    <PopupItem checked onSelect={…}>{m.rectangle}</PopupItem>
+  </Popup>
   <Popup kind="question" open={…} onOpenChange={…} title={m.delete_q} action={m.delete}
     destructive cancel={m.cancel} onAction={…} />
 </AppShell>
@@ -382,7 +391,9 @@ popup. Inside an `AppShell`:
 
 A panel's sub view (zeiteisen's category of the groups) passes `onBack` to
 `Panel`: its back arrow shows on every step and returns to the panel's main
-view; the close button stays from compact on.
+view; the close button stays from compact on. `initialFocus={false}` leaves
+the focus of the compact sheet to the panel's content (a text area opened by
+a shortcut).
 
 **Panel widths and two panels.** On wide screens the person sets a
 sidebar's width: they drag its left edge (the line), or focus the edge and
@@ -397,8 +408,8 @@ content keeps the other half: where two columns or a narrower window leave
 less room, the columns give way down to their `min`, and dragging stops
 there. The edge is an 8px strip inside the column over the line (16px for a
 finger, `pointer: coarse`), a 2px `ring` line while hovered, focused or
-dragged; `role="separator"` with the width as its value, named by
-`resizeLabel`. On compact screens the sheet takes `initial` from 380px on
+dragged, clear of the content's scrollbar; `role="separator"` with the
+width as its value, named by `resizeLabel`. On compact screens the sheet takes `initial` from 380px on
 (never wider than the screen less 2rem) and is not resized; on phones a
 panel is a page and the width does not count.
 
@@ -412,7 +423,8 @@ line on its left, the newer one on the right; opening a third closes the
 one opened first. When the window narrows, the panel opened last stays and
 the others close; they do not come back when it widens again. `show`,
 `hide`, `toggle` and `hideAll` take `{ also, motion }` (`Change` in
-`lib/ohmtools/motion.ts`): `also` changes more inside the same transition,
+`lib/ohmtools/motion.ts`): `also` changes more inside the same transition
+(it runs even when the open state stays as it is),
 `motion: false` changes at once (while rendering, or for a shortcut that
 focuses what it opens). `useArea()`, from the same file, takes the same;
 the file holds no component, so an app can keep the state in its first load
@@ -455,8 +467,8 @@ hand-edits); the step-switching popups `ResponsiveDialog`,
 `lib/ohmtools/` `steps.ts` (the step queries, `useStep()`, `useMedia()`),
 `motion.ts` (the easing, view transitions, `slideIn`, `withoutMotion`,
 `easeInOut`), `use-back.ts` on `page-history.ts` (the browser's back on a
-page, "Back") and `bottom-bar-height.ts`. Texts come in as props (`closeLabel`, `backLabel`,
-`toasterLabel`, titles), in the app's language.
+page, "Back") and `bottom-bar-height.ts`. Texts come in as props
+(`closeLabel`, `backLabel`, `toasterLabel`, titles), in the app's language.
 
 **The stylesheet** `styles/ohmtools.css` (generated from `tokens/`) holds
 all of the design's CSS: Tailwind, shadcn, the fonts, the theme, the step
@@ -468,10 +480,10 @@ variants, `popup-glass`, the view transitions (`panel`, `forward`, `back`,
 An app copies all of it with `npx --yes github:ohmtools/design add <name>…`
 (`--all`, `list`), which also copies what a file imports and names the npm
 packages still to install; the app brings `@/lib/utils` (`cn`) from
-`shadcn init` and React 19.2 or later (`useEffectEvent`). A copy starts with a marker naming its source and is never
-edited in the app: `ohmtools-design check` fails when it differs, and a
-change goes into the design first, for every app. Apps leave the copies out
-of their formatter.
+`shadcn init` and React 19.2 or later (`useEffectEvent`). A copy starts with a
+marker naming its source and is never edited in the app: `ohmtools-design
+check` fails when it differs, and a change goes into the design first, for
+every app. Apps leave the copies out of their formatter.
 
 The hand-edits to shadcn's components: [`shadcn/NOTES.md`](../shadcn/NOTES.md).
 

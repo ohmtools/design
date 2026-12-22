@@ -1,18 +1,9 @@
-// Checks another project's files against the design, for
-// `ohmtools-design check <file>…` (bin/ohmtools-design.mjs). Every check
-// returns a list of problems; empty = the file follows the design.
 import fs from "node:fs";
 import path from "node:path";
 import { checkCopy } from "./components.mjs";
 import { DESIGN_CSS } from "./outputs.mjs";
 import { cssColor, cssDimension, cssFont, loadTokens, root } from "./tokens.mjs";
 
-// --- CSS: the theme's custom properties ----------------------------------------
-
-// `--name: value` declarations of the blocks that hold the theme: `:root`
-// (light; dark inside a `prefers-color-scheme: dark` media query) and `.dark`.
-// `--font-sans` and `--font-mono` count wherever they are declared (shadcn puts
-// them in `@theme`).
 export function themeDeclarations(css) {
   const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
   const found = { light: new Map(), dark: new Map(), font: null, mono: null };
@@ -47,8 +38,6 @@ export function themeDeclarations(css) {
   return found;
 }
 
-// Colours compare by value (`/ 10%` equals `/ 0.1`, `#FFF` equals `#ffffff`),
-// everything else by text with whitespace and number formatting evened out.
 function parseHex(value) {
   const m = value.trim().match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
   if (!m) return null;
@@ -109,11 +98,6 @@ export function checkCss(css, t = loadTokens()) {
   return problems;
 }
 
-// --- CSS: what a Tailwind theme adds around the tokens -------------------------
-
-// The step variants and `popup-glass` as the design's stylesheet writes them
-// (comments and whitespace aside). Only in a Tailwind file: plain pages on
-// dist/tokens.css have neither.
 const SHELL = [
   "@custom-variant compact",
   "@custom-variant wide",
@@ -121,7 +105,6 @@ const SHELL = [
   "@utility popup-glass",
 ];
 
-// The statement that starts with `head`: up to its `;`, or its block.
 function statement(text, head) {
   const pattern = head.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+");
   const start = text.search(new RegExp(pattern + "(?![\\w-])"));
@@ -154,8 +137,6 @@ export function checkShell(css) {
   });
 }
 
-// --- components.json: the shadcn settings that shape the look -----------------
-
 const STYLE_KEYS = [
   "style",
   "tailwind.baseColor",
@@ -181,8 +162,6 @@ export function checkComponentsJson(text) {
   );
 }
 
-// --- No uppercase text -------------------------------------------------------
-
 const UPPERCASE = [
   { ext: [".css", ".scss"], pattern: /text-transform\s*:\s*uppercase/ },
   {
@@ -201,8 +180,6 @@ export function checkUppercase(text, file) {
       rule.pattern.test(line) ? [`line ${i + 1}: uppercase text`] : [],
     );
 }
-
-// --- A file ---------------------------------------------------------------------
 
 export function checkFile(file) {
   const text = fs.readFileSync(file, "utf8");

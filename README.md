@@ -3,6 +3,8 @@
   <img src="assets/logo/banner-light.png" alt="OhmTools: das gemeinsame Design aller Werkzeuge">
 </picture>
 
+English version: [README.en.md](README.en.md)
+
 # OhmTools Design
 
 > **Hinweis:** Dieses Projekt wurde größtenteils mit KI generiert: Code,
@@ -22,6 +24,7 @@ festgehalten wird, im Projekt selbst.
 | Pfad | Inhalt |
 | --- | --- |
 | [`DESIGN.md`](DESIGN.md) | Die Regeln und alle Farben als Tabelle |
+| [`CONVENTIONS.md`](CONVENTIONS.md) | Sprache der Dokumente und des Codes, Umgang mit Kommentaren |
 | [`tokens/`](tokens/) | Quelle aller Werte ([DTCG](https://www.designtokens.org)-JSON) |
 | [`shadcn/`](shadcn/) | Für shadcn-Apps: `components.json`, die Vorlage `index.css` und unter `src/` die geteilten Komponenten samt `styles/ohmtools.css`, dem ganzen CSS des Designs (erzeugt). Handanpassungen an shadcns Komponenten: [`NOTES.md`](shadcn/NOTES.md) |
 | [`dist/`](dist/) | Erzeugt: `tokens.css` (CSS-Variablen für Seiten ohne shadcn) und `ohmtools-colors.sty` (die Farben für LaTeX) |
@@ -94,6 +97,20 @@ Abstandsraster, die drei Schriftgrößen (12, 14 und 16 px), keine
 Großbuchstaben, keine scharfen Ecken und das Logo. Alles andere ist offen und wird hier entschieden;
 was festgehalten werden soll, steht in `DESIGN.md` hier. Das Aussehen anderer
 OhmTools-Projekte nicht ungefragt übernehmen.
+
+## Sprache und Kommentare
+
+Regeln für alle OhmTools-Repos: https://github.com/ohmtools/design, `CONVENTIONS.md`. Kurz:
+
+- Dokumente für Nutzer (README und Ähnliches) zuerst auf Deutsch, dazu eine englische Zweitversion:
+  `README.md` und `README.en.md`, gleicher Inhalt, immer im selben Commit geändert.
+- Code komplett auf Englisch: Bezeichner, Kommentare, Testnamen, Skriptausgaben, Konfiguration,
+  Workflows. Ausgenommen sind Texte der Oberfläche und Namen, die außerhalb des Repos schon benutzt
+  werden (Speicherschlüssel, Parameter im Link).
+- Kommentare minimal: Der Code erklärt sich selbst (Namen, Typen, kleine Funktionen). Dass etwas auf
+  eine bestimmte Weise gebaut ist, hält ein Test fest, dessen Name den Grund nennt. Ein Kommentar
+  bleibt nur, wo beides nicht geht (Umweg um einen Browserfehler, Quelle einer Formel, Direktive),
+  in ein bis zwei Zeilen.
 ```
 
 ## Die Prüfung

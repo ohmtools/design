@@ -1,26 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-// The rules of `lib/ohmtools/page-history.ts` against a browser of a few
-// lines: a list of entries, moves that take a moment and the events in the
-// order of the HTML standard (`currententrychange`, `popstate`,
-// `hashchange`). What only a real browser has (a click's activation, the
-// View Transitions) is checked there (specs/app-shell.md, "Back").
+// Fires the events in the order of the HTML standard: `currententrychange`,
+// `popstate`, `hashchange`.
 class Browser {
   entries = [{ key: "before", url: "https://else.where/", state: null, doc: 0 }];
   index = 0;
   serial = 0;
   tapped = false;
   store = {};
-  // Documents left are kept as they were, not loaded again.
-  keeps = false;
-  // The app keeps the browser waiting: a `hashchange` comes only when it is
-  // `idle` again, after the next step even.
+  keepsLeftDocuments = false;
+  // While it is, a `hashchange` waits for `idle()`.
   busy = false;
   late = [];
+  reloading = false;
 
-  // Loads the app in a new document, on an entry of its own or in place of the
-  // current one, which keeps its key.
   async load(url, { replace = false } = {}) {
     const doc = ++this.serial;
     const key = replace ? this.now.key : `doc${doc}`;
@@ -29,11 +23,10 @@ class Browser {
     return this.start();
   }
 
-  // The current entry's document from the start; alone, a reload.
   async start() {
     const browser = this;
     this.doc = this.now.doc;
-    // In the order they came, captured or not, as Chromium calls the window's.
+    // Called in the order they came, captured or not, as in Chromium.
     let listeners = [];
     const target = {
       addEventListener: (type, listener) => listeners.push({ type, listener }),
@@ -98,6 +91,7 @@ class Browser {
       },
       entries: () => browser.entries.slice(1).map(shown),
       traverseTo: (key) => {
+        browser.reloading = false;
         const committed = (async () => {
           await null;
           browser.go(browser.entries.findIndex((entry) => entry.key === key) - browser.index);
@@ -108,8 +102,6 @@ class Browser {
     this.pages = await import(
       `../shadcn/src/lib/ohmtools/page-history.ts?${(Browser.runs = (Browser.runs ?? 0) + 1)}`
     );
-    // The app's own, before it renders: a changed fragment is another state to
-    // load.
     this.loaded = [];
     this.heard = [];
     window.addEventListener("hashchange", () => browser.loaded.push(location.href));
@@ -123,7 +115,6 @@ class Browser {
     return this.entries[this.index];
   }
 
-  // The app was left.
   get gone() {
     return this.index === 0;
   }
@@ -134,7 +125,7 @@ class Browser {
     this.index += by;
     if (this.gone) return;
     if (this.now.doc !== this.doc) {
-      this.loading = this.keeps ? undefined : this.start();
+      this.loading = this.keepsLeftDocuments ? undefined : this.start();
       return;
     }
     if (from.doc !== this.doc) {
@@ -151,6 +142,11 @@ class Browser {
       if (this.busy) this.late.push(tell);
       else tell();
     }
+  }
+
+  reload() {
+    this.reloading = true;
+    this.fire("navigate", { destination: { sameDocument: false }, downloadRequest: null });
   }
 
   idle() {
@@ -182,7 +178,6 @@ class Browser {
     this.tapped = false;
   }
 
-  // Our entries up to the current one.
   get depth() {
     return this.index - 1;
   }
@@ -190,9 +185,6 @@ class Browser {
 
 const settled = () => new Promise((done) => setTimeout(done, 5));
 
-// A page (or a popup) the app shows: `close()` as its arrow, `asked` and `seen`
-// for what back did. `cancel: false`: it has no way back. `instead`: what the
-// app does on back instead of closing it.
 function page(browser, name, layer = "page", { cancel = true, instead } = {}) {
   const it = { open: false, asked: 0, seen: undefined };
   it.show = () => {
@@ -436,6 +428,32 @@ test("a reload with a page open leaves no entry of it behind", async () => {
   assert.ok(browser.gone);
 });
 
+test("a popup that closes while the app reloads leaves the reload alone", async () => {
+  const browser = await app();
+  const settings = page(browser, "settings");
+  const question = page(browser, "question", "popup");
+  await browser.tap(settings.show);
+  await browser.tap(question.show);
+  await browser.tap(() => {
+    browser.reload();
+    question.close();
+  });
+  assert.ok(browser.reloading);
+});
+
+test("a reload the browser called off holds nothing up", async () => {
+  const browser = await app();
+  const settings = page(browser, "settings");
+  await browser.tap(settings.show);
+  await browser.tap(() => {
+    browser.reload();
+    settings.close();
+  });
+  browser.reloading = false;
+  await browser.tap();
+  assert.equal(browser.depth, 0);
+});
+
 test("a reload that opens the page again", async () => {
   const browser = await app();
   await browser.tap(page(browser, "import", "dialog").show);
@@ -594,7 +612,7 @@ test("a document the browser kept goes on where it was", async () => {
   await browser.tap(groups.show);
   browser.entries.push({ key: "other", url: "https://app/other", state: null, doc: -1 });
   await browser.tap(groups.close);
-  browser.keeps = true;
+  browser.keepsLeftDocuments = true;
   await browser.forward();
   assert.equal(browser.now.key, "other");
   await browser.back();

@@ -1,7 +1,3 @@
-// The shared React components (`shadcn/src/`): what `ohmtools-design add`
-// copies into an app and what `ohmtools-design check` compares a copy with.
-// Every file starts with a marker naming its path here; a file in an app that
-// carries the marker must equal the design's copy.
 import fs from "node:fs";
 import path from "node:path";
 import { root } from "./tokens.mjs";
@@ -15,15 +11,12 @@ const walk = (dir) =>
     return entry.isDirectory() ? walk(full) : [full];
   });
 
-// `@/components/ui/button` -> `src/components/ui/button.tsx`, if the design has it.
 function internal(specifier, byTarget) {
   if (!specifier.startsWith("@/")) return null;
   const base = "src/" + specifier.slice(2);
   return byTarget.get(base + ".tsx") ?? byTarget.get(base + ".ts") ?? null;
 }
 
-// Every shared file: its name (`button`, `responsive-dialog`), its path here,
-// where it goes in an app, the shared files it imports and its npm packages.
 export function components() {
   const files = walk(path.join(root, SOURCE))
     .filter((file) => /\.(tsx?|css)$/.test(file))
@@ -39,7 +32,6 @@ export function components() {
   });
   const byTarget = new Map(list.map((c) => [c.target, c]));
   for (const c of list) {
-    // `import … from "x"` in scripts, `@import "x"` in stylesheets.
     const specifiers = [
       ...c.text.matchAll(/^\s*(?:import|export)[^"']*?from\s+["']([^"']+)["']/gm),
       ...c.text.matchAll(/^@import\s+["']([^"']+)["']/gm),
@@ -57,7 +49,6 @@ export function components() {
   return list;
 }
 
-// The named components and everything they import, in a stable order.
 export function resolve(names, list = components()) {
   const byName = new Map(list.map((c) => [c.name, c]));
   const unknown = names.filter((name) => !byName.has(name));
@@ -72,9 +63,6 @@ export function resolve(names, list = components()) {
   return list.filter((c) => picked.has(c.name));
 }
 
-// Copies components into the app at `cwd`. A file there without the marker is
-// the app's own and stays, unless `force`. Returns what happened per file and
-// the npm packages the app still has to install.
 export function add(names, { cwd = process.cwd(), force = false } = {}) {
   const picked = resolve(names);
   const results = picked.map((c) => {
@@ -97,7 +85,6 @@ export function add(names, { cwd = process.cwd(), force = false } = {}) {
   return { results, packages };
 }
 
-// A copy in an app: equal to the design's file its marker names.
 export function checkCopy(text) {
   const marker = text.match(MARKER);
   if (!marker) return [];

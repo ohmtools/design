@@ -1,0 +1,153 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/banner-dark.png">
+  <img src="assets/logo/banner-light.png" alt="OhmTools: the shared design of all tools">
+</picture>
+
+Deutsche Fassung: [README.md](README.md)
+
+# OhmTools Design
+
+> **Note:** Most of this project was generated with AI: code, configuration
+> and documentation were written with
+> [Claude Code](https://claude.com/claude-code).
+
+What OhmTools apps, web pages and documents have in common, and nothing
+else: this repository prescribes only the bare minimum. Fixed are the colour scheme (shadcn's colours on white and OLED black grounds, a neutral
+`primary` and red `accent-red` as the brand colour), how the interface of web
+apps behaves (three steps from phone to desktop, the same element for the
+same job: drawer, popup, panel, toast …, as shared components built on
+shadcn/ui `base-vega`), no uppercase text, no sharp corners and the logo,
+plus the accessibility baseline. The three type sizes (12, 14 and 16px), the
+spacing, the radii (6, 8 and 10px) and the motion of the shared components are
+adopted by other projects where they can. Everything else belongs to each
+design and, if it is written down, is written down in the project itself.
+
+| Path | Contents |
+| --- | --- |
+| [`DESIGN.md`](DESIGN.md) | The rules, and all colours as a table |
+| [`CONVENTIONS.md`](CONVENTIONS.md) | Language of documents and code, how to use comments |
+| [`tokens/`](tokens/) | Source of all values ([DTCG](https://www.designtokens.org) JSON) |
+| [`shadcn/`](shadcn/) | For shadcn apps: `components.json`, the template `index.css` and, under `src/`, the shared components including `styles/ohmtools.css`, all of the design's CSS (generated). Hand-edits to shadcn's components: [`NOTES.md`](shadcn/NOTES.md) |
+| [`dist/`](dist/) | Generated: `tokens.css` (CSS variables for pages without shadcn) and `ohmtools-colors.sty` (the colours for LaTeX) |
+| [`specs/`](specs/) | What is too long for DESIGN.md: the app shell in detail, measurements and files for icons |
+| [`assets/`](assets/) | The logo (icon, favicon, mark, wordmark, avatar, social preview, banner) and the template for app icons |
+
+## Usage
+
+### shadcn app (React, Tailwind v4)
+
+1. Set up the project with shadcn's [Vite guide](https://ui.shadcn.com/docs/installation/vite),
+   then replace `components.json` with
+   [`shadcn/components.json`](shadcn/components.json) and `src/index.css`
+   with [`shadcn/index.css`](shadcn/index.css), and fetch the stylesheet:
+   `npx --yes github:ohmtools/design add ohmtools`. The app's own CSS goes
+   below the import in `src/index.css`. The components need React
+   19.2 or later (`useEffectEvent`).
+2. Build the interface from the element groups (DESIGN.md, "Which group"):
+   `AppShell` on the outside, with `Views`, `PageEditor`, `Panel`, `Area`,
+   `Expand`, `Popup` and `toast()` inside; `usePanels()` and `useArea()` from
+   `lib/ohmtools/open-state.ts` hold the state of `Panel` and `Area`.
+
+   ```sh
+   npx --yes github:ohmtools/design list              # what is available
+   npx --yes github:ohmtools/design add app-shell views panel area open-state popup keyboard
+   ```
+
+   Call `keepFieldsAboveKeyboard()` from `lib/ohmtools/keyboard.ts` once at
+   startup (`main.tsx`): it lifts the page while the on-screen keyboard covers
+   the field being typed in.
+
+   `add` copies the components and everything they import into `src/` and
+   names the npm packages that are still missing. A file of the app's own
+   stays, unless you pass `--force`. The copies name their source in the first
+   line and are never edited in the app, not even by the formatter; a change
+   is made here first, for all apps, followed by another `add`. For what is
+   not available here, see [`shadcn/NOTES.md`](shadcn/NOTES.md).
+3. Dark mode: `public/dark.js` and the `ThemeProvider`, see
+   [`specs/app-shell.md`](specs/app-shell.md), "Light and dark".
+4. Check in CI that the theme and the copies are unchanged:
+
+   ```yaml
+   - run: npx --yes github:ohmtools/design check src/index.css src/styles/ohmtools.css components.json src/components/**/*.tsx src/lib/ohmtools/*.ts
+   ```
+
+### Web page without shadcn
+
+Copy [`dist/tokens.css`](dist/tokens.css) into the project and use only the
+CSS variables (`var(--primary)`).
+
+### LaTeX
+
+Copy [`dist/ohmtools-colors.sty`](dist/ohmtools-colors.sty) next to the `.tex`
+file, add `\usepackage{ohmtools-colors}`, then use the names: `ohm` plus the
+token in PascalCase (`accent-red` → `ohmAccentRed`). Paper is light, so these
+are the light mode's values.
+
+### Claude Code
+
+Add this to the project's `CLAUDE.md`:
+
+```md
+## Design
+
+Part of the OhmTools family: https://github.com/ohmtools/design, rules in its
+DESIGN.md. Only what all projects share comes from there: the colour scheme
+(colours through its tokens, red `accent-red` as the brand colour), in web apps
+the shared components for everything that opens, closes and navigates, the
+spacing scale, the three type sizes (12, 14 and 16px), no uppercase text, no
+sharp corners and the logo. Everything else is open and is decided here; what
+should be written down goes into `DESIGN.md` here. Do not adopt the look of
+other OhmTools projects without being asked.
+
+## Language and comments
+
+Rules for all OhmTools repos: https://github.com/ohmtools/design, `CONVENTIONS.md`. In short:
+
+- Documents for users (the README and the like) are German first, with an English second version:
+  `README.md` and `README.en.md`, same content, always changed in the same commit.
+- Code is English, all of it: identifiers, comments, test names, script output, configuration,
+  workflows. Interface texts and names already in use outside the repo (storage keys, link
+  parameters) are not affected.
+- Comments are minimal: the code explains itself (names, types, small functions). That something is
+  built in a particular way is held by a test whose name gives the reason. A comment stays only
+  where neither works (a workaround for a browser bug, the source of a formula, a directive), in
+  one or two lines.
+```
+
+## The check
+
+`npx --yes github:ohmtools/design check <file>…`, run in the project's root
+directory, exits with 1 if
+
+- a CSS file that declares `--primary` does not contain all theme colours,
+  the radius and both fonts unchanged, light and dark (variables of the app's
+  own are allowed; if it imports `tailwindcss`, this also covers the variants
+  `compact`, `wide` and `short` and `popup-glass`),
+- `components.json` uses a different style, base colour, icon library or menu
+  settings,
+- a file copied by `add` differs from its source here,
+- a file sets text in uppercase (`uppercase`, `text-transform`,
+  `\MakeUppercase`).
+
+It checks no other style rules. For reproducible CI, pin a commit
+(`github:ohmtools/design#<ref>`).
+
+## Changing the design
+
+Only what all projects share belongs here; what concerns one project belongs
+in that project. A change to tokens, rules or shared components is a change
+for every app. Edit `tokens/`, `DESIGN.md` or a component in `shadcn/src/` (in
+zeiteisen's style: `oxfmt` with its default settings), then:
+
+```sh
+npm run build   # rewrite the generated files and the table in DESIGN.md
+npm test        # node:test
+npm run check   # fails if a generated file is out of date (runs in CI)
+```
+
+Node 22 or later, no dependencies. Commit the generated files together with
+the change.
+
+## License
+
+BSD-3-Clause, see [LICENSE](LICENSE).

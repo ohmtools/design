@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// The OhmTools design for another project, from that project's root or CI:
-//   npx --yes github:ohmtools/design check src/index.css components.json src/components/**/*.tsx
-//   npx --yes github:ohmtools/design add responsive-dialog settings
 import { parseArgs } from "node:util";
 import { checkFile } from "../scripts/check.mjs";
 import { add, components } from "../scripts/components.mjs";

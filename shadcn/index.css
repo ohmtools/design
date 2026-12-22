@@ -1,5 +1,3 @@
-/* The app's stylesheet. The design comes from ./styles/ohmtools.css
-   (github.com/ohmtools/design: `npx --yes github:ohmtools/design add
-   ohmtools`), copied unchanged; app-specific variants, colours and
-   utilities go below. */
+/* The imported file is a copy from github.com/ohmtools/design and never edited
+   in an app; the app's own CSS goes below. */
 @import "./styles/ohmtools.css";

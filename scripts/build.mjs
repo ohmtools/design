@@ -1,5 +1,3 @@
-// `npm run build`: writes every generated file from `tokens/`.
-// `npm run check` (`--check`): writes nothing, fails if a file is out of date.
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
