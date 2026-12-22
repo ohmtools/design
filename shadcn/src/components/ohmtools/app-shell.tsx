@@ -16,25 +16,24 @@ import { cn } from "@/lib/utils";
 import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { bottomBar, publishBarHeight } from "@/lib/ohmtools/bottom-bar-height";
+import { fitsOneRow, showPicked } from "@/lib/ohmtools/header-row";
 import {
   coverPages,
   focusedOrHidden,
-  focusTrail,
   followFocus,
   returnFocus,
 } from "@/lib/ohmtools/page-focus";
 import { followHistory } from "@/lib/ohmtools/page-history";
-import { useStep } from "@/lib/ohmtools/steps";
-import { useBack, type Opening } from "@/lib/ohmtools/use-back";
+import { SHORT_QUERY, useMedia, useStep } from "@/lib/ohmtools/steps";
+import { useBack, useOpening, type Opening } from "@/lib/ohmtools/use-back";
 
 type Slot = "views" | "bar" | "sidebar" | "page";
 
 type Shell = {
   slots: Partial<Record<Slot, HTMLElement>>;
-  addPage: (focusBefore?: readonly HTMLElement[]) => (closed: boolean) => void;
-  // The `order` of the settings' page a sheet would lie over, 0 without one.
-  settingsPage: number;
-  setSettingsPage: (order: number) => void;
+  // The `Opening` of the page opened last, 0 without one.
+  lastPage: number;
+  addPage: (opening: Omit<Opening, "turned">) => (closed: boolean) => void;
 };
 
 const ShellContext = createContext<Shell | null>(null);
@@ -50,15 +49,16 @@ function useAddedPage(
   addPage: Shell["addPage"] | undefined,
   opening: Opening | undefined,
 ) {
-  const before = opening?.focusBefore;
+  const own = useOpening(active);
+  const { order, focusBefore } = opening ?? own;
   const step = useStep();
   const stepBefore = useRef(step);
   const closed = useEffectEvent(() => step === stepBefore.current);
   useLayoutEffect(() => {
     if (!active || !addPage) return;
-    const remove = addPage(before);
+    const remove = addPage({ order, focusBefore });
     return () => remove(closed());
-  }, [active, addPage, before]);
+  }, [active, addPage, order, focusBefore]);
   // Runs after every cleanup of the same commit, `remove` above included.
   useEffect(() => {
     stepBefore.current = step;
@@ -100,8 +100,8 @@ export function AppShell({
 }) {
   const step = useStep();
   const [slots, setSlots] = useState<Shell["slots"]>({});
-  // An object: a page that closes while another opens is a change, too.
-  const [pages, setPages] = useState({ open: 0 });
+  // Not their number: a page that closes while another opens is a change, too.
+  const [pages, setPages] = useState<readonly { order: number }[]>([]);
   const header = useRef<HTMLDivElement>(null);
   const brandRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -159,13 +159,14 @@ export function AppShell({
     };
   }, []);
   const focusBefore = useRef<readonly HTMLElement[] | null>(null);
-  const addPage = useCallback((before: readonly HTMLElement[] = focusTrail()) => {
+  const addPage = useCallback(({ order, focusBefore: before }: Omit<Opening, "turned">) => {
+    const page = { order };
     focusBefore.current = null;
-    setPages(({ open }) => ({ open: open + 1 }));
+    setPages((open) => [...open, page]);
     // Not closed: another step shows it as a sheet, a sidebar or a dialog.
     return (closed: boolean) => {
       if (closed) focusBefore.current = before;
-      setPages(({ open }) => ({ open: open - 1 }));
+      setPages((open) => open.filter((one) => one !== page));
     };
   }, []);
   const pageSlot = slots.page;
@@ -176,11 +177,8 @@ export function AppShell({
     if (focusBefore.current) returnFocus([...(top ? [top] : []), ...focusBefore.current]);
     focusBefore.current = null;
   }, [pages, pageSlot]);
-  const [settingsPage, setSettingsPage] = useState(0);
-  const shell = useMemo(
-    () => ({ slots, addPage, settingsPage, setSettingsPage }),
-    [slots, addPage, settingsPage],
-  );
+  const lastPage = Math.max(0, ...pages.map((page) => page.order));
+  const shell = useMemo(() => ({ slots, lastPage, addPage }), [slots, lastPage, addPage]);
   useEffect(followHistory, []);
   useEffect(followFocus, []);
 
@@ -194,27 +192,32 @@ export function AppShell({
     }
     return () => observer.disconnect();
   }, [step, viewsSlot]);
-  const fitsOneRow = () => {
+  const short = useMedia(SHORT_QUERY);
+  const oneRow = () => {
     const row = header.current;
     if (!row || step === "narrow") return true;
-    const views = viewsSlot?.offsetWidth ?? 0;
-    // 41: three 16px gaps and the 1px divider, less the 8px the actions reach
-    // into the padding.
-    const need =
-      (brandRef.current?.offsetWidth ?? 0) + views + (actionsRef.current?.offsetWidth ?? 0) + 41;
     const style = getComputedStyle(row);
-    const room = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    return views === 0 || need <= room;
+    return fitsOneRow({
+      room: row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+      brand: brandRef.current?.offsetWidth ?? 0,
+      views: viewsSlot?.offsetWidth ?? 0,
+      actions: actionsRef.current?.offsetWidth ?? 0,
+      short,
+    });
   };
   // Into two rows only in the commit after a resize, not in the observer or with the step: until
   // then the app is still shrinking its brand, views and actions for it, and one row may hold them.
-  useLayoutEffect(() => setWrap(!fitsOneRow()), [sizes, viewsSlot]);
+  useLayoutEffect(() => setWrap(!oneRow()), [sizes, viewsSlot, short]);
   useLayoutEffect(() => {
-    if (fitsOneRow()) setWrap(false);
+    if (oneRow()) setWrap(false);
   }, [step]);
+  useLayoutEffect(() => showPicked(viewsSlot), [sizes, viewsSlot, short, wrap]);
 
-  const inert = pages.open > 0;
-  const views = <div ref={refs.views} className="contents" />;
+  const inert = pages.length > 0;
+  // The padding leaves room for the focus ring, which the scroller would cut off.
+  const scrolling =
+    "-m-1 min-w-0 overflow-x-auto p-1 [scrollbar-width:none] has-[>div:empty]:hidden";
+  const views = <div ref={refs.views} className={short ? scrolling : "contents"} />;
 
   return (
     <ShellContext value={shell}>

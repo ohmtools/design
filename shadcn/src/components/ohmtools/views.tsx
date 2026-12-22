@@ -1,8 +1,9 @@
 // ohmtools/design: shadcn/src/components/ohmtools/views.tsx (copied by `ohmtools-design add`, do not edit)
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useShell } from "@/components/ohmtools/app-shell";
+import { showPicked } from "@/lib/ohmtools/header-row";
 import { transition } from "@/lib/ohmtools/motion";
 import { useStep } from "@/lib/ohmtools/steps";
 
@@ -19,6 +20,7 @@ export function Views<Value extends string>({
 }) {
   const narrow = useStep() === "narrow";
   const target = useShell().slots.views;
+  useEffect(() => showPicked(target), [target, value]);
   const list = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (narrow && list.current) return shareWidth(list.current);
