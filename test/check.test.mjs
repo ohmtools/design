@@ -160,3 +160,165 @@ test("a components.json with a byte order mark is read like one without", () => 
   const config = fs.readFileSync(path.join(repo, "shadcn/components.json"), "utf8");
   assert.deepEqual(checkComponentsJson(`\uFEFF${config}`), []);
 });
+
+test("a stylesheet under the import may add variables but not change the theme's values", (t) => {
+  const problems = (css) =>
+    checkFile(path.join(folder(t, { "index.css": `@import "./styles/ohmtools.css";\n${css}` }), "index.css"));
+  for (const [css, expected] of [
+    [".dark { --background: #101010; }", "dark: --background is #101010, expected #000000"],
+    ["@layer base { :root { --border: red } }", "light: --border is red, expected #e5e5e5"],
+    [":root { --radius: 0; }", "light: --radius is 0, expected 0.625rem"],
+    [".dark { --radius: 0; }", "dark: --radius is 0, expected 0.625rem"],
+    [
+      "@theme { --font-mono: Courier; }",
+      '--font-mono is Courier, expected "Geist Mono Variable", ui-monospace, monospace',
+    ],
+    [
+      "@media (prefers-color-scheme: dark) { :root { --card: #111 } }",
+      "dark: --card is #111, expected #0a0a0a",
+    ],
+  ]) {
+    assert.deepEqual(problems(css), [expected], css);
+  }
+  for (const css of [
+    "",
+    ":root { --page-width: 40rem; --brand: #123456; }",
+    ".dark { --background: #000; }",
+    "@media print { .dark { --background: #ffffff; } :root { --font-sans: serif; } }",
+    ".map { --background: #101010; --radius: 0; --font-sans: serif; }",
+    ".dark .map { --background: #101010; }",
+    "/* .dark { --background: #101010; } */",
+  ]) {
+    assert.deepEqual(problems(css), [], css);
+  }
+});
+
+test("the same value or scope in another spelling is no change", () => {
+  const written = theme
+    .replace("--background: #ffffff;", "--background: White;")
+    .replace("--foreground: #0a0a0a;", "--foreground: rgb(10 10 10);")
+    .replace("--card: #fafafa;", "--card: rgba(250, 250, 250, 1);")
+    .replace("--background: #000000;", "--background: rgb(0 0 0 / 100%);")
+    .replace("oklch(0.808 0.114 19.571)", "oklch(80.8% 28.5% 19.571deg)");
+  for (const [light, dark] of [
+    [":root", ".dark"],
+    [":root, :host", ":root.dark"],
+    [":host,\n:root", "html.dark, .dark"],
+  ]) {
+    const css = written.replace("\n:root {", `\n${light} {`).replace("\n.dark {", `\n${dark} {`);
+    assert.deepEqual(checkCss(css), [], `${light} ${dark}`);
+  }
+});
+
+test("another value or scope is a change in every spelling", () => {
+  for (const [from, to] of [
+    ["--background: #ffffff;", "--background: black;"],
+    ["--background: #ffffff;", "--background: rgb(255 255 254);"],
+    ["--background: #ffffff;", "--background: rgb(255 255 255 / 0.5);"],
+    ["--background: #ffffff;", "--background: rgb(255 255 256);"],
+    ["--background: #ffffff;", "--background: rgb(255, 255 255);"],
+    ["--background: #ffffff;", "--background: #ffffff80;"],
+    ["--chart-1: oklch(0.808 0.114 19.571);", "--chart-1: oklch(80.9% 0.114 19.571);"],
+    ["--chart-1: oklch(0.808 0.114 19.571);", "--chart-1: oklch(0.808 0.114 19.571 / 50%);"],
+  ]) {
+    assert.equal(checkCss(theme.replace(from, to)).length, 1, to);
+  }
+  assert.ok(checkCss(theme.replace("\n:root {", "\n.page {")).length > 1);
+  assert.match(checkCss(`${theme}:root, .dark { --ring: #fff; }`).join("\n"), /^light.*\ndark/);
+  assert.match(checkCss(`${theme}:root.dark { --ring: #fff; }`).join("\n"), /^dark: --ring/);
+});
+
+test("add with a wrong name copies nothing, also beside --all", (t) => {
+  const dir = folder(t, {});
+  const { status, output } = cli(dir, "add", "--all", "nope");
+  assert.equal(status, 2);
+  assert.match(output, /^unknown component: nope$/m);
+  assert.deepEqual(fs.readdirSync(dir), []);
+  assert.equal(cli(dir, "add", "--all").status, 0);
+});
+
+test("a sentence with the word uppercase sets no text in uppercase", () => {
+  for (const [file, text] of [
+    ["a.ts", 'const hint = "At least one uppercase letter";'],
+    ["a.ts", "const hint = 'Use uppercase letters, digits and signs.';"],
+    ["a.ts", '["Password must contain an uppercase letter", "8 characters"]'],
+    ["a.ts", "`${name} must be uppercase`"],
+    ["a.tsx", "<p>\n  Don't use only\n  uppercase letters\n</p>"],
+    ["a.html", "<p>The code is written in uppercase.</p>"],
+  ]) {
+    assert.deepEqual(checkUppercase(text, file), [], `${file}: ${text}`);
+  }
+});
+
+test("a class or style is never taken for a sentence", () => {
+  for (const [file, text] of [
+    ["a.tsx", '<p className="flex uppercase italic truncate">The letter is a</p>'],
+    ["a.tsx", '<p title="At least one letter" className="uppercase">'],
+    ["a.tsx", "<p className={`uppercase ${the} letter must be`}>"],
+    ["a.tsx", '<p style={{ textTransform: "uppercase" }}>The letter must be a</p>'],
+    ["a.ts", 'cn("Header uppercase", a && "one")'],
+    ["a.ts", "cn({ uppercase: a, letter: the })"],
+    ["a.ts", 'cva("the-letter uppercase", { variants: { to: { a: "md:uppercase" } } })'],
+    ["a.ts", 'const c = "[text-transform:uppercase] a the";'],
+    ["a.ts", 'const c = "text-xs uppercase the one";'],
+    ["a.ts", 'const c = "label block uppercase",\n  hint = "must be the one";'],
+    ["a.html", "<p class=uppercase>The letter is a</p>"],
+    ["a.vue", "<style>.a { @apply uppercase; }</style><p>The letter is a</p>"],
+    ["a.svelte", "<p class:uppercase={a}>The letter is a</p>"],
+  ]) {
+    assert.deepEqual(checkUppercase(text, file), ["line 1: uppercase text"], `${file}: ${text}`);
+  }
+});
+
+test("uppercase text is found in rarer spellings and in Less, SVG and MDX", () => {
+  for (const [file, text] of [
+    ["a.css", ".a { TEXT-TRANSFORM: UPPERCASE }"],
+    ["a.tsx", '<p style={{ textTransform: "UPPERCASE" }}>'],
+    ["a.html", '<p style="text-transform: Uppercase">'],
+    ["a.less", ".a { .b(); text-transform: uppercase } // x"],
+    ["a.svg", '<text text-transform="uppercase">x</text>'],
+    ["a.svg", "<style>.a { text-transform: UPPERCASE }</style>"],
+    ["a.mdx", '<p className="uppercase">Don\'t</p> {/* x */}'],
+    ["a.mdx", 'All src/* files <p className="uppercase">x</p> {/* x */}'],
+    ["a.vue", '<style lang="less">.a { text-transform: uppercase } // x\n</style>'],
+  ]) {
+    assert.deepEqual(checkUppercase(text, file), ["line 1: uppercase text"], `${file}: ${text}`);
+  }
+  for (const [file, text] of [
+    ["a.ts", 'const table = { transform: "UPPERCASE" };'],
+    ["a.less", "// text-transform: uppercase"],
+    ["a.vue", '<style lang="less">\n// uppercase\n</style>'],
+    ["a.svg", "<!-- uppercase -->"],
+    ["a.mdx", "{/* uppercase */}\n\n```tsx\n<p className=\"uppercase\">\n```\n"],
+  ]) {
+    assert.deepEqual(checkUppercase(text, file), [], `${file}: ${text}`);
+  }
+});
+
+test("--help names every file type in which uppercase text is looked for", (t) => {
+  const { output } = cli(folder(t, {}), "--help");
+  const named = output.match(/no uppercase text in ([\s\S]*?)\n\n/)[1].match(/\.\w+/g);
+  const text = '<p class="uppercase"> text-transform: uppercase; \\uppercase';
+  for (const extension of named) assert.ok(checkUppercase(text, `a${extension}`).length, extension);
+  assert.equal(named.length, 17);
+});
+
+test("--primary in another selector or under a condition makes no stylesheet a theme", (t) => {
+  const problems = (css) => checkFile(path.join(folder(t, { "index.css": css }), "index.css"));
+  for (const css of [
+    ".marke { --primary: #ff0000; }",
+    ".dark .marke { --primary: #ff0000; }",
+    "@media print { :root { --primary: #000000; } }",
+    '@import "tailwindcss";\n.marke { --primary: #ff0000; }',
+  ]) {
+    assert.deepEqual(problems(css), [], css);
+  }
+  for (const css of [
+    ":root, :host { --primary: #0a0a0a; }",
+    ":root.dark { --primary: #fafafa; }",
+    "@layer base { :root { --primary: #0a0a0a; } }",
+    "@media (prefers-color-scheme: dark) { :root { --primary: #fafafa; } }",
+  ]) {
+    assert.match(problems(css).join("\n"), /^light: --background missing/, css);
+  }
+});

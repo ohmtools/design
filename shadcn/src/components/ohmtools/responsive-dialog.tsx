@@ -97,9 +97,18 @@ export function ResponsiveDialog({
         closeLabel={closeLabel}
         initialFocus={initialFocus ?? ((openedBy) => focusInSight(popup.current, openedBy))}
         finalFocus={focusAfter(opening)}
-        className={cn("max-h-[calc(100dvh-1.5rem)] overflow-y-auto", className)}
+        onScroll={({ target, currentTarget }) => {
+          if (target === currentTarget)
+            currentTarget.toggleAttribute("data-scrolled", currentTarget.scrollTop > 0);
+        }}
+        className={cn(
+          "max-h-[calc(100dvh-1.5rem)] overflow-y-auto",
+          // The bottom margin lets the close button stay in view beyond the header's row.
+          "*:data-[slot=dialog-close]:sticky *:data-[slot=dialog-close]:-top-2 *:data-[slot=dialog-close]:-right-2 *:data-[slot=dialog-close]:col-start-1 *:data-[slot=dialog-close]:row-start-1 *:data-[slot=dialog-close]:-mt-2 *:data-[slot=dialog-close]:-mr-2 *:data-[slot=dialog-close]:-mb-[99999px] *:data-[slot=dialog-close]:justify-self-end data-scrolled:*:data-[slot=dialog-close]:backdrop-blur-md",
+          className,
+        )}
       >
-        <DialogHeader className={cn(onCancel === undefined && "pr-0")}>
+        <DialogHeader className={cn("col-start-1 row-start-1", onCancel === undefined && "pr-0")}>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>

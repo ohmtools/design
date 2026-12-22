@@ -84,8 +84,9 @@ keep their own logos.
   as above. An omega drawn as one 40px stroke (at 512) with a terminal at
   each foot, the left one in the ink, the right one the red. The omega is a
   resistor: on its arc three colour bands as wide as the stroke, 20° each,
-  blue at -40°, violet at the top, orange at 40°. Nothing else: no circuit
-  around it.
+  blue at -40°, violet at the top, orange at 40°. Their gradients do not run
+  over each band's own shape but share one span, y 116 to 200. Nothing else:
+  no circuit around it.
 - **The wordmark**: the mark, then "OhmTools" (that spelling), "Ohm" in Geist
   bold and "Tools" in Geist light, both in the ink; never red, never another
   weight (`wordmark-on-dark.svg`, `wordmark-on-light.svg`, the text as
@@ -97,8 +98,9 @@ keep their own logos.
 - **Favicon** (`favicon.svg`): the mark without its shadow, with a black
   halo.
 - **Social preview** (`social-preview.png`) and **banner**
-  (`banner-dark.png`, `banner-light.png`, in this repository's README): as
-  above with the mark and "OhmTools" as in the wordmark, but without an
+  (`banner-dark.png`, `banner-light.png`, in this repository's README;
+  `banner-dark.en.png`, `banner-light.en.png` in the English one): as above
+  with the mark and "OhmTools" as in the wordmark, but without an
   illustration: the mark large, beside it the name, the tagline and the
   secondary line, centred as a group. No app in it.
 - Never recoloured, outlined, rotated or set in another font.

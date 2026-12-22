@@ -1,0 +1,136 @@
+import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
+import { test } from "node:test";
+
+const hooks = `
+  const kept = new Map();
+  let slots;
+  let at = 0;
+  const slot = (first) => {
+    const i = at++;
+    if (!(i in slots)) slots[i] = first();
+    return [slots, i];
+  };
+  export const render = (component) => {
+    if (!kept.has(component)) kept.set(component, []);
+    slots = kept.get(component);
+    at = 0;
+    return component();
+  };
+  export const useState = (initial) => {
+    const [own, i] = slot(() => (typeof initial === "function" ? initial() : initial));
+    return [own[i], (next) => (own[i] = typeof next === "function" ? next(own[i]) : next)];
+  };
+  export const useRef = (current) => {
+    const [own, i] = slot(() => ({ current }));
+    return own[i];
+  };
+  export const useLayoutEffect = (run, deps) => {
+    const [own, i] = slot(() => undefined);
+    if (own[i]?.every((one, n) => one === deps[n])) return;
+    own[i] = deps;
+    run();
+  };
+  export const useSyncExternalStore = (_, snapshot) => snapshot();
+  export const flushSync = (run) => run();
+`;
+const react = `data:text/javascript,${encodeURIComponent(hooks)}`;
+const src = new URL("../shadcn/src/", import.meta.url);
+registerHooks({
+  resolve(name, context, next) {
+    if (name === "react" || name === "react-dom") return { url: react, shortCircuit: true };
+    return next(name.startsWith("@/") ? new URL(`${name.slice(2)}.ts`, src).href : name, context);
+  },
+});
+const { render } = await import(react);
+const { useArea, usePanels } = await import("../shadcn/src/lib/ohmtools/open-state.ts");
+
+let wide = true;
+globalThis.matchMedia = (query) => ({ matches: query.includes("reduce") ? false : wide });
+globalThis.document = {};
+
+// Takes its shots later, as the browser does.
+const animated = async (run) => {
+  const kinds = [];
+  const documentElement = { dataset: {} };
+  globalThis.document = {
+    documentElement,
+    visibilityState: "visible",
+    startViewTransition: (update) => {
+      kinds.push(documentElement.dataset.transition);
+      const ready = Promise.resolve().then(update);
+      return { ready, finished: ready };
+    },
+  };
+  await run();
+  await new Promise((done) => setTimeout(done));
+  globalThis.document = {};
+  return kinds;
+};
+
+test("on an iPad turned since the last render the settings open with their list, not the section seen last", () => {
+  render(useArea).showSection("about");
+  render(useArea).hide();
+  const area = render(useArea);
+  wide = false;
+  area.show({ motion: false });
+  assert.equal(render(useArea).section, undefined);
+});
+
+for (const max of [1, 2]) {
+  const use = () => usePanels({ max });
+  const both = max === 2 ? ["notes", "map"] : ["map"];
+  const cases = {
+    "two panels opened at once": [both, ({ show }) => (show("notes"), show("map"))],
+    "a panel opened and closed at once": [[], ({ show, hide }) => (show("notes"), hide("notes"))],
+    "a panel toggled twice at once": [[], ({ toggle }) => (toggle("notes"), toggle("notes"))],
+    "a panel closed at once without motion": [
+      [],
+      ({ show, hide }) => (show("notes"), hide("notes", { motion: false })),
+    ],
+  };
+  for (const [name, [open, run]] of Object.entries(cases)) {
+    test(`${name} count one after the other, up to ${max} open`, async () => {
+      for (const play of [(run) => run(), animated]) {
+        wide = true;
+        render(use).hideAll();
+        await play(() => run(render(use)));
+        assert.deepEqual(render(use).open, open);
+      }
+    });
+  }
+}
+
+test("each of two changes at once moves its own way on a phone", async () => {
+  render(usePanels).hideAll();
+  wide = false;
+  const kinds = await animated(() => {
+    const { show, hide } = render(usePanels);
+    show("notes");
+    hide("notes");
+  });
+  assert.deepEqual(kinds, ["forward", "back"]);
+});
+
+test("a panel asked for twice at once still moves in", async () => {
+  wide = true;
+  render(usePanels).hideAll();
+  await animated(() => {
+    const { show } = render(usePanels);
+    show("notes");
+    show("notes");
+    assert.deepEqual(render(usePanels).open, [], "not before the browser has its shot");
+  });
+  assert.deepEqual(render(usePanels).open, ["notes"]);
+});
+
+test("settings opened and closed at once stay closed", async () => {
+  wide = false;
+  render(useArea).hide();
+  await animated(() => {
+    const { show, hide } = render(useArea);
+    show();
+    hide();
+  });
+  assert.equal(render(useArea).open, false);
+});

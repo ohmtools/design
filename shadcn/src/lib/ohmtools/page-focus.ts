@@ -3,13 +3,17 @@ const LENGTH = 8;
 const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]:not([aria-hidden])";
 // A focus the app sets here could open a phone's keyboard.
 const TYPED_INTO = "input, select, textarea, [contenteditable]";
-const OPEN = "[role=dialog]:not([data-closed], [inert]), [data-opening]:not([inert])";
+const OPEN =
+  ":is([role=dialog], [role=alertdialog]):not([data-closed], [inert]), [data-opening]:not([inert])";
 
 let trail: HTMLElement[] = [];
 let touched = false;
+// By the person or the app, not because the element was hidden or taken away.
+let left = false;
 
 const LISTENERS: Record<string, (event: Event) => void> = {
   focusin: remember,
+  focusout: ({ target }) => (left = (target as Element).getClientRects().length > 0),
   // Safari does not focus a button that is pressed.
   click: remember,
   pointerdown: (event) => (touched = (event as PointerEvent).pointerType === "touch"),
@@ -29,7 +33,9 @@ export function followFocus(): () => void {
 
 function remember({ target }: Event) {
   const element = target instanceof Element && target.closest<HTMLElement>(FOCUSABLE);
-  if (element) trail = [...trail.filter((one) => one !== element), element].slice(-LENGTH);
+  if (!element) return;
+  left = false;
+  trail = [...trail.filter((one) => one !== element), element].slice(-LENGTH);
 }
 
 export function focusTrail(): readonly HTMLElement[] {
@@ -38,6 +44,12 @@ export function focusTrail(): readonly HTMLElement[] {
 
 const nothingFocused = () =>
   document.activeElement === null || document.activeElement === document.body;
+
+// What has the focus, or had it until the style sheet hid it.
+export function focusedOrHidden(): HTMLElement | null {
+  if (!nothingFocused()) return document.activeElement as HTMLElement;
+  return left ? null : (trail.at(-1) ?? null);
+}
 
 // With the control used last, which is gone.
 export function focusWentAway(): boolean {

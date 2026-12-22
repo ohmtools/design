@@ -8,11 +8,12 @@ import { cssColor, cssDimension, cssFont, loadTokens, root } from "./tokens.mjs"
 const CONDITION = /^@(?:media|supports|container|variant)\b/;
 const COLOR_SCHEME =
   /^@media\s*(?:(?:only\s+)?(?:screen|all)\s+and\s*)?\(\s*prefers-color-scheme\s*:\s*(?:dark|light)\s*\)$/;
+const DARK = new Set([".dark", ":root.dark", ".dark:root", "html.dark"]);
 
 export function themeDeclarations(css) {
   const text = stripComments(css, ".css");
-  const found = { light: new Map(), dark: new Map(), font: null, mono: null };
-  const unconditional = new Set();
+  const found = { light: new Map(), dark: new Map(), font: null, mono: null, unconditional: new Set() };
+  const { unconditional } = found;
   const stack = [];
   let buffer = "";
   const declare = (raw) => {
@@ -20,18 +21,28 @@ export function themeDeclarations(css) {
     if (!match) return;
     const [, name, value] = match;
     const conditional = stack.some((p) => CONDITION.test(p) && !COLOR_SCHEME.test(p));
-    const applies = (key) => {
-      if (conditional) return !unconditional.has(key);
+    const selector = stack.at(-1) ?? "";
+    const scopes = selector.split(",").map((part) => part.trim());
+    const isDark = scopes.some((scope) => DARK.has(scope));
+    const isRoot = scopes.includes(":root");
+    const inTheme = isRoot || isDark;
+    const applies = (key, atBase = inTheme) => {
+      if (conditional || !atBase) return !unconditional.has(key);
       unconditional.add(key);
       return true;
     };
-    if (name === "font-sans" && applies(name)) found.font = value.trim();
-    if (name === "font-mono" && applies(name)) found.mono = value.trim();
-    const selector = stack.at(-1);
+    const setsFont = inTheme || /^@theme\b/.test(selector);
+    if (name === "font-sans" && applies(name, setsFont)) found.font = value.trim();
+    if (name === "font-mono" && applies(name, setsFont)) found.mono = value.trim();
     const darkMedia = stack.some((p) => /prefers-color-scheme\s*:\s*dark/.test(p));
-    if (selector !== ":root" && selector !== ".dark") return;
-    const mode = selector === ".dark" || darkMedia ? "dark" : "light";
-    if (applies(`${mode} ${name}`)) found[mode].set(name, value.trim());
+    if (!inTheme) return;
+    const modes = new Set([
+      ...(isRoot ? [darkMedia ? "dark" : "light"] : []),
+      ...(isDark ? ["dark"] : []),
+    ]);
+    for (const mode of modes) {
+      if (applies(`${mode} ${name}`)) found[mode].set(name, value.trim());
+    }
   };
   for (const ch of text) {
     if (ch === "{") {
@@ -51,30 +62,47 @@ export function themeDeclarations(css) {
   return found;
 }
 
-function parseHex(value) {
-  const m = value.trim().match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
-  if (!m) return null;
-  const digits = m[1].length <= 4 ? [...m[1]].map((d) => d + d).join("") : m[1];
-  const bytes = digits.match(/../g).map((b) => parseInt(b, 16));
-  return [...bytes.slice(0, 3), bytes.length === 4 ? bytes[3] : 255];
+const BYTE = String.raw`(25[0-5]|2[0-4]\d|1?\d?\d)`;
+const ALPHA = String.raw`\s*(?:[/,]\s*([\d.]+)(%?)\s*)?`;
+const RGB = new RegExp(
+  String.raw`^rgba?\(\s*${BYTE}\s*([,\s])\s*${BYTE}\s*\2\s*${BYTE}${ALPHA}\)$`,
+  "i",
+);
+const OKLCH = new RegExp(
+  String.raw`^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)(%?)\s+([\d.]+)(?:deg)?${ALPHA}\)$`,
+  "i",
+);
+const NAMED = { white: [255, 255, 255, 1], black: [0, 0, 0, 1] };
+
+const alphaOf = (number, percent) =>
+  number === undefined ? 1 : Number(number) / (percent ? 100 : 1);
+
+function parseSrgb(value) {
+  const named = NAMED[value.toLowerCase()];
+  if (named) return named;
+  const rgb = value.match(RGB);
+  if (rgb) return [...[rgb[1], rgb[3], rgb[4]].map(Number), alphaOf(rgb[5], rgb[6])];
+  const hex = value.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+  if (!hex) return null;
+  const digits = hex[1].length <= 4 ? [...hex[1]].map((d) => d + d).join("") : hex[1];
+  const [r, g, b, alpha = 255] = digits.match(/../g).map((byte) => parseInt(byte, 16));
+  return [r, g, b, alpha / 255];
 }
 
 function parseOklch(value) {
-  const m = value.match(
-    /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+)(%?))?\s*\)$/i,
-  );
+  const m = value.match(OKLCH);
   if (!m) return null;
-  const alpha = m[4] === undefined ? 1 : Number(m[4]) / (m[5] ? 100 : 1);
-  return [Number(m[1]), Number(m[2]), Number(m[3]), alpha];
+  const lightness = Number(m[1]) / (m[2] ? 100 : 1);
+  const chroma = Number(m[3]) * (m[4] ? 0.004 : 1);
+  return [lightness, chroma, Number(m[5]), alphaOf(m[6], m[7])];
 }
 
 export function sameValue(actual, expected) {
-  const a = parseOklch(actual);
-  const e = parseOklch(expected);
-  if (a && e) return a.every((n, i) => Math.abs(n - e[i]) < 1e-6);
-  const ha = parseHex(actual);
-  const he = parseHex(expected);
-  if (ha && he) return ha.every((n, i) => n === he[i]);
+  for (const parse of [parseOklch, parseSrgb]) {
+    const a = parse(actual);
+    const e = parse(expected);
+    if (a && e) return a.every((n, i) => Math.abs(n - e[i]) < 1e-6);
+  }
   const even = (v) =>
     v
       .replace(/\s+/g, " ")
@@ -85,29 +113,25 @@ export function sameValue(actual, expected) {
   return even(actual) === even(expected);
 }
 
-export function checkCss(css, t = loadTokens()) {
+export function checkCss(css, t = loadTokens(), { partial = false } = {}) {
   const found = themeDeclarations(css);
   const problems = [];
-  const expect = (mode, name, expected) => {
-    const actual = found[mode].get(name);
-    if (actual === undefined) problems.push(`${mode}: --${name} missing, expected ${expected}`);
-    else if (!sameValue(actual, expected)) {
-      problems.push(`${mode}: --${name} is ${actual}, expected ${expected}`);
+  const compare = (label, key, actual, expected, optional = partial) => {
+    const declared = partial ? found.unconditional.has(key) : actual != null;
+    if (!declared) {
+      if (!optional) problems.push(`${label} missing, expected ${expected}`);
+    } else if (!sameValue(actual, expected)) {
+      problems.push(`${label} is ${actual}, expected ${expected}`);
     }
   };
+  const expect = (mode, name, expected, optional) =>
+    compare(`${mode}: --${name}`, `${mode} ${name}`, found[mode].get(name), expected, optional);
   for (const c of t.light) expect("light", c.name, cssColor(c.value));
   for (const c of t.dark) expect("dark", c.name, cssColor(c.value));
   expect("light", "radius", cssDimension(t.radius));
-  for (const [key, name, families] of [
-    ["font", "font-sans", t.font],
-    ["mono", "font-mono", t.mono],
-  ]) {
-    const expected = cssFont(families);
-    const actual = found[key];
-    if (actual === null) problems.push(`--${name} missing, expected ${expected}`);
-    else if (!sameValue(actual, expected))
-      problems.push(`--${name} is ${actual}, expected ${expected}`);
-  }
+  expect("dark", "radius", cssDimension(t.radius), true);
+  compare("--font-sans", "font-sans", found.font, cssFont(t.font));
+  compare("--font-mono", "font-mono", found.mono, cssFont(t.mono));
   return problems;
 }
 
@@ -182,17 +206,43 @@ const appliedUppercase = (css) =>
     return positions(/(?<![^\s:!])uppercase(?![^\s!\]])/g)(rule[1]).map((i) => start + i);
   });
 
+const TEXT_END = /["`<>{}()=;:]|(?<![a-z])'|'(?![a-z])/i;
+const CLASS_LIKE = /[\w\]][-/_][\w[]|[[\]@&]/;
+const PROSE = new Set(
+  (
+    "a an and are at be character characters contain contains is least letter letters " +
+    "must need needs not of one only or should the to use with without your"
+  ).split(" "),
+);
+
+function inSentence(code, index) {
+  const before = code.slice(0, index).split(TEXT_END).at(-1);
+  const after = code.slice(index + "uppercase".length).split(TEXT_END, 1)[0];
+  if (/\S$/.test(before) || /^[^\s.,?]/.test(after)) return false;
+  if (CLASS_LIKE.test(before) || CLASS_LIKE.test(after)) return false;
+  const words = `${before} ${after}`.toLowerCase().match(/[a-z]+/g) ?? [];
+  return new Set(words.filter((word) => PROSE.has(word))).size >= 2;
+}
+
+const uppercaseInCode = (code) => [
+  ...positions(/\buppercase\b/g)(code).filter((index) => !inSentence(code, index)),
+  ...positions(/text-?transform["']?\s*[:=]\s*["'`]?uppercase\b/gi)(code),
+];
+
 const UPPERCASE = [
   {
-    ext: [".css", ".scss"],
+    ext: [".css", ".scss", ".less"],
     find: (css) => [
-      ...positions(/text-transform\s*:\s*uppercase/g)(css),
+      ...positions(/text-transform\s*:\s*uppercase/gi)(css),
       ...appliedUppercase(css),
     ],
   },
   {
-    ext: [".tsx", ".jsx", ".ts", ".js", ".mjs", ".html", ".vue", ".svelte", ".astro"],
-    find: positions(/\buppercase\b/g),
+    ext: [
+      ...[".tsx", ".jsx", ".ts", ".js", ".mjs", ".mdx"],
+      ...[".html", ".svg", ".vue", ".svelte", ".astro"],
+    ],
+    find: uppercaseInCode,
   },
   { ext: [".tex", ".cls", ".sty"], find: positions(/\\(?:MakeUppercase|uppercase)\b/g) },
 ];
@@ -212,7 +262,10 @@ const READ_ERRORS = { ENOENT: "no such file", EISDIR: "a directory, name the fil
 
 function checkStylesheet(text) {
   const css = stripComments(text, ".css");
-  if (!/(?:^|[{};])\s*--primary\s*:/.test(css)) return [];
+  const { unconditional } = themeDeclarations(text);
+  if (!unconditional.has("light primary") && !unconditional.has("dark primary")) {
+    return checkCss(text, undefined, { partial: true });
+  }
   const shell = /@import\s+["']tailwindcss["']/.test(css) ? checkShell(text) : [];
   return [...checkCss(text), ...shell];
 }

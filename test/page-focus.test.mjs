@@ -3,6 +3,7 @@ import { beforeEach, test } from "node:test";
 import {
   coverPages,
   focusAfter,
+  focusedOrHidden,
   focusInSight,
   focusTrail,
   focusWentAway,
@@ -19,7 +20,8 @@ let rebuilt = {};
 globalThis.document = {
   body,
   activeElement: body,
-  querySelectorAll: () => open,
+  querySelectorAll: (selector) =>
+    open.filter(({ role = "dialog" }) => selector.includes(`[role=${role}]`)),
   querySelector: (selector) => rebuilt[selector] ?? null,
   addEventListener: (type, listener) => (listeners[type] = listener),
 };
@@ -301,4 +303,38 @@ test("after a turn a menu's trigger, built anew, gets the focus in place of the 
   assert.equal(closePage([before, old]), now);
   rebuilt = {};
   assert.equal(closePage([before, old]), before);
+});
+
+test("only a control that was hidden while it had the focus still counts as focused, not one left before", () => {
+  const field = new Element({ typed: true });
+  const blur = (rects) => {
+    field.focus();
+    field.getClientRects = () => Array(rects);
+    document.activeElement = body;
+    listeners.focusout({ target: field });
+    return focusedOrHidden();
+  };
+  field.focus();
+  assert.equal(focusedOrHidden(), field);
+  assert.equal(blur(1), null);
+  assert.equal(blur(0), field);
+  // A button pressed after the field, which Safari does not focus.
+  blur(1);
+  const button = new Element();
+  button.click();
+  assert.equal(focusedOrHidden(), button);
+});
+
+test("what closes under an open question gives the focus to the question, not to what lies behind it", () => {
+  const opener = shown(new Element());
+  const cancel = shown(new Element());
+  open = [
+    {
+      role: "alertdialog",
+      contains: (one) => one === cancel,
+      querySelectorAll: () => [cancel],
+    },
+  ];
+  assert.equal(focusAfter({ turned: true, focusBefore: [opener] })(), cancel);
+  open = [];
 });

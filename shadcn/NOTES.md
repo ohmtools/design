@@ -5,8 +5,9 @@ part of the design (zeiteisen's `src/components/ui/NOTES.md`) and go back in
 after every regeneration:
 
 - `uppercase` and `tracking-wider` / `tracking-widest` stripped.
-- `Button` variant `destructive`: filled red, `bg-red text-red-foreground
-  hover:bg-red/90`.
+- `Button` variant `destructive`: filled red, `bg-red text-red-foreground`,
+  under the pointer 10 % black in the red. shadcn's `/90` lets the ground
+  through, which over white took the text below 4.5:1.
 - `AlertDialogCancel` defaults to `ghost`.
 - The overlays of `Dialog`, `AlertDialog`, `Sheet` and `Drawer`: a plain
   scrim, `bg-black/40 dark:bg-black/70`, no blur.
@@ -16,12 +17,17 @@ after every regeneration:
   (its `before:` blur layer removed); the ring `ring-foreground/30`, on
   sheets and drawers `border-foreground/30`. Sonner's toasts:
   `--normal-bg` the glass colour, `--normal-border` `foreground` at 30 %,
-  `popup-glass` on the toast.
+  `popup-glass` on the toast. The glass sets its own `muted-foreground`
+  (`foreground` at 68 %) and `destructive` (`accent-red` with 32 %
+  `foreground`), as the theme's are made for its own grounds: over a scrim
+  both keep 4.5:1 at rest, also with coloured content behind; only red text
+  over solid black in light mode falls to 4:1 (`test/glass.test.mjs`).
+- `AlertDialogContent`: corners 10px (`rounded-lg`).
 - `DialogContent`: corners 10px, centred from `compact:` on, at most 28rem. Below
   `compact:` it falls back to a sheet from the bottom edge, full width,
   scrolling inside itself; apps never show it there (phones get a drawer,
   `ResponsiveDialog`). `DialogFooter` stacks below `compact:` (main button
-  on top) and is a row from there. `DialogHeader` carries `pr-10` for the
+  on top, the one of `showCloseButton` at the bottom) and is a row from there. `DialogHeader` carries `pr-10` for the
   close button.
 - `DialogContent`, `DialogFooter` and `SheetContent` take `closeLabel`, the
   close button's name in the app's language.
@@ -43,18 +49,27 @@ after every regeneration:
   (`data-closed:fill-mode-forwards`), or the scrim springs back for a frame
   before it goes.
 - `SelectContent`, `DropdownMenuContent` and `PopoverContent`: the portal is
-  `relative z-50`. The layer Base UI puts under a modal popup has no `z-index`
-  and lay below a dialog's scrim, so a press outside the list closed the
-  dialog, too.
+  `absolute inset-x-0 top-0 z-50`. The layer Base UI puts under a modal popup
+  has no `z-index` and lay below a dialog's scrim, so a press outside the list
+  closed the dialog, too. At the top, not `relative`: there the popup lay below
+  the page until it was placed, and its first focus scrolled the app away.
+- `DialogContent` and `AlertDialogContent`: the same portal, or a press outside a
+  dialog over another one landed on the lower one's scrim and closed neither.
 - `SelectContent`: `data-[side=none]:[--available-height:none]`. A list that
   lies over its trigger gets its height from Base UI, which counts on the
   whole window; the space beside the trigger as its limit hid the selected
-  item under the scroll arrow. An app's own `max-h-*` still applies.
+  item under the scroll arrow. An app's own `max-h-*` still applies. No
+  `animate-none`: the list fades and grows like the other popups, also over
+  its trigger.
+- `SelectItem`: a long entry wraps, beside the check mark (shadcn's
+  `shrink-0 whitespace-nowrap` ran under it and out of the list).
+  `SelectTrigger`: a value of text only ends in an ellipsis; one with
+  elements in it needs `truncate` on its own text.
 - `DropdownMenu`'s rows and label: `data-inset={inset || undefined}`, so
   `inset={false}` does not indent (`data-inset:` asks only whether the
   attribute is there).
-- `DropdownMenuContent`, `DropdownMenuSubContent` and `PopoverContent`:
-  `transition-none`. `duration-200` is meant for the animation, but also gave
+- `DropdownMenuContent`, `DropdownMenuSubContent`, `PopoverContent` and
+  `SelectContent`: `transition-none`. `duration-200` is meant for the animation, but also gave
   `max-height` and `transform-origin` a transition, which Base UI's
   positioning restarted again and again on short screens; the popup stays in
   the document until its transitions end.
@@ -63,14 +78,25 @@ after every regeneration:
   once, or it would stick out of a list that got narrower); the active tab
   has no fill, border or shadow of its own. In a vertical list it takes
   the tab's height and place too. Measured by the list itself: Base UI's
-  `Tabs.Indicator` cost 3 KB gzip of the first load. An app's own `ref` on
+  `Tabs.Indicator` cost 3 KB gzip of the first load. Tabs added later are
+  watched for their size like the first ones. An app's own `ref` on
   the list works beside the list's.
 - `Tabs` and `ToggleGroup` pass `orientation` on to Base UI, not only to the
   styles: vertical ones move with the up and down keys.
+- `Toggle` and `ToggleGroupItem`: `accent` when pressed instead of `muted`,
+  which stays the hover of one that is not.
+- `TabsList` and `TabsTrigger` read their own orientation
+  (`not-data-vertical:`), not that of a group around them
+  (`group-data-horizontal/tabs:`): tabs may lie in others that run the other
+  way. `not-` and not `data-horizontal:`, which would win over an app's
+  `sm:h-*`.
 - `ToggleGroup`: an app's `style` is added to the one with `--gap`, instead
   of replacing it.
 - `SelectContent` gives its `aria-label` to the list inside: Base UI's popup
   around it is only presentational.
+- `Calendar`: no `bg-background` of its own (nor its exceptions for card and
+  popover), it shows what it stands on: in a dialog, sheet or drawer it was
+  an opaque square on the glass.
 - `CalendarDayButton`: its `ref` is on the button. shadcn's Base UI version
   makes the ref and never attaches it (its Radix version does), so the arrow
   keys moved react-day-picker's day but not the focus, and Enter picked the
@@ -94,12 +120,20 @@ after every regeneration:
 - `Checkbox` and the `Label` after it: dimmed by `data-disabled:` and
   `peer-data-disabled:`. Base UI renders a `span`, which `disabled:` and
   `peer-disabled:` never match.
+- `FieldError`: errors without a message do not count. Next to another one
+  they made an empty alert, or a list of a single point.
 - `Input`: date and time fields without their native appearance (and
   WebKit's `::-webkit-date-and-time-value` without margin, minimum width,
   centring). WebKit's own minimum size ignored the field's width and height,
   so two time fields side by side ran into each other and out of a dialog
   on an iPad (found in zeiteisen, 2026-12-10).
-- `sonner`: `theme="system"`, no `next-themes`.
+- `sonner`: `theme="system"`, no `next-themes`; `font-sans!`, or Sonner's own
+  unlayered system font would win over Geist.
+- Three type sizes, 12, 14 and 16px (`DESIGN.md`, "Type"): the titles of
+  `Dialog`, `AlertDialog`, `Sheet`, `Drawer`, `Popover` and `Empty`
+  `text-base`, the calendar's weekdays and week numbers `text-xs`, a toast
+  `text-sm!` with its description `text-xs!` (Sonner's own unlayered 13px
+  would win).
 
 ## A component the design does not have
 

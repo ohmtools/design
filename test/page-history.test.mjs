@@ -98,7 +98,9 @@ class Browser {
         const committed = (async () => {
           await soon();
           browser.travelling = false;
-          browser.go(browser.entries.findIndex((entry) => entry.key === key) - browser.index);
+          const at = browser.entries.findIndex((entry) => entry.key === key);
+          if (at === -1) throw new Error("AbortError");
+          browser.go(at - browser.index);
         })();
         return { committed, finished: committed };
       },
@@ -206,7 +208,10 @@ class Browser {
 
 const soon = () => new Promise((done) => setTimeout(done));
 
-const settled = () => new Promise((done) => setTimeout(done, 15));
+// A timer per step, as in the shell: under load a longer one overtakes them.
+async function settled() {
+  for (let i = 0; i < 12; i++) await soon();
+}
 
 function page(browser, name, layer = "page", { cancel = true, instead, opening } = {}) {
   const it = { open: false, asked: 0, seen: undefined };
@@ -635,6 +640,27 @@ test("a link that closes its page or its popup is followed", async () => {
   assert.deepEqual(browser.loaded, ["https://app/#two", "https://app/#three"]);
 });
 
+for (const [name, refuse] of Object.entries({
+  ignores: () => {},
+  throws: () => {
+    throw new Error("SecurityError");
+  },
+})) {
+  test(`a page whose entry a busy browser ${name} gets it with the next tap`, async () => {
+    const browser = await app();
+    const { pushState } = history;
+    const notes = page(browser, "notes");
+    history.pushState = refuse;
+    await browser.tap(notes.show);
+    assert.equal(browser.depth, 0);
+    history.pushState = pushState;
+    await browser.tap();
+    assert.equal(browser.depth, 1);
+    await browser.back();
+    assert.deepEqual([notes.open, browser.gone], [false, false]);
+  });
+}
+
 test("the app's own entries and states stay as they are", async () => {
   const browser = await app();
   history.replaceState({ mine: 1 }, "");
@@ -688,6 +714,38 @@ test("one with another query leaves no later hashchange unheard either", async (
   browser.follow("#b");
   assert.deepEqual(browser.loaded, ["https://app/?v=2#c", "https://app/?v=2#b"]);
 });
+
+for (const [kind, below] of Object.entries({ pushState: "#two", replaceState: "#one" })) {
+  test(`${kind} on the way back to an entry just added acts on that entry`, async () => {
+    const browser = await app("https://app/#one");
+    const notes = page(browser, "notes");
+    await browser.tap(notes.show);
+    browser.heard = [];
+    notes.close();
+    await soon();
+    history.pushState("two", "", "#two");
+    const map = page(browser, "map");
+    browser.tapped = true;
+    const { traverseTo } = window.navigation;
+    window.navigation.traverseTo = (key) => {
+      queueMicrotask(() => {
+        history[kind]("three", "", "#three");
+        map.show();
+      });
+      return traverseTo(key);
+    };
+    await settled();
+    assert.deepEqual([location.href, history.state], ["https://app/#three", "three"]);
+    assert.deepEqual([browser.heard, browser.loaded], [[], []]);
+    await browser.back();
+    assert.deepEqual([location.href, map.open], ["https://app/#three", false]);
+    await browser.back();
+    assert.equal(location.href, `https://app/${below}`);
+    browser.loaded = [];
+    browser.follow("#two");
+    assert.deepEqual(browser.loaded, ["https://app/#two"]);
+  });
+}
 
 test("forward over the entries of closed pages, each gets the newest address", async () => {
   const browser = await app();

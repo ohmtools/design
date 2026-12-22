@@ -112,7 +112,10 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   measured at their own full width, wherever they stand, so the header does
   not waver between one row and two; they move to the other row, and
   to the bar at the bottom of a phone, as they are, with the focus and what is
-  typed in them; a part that may truncate (a long name) needs a `max-w-*` of the app's to do so. On phones the left part gives way
+  typed in them (a field left before the turn does not get the focus back); a part that may truncate (a long name) needs a `max-w-*` of the app's to do so.
+  In the bar at the bottom of a phone tabs that do not all fit share its width:
+  the short ones keep theirs, the long ones end in an ellipsis (a label of
+  several parts in the part that is an element, `<span>`). On phones the left part gives way
   to the buttons (a long name truncates). The page has one `<h1>`, `sr-only`
   if nothing shows it.
 - **Settings are never a panel**, so an app can grow its settings without
@@ -287,8 +290,11 @@ and then → popup.
   popup; over a popup only a dialog or a question (on phones a second
   drawer, stacked). Never three. A press outside or Esc, however long it is
   held, leaves only the one on top.
+- Long entries of a menu or a select wrap, in the drawer at least 44px high
+  and on the left; the select's own field ends in an ellipsis.
 - Popups scroll inside themselves and open at the beginning: a dialog or a
-  popover whose first control is out of sight takes the focus itself. On phones
+  popover whose first control is out of sight takes the focus itself, a select
+  and a menu with `checks` open at the picked item. On phones
   a dialog longer than one screen or with several steps becomes a page of its
   own (`Popup kind="dialog" page`): over everything, a panel's page too, coming
   in from the right, its back arrow, the browser's back ("Back") and Esc run
@@ -296,6 +302,7 @@ and then → popup.
   dialog's page the part that scrolls has the focus first, so the arrow keys
   and Page Down scroll a text without controls; the next Tab is the first
   control, on the page Shift and Tab the back arrow.
+- A dialog's close button stays in its corner while the dialog scrolls.
 - Drawers: the content starts 16px under the swipe handle and keeps the
   bottom safe area; buttons 44px.
 
@@ -323,7 +330,8 @@ page, so without this, back left the app while a page filled the screen
   readers when a modal opens, and all at once they hid each other.
 - **One history entry per open level**, added while the tap that opened it
   still counts: browsers skip entries added without one. A page open on the
-  first render gets its entry with the next tap. Closed any other way (the
+  first render gets its entry with the next tap. So does one opened while the
+  browser takes no more entries (Chromium 200 in 10 seconds, Safari 100 in 30). Closed any other way (the
   arrow, Esc, the app), a level takes its entry back, so no back press is
   left that does nothing. That waits until the browser has followed
   a link that closes its page or popup, or the link would be undone. The browser keeps that entry in its list, ahead or
@@ -337,7 +345,8 @@ page, so without this, back left the app while a page filled the screen
   the move, no `popstate` and no `hashchange`, as long as it adds its
   listeners after importing the shell (the body of `main.tsx` is late
   enough). Entries the app adds itself are never passed over, and one
-  it adds just as a page closes stays the current one. One case is left open: a jump in the browser's history list over the entries of closed pages
+  it adds just as a page closes stays the current one, several in a row in
+  their order. One case is left open: a jump in the browser's history list over the entries of closed pages
   to the app's entry behind them. They keep the address and state they had, and
   back from there brings those back instead of the newest.
 - While the app reloads or is left for another page, the levels that close
@@ -491,7 +500,8 @@ right, back closes it, there is never a second page under it). With
 (`TWO_PANELS_QUERY`, wide and 1600px), each a column of its own with the
 line on its left, the newer one on the right; opening a third closes the
 one opened first. When the window narrows, the panel opened last stays and
-the others close; they do not come back when it widens again. `show`,
+the others close; they do not come back when it widens again. Several calls
+in one handler count one after the other. `show`,
 `hide`, `toggle` and `hideAll` take `{ also, motion }` (`Change` in
 `lib/ohmtools/motion.ts`): `also` changes more inside the same transition
 (it runs even when the open state stays as it is),
@@ -546,8 +556,12 @@ page, "Back"), `page-focus.ts` (the focus after a page, "Back", and Esc) and
 
 **The stylesheet** `styles/ohmtools.css` (generated from `tokens/`) holds
 all of the design's CSS: Tailwind, shadcn, the fonts, the theme, the step
-variants, `popup-glass`, the view transitions (`panel`, `forward`, `back`,
-`view-next`, `view-previous`) and the reduced-motion rule. An app's
+variants, `popup-glass` (the frosted ground of every popup; inside it
+`border`, `input`, `muted`, `accent`, `muted-foreground` and `destructive`
+are its own, so that they show and read on the glass), the view transitions
+(`panel`, `forward`, `back`, `view-next`, `view-previous`) and the
+reduced-motion rule, which also stills view transitions an app starts
+itself. An app's
 `src/index.css` imports it and adds only its own
 ([`shadcn/index.css`](../shadcn/index.css)).
 

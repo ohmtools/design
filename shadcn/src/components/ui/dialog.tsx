@@ -46,7 +46,7 @@ function DialogContent({
   closeLabel?: string;
 }) {
   return (
-    <DialogPortal>
+    <DialogPortal className="absolute inset-x-0 top-0 z-50">
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
@@ -101,7 +101,10 @@ function DialogFooter({
     >
       {children}
       {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="outline" />}>
+        <DialogPrimitive.Close
+          className="order-first compact:order-none"
+          render={<Button variant="outline" />}
+        >
           {closeLabel}
         </DialogPrimitive.Close>
       )}
@@ -113,7 +116,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("leading-none font-medium", className)}
+      className={cn("text-base leading-none font-medium", className)}
       {...props}
     />
   );

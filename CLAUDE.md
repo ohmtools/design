@@ -81,10 +81,8 @@ Rules for every OhmTools repo, this one included: [`CONVENTIONS.md`](CONVENTIONS
   `shadcn/components.json` with the design's theme, the `compact` / `wide` /
   `short` variants of the app shell, `popup-glass`, the view transitions
   and the reduced-motion rule; an app's `src/index.css` imports it
-  (`shadcn/index.css`, the template) and adds its own. zeiteisen's
-  `src/index.css` plus `src/motion.css` still hold the same in place (until
-  it adopts the import). When shadcn changes its output (new variables),
-  change the template in `scripts/outputs.mjs` and the tokens together.
+  (`shadcn/index.css`, the template) and adds its own. When shadcn
+  changes its output (new variables), change the template in `scripts/outputs.mjs` and the tokens together.
 - OKLCH hex values are computed (OKLCH → sRGB, clipped to the gamut), tested
   against Tailwind's published hex values (`test/tokens.test.mjs`).
 - `shadcn/src/` holds the shared React components at the paths they take

@@ -64,7 +64,8 @@ festgehalten wird, im Projekt selbst.
    es hier nicht gibt: [`shadcn/NOTES.md`](shadcn/NOTES.md).
 3. Dunkelmodus: `public/dark.js` und der `ThemeProvider`, siehe
    [`specs/app-shell.md`](specs/app-shell.md), „Light and dark“.
-4. In der CI prüfen, dass Theme und Kopien unverändert sind:
+4. In der CI prüfen, dass Theme und Kopien unverändert sind und die eigene
+   `src/index.css` keinen Wert des Themes ändert:
 
    ```yaml
    - run: npx --yes github:ohmtools/design check src/index.css src/styles/ohmtools.css components.json src/components/**/*.tsx src/lib/ohmtools/*.ts
@@ -118,16 +119,21 @@ Regeln für alle OhmTools-Repos: https://github.com/ohmtools/design, `CONVENTION
 `npx --yes github:ohmtools/design check <datei>…`, im Wurzelverzeichnis des
 Projekts aufgerufen, endet mit 1, wenn
 
-- eine CSS-Datei, die `--primary` deklariert, nicht alle Theme-Farben, den
-  Radius und beide Schriften unverändert enthält, hell und dunkel
+- eine CSS-Datei, die `--primary` in `:root` oder `.dark` deklariert, nicht
+  alle Theme-Farben, den Radius und beide Schriften unverändert enthält, hell
+  und dunkel
   (app-eigene Variablen sind erlaubt; importiert sie `tailwindcss`, auch die
   Varianten `compact`, `wide` und `short` und `popup-glass`),
+- eine andere CSS-Datei, etwa die `src/index.css` mit dem Import, in `:root`
+  oder `.dark` eine Theme-Farbe, den Radius oder eine Schrift (auch in
+  `@theme`) auf einen anderen Wert setzt; frei sind Werte unter einer
+  Bedingung (`@media print`) und in anderen Selektoren,
 - `components.json` einen anderen Stil, eine andere Grundfarbe, andere Icons
   oder Menü-Einstellungen verwendet,
 - eine von `add` kopierte Datei von ihrer Quelle hier abweicht,
 - eine Datei fehlt oder nicht lesbar ist (die übrigen werden trotzdem geprüft),
 - eine Datei Text in Großbuchstaben setzt (`uppercase`, `text-transform`,
-  `\MakeUppercase`).
+  `\MakeUppercase`); welche Dateiarten das betrifft, nennt `--help`.
 
 Weitere Stilregeln prüft sie nicht. Für reproduzierbare CI einen Commit festlegen
 (`github:ohmtools/design#<ref>`).
