@@ -116,3 +116,14 @@ test("uppercase is found per file type", () => {
   assert.deepEqual(checkUppercase("s.toUpperCase()", "a.ts"), []);
   assert.deepEqual(checkUppercase('<p className="tracking-wider">', "a.tsx"), []);
 });
+
+test("reduced motion also stills the view transitions an app starts itself, which `*` does not match", () => {
+  const css = read(DESIGN_CSS);
+  const rule = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+  for (const part of ["group", "image-pair", "old", "new"]) {
+    assert.match(
+      rule,
+      new RegExp(`::view-transition-${part}\\(\\*\\)[^{}]*\\{\\s*animation-duration: 0\\.01ms !important`),
+    );
+  }
+});

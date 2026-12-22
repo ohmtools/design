@@ -550,7 +550,8 @@ variants, `popup-glass` (the frosted ground of every popup; inside it
 `border`, `input`, `muted`, `accent`, `muted-foreground` and `destructive`
 are its own, so that they show and read on the glass), the view transitions
 (`panel`, `forward`, `back`, `view-next`, `view-previous`) and the
-reduced-motion rule. An app's
+reduced-motion rule, which also stills view transitions an app starts
+itself. An app's
 `src/index.css` imports it and adds only its own
 ([`shadcn/index.css`](../shadcn/index.css)).
 

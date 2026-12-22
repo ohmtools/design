@@ -192,6 +192,14 @@ html[data-transition="view-previous"]::view-transition-new(view) {
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
   }
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+  }
 }
 `;
 }
