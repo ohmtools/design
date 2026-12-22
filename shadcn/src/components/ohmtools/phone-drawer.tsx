@@ -17,6 +17,9 @@ const DISMISS = new Set([
 
 export type Dismiss = "close" | "block" | (() => void);
 
+// Base UI's `actionsRef`.
+export type PopupActions = { unmount: () => void; close: () => void };
+
 type ChangeDetails = { reason: string; event: Event; cancel: () => void };
 
 export function dismissible(

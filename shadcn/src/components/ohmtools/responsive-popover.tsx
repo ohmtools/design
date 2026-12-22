@@ -1,11 +1,24 @@
 // ohmtools/design: shadcn/src/components/ohmtools/responsive-popover.tsx (copied by `ohmtools-design add`, do not edit)
-import { cloneElement, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
+import {
+  cloneElement,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@/lib/utils";
 import { Drawer } from "@/components/ui/drawer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Kept, KeptHere, useKept } from "@/components/ohmtools/kept";
-import { PhoneDrawerContent, dismissible, useOpenState } from "@/components/ohmtools/phone-drawer";
+import {
+  PhoneDrawerContent,
+  dismissible,
+  useOpenState,
+  type PopupActions,
+} from "@/components/ohmtools/phone-drawer";
 import { focusAfter, focusInSight, onePopupPerEsc, unlessFocused } from "@/lib/ohmtools/page-focus";
 import { useScrim } from "@/lib/ohmtools/scrim";
 import { useStep } from "@/lib/ohmtools/steps";
@@ -39,11 +52,18 @@ export function ResponsivePopover({
   const [inDialog, setInDialog] = useState(false);
   const scrim = useScrim();
   const popup = useRef<HTMLDivElement>(null);
+  const popoverActions = useRef<PopupActions>(null);
+  const drawerActions = useRef<PopupActions>(null);
+  // Closed by a turn, which takes its popup away, Base UI would never finish closing it.
+  useLayoutEffect(() => {
+    (narrow ? popoverActions : drawerActions).current?.unmount();
+  }, [narrow]);
   const keep = useKept(shown);
   const place = <KeptHere keep={keep} />;
 
   return (
     <Popover
+      actionsRef={popoverActions}
       open={shown && !narrow}
       // Else a press outside closes the dialog, too.
       modal={inDialog}
@@ -87,7 +107,12 @@ export function ResponsivePopover({
           {place}
         </PopoverContent>
       )}
-      <Drawer open={shown && narrow} onOpenChange={dismissible("close", setShown)} showSwipeHandle>
+      <Drawer
+        actionsRef={drawerActions}
+        open={shown && narrow}
+        onOpenChange={dismissible("close", setShown)}
+        showSwipeHandle
+      >
         {narrow && inTurn && (
           <PhoneDrawerContent
             title={title}
