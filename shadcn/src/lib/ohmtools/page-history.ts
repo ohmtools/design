@@ -89,7 +89,7 @@ if (typeof window !== "undefined") {
 function later() {
   if (queued) return;
   queued = true;
-  queueMicrotask(() => {
+  setTimeout(() => {
     queued = false;
     sync();
   });

@@ -14,6 +14,7 @@ class Browser {
   busy = false;
   late = [];
   reloading = false;
+  travelling = false;
 
   async load(url, { replace = false } = {}) {
     const doc = ++this.serial;
@@ -58,6 +59,7 @@ class Browser {
       browser.index = at;
       browser.fire("currententrychange", { navigationType: replace ? "replace" : "push", from });
     };
+    this.pushed = (url) => change(null, url, false);
     const define = (name, value) =>
       Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     define("window", { ...target, navigation: undefined });
@@ -92,8 +94,10 @@ class Browser {
       entries: () => browser.entries.slice(1).map(shown),
       traverseTo: (key) => {
         browser.reloading = false;
+        browser.travelling = true;
         const committed = (async () => {
-          await null;
+          await soon();
+          browser.travelling = false;
           browser.go(browser.entries.findIndex((entry) => entry.key === key) - browser.index);
         })();
         return { committed, finished: committed };
@@ -144,6 +148,13 @@ class Browser {
     }
   }
 
+  follow(url) {
+    const oldURL = this.now.url;
+    this.pushed(url);
+    this.fire("popstate", { state: null });
+    this.fire("hashchange", { oldURL, newURL: this.now.url });
+  }
+
   leave(navigationType) {
     this.reloading = true;
     const destination = { sameDocument: false };
@@ -176,10 +187,13 @@ class Browser {
     await settled();
   }
 
-  async tap(action = () => {}) {
+  // The browser follows a link after the handlers and their microtasks.
+  async tap(action = () => {}, { link } = {}) {
     this.tapped = true;
     this.fire("pointerup");
     action();
+    for (let i = 0; i < 9; i++) await null;
+    if (link) this.follow(link);
     await settled();
     this.tapped = false;
   }
@@ -189,7 +203,9 @@ class Browser {
   }
 }
 
-const settled = () => new Promise((done) => setTimeout(done, 5));
+const soon = () => new Promise((done) => setTimeout(done));
+
+const settled = () => new Promise((done) => setTimeout(done, 15));
 
 function page(browser, name, layer = "page", { cancel = true, instead, opening } = {}) {
   const it = { open: false, asked: 0, seen: undefined };
@@ -316,8 +332,8 @@ test("another page in its place, and closing and opening at once, keep the entry
   assert.equal(browser.now.key, key);
   // While the browser is still on its way back.
   notes.close();
-  await null;
-  await null;
+  await soon();
+  assert.ok(browser.travelling);
   await browser.tap(notes.show);
   assert.deepEqual([notes.open, notes.asked, browser.depth], [true, 0, 1]);
   await browser.back();
@@ -591,6 +607,19 @@ test("an address typed or a link followed still reaches the app", async () => {
   history.pushState(null, "", "#old");
   browser.fire("hashchange", { oldURL: from, newURL: location.href });
   assert.deepEqual(browser.loaded, ["https://app/#old"]);
+});
+
+test("a link that closes its page or its popup is followed", async () => {
+  const browser = await app("https://app/#one");
+  const [notes, links] = [page(browser, "notes"), page(browser, "links", "popup")];
+  await browser.tap(notes.show);
+  await browser.tap(links.show);
+  await browser.tap(links.close, { link: "#two" });
+  assert.equal(location.href, "https://app/#two");
+  assert.deepEqual([browser.loaded, notes.open], [["https://app/#two"], true]);
+  await browser.tap(notes.close, { link: "#three" });
+  assert.equal(location.href, "https://app/#three");
+  assert.deepEqual(browser.loaded, ["https://app/#two", "https://app/#three"]);
 });
 
 test("the app's own entries and states stay as they are", async () => {

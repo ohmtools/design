@@ -300,7 +300,8 @@ page, so without this, back left the app while a page filled the screen
   still counts: browsers skip entries added without one. A page open on the
   first render gets its entry with the next tap. Closed any other way (the
   arrow, Esc, the app), a level takes its entry back, so no back press is
-  left that does nothing. The browser keeps that entry in its list, ahead or
+  left that does nothing. That waits until the browser has followed
+  a link that closes its page or popup, or the link would be undone. The browser keeps that entry in its list, ahead or
   under an entry the app added meanwhile, also after a reload or in an
   earlier document of the tab. It counts for nothing and is passed over: back
   goes on to what lies under it, forward to the app's entry behind it. With
