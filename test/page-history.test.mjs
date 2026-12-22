@@ -635,6 +635,27 @@ test("a link that closes its page or its popup is followed", async () => {
   assert.deepEqual(browser.loaded, ["https://app/#two", "https://app/#three"]);
 });
 
+for (const [name, refuse] of Object.entries({
+  ignores: () => {},
+  throws: () => {
+    throw new Error("SecurityError");
+  },
+})) {
+  test(`a page whose entry a busy browser ${name} gets it with the next tap`, async () => {
+    const browser = await app();
+    const { pushState } = history;
+    const notes = page(browser, "notes");
+    history.pushState = refuse;
+    await browser.tap(notes.show);
+    assert.equal(browser.depth, 0);
+    history.pushState = pushState;
+    await browser.tap();
+    assert.equal(browser.depth, 1);
+    await browser.back();
+    assert.deepEqual([notes.open, browser.gone], [false, false]);
+  });
+}
+
 test("the app's own entries and states stay as they are", async () => {
   const browser = await app();
   history.replaceState({ mine: 1 }, "");

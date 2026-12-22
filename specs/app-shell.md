@@ -314,7 +314,8 @@ page, so without this, back left the app while a page filled the screen
   readers when a modal opens, and all at once they hid each other.
 - **One history entry per open level**, added while the tap that opened it
   still counts: browsers skip entries added without one. A page open on the
-  first render gets its entry with the next tap. Closed any other way (the
+  first render gets its entry with the next tap. So does one opened while the
+  browser takes no more entries (Chromium 200 in 10 seconds, Safari 100 in 30). Closed any other way (the
   arrow, Esc, the app), a level takes its entry back, so no back press is
   left that does nothing. That waits until the browser has followed
   a link that closes its page or popup, or the link would be undone. The browser keeps that entry in its list, ahead or

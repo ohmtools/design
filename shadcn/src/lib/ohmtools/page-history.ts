@@ -145,6 +145,7 @@ function push(count: number) {
       .map((entry) => entry.key),
   );
   store();
+  waitingForInput = heldKeys.length < levelsWithEntry().length;
 }
 
 function travel(by: Navigation, key: string) {
