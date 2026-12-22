@@ -49,7 +49,7 @@ export function Panel({
   // One container may show several panels in turn: each keeps its own width.
   if (stored.key !== storageKey) setStored({ key: storageKey, width: readWidth(storageKey) });
   const [drag, setDrag] = useState<number | null>(null);
-  const shown = clamp(drag ?? stored.width ?? initial, range);
+  const asked = Math.max(range.min, drag ?? stored.width ?? initial);
 
   const body = (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] compact:px-6">
@@ -79,11 +79,11 @@ export function Panel({
       <section
         aria-label={title}
         className="relative flex min-h-0 flex-col border-l"
-        style={{ width: shown, minWidth: range.min }}
+        style={{ width: asked, minWidth: range.min, maxWidth: range.max }}
       >
         <ResizeEdge
           label={resizeLabel}
-          width={shown}
+          width={clamp(asked, range)}
           range={range}
           onDrag={setDrag}
           onDone={(next) => {
@@ -163,12 +163,30 @@ function ResizeEdge({
   onDrag: (width: number) => void;
   onDone: (width: number | null) => void;
 }) {
-  const limit = (column: HTMLElement) => {
+  // The columns shrink in proportion to the widths asked for: `ask` finds the one shown as `wanted`.
+  const measure = (column: HTMLElement) => {
     const sidebar = column.parentElement;
     const row = sidebar?.parentElement;
-    if (!sidebar || !row) return range.max;
-    const room = row.clientWidth * SIDEBAR_SHARE - sidebar.getBoundingClientRect().width;
-    return Math.min(range.max, column.getBoundingClientRect().width + Math.max(0, room));
+    if (!sidebar || !row) return null;
+    const padding = parseFloat(getComputedStyle(sidebar).paddingRight);
+    const room = row.clientWidth * SIDEBAR_SHARE - padding;
+    const others = { asked: 0, most: 0, least: 0 };
+    for (const one of sidebar.children as HTMLCollectionOf<HTMLElement>) {
+      if (one === column) continue;
+      const { style } = one;
+      const asked = parseFloat(style.width);
+      others.asked += asked;
+      others.most += Math.min(asked, parseFloat(style.maxWidth));
+      others.least += parseFloat(style.minWidth);
+    }
+    return {
+      width: column.getBoundingClientRect().width,
+      ask: (wanted: number) => {
+        const next = clamp(Math.min(room - others.least, wanted), range);
+        if (next + others.most <= room || next >= room) return next;
+        return Math.round((next * others.asked) / (room - next));
+      },
+    };
   };
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
@@ -177,16 +195,16 @@ function ResizeEdge({
     const column = handle.parentElement;
     if (!column) return;
     handle.setPointerCapture(event.pointerId);
+    const measured = measure(column);
+    if (!measured) return;
     const startX = event.clientX;
-    const start = column.getBoundingClientRect().width;
-    const most = limit(column);
-    let last = width;
+    let last: number | null = null;
     const root = document.documentElement;
     root.style.cursor = "col-resize";
     root.style.userSelect = "none";
     handle.dataset.dragging = "";
     const move = (e: globalThis.PointerEvent) => {
-      last = clamp(Math.min(most, start + startX - e.clientX), range);
+      last = measured.ask(measured.width + startX - e.clientX);
       onDrag(last);
     };
     const end = () => {
@@ -196,7 +214,7 @@ function ResizeEdge({
       root.style.cursor = "";
       root.style.userSelect = "";
       delete handle.dataset.dragging;
-      onDone(last);
+      if (last !== null) onDone(last);
     };
     handle.addEventListener("pointermove", move);
     handle.addEventListener("pointerup", end);
@@ -204,21 +222,22 @@ function ResizeEdge({
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const column = event.currentTarget.parentElement;
-    const most = column ? limit(column) : range.max;
+    const measured = column && measure(column);
+    if (!measured) return;
     const step = event.shiftKey ? 64 : 16;
     const next =
       event.key === "ArrowLeft"
-        ? width + step
+        ? measured.width + step
         : event.key === "ArrowRight"
-          ? width - step
+          ? measured.width - step
           : event.key === "Home"
             ? range.min
             : event.key === "End"
-              ? most
+              ? range.max
               : null;
     if (next === null) return;
     event.preventDefault();
-    onDone(clamp(Math.min(most, next), range));
+    onDone(measured.ask(next));
   };
   return (
     <div

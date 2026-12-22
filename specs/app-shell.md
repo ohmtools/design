@@ -442,7 +442,8 @@ where it starts (`initial`, else 340 within the range; without `width`
 280–480 from 340). The sidebar takes at most half the window, so the
 content keeps the other half: where two columns or a narrower window leave
 less room, the columns give way down to their `min`, and dragging stops
-there. The edge is an 8px strip inside the column over the line (16px for a
+there: made wider, a column takes the room from the other one, whose width
+stays remembered. The edge is an 8px strip inside the column over the line (16px for a
 finger, `pointer: coarse`), a 2px `ring` line while hovered, focused or
 dragged, clear of the content's scrollbar; `role="separator"` with the
 width as its value, named by `resizeLabel`. On compact screens the sheet takes `initial` from 380px on
