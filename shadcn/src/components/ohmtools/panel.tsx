@@ -14,7 +14,8 @@ import { Page } from "@/components/ohmtools/page";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { PanelSheet } from "@/components/ohmtools/panel-sheet";
 import { usePage, useShell } from "@/components/ohmtools/app-shell";
-import { useStep } from "@/lib/ohmtools/steps";
+import { focusTrail, focusWentAway, returnFocus } from "@/lib/ohmtools/page-focus";
+import { currentStep, useStep } from "@/lib/ohmtools/steps";
 import { useBack, useOpening } from "@/lib/ohmtools/use-back";
 
 export function Panel({
@@ -89,6 +90,10 @@ export function Panel({
   return createPortal(
     step === "wide" ? (
       <section
+        ref={(column) => () => {
+          if (currentStep() !== "wide" || !column?.contains(document.activeElement)) return;
+          queueMicrotask(() => returnFocus(opening.focusBefore));
+        }}
         aria-label={title}
         className="relative flex min-h-0 flex-col border-l"
         style={{ width: asked, minWidth: range.min, maxWidth: range.max }}
@@ -136,13 +141,30 @@ export function Panel({
 function PanelBody({ sub, children }: { sub: boolean; children: ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null);
   const mainPlace = useRef(0);
+  const shown = useRef(sub);
+  const focusBefore = useRef<readonly HTMLElement[]>([]);
+  useLayoutEffect(() => {
+    if (shown.current === sub) return;
+    shown.current = sub;
+    const inMain = focusBefore.current;
+    focusBefore.current = focusTrail();
+    const element = scroller.current;
+    if (!element || !focusWentAway()) return;
+    element.tabIndex = -1;
+    returnFocus([element, ...(sub ? [] : inMain.filter((one) => element.contains(one)))]);
+    if (document.activeElement !== element) element.removeAttribute("tabindex");
+  }, [sub]);
   return (
     <div
       ref={scroller}
       onScroll={({ currentTarget }) => {
         if (!sub) mainPlace.current = currentTarget.scrollTop;
       }}
-      className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] compact:px-6"
+      // Tab reaches a scroller without controls, but not one with a `tabindex` of -1.
+      onBlur={({ target, currentTarget }) => {
+        if (target === currentTarget && document.hasFocus()) target.removeAttribute("tabindex");
+      }}
+      className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] compact:px-6 [&[tabindex]]:outline-none"
     >
       {/* First: a view that scrolls to something as it appears does so after this. */}
       <ViewPlace sub={sub} scroller={scroller} mainPlace={mainPlace} />

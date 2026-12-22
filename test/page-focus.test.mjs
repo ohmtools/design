@@ -5,6 +5,7 @@ import {
   focusAfter,
   focusInSight,
   focusTrail,
+  focusWentAway,
   followFocus,
   goesBack,
   onePopupPerEsc,
@@ -23,6 +24,7 @@ globalThis.Element = class {
     this.typed = typed;
   }
   gone = false;
+  isConnected = true;
   closest() {
     return this;
   }
@@ -245,4 +247,16 @@ test("a control that takes no focus does not count as in sight", () => {
     const popup = popupWith({ bottom: 10, ...control }, { bottom: 2000 });
     assert.equal(focusInSight(popup, "mouse"), popup);
   }
+});
+
+test("the focus went away only with the control used last, not when none was used", () => {
+  const button = new Element();
+  button.focus();
+  assert.equal(focusWentAway(), false);
+  document.activeElement = body;
+  assert.equal(focusWentAway(), false);
+  button.isConnected = false;
+  assert.equal(focusWentAway(), true);
+  new Element().focus();
+  assert.equal(focusWentAway(), false);
 });

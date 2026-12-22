@@ -325,7 +325,8 @@ page, so without this, back left the app while a page filled the screen
   open a phone's keyboard, never takes the focus from where the app has put
   it, and shows no ring after a touch. A page that becomes a sheet, a sidebar
   or a dialog because the phone is turned has not closed; what opened it gets
-  the focus when that closes, however often it was turned. Of several pages
+  the focus when that closes, however often it was turned. A sidebar gives the
+  focus back, too, if it was inside as it closed. Of several pages
   only the top one is usable, the last dialog, else the page opened last, which
   alone is shown; `AppShell` alone decides
   (dialogs covering each other left two opened at once both dead, found in
@@ -430,7 +431,9 @@ popup. Inside an `AppShell`:
 A panel's sub view (zeiteisen's category of the groups) passes `onBack` to
 `Panel`: its back arrow shows on every step and returns to the panel's main
 view; the close button stays from compact on. The sub view opens at its
-beginning, and the main view is back where it was scrolled to.
+beginning, and the main view is back where it was scrolled to. If the
+control used last goes with the view, the panel's content takes the focus:
+the arrow keys scroll it, the next Tab is its first control.
 `initialFocus={false}` leaves
 the focus of the compact sheet to the panel's content (a text area opened by
 a shortcut).

@@ -35,10 +35,17 @@ export function focusTrail(): readonly HTMLElement[] {
   return trail;
 }
 
+const nothingFocused = () =>
+  document.activeElement === null || document.activeElement === document.body;
+
+// With the control used last, which is gone.
+export function focusWentAway(): boolean {
+  return nothingFocused() && trail.at(-1)?.isConnected === false;
+}
+
 export function returnFocus(before: readonly HTMLElement[]) {
-  const nothing = () => document.activeElement === null || document.activeElement === document.body;
   for (const element of [...before].reverse()) {
-    if (!nothing()) return;
+    if (!nothingFocused()) return;
     if (element.matches(TYPED_INTO)) continue;
     element.focus({ preventScroll: true, ...(touched && { focusVisible: false }) });
   }
