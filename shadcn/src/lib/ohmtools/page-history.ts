@@ -38,8 +38,8 @@ export const nextOpening = () => ++openings;
 
 const liesOver = (one: Level, other: Level) => {
   const [layer, otherLayer] = [one, other].map((level) => LAYERS.indexOf(level.layer));
-  const bothOnPages = layer <= SUB && otherLayer <= SUB;
-  if (bothOnPages && one.opening !== other.opening) return one.opening > other.opening;
+  const alike = layer === otherLayer || (layer <= SUB && otherLayer <= SUB);
+  if (alike && one.opening !== other.opening) return one.opening > other.opening;
   return layer > otherLayer;
 };
 

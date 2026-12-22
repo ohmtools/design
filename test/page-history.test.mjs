@@ -387,6 +387,27 @@ test("back closes a popup over a page alone, nested ones one by one", async () =
   assert.deepEqual([rename.asked, sure.asked], [0, 2]);
 });
 
+test("a dialog the phone's turn reports again stays under the question asked over it", async () => {
+  const browser = await app();
+  const [settings, dialog] = [browser.pages.nextOpening(), browser.pages.nextOpening()];
+  const opening = browser.pages.nextOpening();
+  const list = page(browser, "settings", "page", { opening: settings });
+  const asPage = page(browser, "dialog", "dialog", { opening: dialog });
+  const asPopup = page(browser, "dialog", "popup", { opening: dialog });
+  const question = page(browser, "question", "popup", { opening });
+  await browser.tap(list.show);
+  await browser.tap(asPage.show);
+  await browser.tap(question.show);
+  asPage.close();
+  asPopup.show();
+  await settled();
+  await browser.back();
+  assert.deepEqual([question.open, asPopup.open], [false, true]);
+  await browser.tap();
+  await browser.back();
+  assert.deepEqual([asPopup.open, list.open], [false, true]);
+});
+
 test("a popup without a Cancel stays, and so does the page under it", async () => {
   const browser = await app();
   const groups = page(browser, "groups");

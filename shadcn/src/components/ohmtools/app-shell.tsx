@@ -58,10 +58,14 @@ export function usePage(active: boolean, onBack?: () => void, opening?: number) 
 
 // `null` outside an `AppShell` (a popup on an error screen): the caller falls
 // back to another element.
-export function usePageSlot(active: boolean, onBack?: () => void): HTMLElement | null {
+export function usePageSlot(
+  active: boolean,
+  onBack?: () => void,
+  opening?: number,
+): HTMLElement | null {
   const shell = useContext(ShellContext);
   useAddedPage(active, shell?.addPage);
-  useBack(active, "dialog", onBack);
+  useBack(active, "dialog", onBack, opening);
   return shell?.slots.page ?? null;
 }
 

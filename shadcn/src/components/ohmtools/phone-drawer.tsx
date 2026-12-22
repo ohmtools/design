@@ -39,9 +39,10 @@ export function usePopupBack(
   open: boolean,
   dismiss: Dismiss,
   onOpenChange: (open: boolean) => void,
+  opening?: number,
 ) {
   const back = dismiss === "block" ? undefined : () => leave(dismiss, onOpenChange);
-  useBack(open, "popup", back);
+  useBack(open, "popup", back, opening);
 }
 
 export function useOpenState(

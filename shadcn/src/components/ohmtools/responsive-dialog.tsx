@@ -16,6 +16,7 @@ import { PhoneDrawer, dismissible, leave, usePopupBack } from "@/components/ohmt
 import { slideIn } from "@/lib/ohmtools/motion";
 import { focusInSight, goesBack } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
+import { useOpening } from "@/lib/ohmtools/use-back";
 
 export function ResponsiveDialog({
   open,
@@ -48,8 +49,9 @@ export function ResponsiveDialog({
   const paged = narrow && page;
   const dismiss = onCancel ?? "block";
   const cancel = onCancel && (() => leave(onCancel, onOpenChange));
-  const slot = usePageSlot(open && paged, cancel);
-  usePopupBack(open && !paged, dismiss, onOpenChange);
+  const opening = useOpening(open);
+  const slot = usePageSlot(open && paged, cancel, opening);
+  usePopupBack(open && !paged, dismiss, onOpenChange, opening);
   const popup = useRef<HTMLDivElement>(null);
 
   if (paged && slot) {
