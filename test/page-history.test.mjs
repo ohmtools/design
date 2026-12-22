@@ -144,9 +144,15 @@ class Browser {
     }
   }
 
-  reload() {
+  leave(navigationType) {
     this.reloading = true;
-    this.fire("navigate", { destination: { sameDocument: false }, downloadRequest: null });
+    const destination = { sameDocument: false };
+    this.fire("navigate", { destination, downloadRequest: null, navigationType });
+  }
+
+  stopReload() {
+    this.reloading = false;
+    this.fire("navigateerror");
   }
 
   idle() {
@@ -428,16 +434,19 @@ test("a reload with a page open leaves no entry of it behind", async () => {
   assert.ok(browser.gone);
 });
 
-test("a popup that closes while the app reloads leaves the reload alone", async () => {
+test("what closes while the app reloads, at once or by a later tap, leaves the reload alone", async () => {
   const browser = await app();
   const settings = page(browser, "settings");
   const question = page(browser, "question", "popup");
   await browser.tap(settings.show);
   await browser.tap(question.show);
   await browser.tap(() => {
-    browser.reload();
+    browser.leave("reload");
     question.close();
   });
+  assert.ok(browser.reloading);
+  await browser.tap(settings.close);
+  await browser.tap();
   assert.ok(browser.reloading);
 });
 
@@ -446,10 +455,23 @@ test("a reload the browser called off holds nothing up", async () => {
   const settings = page(browser, "settings");
   await browser.tap(settings.show);
   await browser.tap(() => {
-    browser.reload();
+    browser.leave("reload");
     settings.close();
   });
-  browser.reloading = false;
+  await browser.tap();
+  browser.stopReload();
+  await browser.tap();
+  assert.equal(browser.depth, 0);
+});
+
+test("a link that turned out to be a download holds nothing up either", async () => {
+  const browser = await app();
+  const settings = page(browser, "settings");
+  await browser.tap(settings.show);
+  await browser.tap(() => {
+    browser.leave("push");
+    settings.close();
+  });
   await browser.tap();
   assert.equal(browser.depth, 0);
 });
