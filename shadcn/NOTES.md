@@ -73,6 +73,9 @@ after every regeneration:
 - `Calendar`: its components are defined once (`calendarComponents`), not in
   the render, where every render of the app built the calendar anew and the
   focus was lost. `DayButton` reads the locale from `useDayPicker`.
+  The day's cell keeps its rounding when today is selected (`today` and
+  `range_middle` without `rounded-none`), and a range of one day has no
+  `after` strip: grey corners showed behind the day.
 - `Checkbox`: a minus for `indeterminate`, read from Base UI's state, which
   also knows a `CheckboxGroup`'s `parent`. The unticked box's border is
   `foreground/50` instead of `border-input` (also in the `group-has` rule for
