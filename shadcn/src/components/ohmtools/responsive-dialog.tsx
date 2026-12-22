@@ -83,6 +83,8 @@ export function ResponsiveDialog({
   return (
     <>
       <Drawer
+        // Its popup goes with the turn: Base UI would never finish closing it.
+        key={String(onPage)}
         open={open && !onPage}
         onOpenChange={dismissible(dismiss, onOpenChange)}
         showSwipeHandle={dismiss !== "block"}
