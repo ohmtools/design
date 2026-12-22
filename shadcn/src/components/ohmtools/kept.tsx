@@ -69,6 +69,15 @@ export class Kept extends Component<KeptProps> {
   }
 }
 
+// All that bubble in React but `change` and `select`, which it hands on from the content alone.
+const BUBBLING =
+  "Click AuxClick DoubleClick ContextMenu Wheel Focus Blur MouseDown MouseUp MouseMove MouseOver " +
+  "MouseOut PointerDown PointerUp PointerMove PointerOver PointerOut PointerCancel " +
+  "GotPointerCapture LostPointerCapture TouchStart TouchMove TouchEnd TouchCancel Drag DragStart " +
+  "DragEnd DragEnter DragExit DragLeave DragOver Drop KeyDown KeyUp KeyPress BeforeInput Input " +
+  "Submit Reset CompositionStart CompositionUpdate CompositionEnd Copy Cut Paste AnimationStart " +
+  "AnimationIteration AnimationEnd TransitionRun TransitionStart TransitionEnd TransitionCancel";
+
 function KeptContent({ keep, scrim, inPlace = false, children }: KeptProps) {
   const element = keep.element();
   // React hands an event on from here and from `KeptHere`: around the group it would count twice.
@@ -78,16 +87,7 @@ function KeptContent({ keep, scrim, inPlace = false, children }: KeptProps) {
   return createPortal(
     <div
       className="contents"
-      onClick={once}
-      onKeyDown={once}
-      onKeyUp={once}
-      onPointerDown={once}
-      onPointerUp={once}
-      onMouseDown={once}
-      onInput={once}
-      onSubmit={once}
-      onFocus={once}
-      onBlur={once}
+      {...Object.fromEntries(BUBBLING.split(" ").map((name) => [`on${name}`, once]))}
     >
       <ScrimContext value={scrim}>{children}</ScrimContext>
     </div>,

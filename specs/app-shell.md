@@ -542,7 +542,9 @@ control, the content's own state, the focus and the scroll position. It
 stands in elements without a box of their own (`display: contents`). So a
 gap or a padding from `className` reaches it, a selector for direct children
 (`divide-y`, `*:`) does not: that goes on an element inside the content. A
-frame or a video in it loads anew. A `PageEditor` keeps what was typed in the
+frame or a video in it loads anew. A handler of the capture
+phase (`onClickCapture`) around a group hears what happens in its content once
+more than one that waits for the event to bubble. A `PageEditor` keeps what was typed in the
 page for its editor, which opens only with its button, also after a turn to
 wide screens and back. Content closed is gone, as ever, and so is the content
 of a question that has to come anew in front of something a turn has built
