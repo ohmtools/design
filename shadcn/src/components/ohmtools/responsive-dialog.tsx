@@ -14,6 +14,7 @@ import { usePageSlot } from "@/components/ohmtools/app-shell";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { PhoneDrawer, dismissible, usePopupBack } from "@/components/ohmtools/phone-drawer";
 import { slideIn } from "@/lib/ohmtools/motion";
+import { goesBack } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
 
 export function ResponsiveDialog({
@@ -126,6 +127,16 @@ function DialogPage({
     slideIn(element, 1, { distance: 48 });
     element.focus({ preventScroll: true });
   }, []);
+  useEffect(() => {
+    if (!onCancel) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!ref.current || !goesBack(event, ref.current)) return;
+      event.preventDefault();
+      onCancel();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onCancel]);
 
   return (
     <div
@@ -136,12 +147,6 @@ function DialogPage({
       aria-describedby={description ? descriptionId : undefined}
       tabIndex={-1}
       className="absolute inset-0 z-10 flex flex-col bg-background pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] outline-none"
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && onCancel) {
-          event.stopPropagation();
-          onCancel();
-        }
-      }}
     >
       <PanelHeader
         title={<span id={titleId}>{title}</span>}
