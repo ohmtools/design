@@ -122,13 +122,16 @@ function DialogPage({
   children?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descriptionId = useId();
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
     slideIn(element, 1, { distance: 48 });
-    element.focus({ preventScroll: true });
+    if (!scroller.current) return;
+    scroller.current.tabIndex = -1;
+    scroller.current.focus({ preventScroll: true });
   }, []);
   useEffect(() => {
     if (!onCancel) return;
@@ -157,8 +160,13 @@ function DialogPage({
         backLabel={backLabel}
       />
       <div
+        ref={scroller}
+        // Tab reaches a scroller without controls, but not one with a `tabindex` of -1.
+        onBlur={({ target, currentTarget }) => {
+          if (target === currentTarget && document.hasFocus()) target.removeAttribute("tabindex");
+        }}
         className={cn(
-          "relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4",
+          "relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 [&[tabindex]]:outline-none",
           className,
         )}
       >

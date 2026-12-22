@@ -1,5 +1,5 @@
 // ohmtools/design: shadcn/src/components/ohmtools/phone-drawer.tsx (copied by `ohmtools-design add`, do not edit)
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { onePopupPerEsc } from "@/lib/ohmtools/page-focus";
@@ -83,16 +83,19 @@ export function PhoneDrawer({
   className?: string;
   children?: ReactNode;
 }) {
+  const scroller = useRef<HTMLDivElement>(null);
   return (
     <Drawer
       open={open}
       onOpenChange={dismissible(dismiss, onOpenChange)}
       showSwipeHandle={dismiss !== "block"}
     >
-      <DrawerContent initialFocus={initialFocus} finalFocus={finalFocus}>
+      <DrawerContent initialFocus={initialFocus ?? scroller} finalFocus={finalFocus}>
         <div
+          ref={scroller}
+          tabIndex={-1}
           className={cn(
-            "relative flex flex-col gap-4 overflow-y-auto px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
+            "relative flex flex-col gap-4 overflow-y-auto outline-none px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
             className,
           )}
         >
