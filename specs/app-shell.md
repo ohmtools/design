@@ -295,6 +295,11 @@ page, so without this, back left the app while a page filled the screen
 - While the app reloads or is left for another page, the levels that close
   keep their entries: taking one back would cancel the reload (found in
   zeiteisen, 2026-12-21: a restored backup did not show).
+- **The keyboard focus** returns to what opened the page, or to the last thing
+  focused before it that is still there (the button of a menu, for its item):
+  `lib/ohmtools/focus-trail.ts`. It never goes to a text field, which would
+  open a phone's keyboard, and never takes the focus from where the app has
+  put it. While a dialog is a page, the page it covers is inert like the rest.
 - After a swipe back, which the browser shows itself
   (`hasUAVisualTransition`), the page is gone at once: a second movement
   would play the same step twice.
@@ -467,7 +472,8 @@ hand-edits); the step-switching popups `ResponsiveDialog`,
 `lib/ohmtools/` `steps.ts` (the step queries, `useStep()`, `useMedia()`),
 `motion.ts` (the easing, view transitions, `slideIn`, `withoutMotion`,
 `easeInOut`), `use-back.ts` on `page-history.ts` (the browser's back on a
-page, "Back") and `bottom-bar-height.ts`. Texts come in as props
+page, "Back"), `focus-trail.ts` (the focus after a page, "Back") and
+`bottom-bar-height.ts`. Texts come in as props
 (`closeLabel`, `backLabel`, `toasterLabel`, titles), in the app's language.
 
 **The stylesheet** `styles/ohmtools.css` (generated from `tokens/`) holds
