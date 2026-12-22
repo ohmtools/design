@@ -1,5 +1,12 @@
 // ohmtools/design: shadcn/src/components/ohmtools/panel.tsx (copied by `ohmtools-design add`, do not edit)
-import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import { Page } from "@/components/ohmtools/page";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
@@ -194,6 +201,8 @@ function ResizeEdge({
       },
     };
   };
+  const endDrag = useRef<(() => void) | null>(null);
+  useEffect(() => () => endDrag.current?.(), []);
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
     event.preventDefault();
@@ -214,6 +223,7 @@ function ResizeEdge({
       onDrag(last);
     };
     const end = () => {
+      endDrag.current = null;
       handle.removeEventListener("pointermove", move);
       handle.removeEventListener("pointerup", end);
       handle.removeEventListener("pointercancel", end);
@@ -222,6 +232,7 @@ function ResizeEdge({
       delete handle.dataset.dragging;
       if (last !== null) onDone(last);
     };
+    endDrag.current = end;
     handle.addEventListener("pointermove", move);
     handle.addEventListener("pointerup", end);
     handle.addEventListener("pointercancel", end);
