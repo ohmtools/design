@@ -14,7 +14,8 @@ check: exits 1 when a file does not follow the design
                    also in @theme) must be the design's
   components.json  the shadcn style settings must match shadcn/components.json
   copied component a file with the design's marker must equal the design's copy
-  any file         no uppercase text
+  no uppercase text in .css .scss .less, .ts .tsx .js .jsx .mjs .mdx,
+                   .html .svg .vue .svelte .astro, .tex .cls .sty
 
 add: copies shared components (and what they import) into src/, the same
   paths as in shadcn/src/; a file of the app's own stays unless --force.

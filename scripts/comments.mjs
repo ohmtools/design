@@ -7,6 +7,8 @@ const TEX = /(%.*)|\\verb\*?([^\w\s*]).*?\2|\\(?:url|href|path)\s*\{[^{}\n]*\}|\
 const HTML =
   /(<!--[\s\S]*?-->)|<(script|style)\b((?:"[^"]*"|'[^']*'|[^>"'])*)>([\s\S]*?)<\/\2\s*>|<[a-z](?:"[^"]*"|'[^']*'|[^>"'])*>/gi;
 
+const MDX = /(^(```+|~~~+)[\s\S]*?^\2|(?<=\{\s*)\/\*[\s\S]*?\*\/(?=\s*\}))/gm;
+
 const newlines = (text) => text.replace(/[^\n]+/g, "");
 const dropFirstGroup = (pattern) => (text) =>
   text.replace(pattern, (token, comment) => (comment ? newlines(comment) : token));
@@ -14,12 +16,13 @@ const dropFirstGroup = (pattern) => (text) =>
 const css = dropFirstGroup(CSS);
 const scss = dropFirstGroup(SCSS);
 const tex = dropFirstGroup(TEX);
+const mdx = dropFirstGroup(MDX);
 
 const html = (text) =>
   text.replace(HTML, (token, comment, element, attributes, content) => {
     if (comment) return newlines(comment);
     if (!content) return token;
-    const styles = /\blang=["']?s[ac]ss/i.test(attributes) ? scss : css;
+    const styles = /\blang=["']?(?:s[ac]ss|less)/i.test(attributes) ? scss : css;
     const strip = element.toLowerCase() === "script" ? js : styles;
     const start = token.lastIndexOf(content);
     return token.slice(0, start) + strip(content) + token.slice(start + content.length);
@@ -91,9 +94,10 @@ function js(text) {
 
 const BY_EXTENSION = [
   [[".css"], css],
-  [[".scss"], scss],
+  [[".scss", ".less"], scss],
   [[".tsx", ".jsx", ".ts", ".js", ".mjs"], js],
-  [[".html", ".vue", ".svelte", ".astro"], html],
+  [[".html", ".svg", ".vue", ".svelte", ".astro"], html],
+  [[".mdx"], mdx],
   [[".tex", ".cls", ".sty"], tex],
 ];
 

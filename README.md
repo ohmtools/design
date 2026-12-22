@@ -132,7 +132,7 @@ Projekts aufgerufen, endet mit 1, wenn
 - eine von `add` kopierte Datei von ihrer Quelle hier abweicht,
 - eine Datei fehlt oder nicht lesbar ist (die übrigen werden trotzdem geprüft),
 - eine Datei Text in Großbuchstaben setzt (`uppercase`, `text-transform`,
-  `\MakeUppercase`).
+  `\MakeUppercase`); welche Dateiarten das betrifft, nennt `--help`.
 
 Weitere Stilregeln prüft sie nicht. Für reproduzierbare CI einen Commit festlegen
 (`github:ohmtools/design#<ref>`).

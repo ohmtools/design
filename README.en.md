@@ -133,7 +133,7 @@ directory, exits with 1 if
 - a file copied by `add` differs from its source here,
 - a file is missing or cannot be read (the others are still checked),
 - a file sets text in uppercase (`uppercase`, `text-transform`,
-  `\MakeUppercase`).
+  `\MakeUppercase`); `--help` names the file types this covers.
 
 It checks no other style rules. For reproducible CI, pin a commit
 (`github:ohmtools/design#<ref>`).

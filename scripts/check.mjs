@@ -224,20 +224,25 @@ function inSentence(code, index) {
   return new Set(words.filter((word) => PROSE.has(word))).size >= 2;
 }
 
-const uppercaseClasses = (code) =>
-  positions(/\buppercase\b/g)(code).filter((index) => !inSentence(code, index));
+const uppercaseInCode = (code) => [
+  ...positions(/\buppercase\b/g)(code).filter((index) => !inSentence(code, index)),
+  ...positions(/text-?transform["']?\s*[:=]\s*["'`]?uppercase\b/gi)(code),
+];
 
 const UPPERCASE = [
   {
-    ext: [".css", ".scss"],
+    ext: [".css", ".scss", ".less"],
     find: (css) => [
-      ...positions(/text-transform\s*:\s*uppercase/g)(css),
+      ...positions(/text-transform\s*:\s*uppercase/gi)(css),
       ...appliedUppercase(css),
     ],
   },
   {
-    ext: [".tsx", ".jsx", ".ts", ".js", ".mjs", ".html", ".vue", ".svelte", ".astro"],
-    find: uppercaseClasses,
+    ext: [
+      ...[".tsx", ".jsx", ".ts", ".js", ".mjs", ".mdx"],
+      ...[".html", ".svg", ".vue", ".svelte", ".astro"],
+    ],
+    find: uppercaseInCode,
   },
   { ext: [".tex", ".cls", ".sty"], find: positions(/\\(?:MakeUppercase|uppercase)\b/g) },
 ];

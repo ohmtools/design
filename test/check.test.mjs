@@ -269,3 +269,36 @@ test("a class or style is never taken for a sentence", () => {
     assert.deepEqual(checkUppercase(text, file), ["line 1: uppercase text"], `${file}: ${text}`);
   }
 });
+
+test("uppercase text is found in rarer spellings and in Less, SVG and MDX", () => {
+  for (const [file, text] of [
+    ["a.css", ".a { TEXT-TRANSFORM: UPPERCASE }"],
+    ["a.tsx", '<p style={{ textTransform: "UPPERCASE" }}>'],
+    ["a.html", '<p style="text-transform: Uppercase">'],
+    ["a.less", ".a { .b(); text-transform: uppercase } // x"],
+    ["a.svg", '<text text-transform="uppercase">x</text>'],
+    ["a.svg", "<style>.a { text-transform: UPPERCASE }</style>"],
+    ["a.mdx", '<p className="uppercase">Don\'t</p> {/* x */}'],
+    ["a.mdx", 'All src/* files <p className="uppercase">x</p> {/* x */}'],
+    ["a.vue", '<style lang="less">.a { text-transform: uppercase } // x\n</style>'],
+  ]) {
+    assert.deepEqual(checkUppercase(text, file), ["line 1: uppercase text"], `${file}: ${text}`);
+  }
+  for (const [file, text] of [
+    ["a.ts", 'const table = { transform: "UPPERCASE" };'],
+    ["a.less", "// text-transform: uppercase"],
+    ["a.vue", '<style lang="less">\n// uppercase\n</style>'],
+    ["a.svg", "<!-- uppercase -->"],
+    ["a.mdx", "{/* uppercase */}\n\n```tsx\n<p className=\"uppercase\">\n```\n"],
+  ]) {
+    assert.deepEqual(checkUppercase(text, file), [], `${file}: ${text}`);
+  }
+});
+
+test("--help names every file type in which uppercase text is looked for", (t) => {
+  const { output } = cli(folder(t, {}), "--help");
+  const named = output.match(/no uppercase text in ([\s\S]*?)\n\n/)[1].match(/\.\w+/g);
+  const text = '<p class="uppercase"> text-transform: uppercase; \\uppercase';
+  for (const extension of named) assert.ok(checkUppercase(text, `a${extension}`).length, extension);
+  assert.equal(named.length, 17);
+});
