@@ -152,7 +152,8 @@ npm test        # node:test
 npm run check   # schlägt fehl, wenn eine erzeugte Datei veraltet ist (läuft in der CI)
 ```
 
-Node 22 oder neuer, keine Abhängigkeiten. Die erzeugten Dateien mit der
+Node 22 oder neuer, für `npm test` 22.18 oder neuer (ab da führt Node `.ts`
+ohne Schalter aus), keine Abhängigkeiten. Die erzeugten Dateien mit der
 Änderung committen.
 
 ## Lizenz
