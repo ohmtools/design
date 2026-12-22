@@ -1,5 +1,5 @@
 // ohmtools/design: shadcn/src/components/ohmtools/responsive-popover.tsx (copied by `ohmtools-design add`, do not edit)
-import { cloneElement, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { cloneElement, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -29,6 +29,7 @@ export function ResponsivePopover({
   children: ReactNode;
 }) {
   const narrow = useStep() === "narrow";
+  const id = useId();
   const [shown, setShown] = useOpenState(open, onOpenChange);
   const [inDialog, setInDialog] = useState(false);
   const popup = useRef<HTMLDivElement>(null);
@@ -39,7 +40,12 @@ export function ResponsivePopover({
         {cloneElement(
           trigger,
           mergeProps(
-            { "aria-haspopup": "dialog", "aria-expanded": shown, onClick: () => setShown(true) },
+            {
+              "data-trigger": id,
+              "aria-haspopup": "dialog",
+              "aria-expanded": shown,
+              onClick: () => setShown(true),
+            },
             trigger.props,
           ),
         )}
@@ -66,7 +72,7 @@ export function ResponsivePopover({
         setShown(next);
       })}
     >
-      <PopoverTrigger render={trigger} />
+      <PopoverTrigger data-trigger={id} render={trigger} />
       <PopoverContent
         ref={popup}
         initialFocus={(openedBy) => focusInSight(popup.current, openedBy)}

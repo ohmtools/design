@@ -54,6 +54,7 @@ export function ResponsiveMenu({
   children: ReactNode;
 }) {
   const narrow = useStep() === "narrow";
+  const id = useId();
   const [shown, setShown] = useOpenState(open, onOpenChange);
   const context = { narrow, open: shown, close: () => setShown(false), checks };
 
@@ -63,7 +64,12 @@ export function ResponsiveMenu({
         {cloneElement(
           trigger,
           mergeProps(
-            { "aria-haspopup": "dialog", "aria-expanded": shown, onClick: () => setShown(true) },
+            {
+              "data-trigger": id,
+              "aria-haspopup": "dialog",
+              "aria-expanded": shown,
+              onClick: () => setShown(true),
+            },
             trigger.props,
           ),
         )}
@@ -83,7 +89,7 @@ export function ResponsiveMenu({
   return (
     <Context.Provider value={context}>
       <DropdownMenu open={shown} onOpenChange={setShown}>
-        <DropdownMenuTrigger render={trigger} />
+        <DropdownMenuTrigger data-trigger={id} render={trigger} />
         <DropdownMenuContent align={align} aria-label={title} className={cn("w-auto", className)}>
           {children}
         </DropdownMenuContent>

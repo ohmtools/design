@@ -44,8 +44,17 @@ export function focusWentAway(): boolean {
   return nothingFocused() && trail.at(-1)?.isConnected === false;
 }
 
+// A turn builds a menu's or a popover's trigger anew.
+const lastFirst = (before: readonly HTMLElement[]) =>
+  before
+    .map((one) => {
+      const trigger = !one.isConnected && one.getAttribute("data-trigger");
+      return (trigger && document.querySelector<HTMLElement>(`[data-trigger="${trigger}"]`)) || one;
+    })
+    .reverse();
+
 export function returnFocus(before: readonly HTMLElement[]) {
-  for (const element of [...before].reverse()) {
+  for (const element of lastFirst(before)) {
     if (!nothingFocused()) return;
     if (element.matches(TYPED_INTO)) continue;
     element.focus({ preventScroll: true, ...(touched && { focusVisible: false }) });
@@ -71,7 +80,7 @@ export function focusAfter({
     const inside = [...(under?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
     const usable = (one: HTMLElement) =>
       tabbable(one) && !one.matches(TYPED_INTO) && (!under || under.contains(one));
-    return [...focusBefore].reverse().concat(inside).find(usable) ?? under ?? true;
+    return lastFirst(focusBefore).concat(inside).find(usable) ?? under ?? true;
   };
 }
 

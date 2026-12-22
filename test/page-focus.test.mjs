@@ -15,10 +15,12 @@ import {
 const listeners = {};
 const body = {};
 let open = [];
+let rebuilt = {};
 globalThis.document = {
   body,
   activeElement: body,
   querySelectorAll: () => open,
+  querySelector: (selector) => rebuilt[selector] ?? null,
   addEventListener: (type, listener) => (listeners[type] = listener),
 };
 globalThis.Element = class {
@@ -27,6 +29,9 @@ globalThis.Element = class {
   }
   gone = false;
   isConnected = true;
+  getAttribute() {
+    return this.trigger ?? null;
+  }
   closest() {
     return this;
   }
@@ -285,4 +290,15 @@ test("the focus went away only with the control used last, not when none was use
   assert.equal(focusWentAway(), true);
   new Element().focus();
   assert.equal(focusWentAway(), false);
+});
+
+test("after a turn a menu's trigger, built anew, gets the focus in place of the old one", () => {
+  open = [];
+  const [before, old, now] = [1, 2, 3].map(() => shown(new Element()));
+  Object.assign(old, { trigger: "m1", isConnected: false, gone: true });
+  rebuilt = { '[data-trigger="m1"]': now };
+  assert.equal(focusAfter({ turned: true, focusBefore: [before, old] })(), now);
+  assert.equal(closePage([before, old]), now);
+  rebuilt = {};
+  assert.equal(closePage([before, old]), before);
 });
