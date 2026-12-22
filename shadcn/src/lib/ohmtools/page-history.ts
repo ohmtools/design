@@ -189,10 +189,15 @@ function onNavigateError() {
 function onPopState(event: PopStateEvent) {
   if (!navigation) return;
   const from = last?.index ?? here();
-  if (keepAddressAndState()) event.stopImmediatePropagation();
-  remember();
   const arrived = travellingTo !== null && navigation.currentEntry?.key === travellingTo;
   if (arrived) travellingTo = null;
+  const added = arrived ? addedMeanwhile() : undefined;
+  if (added || keepAddressAndState()) event.stopImmediatePropagation();
+  if (added && added.index !== here()) {
+    returnTo(navigation, added);
+    return;
+  }
+  remember();
   const before = heldKeys.length;
   const reached = entries()
     .slice(0, here() + 1)
@@ -201,6 +206,18 @@ function onPopState(event: PopStateEvent) {
   if (here() < from && !arrived)
     goBack(before - heldKeys.length, event.hasUAVisualTransition === true);
   sync(here() > from);
+}
+
+// `last` is where the app is: it hears nothing of the way there and back.
+function addedMeanwhile(): Entry | undefined {
+  const entry = last && entries()[last.index];
+  return isOwn(entry) ? undefined : entry;
+}
+
+function returnTo(by: Navigation, added: Entry) {
+  if (last && new URL(last.url).hash !== location.hash)
+    undoneAddresses.push(location.href, last.url);
+  travel(by, added.key);
 }
 
 function goBack(count: number, seen: boolean) {

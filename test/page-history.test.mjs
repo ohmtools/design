@@ -643,6 +643,24 @@ test("the app's own entries and states stay as they are", async () => {
   assert.deepEqual(browser.heard, [{ mine: 2 }]);
 });
 
+test("an entry the app adds while a page's own is still being left stays", async () => {
+  const browser = await app("https://app/#one");
+  const notes = page(browser, "notes");
+  await browser.tap(notes.show);
+  browser.heard = [];
+  notes.close();
+  await soon();
+  assert.ok(browser.travelling);
+  history.pushState("two", "", "#two");
+  await settled();
+  assert.deepEqual([location.href, history.state], ["https://app/#two", "two"]);
+  assert.deepEqual([browser.heard, browser.loaded], [[], []]);
+  await browser.back();
+  assert.deepEqual([location.href, browser.gone], ["https://app/#one", false]);
+  await browser.back();
+  assert.ok(browser.gone);
+});
+
 test("forward over the entries of closed pages, each gets the newest address", async () => {
   const browser = await app();
   history.replaceState({ at: "old" }, "", "#old");
