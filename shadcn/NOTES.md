@@ -17,7 +17,7 @@ after every regeneration:
   sheets and drawers `border-foreground/30`. Sonner's toasts:
   `--normal-bg` the glass colour, `--normal-border` `foreground` at 30 %,
   `popup-glass` on the toast.
-- `DialogContent`: centred from `compact:` on, at most 28rem. Below
+- `DialogContent`: corners 10px, centred from `compact:` on, at most 28rem. Below
   `compact:` it falls back to a sheet from the bottom edge, full width,
   scrolling inside itself; apps never show it there (phones get a drawer,
   `ResponsiveDialog`). `DialogFooter` stacks below `compact:` (main button
@@ -25,6 +25,10 @@ after every regeneration:
   close button.
 - `DialogContent` and `SheetContent` take `closeLabel`, the close button's
   name in the app's language.
+- `PopoverContent` passes `anchor` on to Base UI's `Positioner`, for a popover
+  that opens somewhere else than at its trigger.
+- `SheetContent`: free corners 10px (`rounded-*-lg`). The sheet and its scrim
+  560 ms in, 400 ms out, `ease-[cubic-bezier(0.2,0,0,1)]`.
 - `Drawer`: free corners 10px, 560 ms in on its own easing (a swipe's close
   keeps its own speed), `popup-glass` with its bleed in the same colour.
   `DrawerContent` wraps its viewport in Base UI's
@@ -34,7 +38,10 @@ after every regeneration:
   (`interactive-widget=resizes-visual`), also for a field focused as it
   opens.
 - `DropdownMenuContent`, `TooltipContent`, `PopoverContent`, `SelectContent`
-  and the centred dialogs: 200 ms.
+  and the centred dialogs: 200 ms. `DialogContent` and its scrim below
+  `compact:` 400 ms; on every step both keep their last frame
+  (`data-closed:fill-mode-forwards`), or the scrim springs back for a frame
+  before it goes.
 - `SelectContent`, `DropdownMenuContent` and `PopoverContent`: the portal is
   `relative z-50`. The layer Base UI puts under a modal popup has no `z-index`
   and lay below a dialog's scrim, so a press outside the list closed the
