@@ -16,9 +16,10 @@ import { cn } from "@/lib/utils";
 import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { bottomBar, publishBarHeight } from "@/lib/ohmtools/bottom-bar-height";
+import { fitsOneRow, showPicked } from "@/lib/ohmtools/header-row";
 import { coverPages, focusTrail, followFocus, returnFocus } from "@/lib/ohmtools/page-focus";
 import { followHistory } from "@/lib/ohmtools/page-history";
-import { useStep } from "@/lib/ohmtools/steps";
+import { SHORT_QUERY, useMedia, useStep } from "@/lib/ohmtools/steps";
 import { useBack, type Opening } from "@/lib/ohmtools/use-back";
 
 type Slot = "views" | "bar" | "sidebar" | "page";
@@ -182,27 +183,32 @@ export function AppShell({
     }
     return () => observer.disconnect();
   }, [step, viewsSlot]);
-  const fitsOneRow = () => {
+  const short = useMedia(SHORT_QUERY);
+  const oneRow = () => {
     const row = header.current;
     if (!row || step === "narrow") return true;
-    const views = viewsSlot?.offsetWidth ?? 0;
-    // 41: three 16px gaps and the 1px divider, less the 8px the actions reach
-    // into the padding.
-    const need =
-      (brandRef.current?.offsetWidth ?? 0) + views + (actionsRef.current?.offsetWidth ?? 0) + 41;
     const style = getComputedStyle(row);
-    const room = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    return views === 0 || need <= room;
+    return fitsOneRow({
+      room: row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+      brand: brandRef.current?.offsetWidth ?? 0,
+      views: viewsSlot?.offsetWidth ?? 0,
+      actions: actionsRef.current?.offsetWidth ?? 0,
+      short,
+    });
   };
   // Into two rows only in the commit after a resize, not in the observer or with the step: until
   // then the app is still shrinking its brand, views and actions for it, and one row may hold them.
-  useLayoutEffect(() => setWrap(!fitsOneRow()), [sizes, viewsSlot]);
+  useLayoutEffect(() => setWrap(!oneRow()), [sizes, viewsSlot, short]);
   useLayoutEffect(() => {
-    if (fitsOneRow()) setWrap(false);
+    if (oneRow()) setWrap(false);
   }, [step]);
+  useLayoutEffect(() => showPicked(viewsSlot), [sizes, viewsSlot, short, wrap]);
 
   const inert = pages.open > 0;
-  const views = <div ref={refs.views} className="contents" />;
+  // The padding leaves room for the focus ring, which the scroller would cut off.
+  const scrolling =
+    "-m-1 min-w-0 overflow-x-auto p-1 [scrollbar-width:none] has-[>div:empty]:hidden";
+  const views = <div ref={refs.views} className={short ? scrolling : "contents"} />;
 
   return (
     <ShellContext value={shell}>

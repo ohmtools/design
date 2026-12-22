@@ -67,7 +67,7 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   | Step | When | Devices | Layout |
   | --- | --- | --- | --- |
   | Narrow (base) | below 40rem | phones upright, narrow windows | one column; header on top, the view's tabs and controls in a bar at the bottom, within thumb reach; panels and settings are pages of their own with a back arrow; every popup is a drawer |
-  | Compact (`compact:`) | from 40rem, or under 600px height in landscape | phones turned sideways, iPads upright (744–834px), small laptops | one header row with everything (the views take a second one where it does not hold them); panels as a sheet from the right (380px, or the panel's width if wider), over the content; popups; settings a page |
+  | Compact (`compact:`) | from 40rem, or under 600px height in landscape | phones turned sideways, iPads upright (744–834px), small laptops | one header row with everything (the views take a second one where it does not hold them, on `short:` screens they scroll in it); panels as a sheet from the right (380px, or the panel's width if wider), over the content; popups; settings a page |
   | Wide (`wide:`) | from 64rem, at any height | large iPads upright (1024px), iPads in landscape (also under Safari's tab and favourites bars), desktops and laptops | panels as a sidebar beside the content (340px unless the panel names its width; the person drags it within the panel's range, at most half the window), closable; two side by side from 100rem where the app allows; settings a dialog |
 
   Wide only where the content and the sidebar fit side by side: at 1024px a
@@ -99,9 +99,12 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   navigation from compact on; right the panels' icon buttons, then the
   settings last. When one row does not hold everything from compact on (an
   iPad upright in German, a small phone turned sideways), the view's tabs
-  and controls move to a second row under it. `short:` screens put less in
-  each part first, a second row costs height they lack; but what still does
-  not fit goes there too, it never lies over the buttons. The app's own parts
+  and controls move to a second row under it. On `short:` screens a second row
+  would cost the content the height it lacks (on 568 × 320 with a large font
+  nothing was left of it, found in bandkante, 2026-12-22): they put less in
+  each part, and what still does not fit scrolls sideways in its place, the
+  picked tab in sight, down to 64px; only with less than that the views take
+  the second row there too. They never lie over the buttons. The app's own parts
   give way first: `AppShell` measures the row only after the brand and the
   buttons have reacted to the same resize (a name that hides, controls that
   shorten), or a second row would flash up while a window is dragged narrower
@@ -532,7 +535,7 @@ focus), `SettingsDialog`, `SettingsPage`, `LanguageTabs`,
 `motion.ts` (the easing, view transitions, `slideIn`, `withoutMotion`,
 `easeInOut`), `use-back.ts` on `page-history.ts` (the browser's back on a
 page, "Back"), `page-focus.ts` (the focus after a page, "Back", and Esc) and
-`bottom-bar-height.ts`. Texts come in as props
+`bottom-bar-height.ts` and `header-row.ts` (when the views take a second row). Texts come in as props
 (`closeLabel`, `backLabel`, `toasterLabel`, titles), in the app's language.
 
 **The stylesheet** `styles/ohmtools.css` (generated from `tokens/`) holds

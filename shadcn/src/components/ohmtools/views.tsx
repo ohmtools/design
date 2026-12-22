@@ -1,8 +1,9 @@
 // ohmtools/design: shadcn/src/components/ohmtools/views.tsx (copied by `ohmtools-design add`, do not edit)
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useShell } from "@/components/ohmtools/app-shell";
+import { showPicked } from "@/lib/ohmtools/header-row";
 import { transition } from "@/lib/ohmtools/motion";
 import { useStep } from "@/lib/ohmtools/steps";
 
@@ -19,6 +20,7 @@ export function Views<Value extends string>({
 }) {
   const narrow = useStep() === "narrow";
   const target = useShell().slots.views;
+  useEffect(() => showPicked(target), [target, value]);
   if (!target) return null;
   const index = (one: string) => items.findIndex((item) => item.value === one);
   return createPortal(
