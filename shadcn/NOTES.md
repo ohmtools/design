@@ -60,6 +60,9 @@ after every regeneration:
   the page until it was placed, and its first focus scrolled the app away.
 - `DialogContent` and `AlertDialogContent`: the same portal, or a press outside a
   dialog over another one landed on the lower one's scrim and closed neither.
+- `DialogContent` and `AlertDialogContent`: `grid-cols-[minmax(0,1fr)]`. Content wider
+  than the dialog, a select with a long value too, took the title and the
+  buttons along out of it.
 - `SelectContent`: `data-[side=none]:[--available-height:none]`. A list that
   lies over its trigger gets its height from Base UI, which counts on the
   whole window; the space beside the trigger as its limit hid the selected
