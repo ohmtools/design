@@ -227,3 +227,12 @@ test("another value or scope is a change in every spelling", () => {
   assert.match(checkCss(`${theme}:root, .dark { --ring: #fff; }`).join("\n"), /^light.*\ndark/);
   assert.match(checkCss(`${theme}:root.dark { --ring: #fff; }`).join("\n"), /^dark: --ring/);
 });
+
+test("add with a wrong name copies nothing, also beside --all", (t) => {
+  const dir = folder(t, {});
+  const { status, output } = cli(dir, "add", "--all", "nope");
+  assert.equal(status, 2);
+  assert.match(output, /^unknown component: nope$/m);
+  assert.deepEqual(fs.readdirSync(dir), []);
+  assert.equal(cli(dir, "add", "--all").status, 0);
+});

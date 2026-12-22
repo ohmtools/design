@@ -57,7 +57,7 @@ if (values.help) {
   }
   console.log(`${args.length} files follow the OhmTools design`);
 } else if (command === "add" && (args.length || values.all)) {
-  const names = values.all ? components().map((c) => c.name) : args;
+  const names = values.all ? [...components().map((c) => c.name), ...args] : args;
   let outcome;
   try {
     outcome = add(names, { force: values.force });
