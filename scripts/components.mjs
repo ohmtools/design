@@ -63,8 +63,20 @@ export function resolve(names, list = components()) {
   return list.filter((c) => picked.has(c.name));
 }
 
+function installed(cwd) {
+  const manifest = path.join(cwd, "package.json");
+  if (!fs.existsSync(manifest)) return {};
+  try {
+    const pkg = JSON.parse(fs.readFileSync(manifest, "utf8").replace(/^\uFEFF/, ""));
+    return { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
+  } catch (error) {
+    throw new Error(`package.json: ${error.message}; nothing copied`);
+  }
+}
+
 export function add(names, { cwd = process.cwd(), force = false } = {}) {
   const picked = resolve(names);
+  const have = installed(cwd);
   const results = picked.map((c) => {
     const target = path.join(cwd, c.target);
     const current = fs.existsSync(target) ? fs.readFileSync(target, "utf8") : null;
@@ -76,9 +88,6 @@ export function add(names, { cwd = process.cwd(), force = false } = {}) {
     fs.writeFileSync(target, c.text);
     return { file: c.target, status: current === null ? "added" : "updated" };
   });
-  const manifest = path.join(cwd, "package.json");
-  const pkg = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, "utf8")) : {};
-  const have = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
   const packages = [...new Set(picked.flatMap((c) => c.packages))]
     .filter((p) => !(p in have))
     .sort();

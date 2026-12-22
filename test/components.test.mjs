@@ -83,3 +83,26 @@ test("add copies, keeps an app's own file, and the check catches an edited copy"
   assert.match(checkCopy("// ohmtools/design: shadcn/src/nope.tsx\n")[0], /does not have/);
   fs.rmSync(app, { recursive: true });
 });
+
+test("add reads package.json before it copies: a broken one leaves the app as it was", () => {
+  const app = fs.mkdtempSync(path.join(os.tmpdir(), "ohmtools-app-"));
+  const manifest = path.join(app, "package.json");
+  for (const broken of ['{ "dependencies": ', "null"]) {
+    fs.writeFileSync(manifest, broken);
+    assert.throws(() => add(["input"], { cwd: app }), /^Error: package\.json: /);
+    assert.deepEqual(fs.readdirSync(app), ["package.json"]);
+  }
+  fs.rmSync(app, { recursive: true });
+});
+
+test("add reads a package.json with a byte order mark, as Windows editors write it", () => {
+  const app = fs.mkdtempSync(path.join(os.tmpdir(), "ohmtools-app-"));
+  fs.writeFileSync(
+    path.join(app, "package.json"),
+    "\uFEFF" + JSON.stringify({ dependencies: { "@base-ui/react": "1" } }),
+  );
+  const { results, packages } = add(["input"], { cwd: app });
+  assert.ok(results.every((r) => r.status === "added"));
+  assert.ok(!packages.includes("@base-ui/react"));
+  fs.rmSync(app, { recursive: true });
+});
