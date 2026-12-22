@@ -15,9 +15,14 @@ import {
 import { PhoneDrawer, useOpenState } from "@/components/ohmtools/phone-drawer";
 import { useStep } from "@/lib/ohmtools/steps";
 
-type MenuContext = { narrow: boolean; close: () => void; checks: boolean };
+type MenuContext = { narrow: boolean; open: boolean; close: () => void; checks: boolean };
 
-const Context = createContext<MenuContext>({ narrow: false, close: () => {}, checks: false });
+const Context = createContext<MenuContext>({
+  narrow: false,
+  open: false,
+  close: () => {},
+  checks: false,
+});
 
 export function ResponsiveMenu({
   trigger,
@@ -42,7 +47,7 @@ export function ResponsiveMenu({
 }) {
   const narrow = useStep() === "narrow";
   const [shown, setShown] = useOpenState(open, onOpenChange);
-  const context = { narrow, close: () => setShown(false), checks };
+  const context = { narrow, open: shown, close: () => setShown(false), checks };
 
   if (narrow) {
     return (
@@ -92,7 +97,12 @@ export function ResponsiveMenuItem({
   icon?: ReactNode;
   children: ReactNode;
 }) {
-  const { narrow, close, checks } = useContext(Context);
+  const { narrow, open, close, checks } = useContext(Context);
+  const selectOnce = () => {
+    if (!open) return;
+    onSelect();
+    if (narrow) close();
+  };
   const lead = checks ? (
     checked ? (
       <Check data-icon="inline-start" />
@@ -114,10 +124,7 @@ export function ResponsiveMenuItem({
             "h-11 w-full justify-start px-2 font-normal",
             destructive && "text-destructive hover:text-destructive",
           )}
-          onClick={() => {
-            onSelect();
-            close();
-          }}
+          onClick={selectOnce}
         >
           {lead}
           {children}
@@ -130,7 +137,7 @@ export function ResponsiveMenuItem({
       variant={destructive ? "destructive" : "default"}
       disabled={disabled}
       aria-current={checked || undefined}
-      onClick={onSelect}
+      onClick={selectOnce}
     >
       {lead}
       {children}

@@ -10,7 +10,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { PhoneDrawer, dismissible, usePopupBack } from "@/components/ohmtools/phone-drawer";
+import { PhoneDrawer, dismissible, leave, usePopupBack } from "@/components/ohmtools/phone-drawer";
 import { useStep } from "@/lib/ohmtools/steps";
 
 export function ResponsiveAlertDialog({
@@ -40,6 +40,9 @@ export function ResponsiveAlertDialog({
   const dismiss = () => onCancel?.();
   const variant = destructive ? "destructive" : "default";
   usePopupBack(open, dismiss, onOpenChange);
+  const actOnce = () => {
+    if (open) onAction();
+  };
 
   if (narrow) {
     return (
@@ -54,13 +57,12 @@ export function ResponsiveAlertDialog({
             <Button
               variant="ghost"
               onClick={() => {
-                onCancel?.();
-                onOpenChange(false);
+                if (open) leave(dismiss, onOpenChange);
               }}
             >
               {cancel}
             </Button>
-            <Button variant={variant} onClick={onAction}>
+            <Button variant={variant} onClick={actOnce}>
               {action}
             </Button>
           </>
@@ -80,7 +82,7 @@ export function ResponsiveAlertDialog({
         {children}
         <AlertDialogFooter>
           <AlertDialogCancel>{cancel}</AlertDialogCancel>
-          <Button variant={variant} onClick={onAction}>
+          <Button variant={variant} onClick={actOnce}>
             {action}
           </Button>
         </AlertDialogFooter>
