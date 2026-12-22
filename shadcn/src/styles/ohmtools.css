@@ -216,8 +216,8 @@
   --border: color-mix(in oklab, var(--foreground) 12%, transparent);
   --input: color-mix(in oklab, var(--foreground) 15%, transparent);
   --muted: color-mix(in oklab, var(--foreground) 6%, transparent);
-  --accent: color-mix(in oklab, var(--foreground) 8%, transparent);
-  --muted-foreground: color-mix(in oklab, var(--foreground) 68%, transparent);
+  --accent: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --muted-foreground: color-mix(in oklab, var(--foreground) 70%, transparent);
   --destructive: color-mix(in oklab, var(--accent-red) 68%, var(--foreground));
   @apply shadow-xl shadow-black/15 dark:shadow-black/60;
 }

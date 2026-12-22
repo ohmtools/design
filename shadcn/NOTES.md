@@ -21,10 +21,12 @@ after every regeneration:
   sheets and drawers `border-foreground/30`. Sonner's toasts:
   `--normal-bg` the glass colour, `--normal-border` `foreground` at 30 %,
   `popup-glass` on the toast. The glass sets its own `muted-foreground`
-  (`foreground` at 68 %) and `destructive` (`accent-red` with 32 %
+  (`foreground` at 70 %) and `destructive` (`accent-red` with 32 %
   `foreground`), as the theme's are made for its own grounds: over a scrim
   both keep 4.5:1 at rest, also with coloured content behind; only red text
-  over solid black in light mode falls to 4:1 (`test/glass.test.mjs`).
+  over solid black in light mode falls to 4:1 (`test/glass.test.mjs`). Its
+  `accent` is `foreground` at 12 %, twice its `muted`, so a pressed toggle
+  differs from a hovered one there, too.
 - `AlertDialogContent`: corners 10px (`rounded-lg`).
 - `DialogContent`: corners 10px, centred from `compact:` on, at most 28rem. Below
   `compact:` it falls back to a sheet from the bottom edge, full width,
