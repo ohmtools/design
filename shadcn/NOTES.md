@@ -58,12 +58,14 @@ after every regeneration:
 - `SelectContent`: `data-[side=none]:[--available-height:none]`. A list that
   lies over its trigger gets its height from Base UI, which counts on the
   whole window; the space beside the trigger as its limit hid the selected
-  item under the scroll arrow. An app's own `max-h-*` still applies.
+  item under the scroll arrow. An app's own `max-h-*` still applies. No
+  `animate-none`: the list fades and grows like the other popups, also over
+  its trigger.
 - `DropdownMenu`'s rows and label: `data-inset={inset || undefined}`, so
   `inset={false}` does not indent (`data-inset:` asks only whether the
   attribute is there).
-- `DropdownMenuContent`, `DropdownMenuSubContent` and `PopoverContent`:
-  `transition-none`. `duration-200` is meant for the animation, but also gave
+- `DropdownMenuContent`, `DropdownMenuSubContent`, `PopoverContent` and
+  `SelectContent`: `transition-none`. `duration-200` is meant for the animation, but also gave
   `max-height` and `transform-origin` a transition, which Base UI's
   positioning restarted again and again on short screens; the popup stays in
   the document until its transitions end.
