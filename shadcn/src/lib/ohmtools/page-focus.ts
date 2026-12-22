@@ -3,7 +3,8 @@ const LENGTH = 8;
 const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]:not([aria-hidden])";
 // A focus the app sets here could open a phone's keyboard.
 const TYPED_INTO = "input, select, textarea, [contenteditable]";
-const OPEN = "[role=dialog]:not([data-closed], [inert]), [data-opening]:not([inert])";
+const OPEN =
+  ":is([role=dialog], [role=alertdialog]):not([data-closed], [inert]), [data-opening]:not([inert])";
 
 let trail: HTMLElement[] = [];
 let touched = false;

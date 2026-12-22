@@ -20,7 +20,8 @@ let rebuilt = {};
 globalThis.document = {
   body,
   activeElement: body,
-  querySelectorAll: () => open,
+  querySelectorAll: (selector) =>
+    open.filter(({ role = "dialog" }) => selector.includes(`[role=${role}]`)),
   querySelector: (selector) => rebuilt[selector] ?? null,
   addEventListener: (type, listener) => (listeners[type] = listener),
 };
@@ -322,4 +323,18 @@ test("only a control that was hidden while it had the focus still counts as focu
   const button = new Element();
   button.click();
   assert.equal(focusedOrHidden(), button);
+});
+
+test("what closes under an open question gives the focus to the question, not to what lies behind it", () => {
+  const opener = shown(new Element());
+  const cancel = shown(new Element());
+  open = [
+    {
+      role: "alertdialog",
+      contains: (one) => one === cancel,
+      querySelectorAll: () => [cancel],
+    },
+  ];
+  assert.equal(focusAfter({ turned: true, focusBefore: [opener] })(), cancel);
+  open = [];
 });
