@@ -314,7 +314,8 @@ back key) does what the page's back arrow does, one level at a time: from a
 panel's sub view to the panel, from a section of the settings to the list,
 then the page closes. A dialog shown as a page runs Cancel; without a Cancel
 it stays. A popup over a page (every kind of `Popup`, `PageEditor`'s editor)
-is a level, too: back leaves it as Esc does and the page under it stays, a
+is a level, too, and so is a panel's sheet opened from the settings on compact
+screens: back leaves it as Esc does and the page under it stays, a
 question over a dialog before the dialog. To the browser the app is a single
 page, so without this, back left the app while a page filled the screen
 (found in zeiteisen, 2026-12-21).
@@ -325,7 +326,8 @@ page, so without this, back left the app while a page filled the screen
   back closes a drawer anywhere, before it comes to the history: Base UI's
   `CloseWatcher`. Over a page the drawer then takes its entry back like any
   other.) A panel's page that becomes a sheet because the phone is turned
-  gives its entry back, and so do the popups over it.
+  gives its entry back, and so do the popups over it, unless the settings lie
+  under it.
 - **Popups a turn builds anew open in the order they were opened** (`useInTurn`
   in `lib/ohmtools/use-back.ts`): Base UI hides what is there from screen
   readers when a modal opens, and all at once they hid each other. A dialog
