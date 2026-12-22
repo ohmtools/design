@@ -97,8 +97,9 @@ keep their own logos.
 - **Favicon** (`favicon.svg`): the mark without its shadow, with a black
   halo.
 - **Social preview** (`social-preview.png`) and **banner**
-  (`banner-dark.png`, `banner-light.png`, in this repository's README): as
-  above with the mark and "OhmTools" as in the wordmark, but without an
+  (`banner-dark.png`, `banner-light.png`, in this repository's README;
+  `banner-dark.en.png`, `banner-light.en.png` in the English one): as above
+  with the mark and "OhmTools" as in the wordmark, but without an
   illustration: the mark large, beside it the name, the tagline and the
   secondary line, centred as a group. No app in it.
 - Never recoloured, outlined, rotated or set in another font.

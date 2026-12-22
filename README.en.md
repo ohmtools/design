@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/banner-dark.png">
-  <img src="assets/logo/banner-light.png" alt="OhmTools: the shared design of all tools">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/banner-dark.en.png">
+  <img src="assets/logo/banner-light.en.png" alt="OhmTools: the shared design of all tools">
 </picture>
 
 Deutsche Fassung: [README.md](README.md)
