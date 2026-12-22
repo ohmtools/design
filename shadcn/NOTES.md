@@ -50,7 +50,8 @@ after every regeneration:
   makes the ref and never attaches it (its Radix version does), so the arrow
   keys moved react-day-picker's day but not the focus, and Enter picked the
   day the focus had stayed on.
-- `Checkbox`: a minus for `indeterminate`. The unticked box's border is
+- `Checkbox`: a minus for `indeterminate`, read from Base UI's state, which
+  also knows a `CheckboxGroup`'s `parent`. The unticked box's border is
   `foreground/50` instead of `border-input` (also in the `group-has` rule for
   a field's label), `foreground` while it has the focus instead of
   `border-ring`, and `destructive` in full when invalid in dark mode too (no

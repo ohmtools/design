@@ -16,9 +16,10 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"
         className="[&>svg]:size-3.5 grid place-content-center text-current transition-none"
-      >
-        {props.indeterminate ? <MinusIcon /> : <CheckIcon />}
-      </CheckboxPrimitive.Indicator>
+        render={(indicatorProps, { indeterminate }) => (
+          <span {...indicatorProps}>{indeterminate ? <MinusIcon /> : <CheckIcon />}</span>
+        )}
+      />
     </CheckboxPrimitive.Root>
   );
 }
