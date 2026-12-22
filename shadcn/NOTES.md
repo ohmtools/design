@@ -53,6 +53,11 @@ after every regeneration:
 - `DropdownMenu`'s rows and label: `data-inset={inset || undefined}`, so
   `inset={false}` does not indent (`data-inset:` asks only whether the
   attribute is there).
+- `DropdownMenuContent`, `DropdownMenuSubContent` and `PopoverContent`:
+  `transition-none`. `duration-200` is meant for the animation, but also gave
+  `max-height` and `transform-origin` a transition, which Base UI's
+  positioning restarted again and again on short screens; the popup stays in
+  the document until its transitions end.
 - `TabsList` (default variant): one indicator span glides to the tab picked
   (when only the layout or the order of the tabs changes, it is in place at
   once, or it would stick out of a list that got narrower); the active tab
