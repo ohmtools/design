@@ -431,7 +431,8 @@ popup. Inside an `AppShell`:
 <AppShell title="Faltung" brand={<Brand />} actions={<SettingsButton />}>
   <Views value={view} onValueChange={setView} items={VIEWS} label={m.views} />
   <PageEditor title={m.functions} editLabel={m.edit} summary={<Summary />}>…</PageEditor>
-  <Panel open={panels.isOpen("notes")} onClose={() => panels.hide("notes")} title={m.notes}>…</Panel>
+  <Panel open={panels.isOpen("notes")} onClose={() => panels.hide("notes")} title={m.notes}
+    storageKey="faltung:width-notes">…</Panel>
   <Area state={settings} title={m.settings} sections={SECTIONS} />
   <Popup kind="menu" trigger={<Button variant="outline">{m.example}</Button>} title={m.examples} checks>
     <PopupItem checked onSelect={…}>{m.rectangle}</PopupItem>
