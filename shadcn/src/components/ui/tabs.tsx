@@ -10,6 +10,7 @@ function Tabs({ className, orientation = "horizontal", ...props }: TabsPrimitive
     <TabsPrimitive.Root
       data-slot="tabs"
       data-orientation={orientation}
+      orientation={orientation}
       className={cn("gap-2 group/tabs flex data-horizontal:flex-col", className)}
       {...props}
     />
