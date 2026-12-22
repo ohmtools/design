@@ -174,24 +174,38 @@ export function checkComponentsJson(text) {
   );
 }
 
+const positions = (pattern) => (text) => [...text.matchAll(pattern)].map((m) => m.index);
+
+const appliedUppercase = (css) =>
+  [...css.matchAll(/@apply\s((?:\[[^\]]*\]|[^;{}[])*)/g)].flatMap((rule) => {
+    const start = rule.index + rule[0].length - rule[1].length;
+    return positions(/(?<![^\s:!])uppercase(?![^\s!\]])/g)(rule[1]).map((i) => start + i);
+  });
+
 const UPPERCASE = [
-  { ext: [".css", ".scss"], pattern: /text-transform\s*:\s*uppercase/ },
+  {
+    ext: [".css", ".scss"],
+    find: (css) => [
+      ...positions(/text-transform\s*:\s*uppercase/g)(css),
+      ...appliedUppercase(css),
+    ],
+  },
   {
     ext: [".tsx", ".jsx", ".ts", ".js", ".mjs", ".html", ".vue", ".svelte", ".astro"],
-    pattern: /\buppercase\b/,
+    find: positions(/\buppercase\b/g),
   },
-  { ext: [".tex", ".cls", ".sty"], pattern: /\\(?:MakeUppercase|uppercase)\b/ },
+  { ext: [".tex", ".cls", ".sty"], find: positions(/\\(?:MakeUppercase|uppercase)\b/g) },
 ];
 
 export function checkUppercase(text, file) {
   const extension = path.extname(file);
   const rule = UPPERCASE.find((r) => r.ext.includes(extension));
   if (!rule) return [];
-  return stripComments(text, extension)
-    .split("\n")
-    .flatMap((line, i) =>
-      rule.pattern.test(line) ? [`line ${i + 1}: uppercase text`] : [],
-    );
+  const code = stripComments(text, extension);
+  const lines = rule.find(code).map((i) => code.slice(0, i).split("\n").length);
+  return [...new Set(lines)]
+    .sort((a, b) => a - b)
+    .map((line) => `line ${line}: uppercase text`);
 }
 
 const READ_ERRORS = { ENOENT: "no such file", EISDIR: "a directory, name the files in it" };

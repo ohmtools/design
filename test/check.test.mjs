@@ -126,3 +126,26 @@ test("a changed value of the theme is found, also in a layer or by the system's 
     /^dark: --border is #123456/,
   );
 });
+
+test("the class uppercase counts in @apply too, with variants, not as part of a name", () => {
+  for (const classes of [
+    "uppercase",
+    "flex\n  uppercase",
+    "md:uppercase",
+    "[&_p]:hover:uppercase!",
+    "!uppercase",
+    "[text-transform:uppercase]",
+  ]) {
+    const line = classes.split("\n").length;
+    const expected = [`line ${line}: uppercase text`];
+    assert.deepEqual(checkUppercase(`.a { @apply ${classes}; }`, "a.css"), expected, classes);
+  }
+  for (const css of [
+    ".a { @apply normal-case label-uppercase uppercase-label; }",
+    ".uppercase { @apply flex; }",
+    ".a { @apply flex } .uppercase { color: red }",
+    "/* @apply uppercase; */",
+  ]) {
+    assert.deepEqual(checkUppercase(css, "a.css"), [], css);
+  }
+});
