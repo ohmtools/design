@@ -121,7 +121,7 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   `package.json`, put in at build time) tells which deploy a browser runs.
   `SettingsDialog` and `SettingsPage` build both (see "Shared components").
   - Wide: a centred dialog of up to 1000×720, at least 24px off the
-    screen's edges, frosted glass like every popup. Left the sections,
+    screen's edges (16px at the top and bottom on `short:` screens), frosted glass like every popup. Left the sections,
     240px: the title "Settings" over ghost buttons with an icon, the open
     one filled `accent` and semibold (`aria-current="page"`), a `border`
     line on their right. Right the open section's title (16px semibold)
