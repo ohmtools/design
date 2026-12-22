@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PhoneDrawer, useOpenState } from "@/components/ohmtools/phone-drawer";
+import { focusAfter } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
 
 type MenuContext = { narrow: boolean; open: boolean; close: () => void; checks: boolean };
@@ -59,7 +60,8 @@ export function ResponsiveMenu({
   const narrow = useStep() === "narrow";
   const id = useId();
   const list = useRef<HTMLUListElement>(null);
-  const [shown, setShown] = useOpenState(open, onOpenChange);
+  const [shown, setShown, opening] = useOpenState(open, onOpenChange);
+  const finalFocus = focusAfter(opening);
   const context = { narrow, open: shown, close: () => setShown(false), checks };
 
   if (narrow) {
@@ -90,6 +92,7 @@ export function ResponsiveMenu({
                   list.current?.closest<HTMLElement>("[tabindex]")
               : undefined
           }
+          finalFocus={finalFocus}
           className={cn("gap-2", className)}
         >
           <ul ref={list} className="-mx-2 flex flex-col">
@@ -104,6 +107,7 @@ export function ResponsiveMenu({
       <DropdownMenu open={shown} onOpenChange={setShown}>
         <DropdownMenuTrigger data-trigger={id} render={trigger} />
         <DropdownMenuContent
+          finalFocus={finalFocus}
           align={align}
           aria-label={title}
           className={cn("w-auto max-w-[calc(100vw-1rem)] wrap-anywhere", className)}
