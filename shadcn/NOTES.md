@@ -70,6 +70,9 @@ after every regeneration:
   makes the ref and never attaches it (its Radix version does), so the arrow
   keys moved react-day-picker's day but not the focus, and Enter picked the
   day the focus had stayed on.
+- `Calendar`: its components are defined once (`calendarComponents`), not in
+  the render, where every render of the app built the calendar anew and the
+  focus was lost. `DayButton` reads the locale from `useDayPicker`.
 - `Checkbox`: a minus for `indeterminate`, read from Base UI's state, which
   also knows a `CheckboxGroup`'s `parent`. The unticked box's border is
   `foreground/50` instead of `border-input` (also in the `group-has` rule for
