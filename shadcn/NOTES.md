@@ -35,9 +35,11 @@ after every regeneration:
   opens.
 - `DropdownMenuContent`, `TooltipContent`, `PopoverContent`, `SelectContent`
   and the centred dialogs: 200 ms.
-- `TabsList` (default variant): one indicator span glides to the active tab;
-  the active tab has no fill, border or shadow of its own. Measured by the
-  list itself: Base UI's `Tabs.Indicator` cost 3 KB gzip of the first load.
+- `TabsList` (default variant): one indicator span glides to the tab picked
+  (when only the layout changes, it is in place at once, or it would stick
+  out of a list that got narrower); the active tab has no fill, border or
+  shadow of its own. Measured by the list itself: Base UI's `Tabs.Indicator`
+  cost 3 KB gzip of the first load.
 - `Checkbox`: a minus for `indeterminate`.
 - `Input`: date and time fields without their native appearance (and
   WebKit's `::-webkit-date-and-time-value` without margin, minimum width,

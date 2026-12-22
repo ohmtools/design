@@ -87,8 +87,12 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   settings last. When one row does not hold everything on a compact screen
   that is not `short:` (an iPad upright in German), the view's switches move
   to a second row under it; on `short:` screens the row puts less in each
-  part instead. On phones the left part gives way to the buttons (a long
-  name truncates). The page has one `<h1>`, `sr-only` if nothing shows it.
+  part instead. The app's own parts give way first: `AppShell` measures the
+  row only after the brand and the buttons have reacted to the same resize
+  (a name that hides, controls that shorten), or a second row would flash up
+  while a window is dragged narrower (found in bandkante, 2026-12-22). On
+  phones the left part gives way to the buttons (a long name truncates). The
+  page has one `<h1>`, `sr-only` if nothing shows it.
 - **Settings are never a panel**, so an app can grow its settings without
   crowding a sidebar: a dialog on wide screens, a page on phones and compact
   screens (user decision, 2026-10-25). One section per topic, the same
