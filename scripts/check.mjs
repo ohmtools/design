@@ -215,9 +215,13 @@ const PROSE = new Set(
   ).split(" "),
 );
 
+const LONGEST_SENTENCE = 500;
+
 function inSentence(code, index) {
-  const before = code.slice(0, index).split(TEXT_END).at(-1);
-  const after = code.slice(index + "uppercase".length).split(TEXT_END, 1)[0];
+  const end = index + "uppercase".length;
+  const start = Math.max(0, index - LONGEST_SENTENCE);
+  const before = code.slice(start, index).split(TEXT_END).at(-1);
+  const after = code.slice(end, end + LONGEST_SENTENCE).split(TEXT_END, 1)[0];
   if (/\S$/.test(before) || /^[^\s.,?]/.test(after)) return false;
   if (CLASS_LIKE.test(before) || CLASS_LIKE.test(after)) return false;
   const words = `${before} ${after}`.toLowerCase().match(/[a-z]+/g) ?? [];
@@ -252,10 +256,13 @@ export function checkUppercase(text, file) {
   const rule = UPPERCASE.find((r) => r.ext.includes(extension));
   if (!rule) return [];
   const code = stripComments(text, extension);
-  const lines = rule.find(code).map((i) => code.slice(0, i).split("\n").length);
-  return [...new Set(lines)]
-    .sort((a, b) => a - b)
-    .map((line) => `line ${line}: uppercase text`);
+  const found = rule.find(code).sort((a, b) => a - b);
+  let line = 1;
+  const lines = found.map((index, i) => {
+    line += code.slice(found[i - 1] ?? 0, index).split("\n").length - 1;
+    return line;
+  });
+  return [...new Set(lines)].map((n) => `line ${n}: uppercase text`);
 }
 
 const READ_ERRORS = { ENOENT: "no such file", EISDIR: "a directory, name the files in it" };

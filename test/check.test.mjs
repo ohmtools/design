@@ -111,6 +111,13 @@ test("what only looks like a comment hides no uppercase text", () => {
   }
 });
 
+test("a large generated page full of uppercase text takes a moment, not one pass over it per hit", () => {
+  const page = '<p class="uppercase">x</p>\n'.repeat(10000);
+  const started = process.cpuUsage();
+  assert.equal(checkUppercase(page, "a.html").length, 10000);
+  assert.ok(process.cpuUsage(started).user < 3e6);
+});
+
 test("uppercase text keeps its line number after a comment", () => {
   assert.deepEqual(checkUppercase('/* a\n b\n*/\nconst c = "uppercase";\n', "a.ts"), [
     "line 4: uppercase text",
