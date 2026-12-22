@@ -17,9 +17,7 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
 - No white flash: the mode is set before the first paint. shadcn apps: a
   blocking `<script src="/dark.js">` in `<head>` (a file, not inline, so the
   CSP needs no hash) sets the `.dark` class, a `ThemeProvider` keeps it in
-  sync. Plain pages: `dist/tokens.css` switches by media query alone. A page
-  shipped as one file with no CSP of its own (a Claude.ai artifact,
-  lernhelfer-skript) inlines the same script.
+  sync. Plain pages: `dist/tokens.css` switches by media query alone.
 
   ```js
   // public/dark.js
@@ -27,6 +25,20 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
     "dark",
     matchMedia("(prefers-color-scheme: dark)").matches,
   );
+  ```
+
+  A page shipped as one file with no CSP of its own (a Claude.ai artifact,
+  lernhelfer-skript) has no `ThemeProvider`. It inlines a script that also
+  keeps the class in sync, which printing needs, too: the browser prints in
+  the light scheme and reports that as a change.
+
+  ```js
+  {
+    const query = matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => document.documentElement.classList.toggle("dark", query.matches);
+    apply();
+    query.addEventListener("change", apply);
+  }
   ```
 
 - `<meta name="color-scheme" content="light dark">` and one `theme-color`
