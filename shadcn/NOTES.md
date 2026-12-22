@@ -114,7 +114,8 @@ after every regeneration:
   centring). WebKit's own minimum size ignored the field's width and height,
   so two time fields side by side ran into each other and out of a dialog
   on an iPad (found in zeiteisen, 2026-12-10).
-- `sonner`: `theme="system"`, no `next-themes`.
+- `sonner`: `theme="system"`, no `next-themes`; `font-sans!`, or Sonner's own
+  unlayered system font would win over Geist.
 - Three type sizes, 12, 14 and 16px (`DESIGN.md`, "Type"): the titles of
   `Dialog`, `AlertDialog`, `Sheet`, `Drawer`, `Popover` and `Empty`
   `text-base`, the calendar's weekdays and week numbers `text-xs`, a toast
