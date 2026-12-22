@@ -2,7 +2,10 @@
 import { useEffect, useEffectEvent, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
+import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -104,9 +107,8 @@ export function ResponsiveDialog({
             </PhoneDrawerContent>
           ) : (
             <DialogContent
-              showCloseButton={onCancel !== undefined}
+              showCloseButton={false}
               ref={popup}
-              closeLabel={closeLabel}
               initialFocus={unlessFocused(
                 popup,
                 initialFocus ??
@@ -117,21 +119,15 @@ export function ResponsiveDialog({
                 if (target === currentTarget)
                   currentTarget.toggleAttribute("data-scrolled", currentTarget.scrollTop > 0);
               }}
-              className={cn(
-                "max-h-[calc(100dvh-1.5rem)] overflow-y-auto",
-                // The bottom margin lets the close button stay in view beyond the header's row.
-                "*:data-[slot=dialog-close]:sticky *:data-[slot=dialog-close]:-top-2 *:data-[slot=dialog-close]:-right-2 *:data-[slot=dialog-close]:col-start-1 *:data-[slot=dialog-close]:row-start-1 *:data-[slot=dialog-close]:-mt-2 *:data-[slot=dialog-close]:-mr-2 *:data-[slot=dialog-close]:-mb-[99999px] *:data-[slot=dialog-close]:justify-self-end data-scrolled:*:data-[slot=dialog-close]:backdrop-blur-md",
-                className,
-              )}
+              className={cn("max-h-[calc(100dvh-1.5rem)] overflow-y-auto", className)}
             >
-              <DialogHeader
-                className={cn("col-start-1 row-start-1", onCancel === undefined && "pr-0")}
-              >
+              <DialogHeader className={cn(onCancel === undefined && "pr-0")}>
                 <DialogTitle>{title}</DialogTitle>
                 {description && <DialogDescription>{description}</DialogDescription>}
               </DialogHeader>
               {place}
               {footer && <DialogFooter>{footer}</DialogFooter>}
+              {onCancel && <CornerClose label={closeLabel} />}
             </DialogContent>
           ))}
         {!page && kept}
@@ -155,6 +151,32 @@ export function ResponsiveDialog({
       {/* On a page a drawer inside it would take the closed one above for one it lies on. */}
       {page && kept}
     </>
+  );
+}
+
+// In the popup's corner whatever its layout and padding are, last for the Tab key, and there while
+// the popup scrolls: `sticky` stops at the padding, which each level hands on to go back by it.
+function CornerClose({ label }: { label: string }) {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-0 h-0 pt-[inherit]">
+      {/* The margin lets it leave the wrapper, which has no height. */}
+      <div className="sticky top-0 -mb-[99999px] h-0 pt-[inherit]">
+        <div className="absolute inset-x-0 bottom-full h-0 pt-[inherit]">
+          <DialogClose
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="pointer-events-auto absolute top-4 right-4 in-data-scrolled:backdrop-blur-md"
+              />
+            }
+          >
+            <X />
+            <span className="sr-only">{label}</span>
+          </DialogClose>
+        </div>
+      </div>
+    </div>
   );
 }
 
