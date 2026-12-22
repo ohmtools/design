@@ -21,7 +21,7 @@ export function Area({
   closeLabel?: string;
   backLabel?: string;
 }) {
-  const { open, section } = state;
+  const { open, section, onSectionChange } = state;
   const onClose = () => state.hide();
   const wide = useStep() === "wide";
   const target = useShell().slots.page;
@@ -36,6 +36,7 @@ export function Area({
         title={title}
         sections={sections}
         section={section}
+        onSectionChange={onSectionChange}
         closeLabel={closeLabel}
       />
     );
@@ -47,6 +48,7 @@ export function Area({
       title={title}
       sections={sections}
       section={section}
+      onSectionChange={onSectionChange}
       backLabel={backLabel}
       opening={opening}
     />,

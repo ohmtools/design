@@ -479,8 +479,10 @@ section, for a button outside the area that leads to it ("Constants
 changed" opening the constants): the dialog with that section selected and
 focused on wide screens; on phones and compact screens that section's page,
 whose back arrow leads to the list of sections (back again closes the area,
-as always; the browser's back does the same). `show()` opens it as it was.
-`Area` takes the whole state (`state={settings}`).
+as always; the browser's back does the same). An area already open goes to
+that section. `show()` opens it as it was. `Area` takes the whole state
+(`state={settings}`) and tells it where the person goes, so `section` is the
+section last chosen, and a turned phone or iPad keeps it (the list has none).
 
 `AppShell` is the app shell of "App shell": one viewport tall, the header
 (brand left, actions right, the views between them from compact on, in a

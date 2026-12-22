@@ -1,5 +1,5 @@
 // ohmtools/design: shadcn/src/components/ohmtools/settings.tsx (copied by `ohmtools-design add`, do not edit)
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -24,6 +24,7 @@ export function SettingsDialog({
   onClose,
   sections,
   section: at,
+  onSectionChange,
   title,
   closeLabel = "Close",
 }: Labels & {
@@ -31,6 +32,7 @@ export function SettingsDialog({
   onClose: () => void;
   sections: readonly SettingsSection[];
   section?: string;
+  onSectionChange?: (key: string | undefined) => void;
 }) {
   const [key, setKey] = useState(at ?? sections[0]?.key);
   // While rendering, not in an effect: the right section from the first frame on.
@@ -41,6 +43,11 @@ export function SettingsDialog({
   }
   const section = sections.find((one) => one.key === key) ?? sections[0];
   const current = useRef<HTMLButtonElement | null>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (open && wasOpen.current) current.current?.focus();
+    wasOpen.current = open;
+  }, [open, at]);
 
   return (
     <Dialog
@@ -68,7 +75,10 @@ export function SettingsDialog({
               variant="ghost"
               aria-current={one === section?.key ? "page" : undefined}
               className="w-full justify-start px-2.5 aria-[current=page]:bg-accent aria-[current=page]:font-semibold"
-              onClick={() => setKey(one)}
+              onClick={() => {
+                setKey(one);
+                onSectionChange?.(one);
+              }}
             >
               <Icon data-icon="inline-start" className="text-muted-foreground" />
               <span className="truncate">{label}</span>
@@ -95,6 +105,7 @@ export function SettingsPage({
   onClose,
   sections,
   section: at,
+  onSectionChange,
   title,
   backLabel = "Back",
   opening,
@@ -102,16 +113,24 @@ export function SettingsPage({
   onClose: () => void;
   sections: readonly SettingsSection[];
   section?: string;
+  onSectionChange?: (key: string | undefined) => void;
   opening?: number;
 }) {
   const [key, setKey] = useState<string | null>(at ?? null);
   const [last, setLast] = useState(key);
+  const [seen, setSeen] = useState(at);
+  if (seen !== at) {
+    setSeen(at);
+    setKey(at ?? null);
+    if (at) setLast(at);
+  }
   const lastRow = useRef<HTMLButtonElement>(null);
   const section = sections.find((one) => one.key === key);
   const go = (next: string | null) =>
     transition(next === null ? "back" : "forward", () => {
       setKey(next);
       if (next !== null) setLast(next);
+      onSectionChange?.(next ?? undefined);
     });
   useBack(section !== undefined, "sub", () => go(null), opening);
 
