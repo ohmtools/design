@@ -139,13 +139,15 @@ function sync(forward = false) {
   if (!navigation || target !== null) return;
   held = held.slice(0, counted().length);
   // On a leftover: on to an entry of the app's behind it when the person came
-  // forward, else down from it. Never from an entry of the app's: added while
-  // the page was open, it stays the current one.
+  // forward, else down from it. Forward takes one leftover after the other:
+  // only where we stand can the newest address and state be written
+  // (`moveAlong`), and back from that entry lands on the last of them. Never
+  // from an entry of the app's: added while the page was open, it stays the
+  // current one.
   const all = entries();
   let to = here();
-  while (forward && isLeftover(all[to])) to++;
-  if (!all[to]) to = here();
-  while (isLeftover(all[to])) to--;
+  if (forward && isLeftover(all[to]) && !all.slice(to).every(isLeftover)) to++;
+  else while (isLeftover(all[to])) to--;
   const entry = all[to];
   if (entry && to !== here()) {
     travel(navigation, entry.key);

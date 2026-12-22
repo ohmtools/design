@@ -497,6 +497,30 @@ test("the app's own entries and states stay as they are", async () => {
   assert.deepEqual(browser.heard, [{ mine: 2 }]);
 });
 
+test("forward over the entries of closed pages, each gets the newest address", async () => {
+  const browser = await app();
+  history.replaceState({ at: "old" }, "", "#old");
+  const [settings, section] = [page(browser, "settings"), page(browser, "section", "sub")];
+  await browser.tap(settings.show);
+  await browser.tap(section.show);
+  history.pushState({ view: 2 }, "", "#view2");
+  await browser.tap(() => {
+    section.close();
+    settings.close();
+  });
+  await browser.back();
+  assert.deepEqual([browser.depth, location.href], [0, "https://app/#old"]);
+  history.replaceState({ at: "new" }, "", "#new");
+  browser.heard.length = 0;
+  browser.loaded.length = 0;
+  await browser.forward();
+  assert.deepEqual([browser.depth, location.href], [3, "https://app/#view2"]);
+  await browser.back();
+  assert.deepEqual([browser.depth, location.href], [0, "https://app/#new"]);
+  assert.deepEqual(browser.heard, [{ view: 2 }, { at: "new" }]);
+  assert.deepEqual(browser.loaded, ["https://app/#view2", "https://app/#new"]);
+});
+
 test("a page that closed under the app's own entry counts no more", async () => {
   const browser = await app();
   const notes = page(browser, "notes");
