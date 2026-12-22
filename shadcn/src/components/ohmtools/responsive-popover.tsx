@@ -56,8 +56,10 @@ export function ResponsivePopover({
   const drawerActions = useRef<PopupActions>(null);
   // Closed by a turn, which takes its popup away, Base UI would never finish closing it.
   useLayoutEffect(() => {
-    (narrow ? popoverActions : drawerActions).current?.unmount();
-  }, [narrow]);
+    if (!narrow) drawerActions.current?.unmount();
+    // Not before: it still knows its trigger and what was opened in it, should the phone turn back.
+    else if (!shown) popoverActions.current?.unmount();
+  }, [narrow, shown]);
   // Opened as a drawer or by the app, no trigger has said so. Before `inTurn` the dialog's content,
   // the trigger in it, may not stand in the page yet.
   const placed = shown && !narrow && inTurn;
