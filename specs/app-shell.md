@@ -263,11 +263,11 @@ and then → popup.
   drawer, stacked). Never three. A press outside or Esc, however long it is
   held, leaves only the one on top.
 - Popups scroll inside themselves and open at the beginning: a dialog or a
-  popover whose first control is out of sight takes the focus itself. On phones a dialog longer than one screen
-  or with several steps becomes a page of its own (`Popup kind="dialog"
-  page`): over everything, a panel's page too, coming in from the right,
-  its back arrow, the browser's back ("Back") and Esc run Cancel, the
-  buttons at the bottom as in a drawer.
+  popover whose first control is out of sight takes the focus itself. On phones
+  a dialog longer than one screen or with several steps becomes a page of its
+  own (`Popup kind="dialog" page`): over everything, a panel's page too, coming
+  in from the right, its back arrow, the browser's back ("Back") and Esc run
+  Cancel, the buttons at the bottom as in a drawer.
 - Drawers: the content starts 16px under the swipe handle and keeps the
   bottom safe area; buttons 44px.
 
