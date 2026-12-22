@@ -181,8 +181,15 @@ export function checkUppercase(text, file) {
     );
 }
 
+const READ_ERRORS = { ENOENT: "no such file", EISDIR: "a directory, name the files in it" };
+
 export function checkFile(file) {
-  const text = fs.readFileSync(file, "utf8");
+  let text;
+  try {
+    text = fs.readFileSync(file, "utf8");
+  } catch (error) {
+    return [`cannot be read: ${READ_ERRORS[error.code] ?? error.message}`];
+  }
   const problems = [];
   if (path.basename(file) === "components.json") problems.push(...checkComponentsJson(text));
   else if (path.extname(file) === ".css" && /--primary\s*:/.test(text)) {

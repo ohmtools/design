@@ -125,6 +125,7 @@ Projekts aufgerufen, endet mit 1, wenn
 - `components.json` einen anderen Stil, eine andere Grundfarbe, andere Icons
   oder Menü-Einstellungen verwendet,
 - eine von `add` kopierte Datei von ihrer Quelle hier abweicht,
+- eine Datei fehlt oder nicht lesbar ist (die übrigen werden trotzdem geprüft),
 - eine Datei Text in Großbuchstaben setzt (`uppercase`, `text-transform`,
   `\MakeUppercase`).
 

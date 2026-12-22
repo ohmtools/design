@@ -126,6 +126,7 @@ directory, exits with 1 if
 - `components.json` uses a different style, base colour, icon library or menu
   settings,
 - a file copied by `add` differs from its source here,
+- a file is missing or cannot be read (the others are still checked),
 - a file sets text in uppercase (`uppercase`, `text-transform`,
   `\MakeUppercase`).
 

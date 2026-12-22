@@ -18,15 +18,24 @@ add: copies shared components (and what they import) into src/, the same
   paths as in shadcn/src/; a file of the app's own stays unless --force.
 list: the shared components and what each one imports.`;
 
-const { positionals, values } = parseArgs({
-  allowPositionals: true,
-  options: {
-    help: { type: "boolean", short: "h" },
-    all: { type: "boolean" },
-    force: { type: "boolean" },
-  },
-  strict: true,
-});
+function readArguments() {
+  try {
+    return parseArgs({
+      allowPositionals: true,
+      options: {
+        help: { type: "boolean", short: "h" },
+        all: { type: "boolean" },
+        force: { type: "boolean" },
+      },
+      strict: true,
+    });
+  } catch (error) {
+    console.error(`${error.message}\n\n${USAGE}`);
+    process.exit(2);
+  }
+}
+
+const { positionals, values } = readArguments();
 const [command, ...args] = positionals;
 
 if (values.help) {
