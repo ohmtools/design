@@ -102,7 +102,8 @@ after every regeneration:
   around it is only presentational.
 - `Calendar`: no `bg-background` of its own (nor its exceptions for card and
   popover), it shows what it stands on: in a dialog, sheet or drawer it was
-  an opaque square on the glass.
+  an opaque square on the glass. Its marks for today and a range are `muted`: on
+  a `muted` ground give it `bg-background`, or they do not show.
 - `CalendarDayButton`: its `ref` is on the button. shadcn's Base UI version
   makes the ref and never attaches it (its Radix version does), so the arrow
   keys moved react-day-picker's day but not the focus, and Enter picked the
