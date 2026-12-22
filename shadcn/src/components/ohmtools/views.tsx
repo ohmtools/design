@@ -42,7 +42,7 @@ export function Views<Value extends string>({
         aria-label={label}
         className={
           narrow
-            ? "h-10 w-full data-crowded:grid data-crowded:auto-cols-[minmax(0,max-content)] data-crowded:grid-flow-col"
+            ? "w-full not-data-vertical:h-10 data-crowded:grid data-crowded:auto-cols-[minmax(0,max-content)] data-crowded:grid-flow-col"
             : undefined
         }
       >
