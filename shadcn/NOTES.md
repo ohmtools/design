@@ -17,6 +17,7 @@ after every regeneration:
   sheets and drawers `border-foreground/30`. Sonner's toasts:
   `--normal-bg` the glass colour, `--normal-border` `foreground` at 30 %,
   `popup-glass` on the toast.
+- `AlertDialogContent`: corners 10px (`rounded-lg`).
 - `DialogContent`: corners 10px, centred from `compact:` on, at most 28rem. Below
   `compact:` it falls back to a sheet from the bottom edge, full width,
   scrolling inside itself; apps never show it there (phones get a drawer,
