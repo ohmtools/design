@@ -46,6 +46,10 @@ after every regeneration:
   `relative z-50`. The layer Base UI puts under a modal popup has no `z-index`
   and lay below a dialog's scrim, so a press outside the list closed the
   dialog, too.
+- `SelectContent`: `data-[side=none]:[--available-height:none]`. A list that
+  lies over its trigger gets its height from Base UI, which counts on the
+  whole window; the space beside the trigger as its limit hid the selected
+  item under the scroll arrow. An app's own `max-h-*` still applies.
 - `TabsList` (default variant): one indicator span glides to the tab picked
   (when only the layout changes, it is in place at once, or it would stick
   out of a list that got narrower); the active tab has no fill, border or
