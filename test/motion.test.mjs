@@ -15,13 +15,16 @@ const { transition } = await import("../shadcn/src/lib/ohmtools/motion.ts");
 
 globalThis.matchMedia = () => ({ matches: false });
 globalThis.Element = class {
-  constructor(popup) {
-    this.matches = () => popup;
+  constructor(popup, matches = () => popup) {
+    this.matches = matches;
   }
 };
 
-// What `kind` does as `opened` comes into the page while it moves.
-const during = async (kind, opened) => {
+const comes = (node) => ({ type: "childList", addedNodes: [node] });
+const changes = (target) => ({ type: "attributes", target, addedNodes: [] });
+
+// What `kind` does as the page changes while it moves.
+const during = async (kind, change) => {
   let seen = () => {};
   let watching = false;
   let ended = false;
@@ -43,7 +46,7 @@ const during = async (kind, opened) => {
     }),
   };
   transition(kind, () => {});
-  if (watching) seen([{ addedNodes: [opened] }]);
+  if (watching) seen([change]);
   finish();
   await new Promise((done) => setTimeout(done));
   assert.equal(watching, false, "nothing is watched after the movement");
@@ -52,14 +55,23 @@ const during = async (kind, opened) => {
 
 for (const kind of ["panel", "view-next", "view-previous"]) {
   test(`a popup opened while "${kind}" moves ends it, or it would lie under what moves`, async () => {
-    assert.equal(await during(kind, new Element(true)), "ended");
-    assert.equal(await during(kind, new Element(false)), "goes on");
-    assert.equal(await during(kind, {}), "goes on", "a text node");
+    assert.equal(await during(kind, comes(new Element(true))), "ended");
+    assert.equal(await during(kind, comes(new Element(false))), "goes on");
+    assert.equal(await during(kind, comes({})), "goes on", "a text node");
   });
 }
 
 for (const kind of ["forward", "back"]) {
   test(`a page's movement "${kind}" goes on whatever opens`, async () => {
-    assert.equal(await during(kind, new Element(true)), "goes on");
+    assert.equal(await during(kind, comes(new Element(true))), "goes on");
   });
 }
+
+test("a select's list, in the page since it was first opened, ends the movement again, a closing dialog does not", async () => {
+  const element = (slot, open) =>
+    new Element(false, (selector) =>
+      open ? selector.includes(`[data-slot=${slot}]`) : selector.endsWith("[role=dialog]"),
+    );
+  assert.equal(await during("panel", changes(element("select-content", true))), "ended");
+  assert.equal(await during("panel", changes(element("dialog-content", false))), "goes on");
+});
