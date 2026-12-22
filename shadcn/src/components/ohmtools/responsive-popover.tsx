@@ -1,5 +1,5 @@
 // ohmtools/design: shadcn/src/components/ohmtools/responsive-popover.tsx (copied by `ohmtools-design add`, do not edit)
-import { cloneElement, type ReactElement, type ReactNode } from "react";
+import { cloneElement, useState, type ReactElement, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { PhoneDrawer, useOpenState } from "@/components/ohmtools/phone-drawer";
@@ -28,6 +28,7 @@ export function ResponsivePopover({
 }) {
   const narrow = useStep() === "narrow";
   const [shown, setShown] = useOpenState(open, onOpenChange);
+  const [inDialog, setInDialog] = useState(false);
 
   if (narrow) {
     return (
@@ -51,7 +52,15 @@ export function ResponsivePopover({
     );
   }
   return (
-    <Popover open={shown} onOpenChange={setShown}>
+    <Popover
+      open={shown}
+      // Else a press outside closes the dialog, too.
+      modal={inDialog}
+      onOpenChange={(next, { trigger: opener }) => {
+        if (next) setInDialog(opener?.closest('[role="dialog"]') != null);
+        setShown(next);
+      }}
+    >
       <PopoverTrigger render={trigger} />
       <PopoverContent
         align={align}

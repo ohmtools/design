@@ -35,6 +35,10 @@ after every regeneration:
   opens.
 - `DropdownMenuContent`, `TooltipContent`, `PopoverContent`, `SelectContent`
   and the centred dialogs: 200 ms.
+- `SelectContent`, `DropdownMenuContent` and `PopoverContent`: the portal is
+  `relative z-50`. The layer Base UI puts under a modal popup has no `z-index`
+  and lay below a dialog's scrim, so a press outside the list closed the
+  dialog, too.
 - `TabsList` (default variant): one indicator span glides to the tab picked
   (when only the layout changes, it is in place at once, or it would stick
   out of a list that got narrower); the active tab has no fill, border or

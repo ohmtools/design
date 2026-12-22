@@ -27,7 +27,7 @@ function DropdownMenuContent({
 }: MenuPrimitive.Popup.Props &
   Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal className="relative z-50">
       <MenuPrimitive.Positioner
         className="isolate z-50 outline-none"
         align={align}
