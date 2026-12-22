@@ -23,8 +23,8 @@ after every regeneration:
   `ResponsiveDialog`). `DialogFooter` stacks below `compact:` (main button
   on top) and is a row from there. `DialogHeader` carries `pr-10` for the
   close button.
-- `DialogContent` and `SheetContent` take `closeLabel`, the close button's
-  name in the app's language.
+- `DialogContent`, `DialogFooter` and `SheetContent` take `closeLabel`, the
+  close button's name in the app's language.
 - `PopoverContent` passes `anchor` on to Base UI's `Positioner`, for a popover
   that opens somewhere else than at its trigger.
 - `SheetContent`: free corners 10px (`rounded-*-lg`). The sheet and its scrim
