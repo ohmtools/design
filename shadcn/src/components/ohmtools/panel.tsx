@@ -1,11 +1,13 @@
 // ohmtools/design: shadcn/src/components/ohmtools/panel.tsx (copied by `ohmtools-design add`, do not edit)
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
 import { Page } from "@/components/ohmtools/page";
@@ -58,11 +60,7 @@ export function Panel({
   const [drag, setDrag] = useState<number | null>(null);
   const asked = Math.max(range.min, drag ?? stored.width ?? initial);
 
-  const body = (
-    <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] compact:px-6">
-      {children}
-    </div>
-  );
+  const body = <PanelBody sub={onBack !== undefined}>{children}</PanelBody>;
   if (step === "compact") {
     return (
       <PanelSheet
@@ -133,6 +131,42 @@ export function Panel({
     ),
     target,
   );
+}
+
+function PanelBody({ sub, children }: { sub: boolean; children: ReactNode }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const mainPlace = useRef(0);
+  return (
+    <div
+      ref={scroller}
+      onScroll={({ currentTarget }) => {
+        if (!sub) mainPlace.current = currentTarget.scrollTop;
+      }}
+      className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] compact:px-6"
+    >
+      {/* First: a view that scrolls to something as it appears does so after this. */}
+      <ViewPlace sub={sub} scroller={scroller} mainPlace={mainPlace} />
+      {children}
+    </div>
+  );
+}
+
+function ViewPlace({
+  sub,
+  scroller,
+  mainPlace,
+}: {
+  sub: boolean;
+  scroller: RefObject<HTMLElement | null>;
+  mainPlace: RefObject<number>;
+}) {
+  const shown = useRef(sub);
+  useLayoutEffect(() => {
+    if (shown.current === sub) return;
+    shown.current = sub;
+    scroller.current?.scrollTo({ top: sub ? 0 : mainPlace.current, behavior: "instant" });
+  }, [sub, scroller, mainPlace]);
+  return null;
 }
 
 // In px.

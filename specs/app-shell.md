@@ -429,7 +429,9 @@ popup. Inside an `AppShell`:
 
 A panel's sub view (zeiteisen's category of the groups) passes `onBack` to
 `Panel`: its back arrow shows on every step and returns to the panel's main
-view; the close button stays from compact on. `initialFocus={false}` leaves
+view; the close button stays from compact on. The sub view opens at its
+beginning, and the main view is back where it was scrolled to.
+`initialFocus={false}` leaves
 the focus of the compact sheet to the panel's content (a text area opened by
 a shortcut).
 
