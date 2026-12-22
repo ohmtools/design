@@ -1,7 +1,8 @@
 // ohmtools/design: shadcn/src/components/ohmtools/panel-sheet.tsx (copied by `ohmtools-design add`, do not edit)
-import { useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { focusAfter, onePopupPerEsc, unlessFocused } from "@/lib/ohmtools/page-focus";
+import type { PopupActions } from "@/components/ohmtools/phone-drawer";
 import type { Opening } from "@/lib/ohmtools/use-back";
 
 export function PanelSheet({
@@ -23,8 +24,14 @@ export function PanelSheet({
 }) {
   const w = Math.max(380, width);
   const popup = useRef<HTMLDivElement>(null);
+  const actions = useRef<PopupActions>(null);
+  // Covered in the moment it opens, Base UI would never finish closing it.
+  useLayoutEffect(() => {
+    if (!open && !popup.current) actions.current?.unmount();
+  }, [open]);
   return (
     <Sheet
+      actionsRef={actions}
       open={open}
       onOpenChange={onePopupPerEsc((next) => {
         if (!next) onClose();
