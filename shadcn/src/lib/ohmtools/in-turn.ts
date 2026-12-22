@@ -5,8 +5,6 @@ let waiting: Waiting[] = [];
 
 // Base UI hides from screen readers what is there as a modal opens. Popups a turned phone
 // shows anew all at once would hide each other, so they come one by one, the lowest first.
-// In the same frame, but not in a microtask: one runs after each component's media query.
-// `show` says whether it has shown one anew: those above it lie under it until they come anew, too.
 export function showInTurn(order: number, show: Waiting["show"]): () => void {
   const one = { order, show };
   if (waiting.length === 0) requestAnimationFrame(showAll);
