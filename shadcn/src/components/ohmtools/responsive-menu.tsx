@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useId,
+  useRef,
   type ReactElement,
   type ReactNode,
 } from "react";
@@ -55,6 +56,7 @@ export function ResponsiveMenu({
 }) {
   const narrow = useStep() === "narrow";
   const id = useId();
+  const list = useRef<HTMLUListElement>(null);
   const [shown, setShown] = useOpenState(open, onOpenChange);
   const context = { narrow, open: shown, close: () => setShown(false), checks };
 
@@ -79,9 +81,18 @@ export function ResponsiveMenu({
           dismiss="close"
           title={title}
           titleHidden={titleHidden}
+          initialFocus={
+            checks
+              ? () =>
+                  list.current?.querySelector<HTMLElement>("[aria-current]") ??
+                  list.current?.closest<HTMLElement>("[tabindex]")
+              : undefined
+          }
           className={cn("gap-2", className)}
         >
-          <ul className="-mx-2 flex flex-col">{children}</ul>
+          <ul ref={list} className="-mx-2 flex flex-col">
+            {children}
+          </ul>
         </PhoneDrawer>
       </Context.Provider>
     );

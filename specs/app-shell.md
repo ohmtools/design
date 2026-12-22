@@ -288,7 +288,8 @@ and then → popup.
 - Long entries of a menu or a select wrap, in the drawer at least 44px high
   and on the left; the select's own field ends in an ellipsis.
 - Popups scroll inside themselves and open at the beginning: a dialog or a
-  popover whose first control is out of sight takes the focus itself. On phones
+  popover whose first control is out of sight takes the focus itself, a select
+  and, on phones, a menu with `checks` open at the picked item. On phones
   a dialog longer than one screen or with several steps becomes a page of its
   own (`Popup kind="dialog" page`): over everything, a panel's page too, coming
   in from the right, its back arrow, the browser's back ("Back") and Esc run
