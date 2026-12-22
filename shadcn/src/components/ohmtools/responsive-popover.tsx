@@ -72,7 +72,7 @@ export function ResponsivePopover({
           details.cancel();
           return;
         }
-        if (next) setInDialog(details.trigger?.closest('[role="dialog"]') != null);
+        if (next) setInDialog(isInDialog(details.trigger));
         setShown(next);
       })}
     >
@@ -134,6 +134,9 @@ export function ResponsivePopover({
     </Popover>
   );
 }
+
+const isInDialog = (trigger: Element | null | undefined) =>
+  trigger?.closest("[role=dialog], [role=alertdialog]") != null;
 
 // Base UI does not know a list or a menu opened in the popover for its own.
 function isOver(popup: HTMLElement | null, { target }: Event): boolean {
