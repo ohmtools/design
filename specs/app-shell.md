@@ -285,6 +285,8 @@ and then → popup.
   popup; over a popup only a dialog or a question (on phones a second
   drawer, stacked). Never three. A press outside or Esc, however long it is
   held, leaves only the one on top.
+- Long entries of a menu or a select wrap, in the drawer at least 44px high
+  and on the left; the select's own field ends in an ellipsis.
 - Popups scroll inside themselves and open at the beginning: a dialog or a
   popover whose first control is out of sight takes the focus itself. On phones
   a dialog longer than one screen or with several steps becomes a page of its

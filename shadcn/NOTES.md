@@ -61,6 +61,10 @@ after every regeneration:
   item under the scroll arrow. An app's own `max-h-*` still applies. No
   `animate-none`: the list fades and grows like the other popups, also over
   its trigger.
+- `SelectItem`: a long entry wraps, beside the check mark (shadcn's
+  `shrink-0 whitespace-nowrap` ran under it and out of the list).
+  `SelectTrigger`: a value of text only ends in an ellipsis; one with
+  elements in it needs `truncate` on its own text.
 - `DropdownMenu`'s rows and label: `data-inset={inset || undefined}`, so
   `inset={false}` does not indent (`data-inset:` asks only whether the
   attribute is there).

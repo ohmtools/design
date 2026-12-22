@@ -90,7 +90,11 @@ export function ResponsiveMenu({
     <Context.Provider value={context}>
       <DropdownMenu open={shown} onOpenChange={setShown}>
         <DropdownMenuTrigger data-trigger={id} render={trigger} />
-        <DropdownMenuContent align={align} aria-label={title} className={cn("w-auto", className)}>
+        <DropdownMenuContent
+          align={align}
+          aria-label={title}
+          className={cn("w-auto max-w-[calc(100vw-1rem)] wrap-anywhere", className)}
+        >
           {children}
         </DropdownMenuContent>
       </DropdownMenu>
@@ -137,7 +141,7 @@ export function ResponsiveMenuItem({
           disabled={disabled}
           aria-current={checked || undefined}
           className={cn(
-            "h-11 w-full justify-start px-2 font-normal",
+            "h-auto min-h-11 w-full justify-start px-2 py-2 text-left font-normal wrap-anywhere whitespace-normal",
             destructive && "text-destructive hover:text-destructive",
           )}
           onClick={selectOnce}

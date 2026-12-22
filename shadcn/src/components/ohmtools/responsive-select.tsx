@@ -86,7 +86,7 @@ export function ResponsiveSelect<Value extends string>({
                   ref={item.value === value ? chosen : undefined}
                   variant="ghost"
                   aria-current={item.value === value || undefined}
-                  className="h-11 w-full justify-start px-2 font-normal"
+                  className="h-auto min-h-11 w-full justify-start px-2 py-2 text-left font-normal wrap-anywhere whitespace-normal"
                   onClick={() => {
                     if (!shown) return;
                     onValueChange(item.value);
