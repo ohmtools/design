@@ -15,7 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
-import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
+import { bottomBar, publishBarHeight } from "@/lib/ohmtools/bottom-bar-height";
 import { coverPages, focusTrail, followFocus, returnFocus } from "@/lib/ohmtools/page-focus";
 import { followHistory } from "@/lib/ohmtools/page-history";
 import { useStep } from "@/lib/ohmtools/steps";
@@ -151,6 +151,7 @@ export function AppShell({
   // After the render without the page: until then the rest is inert.
   useLayoutEffect(() => {
     const top = coverPages(pageSlot);
+    publishBarHeight();
     if (focusBefore.current) returnFocus([...(top ? [top] : []), ...focusBefore.current]);
     focusBefore.current = null;
   }, [pages, pageSlot]);

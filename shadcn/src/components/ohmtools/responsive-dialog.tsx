@@ -13,6 +13,7 @@ import {
 import { usePageSlot } from "@/components/ohmtools/app-shell";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { PhoneDrawer, dismissible, leave, usePopupBack } from "@/components/ohmtools/phone-drawer";
+import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
 import { slideIn } from "@/lib/ohmtools/motion";
 import { focusAfter, focusInSight, goesBack } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
@@ -181,7 +182,10 @@ function DialogPage({
         {children}
       </div>
       {footer && (
-        <div className="flex shrink-0 flex-col-reverse gap-2 border-t px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] *:data-[slot=button]:h-11 *:data-[slot=button]:w-full">
+        <div
+          ref={bottomBar}
+          className="flex shrink-0 flex-col-reverse gap-2 border-t px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] *:data-[slot=button]:h-11 *:data-[slot=button]:w-full"
+        >
           {footer}
         </div>
       )}
