@@ -127,6 +127,8 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   - It takes the focus as it opens, without a focus ring: the next Tab is
     its back arrow. A field that focuses itself keeps the focus. Back in the
     settings' list the focus is on the row of the section just left.
+  - Of two pages (the settings opened from a panel on phones) the one opened
+    last covers the other; the browser's back leaves its levels first ("Back").
   - As it closes, the focus returns to what opened it ("Back").
   - Esc does what the back arrow does, one level per press, however long it
     is held. What lies over the page (drawer, popup, menu, dialog) takes Esc
@@ -321,7 +323,8 @@ page, so without this, back left the app while a page filled the screen
   open a phone's keyboard, never takes the focus from where the app has put
   it, and shows no ring after a touch. A page that becomes a sheet, a sidebar
   or a dialog because the phone is turned has not closed. Of several pages
-  only the top one is usable, the last dialog; `AppShell` alone decides
+  only the top one is usable, the last dialog, else the page opened last, which
+  alone is shown; `AppShell` alone decides
   (dialogs covering each other left two opened at once both dead, found in
   zeiteisen, 2026-12-22).
 - After a swipe back, which the browser shows itself

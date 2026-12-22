@@ -40,7 +40,7 @@ function useAddedPage(active: boolean, addPage: Shell["addPage"] | undefined) {
   const step = useStep();
   const stepBefore = useRef(step);
   const closed = useEffectEvent(() => step === stepBefore.current);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!active || !addPage) return;
     const remove = addPage();
     return () => remove(closed());
@@ -51,9 +51,9 @@ function useAddedPage(active: boolean, addPage: Shell["addPage"] | undefined) {
   }, [step]);
 }
 
-export function usePage(active: boolean, onBack?: () => void) {
+export function usePage(active: boolean, onBack?: () => void, opening?: number) {
   useAddedPage(active, useShell().addPage);
-  useBack(active && onBack !== undefined, "page", onBack);
+  useBack(active && onBack !== undefined, "page", onBack, opening);
 }
 
 // `null` outside an `AppShell` (a popup on an error screen): the caller falls

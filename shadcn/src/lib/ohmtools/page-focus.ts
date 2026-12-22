@@ -57,12 +57,18 @@ export function focusInSight(popup: HTMLElement | null, openedBy: string): HTMLE
   return first && below(first) ? popup : true;
 }
 
-// Dialogs lie over the other pages, the one opened last on top.
+// Dialogs lie over the other pages, the one opened last on top. Of the others the
+// one opened last hides the rest, wherever a turned phone has put them.
 export function coverPages(slot: HTMLElement | undefined): HTMLElement | undefined {
   const pages = [...(slot?.children ?? [])] as HTMLElement[];
-  const top = pages.filter((page) => page.getAttribute("role") === "dialog").at(-1);
-  for (const page of pages) page.inert = top !== undefined && page !== top;
-  return top;
+  const opening = (page: HTMLElement) => Number(page.getAttribute("data-opening"));
+  const counted = pages.filter((page) => opening(page) > 0);
+  const last = counted.sort((a, b) => opening(a) - opening(b)).at(-1);
+  for (const page of counted) page.toggleAttribute("data-covered", page !== last);
+  const dialog = pages.filter((page) => page.getAttribute("role") === "dialog").at(-1);
+  for (const page of pages)
+    page.inert = dialog ? page !== dialog : page !== last && counted.includes(page);
+  return dialog ?? last;
 }
 
 // Popups keep their Esc from the window or take it with the focus inside them.

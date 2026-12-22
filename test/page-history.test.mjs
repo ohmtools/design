@@ -191,7 +191,7 @@ class Browser {
 
 const settled = () => new Promise((done) => setTimeout(done, 5));
 
-function page(browser, name, layer = "page", { cancel = true, instead } = {}) {
+function page(browser, name, layer = "page", { cancel = true, instead, opening } = {}) {
   const it = { open: false, asked: 0, seen: undefined };
   it.show = () => {
     it.open = true;
@@ -202,7 +202,7 @@ function page(browser, name, layer = "page", { cancel = true, instead } = {}) {
       if (instead) instead();
       else it.close();
       return true;
-    });
+    }, opening);
   };
   it.close = () => {
     it.open = false;
@@ -258,6 +258,27 @@ test("a page and its sub view are two levels, whatever order they report in", as
   });
   assert.equal(browser.depth, 0);
   assert.equal(settings.asked, 0);
+});
+
+test("back leaves the settings opened from a panel's sub view before the panel", async () => {
+  const browser = await app();
+  const [panel, settings] = [browser.pages.nextOpening(), browser.pages.nextOpening()];
+  const levels = [
+    page(browser, "about", "sub", { opening: settings }),
+    page(browser, "settings", "page", { opening: settings }),
+    page(browser, "category", "sub", { opening: panel }),
+    page(browser, "groups", "page", { opening: panel }),
+  ];
+  // A turned phone reports them again, not in the order they were opened.
+  await browser.tap(() => levels.forEach((one) => one.show()));
+  for (let left = levels.length; left > 0; left--) {
+    assert.deepEqual(
+      levels.map((one) => one.open),
+      levels.map((_, i) => i >= levels.length - left),
+    );
+    await browser.back();
+  }
+  assert.ok(!browser.gone);
 });
 
 test("back over two levels at once closes both, the upper one first", async () => {

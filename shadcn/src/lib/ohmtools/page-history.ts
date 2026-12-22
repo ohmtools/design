@@ -12,11 +12,12 @@ type Navigation = EventTarget & {
 
 // From the bottom up.
 const LAYERS = ["page", "sub", "dialog", "popup"] as const;
+const SUB = LAYERS.indexOf("sub");
 export type Layer = (typeof LAYERS)[number];
 
 type Back = (shownByBrowser: boolean) => boolean;
 
-type Level = { layer: Layer; back: Back; asked: boolean };
+type Level = { layer: Layer; back: Back; asked: boolean; opening: number };
 
 const STORAGE_KEY = "ohmtools.pages";
 
@@ -29,12 +30,23 @@ let queued = false;
 let waitingForInput = false;
 let leaving: "no" | "maybe" | "reloading" = "no";
 let travellingTo: string | null = null;
+let openings = 0;
 let last: { index: number; url: string; state: unknown } | undefined;
 const undoneAddresses: string[] = [];
 
-export function openLevel(layer: Layer, back: Back): () => void {
-  const level: Level = { layer, back, asked: false };
-  const above = levels.findIndex((one) => LAYERS.indexOf(one.layer) > LAYERS.indexOf(layer));
+export const nextOpening = () => ++openings;
+
+const liesOver = (one: Level, other: Level) => {
+  const [layer, otherLayer] = [one, other].map((level) => LAYERS.indexOf(level.layer));
+  const bothOnPages = layer <= SUB && otherLayer <= SUB;
+  if (bothOnPages && one.opening !== other.opening) return one.opening > other.opening;
+  return layer > otherLayer;
+};
+
+// `opening` is the page's for the page and its sub view alike.
+export function openLevel(layer: Layer, back: Back, opening = Infinity): () => void {
+  const level: Level = { layer, back, asked: false, opening };
+  const above = levels.findIndex((one) => liesOver(one, level));
   levels.splice(above === -1 ? levels.length : above, 0, level);
   later();
   return () => {

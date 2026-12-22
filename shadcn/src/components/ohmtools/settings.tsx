@@ -97,7 +97,13 @@ export function SettingsPage({
   section: at,
   title,
   backLabel = "Back",
-}: Labels & { onClose: () => void; sections: readonly SettingsSection[]; section?: string }) {
+  opening,
+}: Labels & {
+  onClose: () => void;
+  sections: readonly SettingsSection[];
+  section?: string;
+  opening?: number;
+}) {
   const [key, setKey] = useState<string | null>(at ?? null);
   const [last, setLast] = useState(key);
   const lastRow = useRef<HTMLButtonElement>(null);
@@ -107,7 +113,7 @@ export function SettingsPage({
       setKey(next);
       if (next !== null) setLast(next);
     });
-  useBack(section !== undefined, "sub", () => go(null));
+  useBack(section !== undefined, "sub", () => go(null), opening);
 
   if (!section) {
     return (
@@ -116,6 +122,7 @@ export function SettingsPage({
         title={title}
         onBack={onClose}
         backLabel={backLabel}
+        opening={opening}
         initialFocus={lastRow}
       >
         <nav aria-label={title} className="relative min-h-0 flex-1 overflow-y-auto pt-2">
@@ -152,6 +159,7 @@ export function SettingsPage({
       title={section.label}
       onBack={() => go(null)}
       backLabel={backLabel}
+      opening={opening}
     >
       <div className="relative flex min-h-0 flex-1 flex-col divide-y overflow-y-auto px-4 pb-[env(safe-area-inset-bottom)] compact:px-6">
         {section.content}
