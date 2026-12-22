@@ -41,7 +41,8 @@ design and, if it is written down, is written down in the project itself.
    [`shadcn/components.json`](shadcn/components.json) and `src/index.css`
    with [`shadcn/index.css`](shadcn/index.css), and fetch the stylesheet:
    `npx --yes github:ohmtools/design add ohmtools`. The app's own CSS goes
-   below the import in `src/index.css`.
+   below the import in `src/index.css`. The components need React
+   19.2 or later (`useEffectEvent`).
 2. Build the interface from the element groups (DESIGN.md, "Which group"):
    `AppShell` on the outside, with `Views`, `PageEditor`, `Panel`, `Area`,
    `Expand`, `Popup` and `toast()` inside; `usePanels()` and `useArea()` from

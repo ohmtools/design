@@ -40,7 +40,19 @@ after every regeneration:
   out of a list that got narrower); the active tab has no fill, border or
   shadow of its own. Measured by the list itself: Base UI's `Tabs.Indicator`
   cost 3 KB gzip of the first load.
-- `Checkbox`: a minus for `indeterminate`.
+- `CalendarDayButton`: its `ref` is on the button. shadcn's Base UI version
+  makes the ref and never attaches it (its Radix version does), so the arrow
+  keys moved react-day-picker's day but not the focus, and Enter picked the
+  day the focus had stayed on.
+- `Checkbox`: a minus for `indeterminate`. The unticked box's border is
+  `foreground/50` instead of `border-input` (also in the `group-has` rule for
+  a field's label), `foreground` while it has the focus instead of
+  `border-ring`, and `destructive` in full when invalid in dark mode too (no
+  `dark:aria-invalid:border-destructive/50`): the border is all there is to
+  see of an empty box, and at 1.3:1 it was not seen. Against `background`,
+  `card` and `popup-glass` over a page, scrim included, it is 3.5:1 or more
+  in light mode and 5:1 in dark mode; over solid black behind the glass
+  still 3.1:1 (WCAG 1.4.11 asks for 3:1).
 - `Input`: date and time fields without their native appearance (and
   WebKit's `::-webkit-date-and-time-value` without margin, minimum width,
   centring). WebKit's own minimum size ignored the field's width and height,
