@@ -104,7 +104,10 @@ export function Panel({
               column.current = element;
               return () => {
                 if (currentStep() !== "wide" || !element?.contains(document.activeElement)) return;
-                queueMicrotask(() => returnFocus(opening.focusBefore));
+                // A render alone comes here, too: only a sidebar that is gone gives it back.
+                queueMicrotask(() => {
+                  if (!element.isConnected) returnFocus(opening.focusBefore);
+                });
               };
             }}
             aria-label={title}
