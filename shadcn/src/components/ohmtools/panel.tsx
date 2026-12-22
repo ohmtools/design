@@ -1,6 +1,7 @@
 // ohmtools/design: shadcn/src/components/ohmtools/panel.tsx (copied by `ohmtools-design add`, do not edit)
 import {
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -48,12 +49,17 @@ export function Panel({
   children: ReactNode;
 }) {
   const step = useStep();
-  const { slots } = useShell();
+  const { slots, settingsPage } = useShell();
   const page = open && step === "narrow";
   const opening = useOpening(open);
   const inTurn = useInTurn(open, opening, step);
   usePage(page, onClose, opening);
   useBack(page && onBack !== undefined, "sub", onBack, opening);
+  const overSettings = open && step === "compact" && settingsPage > opening.order;
+  const giveWay = useEffectEvent(onClose);
+  useLayoutEffect(() => {
+    if (overSettings) giveWay();
+  }, [overSettings]);
   const range = { min: width.min, max: Math.max(width.min, width.max) };
   const initial = clamp(width.initial ?? DEFAULT_WIDTH.initial, range);
   const [stored, setStored] = useState(() => ({ key: storageKey, width: readWidth(storageKey) }));
@@ -67,7 +73,7 @@ export function Panel({
     if (!inTurn) return null;
     return (
       <PanelSheet
-        open={open}
+        open={open && !overSettings}
         label={title}
         opening={opening}
         initialFocus={initialFocus}

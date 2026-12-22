@@ -32,6 +32,9 @@ type Slot = "views" | "bar" | "sidebar" | "page";
 type Shell = {
   slots: Partial<Record<Slot, HTMLElement>>;
   addPage: (focusBefore?: readonly HTMLElement[]) => (closed: boolean) => void;
+  // The `order` of the settings' page a sheet would lie over, 0 without one.
+  settingsPage: number;
+  setSettingsPage: (order: number) => void;
 };
 
 const ShellContext = createContext<Shell | null>(null);
@@ -173,7 +176,11 @@ export function AppShell({
     if (focusBefore.current) returnFocus([...(top ? [top] : []), ...focusBefore.current]);
     focusBefore.current = null;
   }, [pages, pageSlot]);
-  const shell = useMemo(() => ({ slots, addPage }), [slots, addPage]);
+  const [settingsPage, setSettingsPage] = useState(0);
+  const shell = useMemo(
+    () => ({ slots, addPage, settingsPage, setSettingsPage }),
+    [slots, addPage, settingsPage],
+  );
   useEffect(followHistory, []);
   useEffect(followFocus, []);
 

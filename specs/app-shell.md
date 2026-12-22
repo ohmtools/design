@@ -142,6 +142,10 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
     settings' list the focus is on the row of the section just left.
   - Of two pages (the settings opened from a panel on phones) the one opened
     last covers the other; the browser's back leaves its levels first ("Back").
+  - On compact screens a panel is a sheet, which would lie over the settings'
+    page: it closes (its `onClose`) as the settings open, or as a turned
+    device brings both there. What opened the panel gets the focus when the
+    settings close. A panel opened later lies over the settings.
   - As it closes, the focus returns to what opened it ("Back").
   - Esc does what the back arrow does, one level per press, however long it
     is held. What lies over the page (drawer, popup, menu, dialog) takes Esc

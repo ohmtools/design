@@ -1,4 +1,5 @@
 // ohmtools/design: shadcn/src/components/ohmtools/area.tsx (copied by `ohmtools-design add`, do not edit)
+import { useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import { usePage, useShell } from "@/components/ohmtools/app-shell";
 import { SettingsDialog, SettingsPage, type SettingsSection } from "@/components/ohmtools/settings";
@@ -23,11 +24,18 @@ export function Area({
 }) {
   const { open, section, onSectionChange } = state;
   const onClose = () => state.hide();
-  const wide = useStep() === "wide";
-  const target = useShell().slots.page;
+  const step = useStep();
+  const wide = step === "wide";
+  const { slots, setSettingsPage } = useShell();
+  const target = slots.page;
   const opening = useOpening(open);
   const inTurn = useInTurn(open, opening, wide);
   usePage(open && !wide, onClose, opening);
+  useLayoutEffect(() => {
+    if (!open || step !== "compact") return;
+    setSettingsPage(opening.order);
+    return () => setSettingsPage(0);
+  }, [open, step, opening.order, setSettingsPage]);
 
   if (wide) {
     if (!inTurn) return null;
