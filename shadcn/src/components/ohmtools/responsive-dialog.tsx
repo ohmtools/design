@@ -1,5 +1,5 @@
 // ohmtools/design: shadcn/src/components/ohmtools/responsive-dialog.tsx (copied by `ohmtools-design add`, do not edit)
-import { useEffect, useEffectEvent, useId, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
@@ -216,6 +216,13 @@ function DialogPage({
   useEffect(() => {
     if (!ref.current) return;
     slideIn(ref.current, 1, { distance: 48 });
+  }, []);
+  const focusBefore = useRef<Element | null>(null);
+  // In a layout effect: it runs again as `Suspense` shows a page hidden until its content came.
+  useLayoutEffect(() => {
+    const { activeElement, body } = document;
+    focusBefore.current ??= activeElement;
+    if (activeElement !== body && activeElement !== focusBefore.current) return;
     // The content comes just after the page.
     queueMicrotask(() => focusFirst());
   }, []);
