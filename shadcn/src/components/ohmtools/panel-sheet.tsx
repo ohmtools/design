@@ -6,6 +6,7 @@ import type { Opening } from "@/lib/ohmtools/use-back";
 
 export function PanelSheet({
   open,
+  label,
   initialFocus = true,
   opening,
   width = 380,
@@ -13,6 +14,7 @@ export function PanelSheet({
   children,
 }: {
   open: boolean;
+  label?: string;
   initialFocus?: boolean;
   opening?: Opening;
   width?: number;
@@ -29,6 +31,7 @@ export function PanelSheet({
     >
       <SheetContent
         side="right"
+        aria-label={label}
         showCloseButton={false}
         initialFocus={initialFocus}
         finalFocus={opening && (() => focusAfter(opening))}

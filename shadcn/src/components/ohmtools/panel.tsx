@@ -67,6 +67,7 @@ export function Panel({
     return (
       <PanelSheet
         open={open}
+        label={title}
         opening={opening}
         initialFocus={initialFocus}
         width={initial}
