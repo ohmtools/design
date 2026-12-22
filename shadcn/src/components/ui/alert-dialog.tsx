@@ -2,6 +2,7 @@
 import * as React from "react";
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
 import { cn } from "@/lib/utils";
+import { useScrim } from "@/lib/ohmtools/scrim";
 
 import { Button } from "@/components/ui/button";
 
@@ -18,11 +19,14 @@ function AlertDialogPortal({ ...props }: AlertDialogPrimitive.Portal.Props) {
 }
 
 function AlertDialogOverlay({ className, ...props }: AlertDialogPrimitive.Backdrop.Props) {
+  const scrim = useScrim();
   return (
     <AlertDialogPrimitive.Backdrop
+      forceRender={scrim !== undefined}
       data-slot="alert-dialog-overlay"
       className={cn(
         "data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 bg-black/40 dark:bg-black/70 duration-200  fixed inset-0 isolate z-50",
+        scrim === "dimmed" && "bg-transparent dark:bg-transparent",
         className,
       )}
       {...props}

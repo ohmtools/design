@@ -528,6 +528,18 @@ that section. `show()` opens it as it was. `Area` takes the whole state
 (`state={settings}`) and tells it where the person goes, so `section` is the
 section last chosen, and a turned phone or iPad keeps it (the list has none).
 
+**What is typed stays.** When a turned phone or iPad shows a panel, a section
+of the settings, a popover, a dialog or an editor in another element, its
+content goes along as it is (`Kept` in `kept.tsx`): fields the app does not
+control, the content's own state, the focus and the scroll position. It
+stands in elements without a box of their own (`display: contents`). So a
+gap or a padding from `className` reaches it, a selector for direct children
+(`divide-y`, `*:`) does not: that goes on an element inside the content. A
+frame or a video in it loads anew. A `PageEditor` keeps what was typed in the
+page for its editor. Content closed is gone, as ever, and so is the content of
+a question a turn shows in another element: what is typed there the app holds
+itself.
+
 `AppShell` is the app shell of "App shell": one viewport tall, the header
 (brand left, actions right, the views between them from compact on, in a
 second row where one does not hold them), the content, the wide sidebar,
@@ -543,7 +555,7 @@ components with the hand-edits below (zeiteisen's; `dropdown-menu` and
 `tooltip`, which zeiteisen does not use, from shadcn's output with the same
 hand-edits); the step-switching popups `ResponsiveDialog`,
 `ResponsiveAlertDialog`, `ResponsivePopover`, `ResponsiveMenu`,
-`ResponsiveSelect` on `PhoneDrawer`, `EditorSheet`, `PanelSheet`,
+`ResponsiveSelect` on `PhoneDrawer`, `EditorSheet`, `PanelSheet`, `Kept`,
 `PanelHeader`, `Page` (a page of its own: header with back arrow, Esc,
 focus), `SettingsDialog`, `SettingsPage`, `LanguageTabs`,
 `BottomBar`, `AppToaster`, `ThemeProvider`, `GitHubLink`; and in

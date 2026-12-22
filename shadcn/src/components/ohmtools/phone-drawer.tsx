@@ -2,8 +2,8 @@
 import { useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
-import { onePopupPerEsc } from "@/lib/ohmtools/page-focus";
-import { useBack, type Opening } from "@/lib/ohmtools/use-back";
+import { onePopupPerEsc, unlessFocused } from "@/lib/ohmtools/page-focus";
+import { useBack, useOpening, type Opening } from "@/lib/ohmtools/use-back";
 
 // Base UI's reasons for leaving without choosing anything.
 const DISMISS = new Set([
@@ -48,33 +48,19 @@ export function usePopupBack(
 export function useOpenState(
   open?: boolean,
   onOpenChange?: (open: boolean) => void,
-): [boolean, (open: boolean) => void] {
+): [boolean, (open: boolean) => void, Opening] {
   const [own, setOwn] = useState(false);
   const shown = open ?? own;
   const setShown = (next: boolean) => {
     if (open === undefined) setOwn(next);
     onOpenChange?.(next);
   };
-  usePopupBack(shown, "close", setShown);
-  return [shown, setShown];
+  const opening = useOpening(shown);
+  usePopupBack(shown, "close", setShown, opening);
+  return [shown, setShown, opening];
 }
 
-export function PhoneDrawer({
-  open,
-  onOpenChange,
-  dismiss,
-  title,
-  titleHidden = false,
-  description,
-  initialFocus,
-  finalFocus,
-  footer,
-  className,
-  children,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  dismiss: Dismiss;
+type DrawerParts = {
   title: ReactNode;
   titleHidden?: boolean;
   description?: ReactNode;
@@ -83,37 +69,66 @@ export function PhoneDrawer({
   footer?: ReactNode;
   className?: string;
   children?: ReactNode;
+};
+
+export function PhoneDrawer({
+  open,
+  onOpenChange,
+  dismiss,
+  ...parts
+}: DrawerParts & {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  dismiss: Dismiss;
 }) {
-  const scroller = useRef<HTMLDivElement>(null);
   return (
     <Drawer
       open={open}
       onOpenChange={dismissible(dismiss, onOpenChange)}
       showSwipeHandle={dismiss !== "block"}
     >
-      <DrawerContent initialFocus={initialFocus ?? scroller} finalFocus={finalFocus}>
-        <div
-          ref={scroller}
-          tabIndex={-1}
-          className={cn(
-            "relative flex flex-col gap-4 overflow-y-auto outline-none px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
-            className,
-          )}
-        >
-          <div className={cn("flex flex-col gap-1", titleHidden && !description && "sr-only")}>
-            <DrawerTitle className={cn("text-base font-semibold", titleHidden && "sr-only")}>
-              {title}
-            </DrawerTitle>
-            {description && <DrawerDescription>{description}</DrawerDescription>}
-          </div>
-          {children}
-          {footer && (
-            <div className="flex flex-col-reverse gap-2 pt-2 *:data-[slot=button]:h-11 *:data-[slot=button]:w-full">
-              {footer}
-            </div>
-          )}
-        </div>
-      </DrawerContent>
+      <PhoneDrawerContent {...parts} />
     </Drawer>
+  );
+}
+
+export function PhoneDrawerContent({
+  title,
+  titleHidden = false,
+  description,
+  initialFocus,
+  finalFocus,
+  footer,
+  className,
+  children,
+}: DrawerParts) {
+  const scroller = useRef<HTMLDivElement>(null);
+  return (
+    <DrawerContent
+      initialFocus={unlessFocused(scroller, initialFocus ?? scroller)}
+      finalFocus={finalFocus}
+    >
+      <div
+        ref={scroller}
+        tabIndex={-1}
+        className={cn(
+          "relative flex flex-col gap-4 overflow-y-auto outline-none px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
+          className,
+        )}
+      >
+        <div className={cn("flex flex-col gap-1", titleHidden && !description && "sr-only")}>
+          <DrawerTitle className={cn("text-base font-semibold", titleHidden && "sr-only")}>
+            {title}
+          </DrawerTitle>
+          {description && <DrawerDescription>{description}</DrawerDescription>}
+        </div>
+        {children}
+        {footer && (
+          <div className="flex flex-col-reverse gap-2 pt-2 *:data-[slot=button]:h-11 *:data-[slot=button]:w-full">
+            {footer}
+          </div>
+        )}
+      </div>
+    </DrawerContent>
   );
 }

@@ -8,6 +8,8 @@ const OPEN =
 
 let trail: HTMLElement[] = [];
 let touched = false;
+// The popup the last press began on, `null` for none.
+let pressed: Element | null | undefined;
 // By the person or the app, not because the element was hidden or taken away.
 let left = false;
 
@@ -16,7 +18,10 @@ const LISTENERS: Record<string, (event: Event) => void> = {
   focusout: ({ target }) => (left = (target as Element).getClientRects().length > 0),
   // Safari does not focus a button that is pressed.
   click: remember,
-  pointerdown: (event) => (touched = (event as PointerEvent).pointerType === "touch"),
+  pointerdown: (event) => {
+    touched = (event as PointerEvent).pointerType === "touch";
+    pressed = popupAround(event);
+  },
   // Not every key: a phone's keyboard sends them, too.
   keydown: (event) => {
     if ((event as KeyboardEvent).key === "Tab") touched = false;
@@ -101,11 +106,32 @@ export function focusAfter({
 export function focusInSight(popup: HTMLElement | null, openedBy: string): HTMLElement | true {
   if (!popup) return true;
   if (openedBy === "touch") return popup;
-  const first = [...popup.querySelectorAll<HTMLElement>(FOCUSABLE)].find(tabbable);
+  const first = firstTabbable(popup);
   const below = (one: HTMLElement) =>
     one.getBoundingClientRect().bottom > popup.getBoundingClientRect().bottom;
   return first && below(first) ? popup : true;
 }
+
+type InitialFocus<By> =
+  | boolean
+  | { readonly current: HTMLElement | null }
+  | ((openedBy: By) => HTMLElement | boolean | null | void);
+
+// A field that focuses itself keeps the focus: a popup's content comes just after the popup, when
+// Base UI has already looked.
+export function unlessFocused<By extends string>(
+  popup: { readonly current: HTMLElement | null },
+  initialFocus: InitialFocus<By>,
+): (openedBy: By) => HTMLElement | boolean | null | void {
+  return (openedBy) => {
+    if (popup.current?.contains(document.activeElement)) return false;
+    if (typeof initialFocus === "function") return initialFocus(openedBy);
+    return typeof initialFocus === "boolean" ? initialFocus : initialFocus.current;
+  };
+}
+
+export const firstTabbable = (inside: HTMLElement) =>
+  [...inside.querySelectorAll<HTMLElement>(FOCUSABLE)].find(tabbable);
 
 // Dialogs lie over the other pages, the one opened last on top. Of the others the
 // one opened last hides the rest, wherever a turned phone has put them.
@@ -136,7 +162,14 @@ export function goesBack(event: KeyboardEvent, page: Element): boolean {
   );
 }
 
-type ChangeDetails = { event: Event; cancel: () => void };
+type ChangeDetails = { reason?: string; event: Event; cancel: () => void };
+
+const popupAround = ({ target }: Event) =>
+  target instanceof Element ? target.closest("[data-base-ui-portal]") : null;
+
+// A list closes as it is pressed beside, and the click then meets what lay under it.
+const pressedAnother = ({ reason, event }: ChangeDetails) =>
+  reason === "outside-press" && pressed !== undefined && popupAround(event) !== pressed;
 
 export function onePopupPerEsc<Details extends ChangeDetails>(
   onOpenChange: (open: boolean, details: Details) => void,
@@ -147,6 +180,7 @@ export function onePopupPerEsc<Details extends ChangeDetails>(
       details.cancel();
       // Android's `CloseWatcher` of a drawer takes every Esc that is left.
       details.event.preventDefault();
-    } else onOpenChange(open, details);
+    } else if (!open && pressedAnother(details)) details.cancel();
+    else onOpenChange(open, details);
   };
 }

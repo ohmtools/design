@@ -2,6 +2,7 @@
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "@/lib/utils";
+import { useScrim } from "@/lib/ohmtools/scrim";
 
 import { Button } from "@/components/ui/button";
 import { XIcon } from "lucide-react";
@@ -23,11 +24,14 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
 }
 
 function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
+  const scrim = useScrim();
   return (
     <DialogPrimitive.Backdrop
+      forceRender={scrim !== undefined}
       data-slot="dialog-overlay"
       className={cn(
         "data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 bg-black/40 dark:bg-black/70 duration-400 compact:duration-200 data-closed:fill-mode-forwards fixed inset-0 isolate z-50",
+        scrim === "dimmed" && "bg-transparent dark:bg-transparent",
         className,
       )}
       {...props}

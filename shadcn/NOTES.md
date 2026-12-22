@@ -10,7 +10,10 @@ after every regeneration:
   through, which over white took the text below 4.5:1.
 - `AlertDialogCancel` defaults to `ghost`.
 - The overlays of `Dialog`, `AlertDialog`, `Sheet` and `Drawer`: a plain
-  scrim, `bg-black/40 dark:bg-black/70`, no blur.
+  scrim, `bg-black/40 dark:bg-black/70`, no blur. In the content of a sheet or
+  a dialog it is clear, one scrim is enough, but it is there: a press beside
+  the popup is its own (`useScrim`, `lib/ohmtools/scrim.ts`; Base UI leaves out
+  the scrim of a dialog in a dialog, and the press did nothing).
 - `popup-glass` instead of `bg-popover` (and shadcn's shadow) on
   `PopoverContent`, `DialogContent`, `AlertDialogContent`, `SheetContent`,
   `DrawerContent` (its bleed the same glass colour) and `SelectContent`

@@ -11,6 +11,7 @@ import {
   goesBack,
   onePopupPerEsc,
   returnFocus,
+  unlessFocused,
 } from "../shadcn/src/lib/ohmtools/page-focus.ts";
 
 const listeners = {};
@@ -337,4 +338,36 @@ test("what closes under an open question gives the focus to the question, not to
   ];
   assert.equal(focusAfter({ turned: true, focusBefore: [opener] })(), cancel);
   open = [];
+});
+
+test("a field that focuses itself keeps the focus, whatever the popup would focus", () => {
+  const field = new Element();
+  const other = new Element();
+  const popup = { current: { contains: (one) => one === field } };
+  document.activeElement = field;
+  assert.equal(unlessFocused(popup, { current: other })("keyboard"), false);
+  document.activeElement = body;
+  assert.equal(unlessFocused(popup, { current: other })("keyboard"), other);
+  assert.equal(unlessFocused(popup, (openedBy) => openedBy === "touch")("touch"), true);
+  assert.equal(unlessFocused(popup, true)(""), true);
+});
+
+test("a press that began beside a list or a popover does not close the dialog under it, too", () => {
+  const inPopup = (popup) => Object.assign(new Element(), { closest: () => popup });
+  let open = true;
+  const change = onePopupPerEsc((next) => (open = next));
+  const click = (popup) => {
+    const details = {
+      reason: "outside-press",
+      event: { target: inPopup(popup) },
+      cancel: () => {},
+    };
+    change(false, details);
+  };
+  listeners.pointerdown({ target: inPopup("list"), pointerType: "mouse" });
+  click("dialog");
+  assert.equal(open, true);
+  listeners.pointerdown({ target: inPopup("dialog"), pointerType: "mouse" });
+  click("dialog");
+  assert.equal(open, false);
 });

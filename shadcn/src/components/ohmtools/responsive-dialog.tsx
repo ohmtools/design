@@ -3,19 +3,25 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import {
-  Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Drawer } from "@/components/ui/drawer";
 import { usePageSlot } from "@/components/ohmtools/app-shell";
+import { Kept, KeptHere, useKept } from "@/components/ohmtools/kept";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
-import { PhoneDrawer, dismissible, leave, usePopupBack } from "@/components/ohmtools/phone-drawer";
+import {
+  PhoneDrawerContent,
+  dismissible,
+  leave,
+  usePopupBack,
+} from "@/components/ohmtools/phone-drawer";
 import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
 import { slideIn } from "@/lib/ohmtools/motion";
-import { focusAfter, focusInSight, goesBack } from "@/lib/ohmtools/page-focus";
+import { focusAfter, focusInSight, goesBack, unlessFocused } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useInTurn, useOpening } from "@/lib/ohmtools/use-back";
 
@@ -42,7 +48,7 @@ export function ResponsiveDialog({
   page?: boolean;
   closeLabel?: string;
   backLabel?: string;
-  initialFocus?: React.ComponentProps<typeof DialogContent>["initialFocus"];
+  initialFocus?: InitialFocus;
   className?: string;
   children?: ReactNode;
 }) {
@@ -51,73 +57,99 @@ export function ResponsiveDialog({
   const dismiss = onCancel ?? "block";
   const cancel = onCancel && (() => leave(onCancel, onOpenChange));
   const opening = useOpening(open);
-  const inTurn = useInTurn(open, opening, narrow);
   const slot = usePageSlot(open && paged, cancel, opening);
+  const onPage = paged && slot !== null;
+  const inTurn = useInTurn(open && !onPage, opening, narrow);
   usePopupBack(open && !paged, dismiss, onOpenChange, opening);
   const popup = useRef<HTMLDivElement>(null);
+  const keep = useKept(open);
+  const place = <KeptHere keep={keep} />;
+  const kept = (
+    <Kept
+      keep={keep}
+      frame={`${narrow} ${inTurn}`}
+      scrim={onPage || (narrow && !page) ? undefined : "dimmed"}
+    >
+      {children}
+    </Kept>
+  );
 
-  if (paged && slot) {
-    if (!open) return null;
-    return createPortal(
-      <DialogPage
-        title={title}
-        description={description}
-        footer={footer}
-        onCancel={cancel}
-        backLabel={backLabel}
-        className={className}
-      >
-        {children}
-      </DialogPage>,
-      slot,
-    );
-  }
-  if (!inTurn) return null;
-  if (narrow) {
-    return (
-      <PhoneDrawer
-        open={open}
-        onOpenChange={onOpenChange}
-        dismiss={dismiss}
-        title={title}
-        description={description}
-        initialFocus={initialFocus}
-        footer={footer}
-        className={className}
-      >
-        {children}
-      </PhoneDrawer>
-    );
-  }
   return (
-    <Dialog open={open} onOpenChange={dismissible(dismiss, onOpenChange)}>
-      <DialogContent
-        showCloseButton={onCancel !== undefined}
-        ref={popup}
-        closeLabel={closeLabel}
-        initialFocus={initialFocus ?? ((openedBy) => focusInSight(popup.current, openedBy))}
-        finalFocus={focusAfter(opening)}
-        onScroll={({ target, currentTarget }) => {
-          if (target === currentTarget)
-            currentTarget.toggleAttribute("data-scrolled", currentTarget.scrollTop > 0);
-        }}
-        className={cn(
-          "max-h-[calc(100dvh-1.5rem)] overflow-y-auto",
-          // The bottom margin lets the close button stay in view beyond the header's row.
-          "*:data-[slot=dialog-close]:sticky *:data-[slot=dialog-close]:-top-2 *:data-[slot=dialog-close]:-right-2 *:data-[slot=dialog-close]:col-start-1 *:data-[slot=dialog-close]:row-start-1 *:data-[slot=dialog-close]:-mt-2 *:data-[slot=dialog-close]:-mr-2 *:data-[slot=dialog-close]:-mb-[99999px] *:data-[slot=dialog-close]:justify-self-end data-scrolled:*:data-[slot=dialog-close]:backdrop-blur-md",
-          className,
-        )}
+    <>
+      <Drawer
+        open={open && !onPage}
+        onOpenChange={dismissible(dismiss, onOpenChange)}
+        showSwipeHandle={dismiss !== "block"}
       >
-        <DialogHeader className={cn("col-start-1 row-start-1", onCancel === undefined && "pr-0")}>
-          <DialogTitle>{title}</DialogTitle>
-          {description && <DialogDescription>{description}</DialogDescription>}
-        </DialogHeader>
-        {children}
-        {footer && <DialogFooter>{footer}</DialogFooter>}
-      </DialogContent>
-    </Dialog>
+        {!onPage &&
+          inTurn &&
+          (narrow ? (
+            <PhoneDrawerContent
+              title={title}
+              description={description}
+              initialFocus={initialFocus}
+              finalFocus={focusAfter(opening)}
+              footer={footer}
+              className={className}
+            >
+              {place}
+            </PhoneDrawerContent>
+          ) : (
+            <DialogContent
+              showCloseButton={onCancel !== undefined}
+              ref={popup}
+              closeLabel={closeLabel}
+              initialFocus={unlessFocused(
+                popup,
+                initialFocus ??
+                  ((openedBy) => focusInSight(popup.current, opening.turned ? "touch" : openedBy)),
+              )}
+              finalFocus={focusAfter(opening)}
+              onScroll={({ target, currentTarget }) => {
+                if (target === currentTarget)
+                  currentTarget.toggleAttribute("data-scrolled", currentTarget.scrollTop > 0);
+              }}
+              className={cn(
+                "max-h-[calc(100dvh-1.5rem)] overflow-y-auto",
+                // The bottom margin lets the close button stay in view beyond the header's row.
+                "*:data-[slot=dialog-close]:sticky *:data-[slot=dialog-close]:-top-2 *:data-[slot=dialog-close]:-right-2 *:data-[slot=dialog-close]:col-start-1 *:data-[slot=dialog-close]:row-start-1 *:data-[slot=dialog-close]:-mt-2 *:data-[slot=dialog-close]:-mr-2 *:data-[slot=dialog-close]:-mb-[99999px] *:data-[slot=dialog-close]:justify-self-end data-scrolled:*:data-[slot=dialog-close]:backdrop-blur-md",
+                className,
+              )}
+            >
+              <DialogHeader
+                className={cn("col-start-1 row-start-1", onCancel === undefined && "pr-0")}
+              >
+                <DialogTitle>{title}</DialogTitle>
+                {description && <DialogDescription>{description}</DialogDescription>}
+              </DialogHeader>
+              {place}
+              {footer && <DialogFooter>{footer}</DialogFooter>}
+            </DialogContent>
+          ))}
+        {!page && kept}
+      </Drawer>
+      {open &&
+        onPage &&
+        createPortal(
+          <DialogPage
+            title={title}
+            description={description}
+            footer={footer}
+            onCancel={cancel}
+            backLabel={backLabel}
+            className={className}
+          >
+            {place}
+          </DialogPage>,
+          slot,
+        )}
+      {/* On a page a drawer inside it would take the closed one above for one it lies on. */}
+      {page && kept}
+    </>
   );
 }
+
+type InitialFocus = React.ComponentProps<typeof DialogContent>["initialFocus"];
 
 function DialogPage({
   title,
@@ -144,7 +176,7 @@ function DialogPage({
     const element = ref.current;
     if (!element) return;
     slideIn(element, 1, { distance: 48 });
-    if (!scroller.current) return;
+    if (!scroller.current || element.contains(document.activeElement)) return;
     scroller.current.tabIndex = -1;
     scroller.current.focus({ preventScroll: true });
   }, []);
