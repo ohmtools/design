@@ -150,7 +150,10 @@ export function SettingsPage({
         opening={opening}
         initialFocus={lastRow}
       >
-        <nav aria-label={title} className="relative min-h-0 flex-1 overflow-y-auto pt-2">
+        <nav
+          aria-label={title}
+          className="relative min-h-0 flex-1 overflow-y-auto pt-2 pb-[env(safe-area-inset-bottom)]"
+        >
           <ul>
             {sections.map(({ key: one, icon: Icon, label, value }) => (
               <li key={one} className="group">
