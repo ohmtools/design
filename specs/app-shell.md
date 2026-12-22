@@ -482,7 +482,8 @@ right, back closes it, there is never a second page under it). With
 (`TWO_PANELS_QUERY`, wide and 1600px), each a column of its own with the
 line on its left, the newer one on the right; opening a third closes the
 one opened first. When the window narrows, the panel opened last stays and
-the others close; they do not come back when it widens again. `show`,
+the others close; they do not come back when it widens again. Several calls
+in one handler count one after the other. `show`,
 `hide`, `toggle` and `hideAll` take `{ also, motion }` (`Change` in
 `lib/ohmtools/motion.ts`): `also` changes more inside the same transition
 (it runs even when the open state stays as it is),
