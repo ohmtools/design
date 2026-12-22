@@ -1,5 +1,7 @@
 // ohmtools/design: shadcn/src/lib/ohmtools/use-back.ts (copied by `ohmtools-design add`, do not edit)
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
+import { flushSync } from "react-dom";
+import { showInTurn } from "@/lib/ohmtools/in-turn";
 import { withoutMotion } from "@/lib/ohmtools/motion";
 import { focusTrail } from "@/lib/ohmtools/page-focus";
 import { nextOpening, openLevel, type Layer } from "@/lib/ohmtools/page-history";
@@ -29,6 +31,17 @@ export function useOpening(open: boolean): Opening {
   } else if (last.step !== step) next = { ...last, step, turned: open || last.turned };
   if (next !== last) setLast(next);
   return next;
+}
+
+// `false` for a moment when an open popup is built anew for another `place`.
+export function useInTurn(open: boolean, { order }: Opening, place: unknown): boolean {
+  const [shown, setShown] = useState(place);
+  if (!open && shown !== place) setShown(place);
+  const waits = open && shown !== place;
+  useLayoutEffect(() => {
+    if (waits) return showInTurn(order, () => flushSync(() => setShown(place)));
+  }, [waits, order, place]);
+  return !waits;
 }
 
 export function useBack(

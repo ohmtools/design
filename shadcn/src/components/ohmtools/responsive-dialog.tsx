@@ -17,7 +17,7 @@ import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
 import { slideIn } from "@/lib/ohmtools/motion";
 import { focusAfter, focusInSight, goesBack } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
-import { useOpening } from "@/lib/ohmtools/use-back";
+import { useInTurn, useOpening } from "@/lib/ohmtools/use-back";
 
 export function ResponsiveDialog({
   open,
@@ -51,6 +51,7 @@ export function ResponsiveDialog({
   const dismiss = onCancel ?? "block";
   const cancel = onCancel && (() => leave(onCancel, onOpenChange));
   const opening = useOpening(open);
+  const inTurn = useInTurn(open, opening, narrow);
   const slot = usePageSlot(open && paged, cancel, opening);
   usePopupBack(open && !paged, dismiss, onOpenChange, opening);
   const popup = useRef<HTMLDivElement>(null);
@@ -71,6 +72,7 @@ export function ResponsiveDialog({
       slot,
     );
   }
+  if (!inTurn) return null;
   if (narrow) {
     return (
       <PhoneDrawer

@@ -4,7 +4,7 @@ import { usePage, useShell } from "@/components/ohmtools/app-shell";
 import { SettingsDialog, SettingsPage, type SettingsSection } from "@/components/ohmtools/settings";
 import type { AreaState } from "@/lib/ohmtools/open-state";
 import { useStep } from "@/lib/ohmtools/steps";
-import { useOpening } from "@/lib/ohmtools/use-back";
+import { useInTurn, useOpening } from "@/lib/ohmtools/use-back";
 
 export type AreaSection = SettingsSection;
 
@@ -26,9 +26,11 @@ export function Area({
   const wide = useStep() === "wide";
   const target = useShell().slots.page;
   const opening = useOpening(open);
+  const inTurn = useInTurn(open, opening, wide);
   usePage(open && !wide, onClose, opening);
 
   if (wide) {
+    if (!inTurn) return null;
     return (
       <SettingsDialog
         open={open}

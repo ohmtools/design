@@ -16,7 +16,7 @@ import { PanelSheet } from "@/components/ohmtools/panel-sheet";
 import { usePage, useShell } from "@/components/ohmtools/app-shell";
 import { focusTrail, focusWentAway, returnFocus } from "@/lib/ohmtools/page-focus";
 import { currentStep, useStep } from "@/lib/ohmtools/steps";
-import { useBack, useOpening } from "@/lib/ohmtools/use-back";
+import { useBack, useInTurn, useOpening } from "@/lib/ohmtools/use-back";
 
 export function Panel({
   open,
@@ -51,6 +51,7 @@ export function Panel({
   const { slots } = useShell();
   const page = open && step === "narrow";
   const opening = useOpening(open);
+  const inTurn = useInTurn(open, opening, step);
   usePage(page, onClose, opening);
   useBack(page && onBack !== undefined, "sub", onBack, opening);
   const range = { min: width.min, max: Math.max(width.min, width.max) };
@@ -63,6 +64,7 @@ export function Panel({
 
   const body = <PanelBody sub={onBack !== undefined}>{children}</PanelBody>;
   if (step === "compact") {
+    if (!inTurn) return null;
     return (
       <PanelSheet
         open={open}

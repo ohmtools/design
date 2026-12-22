@@ -309,6 +309,9 @@ page, so without this, back left the app while a page filled the screen
   `CloseWatcher`. Over a page the drawer then takes its entry back like any
   other.) A panel's page that becomes a sheet because the phone is turned
   gives its entry back, and so do the popups over it.
+- **Popups a turn builds anew open in the order they were opened** (`useInTurn`
+  in `lib/ohmtools/use-back.ts`): Base UI hides what is there from screen
+  readers when a modal opens, and all at once they hid each other.
 - **One history entry per open level**, added while the tap that opened it
   still counts: browsers skip entries added without one. A page open on the
   first render gets its entry with the next tap. Closed any other way (the
