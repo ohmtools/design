@@ -19,3 +19,22 @@ test("popups a turned phone shows anew come in the order they were opened, which
   for (const run of frames.splice(0)) run();
   assert.equal(shown.at(-1), "next turn");
 });
+
+test("what lies over a popup shown anew comes anew, too, or it would lie under it", () => {
+  const frames = [];
+  globalThis.requestAnimationFrame = (run) => frames.push(run);
+  const shown = [];
+  const anew = (name) => () => shown.push(name) > 0;
+  // As a dialog does whose own element fits the step: gone first, then back in its turn.
+  const stays = (name, order) =>
+    showInTurn(order, (overAnother) => {
+      if (overAnother) showInTurn(order, anew(name));
+      return false;
+    });
+  stays("dialog", 3);
+  stays("under the settings", 1);
+  showInTurn(2, anew("settings"));
+  showInTurn(4, anew("question"));
+  frames.shift()();
+  assert.deepEqual(shown, ["settings", "dialog", "question"]);
+});

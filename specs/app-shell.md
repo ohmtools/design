@@ -327,7 +327,9 @@ page, so without this, back left the app while a page filled the screen
   gives its entry back, and so do the popups over it.
 - **Popups a turn builds anew open in the order they were opened** (`useInTurn`
   in `lib/ohmtools/use-back.ts`): Base UI hides what is there from screen
-  readers when a modal opens, and all at once they hid each other.
+  readers when a modal opens, and all at once they hid each other. A dialog
+  that fits the new step as it is comes anew, too, if something under it does:
+  the settings or a sheet would else cover it.
 - **One history entry per open level**, added while the tap that opened it
   still counts: browsers skip entries added without one. A page open on the
   first render gets its entry with the next tap. So does one opened while the
@@ -536,9 +538,9 @@ stands in elements without a box of their own (`display: contents`). So a
 gap or a padding from `className` reaches it, a selector for direct children
 (`divide-y`, `*:`) does not: that goes on an element inside the content. A
 frame or a video in it loads anew. A `PageEditor` keeps what was typed in the
-page for its editor. Content closed is gone, as ever, and so is the content of
-a question a turn shows in another element: what is typed there the app holds
-itself.
+page for its editor. Content closed is gone, as ever, and so is the content
+of a question that has to come anew in front of something a turn has built
+under it: what is typed there the app holds itself.
 
 `AppShell` is the app shell of "App shell": one viewport tall, the header
 (brand left, actions right, the views between them from compact on, in a

@@ -33,14 +33,22 @@ export function useOpening(open: boolean): Opening {
   return next;
 }
 
-// `false` for a moment when an open popup is built anew for another `place`.
+// `false` for a moment when an open popup is built anew: for another `place`, or because the turn
+// has built one under it anew, which would cover it.
 export function useInTurn(open: boolean, { order }: Opening, place: unknown): boolean {
-  const [shown, setShown] = useState(place);
-  if (!open && shown !== place) setShown(place);
-  const waits = open && shown !== place;
+  const step = useStep();
+  const [shown, setShown] = useState<{ step: Step; place: unknown } | null>({ step, place });
+  if (!open && (shown?.step !== step || shown.place !== place)) setShown({ step, place });
+  const waits = open && (shown === null || shown.place !== place);
+  const turned = open && shown?.step !== step;
   useLayoutEffect(() => {
-    if (waits) return showInTurn(order, () => flushSync(() => setShown(place)));
-  }, [waits, order, place]);
+    if (!waits && !turned) return;
+    const show = (now: typeof shown) => flushSync(() => setShown(now));
+    return showInTurn(order, (overAnother) => {
+      show(!waits && overAnother ? null : { step, place });
+      return waits;
+    });
+  }, [waits, turned, order, step, place]);
   return !waits;
 }
 
