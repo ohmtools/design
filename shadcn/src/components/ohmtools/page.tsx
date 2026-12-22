@@ -2,6 +2,10 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { goesBack } from "@/lib/ohmtools/page-focus";
+import type { Opening } from "@/lib/ohmtools/use-back";
+
+// What lies over the page keeps the focus when a turned phone shows the page anew.
+const POPUP = "[role=dialog], [role=alertdialog]";
 
 export function Page({
   title,
@@ -9,6 +13,7 @@ export function Page({
   actions,
   onBack,
   backLabel,
+  opening,
   initialFocus,
   children,
 }: {
@@ -18,14 +23,18 @@ export function Page({
   // The back arrow and Esc.
   onBack: () => void;
   backLabel?: string;
+  opening?: Opening;
   initialFocus?: RefObject<HTMLElement | null>;
   children: ReactNode;
 }) {
   const page = useRef<HTMLElement>(null);
+  const turned = opening?.turned;
   useLayoutEffect(() => {
-    if (page.current?.contains(document.activeElement)) return;
+    const { activeElement } = document;
+    if (page.current?.contains(activeElement)) return;
+    if (turned && activeElement?.closest(POPUP)) return;
     (initialFocus?.current ?? page.current)?.focus();
-  }, [initialFocus]);
+  }, [initialFocus, turned]);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!page.current || !goesBack(event, page.current)) return;
@@ -40,7 +49,8 @@ export function Page({
       ref={page}
       aria-label={title}
       tabIndex={-1}
-      className="flex min-h-0 flex-1 flex-col outline-none"
+      data-opening={opening?.order}
+      className="flex min-h-0 flex-1 flex-col outline-none data-covered:absolute data-covered:inset-0 data-covered:p-[inherit] data-covered:opacity-0"
     >
       <PanelHeader
         title={title}

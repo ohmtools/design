@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/banner-dark.png">
-  <img src="assets/logo/banner-light.png" alt="OhmTools: the shared design of all tools">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/banner-dark.en.png">
+  <img src="assets/logo/banner-light.en.png" alt="OhmTools: the shared design of all tools">
 </picture>
 
 Deutsche Fassung: [README.md](README.md)
@@ -65,7 +65,8 @@ design and, if it is written down, is written down in the project itself.
    not available here, see [`shadcn/NOTES.md`](shadcn/NOTES.md).
 3. Dark mode: `public/dark.js` and the `ThemeProvider`, see
    [`specs/app-shell.md`](specs/app-shell.md), "Light and dark".
-4. Check in CI that the theme and the copies are unchanged:
+4. Check in CI that the theme and the copies are unchanged and that the app's
+   own `src/index.css` changes no value of the theme:
 
    ```yaml
    - run: npx --yes github:ohmtools/design check src/index.css src/styles/ohmtools.css components.json src/components/**/*.tsx src/lib/ohmtools/*.ts
@@ -119,15 +120,20 @@ Rules for all OhmTools repos: https://github.com/ohmtools/design, `CONVENTIONS.m
 `npx --yes github:ohmtools/design check <file>…`, run in the project's root
 directory, exits with 1 if
 
-- a CSS file that declares `--primary` does not contain all theme colours,
-  the radius and both fonts unchanged, light and dark (variables of the app's
+- a CSS file that declares `--primary` in `:root` or `.dark` does not contain
+  all theme colours, the radius and both fonts unchanged, light and dark (variables of the app's
   own are allowed; if it imports `tailwindcss`, this also covers the variants
   `compact`, `wide` and `short` and `popup-glass`),
+- another CSS file, such as the `src/index.css` with the import, sets a theme
+  colour, the radius or a font (also in `@theme`) to a different value in
+  `:root` or `.dark`; values under a condition (`@media print`) and in other
+  selectors are free,
 - `components.json` uses a different style, base colour, icon library or menu
   settings,
 - a file copied by `add` differs from its source here,
+- a file is missing or cannot be read (the others are still checked),
 - a file sets text in uppercase (`uppercase`, `text-transform`,
-  `\MakeUppercase`).
+  `\MakeUppercase`); `--help` names the file types this covers.
 
 It checks no other style rules. For reproducible CI, pin a commit
 (`github:ohmtools/design#<ref>`).

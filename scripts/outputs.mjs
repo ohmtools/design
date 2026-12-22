@@ -93,6 +93,8 @@ ${decls(t.dark)}
   --input: color-mix(in oklab, var(--foreground) 15%, transparent);
   --muted: color-mix(in oklab, var(--foreground) 6%, transparent);
   --accent: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --muted-foreground: color-mix(in oklab, var(--foreground) 68%, transparent);
+  --destructive: color-mix(in oklab, var(--accent-red) 68%, var(--foreground));
   @apply shadow-xl shadow-black/15 dark:shadow-black/60;
 }
 
@@ -128,14 +130,17 @@ ${decls(t.dark)}
   animation-timing-function: ${cssEasing(t.easing)};
 }
 
+/* Without its own shot what stands still takes clicks while the rest moves. */
+html[data-transition="panel"],
+html[data-transition^="view-"] {
+  view-transition-name: none;
+}
+html::view-transition {
+  pointer-events: none;
+}
+
 html[data-transition="panel"] [data-vt="panel"] {
   view-transition-name: panel;
-}
-html[data-transition="panel"]::view-transition-old(root) {
-  display: none;
-}
-html[data-transition="panel"]::view-transition-new(root) {
-  animation: none;
 }
 html[data-transition="panel"]::view-transition-new(panel):only-child {
   animation-name: ohm-in-right;
@@ -163,8 +168,6 @@ html[data-transition="back"]::view-transition-new(root) {
 html[data-transition^="view-"] [data-vt="view"] {
   view-transition-name: view;
 }
-html[data-transition^="view-"]::view-transition-old(root),
-html[data-transition^="view-"]::view-transition-new(root),
 html[data-transition^="view-"]::view-transition-group(view) {
   animation: none;
 }
@@ -188,6 +191,14 @@ html[data-transition="view-previous"]::view-transition-new(view) {
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
   }
 }
 `;

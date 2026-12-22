@@ -8,25 +8,38 @@ const USAGE = `usage: ohmtools-design check <file>...
        ohmtools-design list
 
 check: exits 1 when a file does not follow the design
-  *.css            a file that declares --primary must carry the theme unchanged
-                   (with tailwindcss: also the step variants and popup-glass)
+  *.css            a file that declares --primary in :root or .dark must carry
+                   the theme unchanged (with tailwindcss: also the step variants
+                   and popup-glass);
+                   in any other, a theme value set in :root or .dark (a font
+                   also in @theme) must be the design's
   components.json  the shadcn style settings must match shadcn/components.json
   copied component a file with the design's marker must equal the design's copy
-  any file         no uppercase text
+  no uppercase text in .css .scss .less, .ts .tsx .js .jsx .mjs .mdx,
+                   .html .svg .vue .svelte .astro, .tex .cls .sty
 
 add: copies shared components (and what they import) into src/, the same
   paths as in shadcn/src/; a file of the app's own stays unless --force.
 list: the shared components and what each one imports.`;
 
-const { positionals, values } = parseArgs({
-  allowPositionals: true,
-  options: {
-    help: { type: "boolean", short: "h" },
-    all: { type: "boolean" },
-    force: { type: "boolean" },
-  },
-  strict: true,
-});
+function readArguments() {
+  try {
+    return parseArgs({
+      allowPositionals: true,
+      options: {
+        help: { type: "boolean", short: "h" },
+        all: { type: "boolean" },
+        force: { type: "boolean" },
+      },
+      strict: true,
+    });
+  } catch (error) {
+    console.error(`${error.message}\n\n${USAGE}`);
+    process.exit(2);
+  }
+}
+
+const { positionals, values } = readArguments();
 const [command, ...args] = positionals;
 
 if (values.help) {
@@ -46,7 +59,7 @@ if (values.help) {
   }
   console.log(`${args.length} files follow the OhmTools design`);
 } else if (command === "add" && (args.length || values.all)) {
-  const names = values.all ? components().map((c) => c.name) : args;
+  const names = values.all ? [...components().map((c) => c.name), ...args] : args;
   let outcome;
   try {
     outcome = add(names, { force: values.force });

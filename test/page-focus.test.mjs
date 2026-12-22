@@ -2,17 +2,29 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import {
   coverPages,
+  focusAfter,
+  focusedOrHidden,
+  focusInSight,
   focusTrail,
+  focusWentAway,
   followFocus,
   goesBack,
+  onePopupPerEsc,
   returnFocus,
+  takeFocus,
+  unlessFocused,
 } from "../shadcn/src/lib/ohmtools/page-focus.ts";
 
 const listeners = {};
 const body = {};
+let open = [];
+let rebuilt = {};
 globalThis.document = {
   body,
   activeElement: body,
+  querySelectorAll: (selector) =>
+    open.filter(({ role = "dialog" }) => selector.includes(`[role=${role}]`)),
+  querySelector: (selector) => rebuilt[selector] ?? null,
   addEventListener: (type, listener) => (listeners[type] = listener),
 };
 globalThis.Element = class {
@@ -20,11 +32,15 @@ globalThis.Element = class {
     this.typed = typed;
   }
   gone = false;
+  isConnected = true;
+  getAttribute() {
+    return this.trigger ?? null;
+  }
   closest() {
     return this;
   }
-  matches() {
-    return this.typed;
+  matches(selector) {
+    return this.typed && selector !== ":disabled";
   }
   focus(options) {
     if (this.gone) return;
@@ -102,6 +118,41 @@ test("after a touch no ring shows, not even when the phone's keyboard was used",
   assert.equal(opener.ring, true);
 });
 
+const shown = (one, rects = [{}]) =>
+  Object.assign(one, { getClientRects: () => rects, tabIndex: 0 });
+
+test("after a turn of the phone the sheet, too, gives the focus to what opened the page", () => {
+  const opener = shown(new Element());
+  const [field, gone] = [shown(new Element({ typed: true })), shown(new Element(), [])];
+  const focusBefore = [opener, field, gone];
+  open = [];
+  assert.equal(focusAfter({ turned: true, focusBefore })(), opener);
+  // Base UI's own choice.
+  assert.equal(focusAfter({ turned: false, focusBefore }), undefined);
+  assert.equal(focusAfter({ turned: true, focusBefore: [gone] })(), true);
+});
+
+test("after a turn a question gives the focus to the dialog under it, not to a button behind", () => {
+  const behind = shown(new Element());
+  const controls = [shown(new Element({ typed: true })), shown(new Element())];
+  const dialog = {
+    contains: (one) => controls.includes(one),
+    querySelectorAll: () => controls,
+  };
+  open = [dialog];
+  assert.equal(focusAfter({ turned: true, focusBefore: [behind] })(), controls[1]);
+  controls.length = 0;
+  assert.equal(focusAfter({ turned: true, focusBefore: [behind] })(), dialog);
+});
+
+test("after a turn, too, what the app has focused meanwhile keeps the focus", () => {
+  open = [];
+  const chosen = new Element();
+  chosen.closest = () => null;
+  document.activeElement = chosen;
+  assert.equal(focusAfter({ turned: true, focusBefore: [shown(new Element())] })(), false);
+});
+
 const page = (role) => ({ inert: false, getAttribute: () => role });
 
 test("of several pages only the dialog opened last is usable", () => {
@@ -121,6 +172,34 @@ test("a panel opened while a dialog is a page lies under it", () => {
   const [dialog, panel] = [page("dialog"), page(null)];
   assert.equal(coverPages({ children: [dialog, panel] }), dialog);
   assert.deepEqual([dialog.inert, panel.inert], [false, true]);
+});
+
+const numbered = (opening) => {
+  const attributes = { "data-opening": String(opening) };
+  return {
+    inert: false,
+    getAttribute: (name) => attributes[name] ?? null,
+    toggleAttribute(name, on) {
+      this.covered = on;
+    },
+  };
+};
+
+test("the settings opened from a panel cover it, in whatever order a turned phone has put them", () => {
+  const [settings, panel, dialog] = [numbered(2), numbered(1), page("dialog")];
+  assert.equal(coverPages({ children: [settings, panel] }), settings);
+  assert.deepEqual([settings, panel].map((one) => [one.inert, one.covered]), [
+    [false, false],
+    [true, true],
+  ]);
+  // The dialog slides in over the settings, not over nothing.
+  coverPages({ children: [settings, panel, dialog] });
+  assert.deepEqual([settings, panel].map((one) => [one.inert, one.covered]), [
+    [true, false],
+    [true, true],
+  ]);
+  assert.equal(coverPages({ children: [panel] }), panel);
+  assert.deepEqual([panel.inert, panel.covered], [false, false]);
 });
 
 const field = {};
@@ -157,4 +236,156 @@ test("Esc that ends a composition does not leave the page, nor in Safari, which 
 
 test("holding Esc goes back one level, not all of them", () => {
   assert.ok(!goesBack(press({ repeat: true }), under));
+});
+
+test("Esc held to leave a question does not close the dialog under it, too", () => {
+  const changes = [];
+  let kept = 0;
+  let prevented = 0;
+  const change = onePopupPerEsc((open) => changes.push(open));
+  const by = (event) => ({
+    event: { preventDefault: () => prevented++, ...event },
+    cancel: () => kept++,
+  });
+  change(false, by({ key: "Escape", repeat: true }));
+  assert.deepEqual([changes, kept, prevented], [[], 1, 1]);
+  change(false, by({ key: "Escape", repeat: false }));
+  change(false, by({ type: "click" }));
+  assert.deepEqual([changes, kept, prevented], [[false, false], 1, 1]);
+});
+
+const popupWith = (...controls) => ({
+  getBoundingClientRect: () => ({ bottom: 600 }),
+  querySelectorAll: () =>
+    controls.map(({ bottom, tabIndex = 0, disabled = false, shown = true }) => ({
+      tabIndex,
+      matches: () => disabled,
+      getClientRects: () => (shown ? [{}] : []),
+      getBoundingClientRect: () => ({ bottom }),
+    })),
+});
+
+test("a long text opens at its beginning, its only button is out of sight", () => {
+  const popup = popupWith({ bottom: 2000 }, { bottom: 40 });
+  assert.equal(focusInSight(popup, "mouse"), popup);
+});
+
+test("a dialog's first field in sight gets the focus, but no phone's keyboard opens", () => {
+  const popup = popupWith({ bottom: 200 }, { bottom: 2000 });
+  assert.equal(focusInSight(popup, "keyboard"), true);
+  assert.equal(focusInSight(popup, "touch"), popup);
+});
+
+test("a control that takes no focus does not count as in sight", () => {
+  const out = [{ tabIndex: -1 }, { disabled: true }, { shown: false }];
+  for (const control of out) {
+    const popup = popupWith({ bottom: 10, ...control }, { bottom: 2000 });
+    assert.equal(focusInSight(popup, "mouse"), popup);
+  }
+});
+
+test("the focus went away only with the control used last, not when none was used", () => {
+  const button = new Element();
+  button.focus();
+  assert.equal(focusWentAway(), false);
+  document.activeElement = body;
+  assert.equal(focusWentAway(), false);
+  button.isConnected = false;
+  assert.equal(focusWentAway(), true);
+  new Element().focus();
+  assert.equal(focusWentAway(), false);
+});
+
+test("after a turn a menu's trigger, built anew, gets the focus in place of the old one", () => {
+  open = [];
+  const [before, old, now] = [1, 2, 3].map(() => shown(new Element()));
+  Object.assign(old, { trigger: "m1", isConnected: false, gone: true });
+  rebuilt = { '[data-trigger="m1"]': now };
+  assert.equal(focusAfter({ turned: true, focusBefore: [before, old] })(), now);
+  assert.equal(closePage([before, old]), now);
+  rebuilt = {};
+  assert.equal(closePage([before, old]), before);
+});
+
+test("only a control that was hidden while it had the focus still counts as focused, not one left before", () => {
+  const field = new Element({ typed: true });
+  const blur = (rects) => {
+    field.focus();
+    field.getClientRects = () => Array(rects);
+    document.activeElement = body;
+    listeners.focusout({ target: field });
+    return focusedOrHidden();
+  };
+  field.focus();
+  assert.equal(focusedOrHidden(), field);
+  assert.equal(blur(1), null);
+  assert.equal(blur(0), field);
+  // A button pressed after the field, which Safari does not focus.
+  blur(1);
+  const button = new Element();
+  button.click();
+  assert.equal(focusedOrHidden(), button);
+});
+
+test("what closes under an open question gives the focus to the question, not to what lies behind it", () => {
+  const opener = shown(new Element());
+  const cancel = shown(new Element());
+  open = [
+    {
+      role: "alertdialog",
+      contains: (one) => one === cancel,
+      querySelectorAll: () => [cancel],
+    },
+  ];
+  assert.equal(focusAfter({ turned: true, focusBefore: [opener] })(), cancel);
+  open = [];
+});
+
+test("a field that focuses itself keeps the focus, whatever the popup would focus", () => {
+  const field = new Element();
+  const other = new Element();
+  const popup = { current: { contains: (one) => one === field } };
+  document.activeElement = field;
+  assert.equal(unlessFocused(popup, { current: other })("keyboard"), false);
+  document.activeElement = body;
+  assert.equal(unlessFocused(popup, { current: other })("keyboard"), other);
+  assert.equal(unlessFocused(popup, (openedBy) => openedBy === "touch")("touch"), true);
+  assert.equal(unlessFocused(popup, true)(""), true);
+});
+
+test("a press that began beside a list or a popover does not close the dialog under it, too", () => {
+  const inPopup = (popup) => Object.assign(new Element(), { closest: () => popup });
+  let open = true;
+  const change = onePopupPerEsc((next) => (open = next));
+  const click = (popup) => {
+    const details = {
+      reason: "outside-press",
+      event: { target: inPopup(popup) },
+      cancel: () => {},
+    };
+    change(false, details);
+  };
+  listeners.pointerdown({ target: inPopup("list"), pointerType: "mouse" });
+  click("dialog");
+  assert.equal(open, true);
+  listeners.pointerdown({ target: inPopup("dialog"), pointerType: "mouse" });
+  click("dialog");
+  assert.equal(open, false);
+});
+
+test("a sidebar takes over the focus the page or the sheet had, but none that is elsewhere", async () => {
+  const sidebar = Object.assign(new Element(), {
+    contains: (one) => one === sidebar,
+    addEventListener: () => {},
+  });
+  const opener = new Element();
+  const inDialog = new Element();
+  document.activeElement = inDialog;
+  takeFocus(sidebar);
+  assert.equal(document.activeElement, inDialog);
+  document.activeElement = body;
+  takeFocus(sidebar);
+  document.activeElement = opener;
+  await null;
+  assert.equal(document.activeElement, sidebar);
 });

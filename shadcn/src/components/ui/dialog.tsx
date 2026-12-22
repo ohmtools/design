@@ -2,6 +2,7 @@
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "@/lib/utils";
+import { useScrim } from "@/lib/ohmtools/scrim";
 
 import { Button } from "@/components/ui/button";
 import { XIcon } from "lucide-react";
@@ -23,11 +24,14 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
 }
 
 function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
+  const scrim = useScrim();
   return (
     <DialogPrimitive.Backdrop
+      forceRender={scrim !== undefined}
       data-slot="dialog-overlay"
       className={cn(
         "data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 bg-black/40 dark:bg-black/70 duration-400 compact:duration-200 data-closed:fill-mode-forwards fixed inset-0 isolate z-50",
+        scrim === "dimmed" && "bg-transparent dark:bg-transparent",
         className,
       )}
       {...props}
@@ -46,7 +50,7 @@ function DialogContent({
   closeLabel?: string;
 }) {
   return (
-    <DialogPortal>
+    <DialogPortal className="absolute inset-x-0 top-0 z-50">
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
@@ -86,10 +90,12 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 function DialogFooter({
   className,
   showCloseButton = false,
+  closeLabel = "Close",
   children,
   ...props
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean;
+  closeLabel?: string;
 }) {
   return (
     <div
@@ -99,7 +105,12 @@ function DialogFooter({
     >
       {children}
       {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="outline" />}>Close</DialogPrimitive.Close>
+        <DialogPrimitive.Close
+          className="order-first compact:order-none"
+          render={<Button variant="outline" />}
+        >
+          {closeLabel}
+        </DialogPrimitive.Close>
       )}
     </div>
   );
@@ -109,7 +120,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("leading-none font-medium", className)}
+      className={cn("text-base leading-none font-medium", className)}
       {...props}
     />
   );

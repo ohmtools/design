@@ -14,6 +14,7 @@ class Browser {
   busy = false;
   late = [];
   reloading = false;
+  travelling = false;
 
   async load(url, { replace = false } = {}) {
     const doc = ++this.serial;
@@ -58,6 +59,7 @@ class Browser {
       browser.index = at;
       browser.fire("currententrychange", { navigationType: replace ? "replace" : "push", from });
     };
+    this.pushed = (url) => change(null, url, false);
     const define = (name, value) =>
       Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     define("window", { ...target, navigation: undefined });
@@ -92,9 +94,13 @@ class Browser {
       entries: () => browser.entries.slice(1).map(shown),
       traverseTo: (key) => {
         browser.reloading = false;
+        browser.travelling = true;
         const committed = (async () => {
-          await null;
-          browser.go(browser.entries.findIndex((entry) => entry.key === key) - browser.index);
+          await soon();
+          browser.travelling = false;
+          const at = browser.entries.findIndex((entry) => entry.key === key);
+          if (at === -1) throw new Error("AbortError");
+          browser.go(at - browser.index);
         })();
         return { committed, finished: committed };
       },
@@ -137,11 +143,19 @@ class Browser {
     const newURL = this.now.url;
     this.fire("currententrychange", { navigationType: "traverse", from: left });
     this.fire("popstate", { state: this.now.state, hasUAVisualTransition });
-    if (new URL(from.url).hash !== new URL(newURL).hash) {
+    const [before, after] = [from.url, newURL].map((url) => url.split("#")[0]);
+    if (before === after && from.url !== newURL) {
       const tell = () => this.fire("hashchange", { oldURL: from.url, newURL });
       if (this.busy) this.late.push(tell);
       else tell();
     }
+  }
+
+  follow(url) {
+    const oldURL = this.now.url;
+    this.pushed(url);
+    this.fire("popstate", { state: null });
+    this.fire("hashchange", { oldURL, newURL: this.now.url });
   }
 
   leave(navigationType) {
@@ -176,10 +190,13 @@ class Browser {
     await settled();
   }
 
-  async tap(action = () => {}) {
+  // The browser follows a link after the handlers and their microtasks.
+  async tap(action = () => {}, { link } = {}) {
     this.tapped = true;
     this.fire("pointerup");
     action();
+    for (let i = 0; i < 9; i++) await null;
+    if (link) this.follow(link);
     await settled();
     this.tapped = false;
   }
@@ -189,9 +206,14 @@ class Browser {
   }
 }
 
-const settled = () => new Promise((done) => setTimeout(done, 5));
+const soon = () => new Promise((done) => setTimeout(done));
 
-function page(browser, name, layer = "page", { cancel = true, instead } = {}) {
+// A timer per step, as in the shell: under load a longer one overtakes them.
+async function settled() {
+  for (let i = 0; i < 12; i++) await soon();
+}
+
+function page(browser, name, layer = "page", { cancel = true, instead, opening } = {}) {
   const it = { open: false, asked: 0, seen: undefined };
   it.show = () => {
     it.open = true;
@@ -202,7 +224,7 @@ function page(browser, name, layer = "page", { cancel = true, instead } = {}) {
       if (instead) instead();
       else it.close();
       return true;
-    });
+    }, opening);
   };
   it.close = () => {
     it.open = false;
@@ -260,6 +282,27 @@ test("a page and its sub view are two levels, whatever order they report in", as
   assert.equal(settings.asked, 0);
 });
 
+test("back leaves the settings opened from a panel's sub view before the panel", async () => {
+  const browser = await app();
+  const [panel, settings] = [browser.pages.nextOpening(), browser.pages.nextOpening()];
+  const levels = [
+    page(browser, "about", "sub", { opening: settings }),
+    page(browser, "settings", "page", { opening: settings }),
+    page(browser, "category", "sub", { opening: panel }),
+    page(browser, "groups", "page", { opening: panel }),
+  ];
+  // A turned phone reports them again, not in the order they were opened.
+  await browser.tap(() => levels.forEach((one) => one.show()));
+  for (let left = levels.length; left > 0; left--) {
+    assert.deepEqual(
+      levels.map((one) => one.open),
+      levels.map((_, i) => i >= levels.length - left),
+    );
+    await browser.back();
+  }
+  assert.ok(!browser.gone);
+});
+
 test("back over two levels at once closes both, the upper one first", async () => {
   const browser = await app();
   const order = [];
@@ -295,8 +338,8 @@ test("another page in its place, and closing and opening at once, keep the entry
   assert.equal(browser.now.key, key);
   // While the browser is still on its way back.
   notes.close();
-  await null;
-  await null;
+  await soon();
+  assert.ok(browser.travelling);
   await browser.tap(notes.show);
   assert.deepEqual([notes.open, notes.asked, browser.depth], [true, 0, 1]);
   await browser.back();
@@ -364,6 +407,27 @@ test("back closes a popup over a page alone, nested ones one by one", async () =
   await browser.back();
   assert.deepEqual([shown(), browser.depth], [[true, false, false, false], 1]);
   assert.deepEqual([rename.asked, sure.asked], [0, 2]);
+});
+
+test("a dialog the phone's turn reports again stays under the question asked over it", async () => {
+  const browser = await app();
+  const [settings, dialog] = [browser.pages.nextOpening(), browser.pages.nextOpening()];
+  const opening = browser.pages.nextOpening();
+  const list = page(browser, "settings", "page", { opening: settings });
+  const asPage = page(browser, "dialog", "dialog", { opening: dialog });
+  const asPopup = page(browser, "dialog", "popup", { opening: dialog });
+  const question = page(browser, "question", "popup", { opening });
+  await browser.tap(list.show);
+  await browser.tap(asPage.show);
+  await browser.tap(question.show);
+  asPage.close();
+  asPopup.show();
+  await settled();
+  await browser.back();
+  assert.deepEqual([question.open, asPopup.open], [false, true]);
+  await browser.tap();
+  await browser.back();
+  assert.deepEqual([asPopup.open, list.open], [false, true]);
 });
 
 test("a popup without a Cancel stays, and so does the page under it", async () => {
@@ -539,6 +603,18 @@ test("a busy app hears nothing of the moves either", async () => {
   assert.deepEqual([location.href, browser.loaded], ["https://app/#newer", ["https://app/#newer"]]);
 });
 
+test("an address that changed in more than its hash leaves no later hashchange unheard", async () => {
+  const browser = await app("https://app/?v=1#a");
+  const notes = page(browser, "notes");
+  await browser.tap(notes.show);
+  history.replaceState(null, "", "/?v=2#b");
+  await browser.back();
+  assert.deepEqual([location.href, browser.loaded], ["https://app/?v=2#b", []]);
+  history.replaceState(null, "", "/?v=1#z");
+  browser.follow("#a");
+  assert.deepEqual(browser.loaded, ["https://app/?v=1#a"]);
+});
+
 test("an address typed or a link followed still reaches the app", async () => {
   const browser = await app("https://app/#old");
   const measure = page(browser, "measure");
@@ -550,6 +626,40 @@ test("an address typed or a link followed still reaches the app", async () => {
   browser.fire("hashchange", { oldURL: from, newURL: location.href });
   assert.deepEqual(browser.loaded, ["https://app/#old"]);
 });
+
+test("a link that closes its page or its popup is followed", async () => {
+  const browser = await app("https://app/#one");
+  const [notes, links] = [page(browser, "notes"), page(browser, "links", "popup")];
+  await browser.tap(notes.show);
+  await browser.tap(links.show);
+  await browser.tap(links.close, { link: "#two" });
+  assert.equal(location.href, "https://app/#two");
+  assert.deepEqual([browser.loaded, notes.open], [["https://app/#two"], true]);
+  await browser.tap(notes.close, { link: "#three" });
+  assert.equal(location.href, "https://app/#three");
+  assert.deepEqual(browser.loaded, ["https://app/#two", "https://app/#three"]);
+});
+
+for (const [name, refuse] of Object.entries({
+  ignores: () => {},
+  throws: () => {
+    throw new Error("SecurityError");
+  },
+})) {
+  test(`a page whose entry a busy browser ${name} gets it with the next tap`, async () => {
+    const browser = await app();
+    const { pushState } = history;
+    const notes = page(browser, "notes");
+    history.pushState = refuse;
+    await browser.tap(notes.show);
+    assert.equal(browser.depth, 0);
+    history.pushState = pushState;
+    await browser.tap();
+    assert.equal(browser.depth, 1);
+    await browser.back();
+    assert.deepEqual([notes.open, browser.gone], [false, false]);
+  });
+}
 
 test("the app's own entries and states stay as they are", async () => {
   const browser = await app();
@@ -571,6 +681,71 @@ test("the app's own entries and states stay as they are", async () => {
   assert.deepEqual([browser.depth, browser.now.url], [2, "https://app/#there"]);
   assert.deepEqual(browser.heard, [{ mine: 2 }]);
 });
+
+test("an entry the app adds while a page's own is still being left stays", async () => {
+  const browser = await app("https://app/#one");
+  const notes = page(browser, "notes");
+  await browser.tap(notes.show);
+  browser.heard = [];
+  notes.close();
+  await soon();
+  assert.ok(browser.travelling);
+  history.pushState("two", "", "#two");
+  await settled();
+  assert.deepEqual([location.href, history.state], ["https://app/#two", "two"]);
+  assert.deepEqual([browser.heard, browser.loaded], [[], []]);
+  await browser.back();
+  assert.deepEqual([location.href, browser.gone], ["https://app/#one", false]);
+  await browser.back();
+  assert.ok(browser.gone);
+});
+
+test("one with another query leaves no later hashchange unheard either", async () => {
+  const browser = await app("https://app/?v=1#a");
+  const notes = page(browser, "notes");
+  await browser.tap(notes.show);
+  notes.close();
+  await soon();
+  assert.ok(browser.travelling);
+  history.pushState(null, "", "/?v=2#b");
+  await settled();
+  assert.deepEqual([location.href, browser.loaded], ["https://app/?v=2#b", []]);
+  browser.follow("#c");
+  browser.follow("#b");
+  assert.deepEqual(browser.loaded, ["https://app/?v=2#c", "https://app/?v=2#b"]);
+});
+
+for (const [kind, below] of Object.entries({ pushState: "#two", replaceState: "#one" })) {
+  test(`${kind} on the way back to an entry just added acts on that entry`, async () => {
+    const browser = await app("https://app/#one");
+    const notes = page(browser, "notes");
+    await browser.tap(notes.show);
+    browser.heard = [];
+    notes.close();
+    await soon();
+    history.pushState("two", "", "#two");
+    const map = page(browser, "map");
+    browser.tapped = true;
+    const { traverseTo } = window.navigation;
+    window.navigation.traverseTo = (key) => {
+      queueMicrotask(() => {
+        history[kind]("three", "", "#three");
+        map.show();
+      });
+      return traverseTo(key);
+    };
+    await settled();
+    assert.deepEqual([location.href, history.state], ["https://app/#three", "three"]);
+    assert.deepEqual([browser.heard, browser.loaded], [[], []]);
+    await browser.back();
+    assert.deepEqual([location.href, map.open], ["https://app/#three", false]);
+    await browser.back();
+    assert.equal(location.href, `https://app/${below}`);
+    browser.loaded = [];
+    browser.follow("#two");
+    assert.deepEqual(browser.loaded, ["https://app/#two"]);
+  });
+}
 
 test("forward over the entries of closed pages, each gets the newest address", async () => {
   const browser = await app();

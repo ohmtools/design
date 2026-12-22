@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hex, loadTokens, splitShadcn } from "../scripts/tokens.mjs";
+import { checkColour, hex, loadTokens, splitShadcn } from "../scripts/tokens.mjs";
 
 const oklch = (...components) => ({ colorSpace: "oklch", components });
 
@@ -31,6 +31,13 @@ test("an sRGB token is its hex", () => {
   assert.equal(t.dark.find((c) => c.name === "background").value.hex, "#000000");
 });
 
+test("an sRGB token with alpha is refused, its hex would come out opaque", () => {
+  const white = { colorSpace: "srgb", components: [1, 1, 1], hex: "#ffffff" };
+  assert.throws(() => checkColour({ ...white, alpha: 0.1 }, "border"), /^Error: border: .*alpha/);
+  assert.doesNotThrow(() => checkColour({ ...white, alpha: 1 }, "border"));
+  assert.doesNotThrow(() => checkColour({ ...oklch(1, 0, 0), alpha: 0.1 }, "border"));
+});
+
 test("light and dark name the same colours", () => {
   const t = loadTokens();
   assert.deepEqual(
@@ -47,4 +54,35 @@ test("the design's own colours follow shadcn's", () => {
     own.slice(0, 4).map((c) => c.utility),
     ["grid", "hour", "red", "red-foreground"],
   );
+});
+
+const luminance = (value) => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(hex(value).slice(i, i + 2), 16) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const [dark, bright] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  return (bright + 0.05) / (dark + 0.05);
+};
+
+test("secondary text is readable on every ground it stands on, a hovered or pressed one included", () => {
+  const tokens = loadTokens();
+  for (const mode of ["light", "dark"]) {
+    const colour = Object.fromEntries(tokens[mode].map(({ name, value }) => [name, value]));
+    for (const ground of ["background", "card", "muted", "accent"]) {
+      const ratio = contrast(colour["muted-foreground"], colour[ground]);
+      assert.ok(ratio >= 4.5, `${mode}, on ${ground}: ${ratio.toFixed(2)}`);
+    }
+  }
+});
+
+test("a pressed toggle looks different from a hovered one", () => {
+  const tokens = loadTokens();
+  for (const mode of ["light", "dark"]) {
+    const [muted, accent] = ["muted", "accent"].map((n) => tokens[mode].find((c) => c.name === n));
+    assert.notEqual(hex(accent.value), hex(muted.value), mode);
+  }
 });
