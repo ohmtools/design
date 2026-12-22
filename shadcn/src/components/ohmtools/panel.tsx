@@ -48,7 +48,7 @@ export function Panel({
   children: ReactNode;
 }) {
   const step = useStep();
-  const { slots } = useShell();
+  const { slots, lastPage } = useShell();
   const page = open && step === "narrow";
   const opening = useOpening(open);
   const inTurn = useInTurn(open, opening, step);
@@ -67,7 +67,8 @@ export function Panel({
     if (!inTurn) return null;
     return (
       <PanelSheet
-        open={open}
+        // A page opened later lies over the panel: the sheet comes back as that closes.
+        open={open && lastPage < opening.order}
         label={title}
         opening={opening}
         initialFocus={initialFocus}
