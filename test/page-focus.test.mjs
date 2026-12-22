@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { focusTrail, followFocus, returnFocus } from "../shadcn/src/lib/ohmtools/focus-trail.ts";
+import {
+  coverPages,
+  focusTrail,
+  followFocus,
+  returnFocus,
+} from "../shadcn/src/lib/ohmtools/page-focus.ts";
 
 const listeners = {};
 const body = {};
@@ -20,8 +25,9 @@ globalThis.Element = class {
   matches() {
     return this.typed;
   }
-  focus() {
+  focus(options) {
     if (this.gone) return;
+    this.ring = options?.focusVisible ?? true;
     document.activeElement = this;
     listeners.focusin({ target: this });
   }
@@ -38,6 +44,7 @@ function closePage(before) {
 
 beforeEach(() => {
   followFocus();
+  listeners.pointerdown({ pointerType: "mouse" });
   document.activeElement = body;
 });
 
@@ -80,4 +87,37 @@ test("what the app has focused meanwhile keeps it", () => {
   chosen.focus();
   returnFocus(before);
   assert.equal(document.activeElement, chosen);
+});
+
+test("after a touch no ring shows, not even when the phone's keyboard was used", () => {
+  const opener = new Element();
+  opener.focus();
+  listeners.pointerdown({ pointerType: "touch" });
+  listeners.keydown({ key: "a" });
+  closePage(focusTrail());
+  assert.equal(opener.ring, false);
+  listeners.keydown({ key: "Tab" });
+  closePage(focusTrail());
+  assert.equal(opener.ring, true);
+});
+
+const page = (role) => ({ inert: false, getAttribute: () => role });
+
+test("of several pages only the dialog opened last is usable", () => {
+  const [panel, first, second] = [page(null), page("dialog"), page("dialog")];
+  assert.equal(coverPages({ children: [panel, first, second] }), second);
+  assert.deepEqual(
+    [panel, first, second].map((one) => one.inert),
+    [true, true, false],
+  );
+  coverPages({ children: [panel, second] });
+  assert.deepEqual([panel.inert, second.inert], [true, false]);
+  coverPages({ children: [panel] });
+  assert.equal(panel.inert, false);
+});
+
+test("a panel opened while a dialog is a page lies under it", () => {
+  const [dialog, panel] = [page("dialog"), page(null)];
+  assert.equal(coverPages({ children: [dialog, panel] }), dialog);
+  assert.deepEqual([dialog.inert, panel.inert], [false, true]);
 });

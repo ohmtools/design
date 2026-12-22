@@ -297,9 +297,13 @@ page, so without this, back left the app while a page filled the screen
   zeiteisen, 2026-12-21: a restored backup did not show).
 - **The keyboard focus** returns to what opened the page, or to the last thing
   focused before it that is still there (the button of a menu, for its item):
-  `lib/ohmtools/focus-trail.ts`. It never goes to a text field, which would
-  open a phone's keyboard, and never takes the focus from where the app has
-  put it. While a dialog is a page, the page it covers is inert like the rest.
+  `lib/ohmtools/page-focus.ts`. It never goes to a text field, which would
+  open a phone's keyboard, never takes the focus from where the app has put
+  it, and shows no ring after a touch. A page that becomes a sheet, a sidebar
+  or a dialog because the phone is turned has not closed. Of several pages
+  only the top one is usable, the last dialog; `AppShell` alone decides
+  (dialogs covering each other left two opened at once both dead, found in
+  zeiteisen, 2026-12-22).
 - After a swipe back, which the browser shows itself
   (`hasUAVisualTransition`), the page is gone at once: a second movement
   would play the same step twice.
@@ -472,7 +476,7 @@ hand-edits); the step-switching popups `ResponsiveDialog`,
 `lib/ohmtools/` `steps.ts` (the step queries, `useStep()`, `useMedia()`),
 `motion.ts` (the easing, view transitions, `slideIn`, `withoutMotion`,
 `easeInOut`), `use-back.ts` on `page-history.ts` (the browser's back on a
-page, "Back"), `focus-trail.ts` (the focus after a page, "Back") and
+page, "Back"), `page-focus.ts` (the focus after a page, "Back") and
 `bottom-bar-height.ts`. Texts come in as props
 (`closeLabel`, `backLabel`, `toasterLabel`, titles), in the app's language.
 
