@@ -7,7 +7,14 @@ const TEX = /(%.*)|\\verb\*?([^\w\s*]).*?\2|\\(?:url|href|path)\s*\{[^{}\n]*\}|\
 const HTML =
   /(<!--[\s\S]*?-->)|<(script|style)\b((?:"[^"]*"|'[^']*'|[^>"'])*)>([\s\S]*?)<\/\2\s*>|<[a-z](?:"[^"]*"|'[^']*'|[^>"'])*>/gi;
 
-const MDX = /(^(```+|~~~+)[\s\S]*?^\2|(?<=\{\s*)\/\*[\s\S]*?\*\/(?=\s*\}))/gm;
+const BRACED = String.raw`(?<=\{\s*)\/\*[\s\S]*?\*\/(?=\s*\})`;
+const FENCE = String.raw`^[ \t]*(?<fence>${"```"}+|~~~+)[\s\S]*?^[ \t]*\k<fence>`;
+const SPAN = "(?<!`)(?<ticks>`+)(?!`)(?:(?!\\n\\s*\\n)[^])*?(?<!`)\\k<ticks>(?!`)";
+const ESM = String.raw`^(?:import|export)\s(?:.*\S.*\n?)*`;
+const MDX = new RegExp(
+  String.raw`(?<dropped>${FENCE}|${BRACED})|(?<span>${SPAN})|(?<esm>${ESM})|\\[^]|[{}]`,
+  "gm",
+);
 
 const newlines = (text) => text.replace(/[^\n]+/g, "");
 const dropFirstGroup = (pattern) => (text) =>
@@ -16,7 +23,6 @@ const dropFirstGroup = (pattern) => (text) =>
 const css = dropFirstGroup(CSS);
 const scss = dropFirstGroup(SCSS);
 const tex = dropFirstGroup(TEX);
-const mdx = dropFirstGroup(MDX);
 
 const html = (text) =>
   text.replace(HTML, (token, comment, element, attributes, content) => {
@@ -27,6 +33,21 @@ const html = (text) =>
     const start = token.lastIndexOf(content);
     return token.slice(0, start) + strip(content) + token.slice(start + content.length);
   });
+
+const count = (text, character) => text.split(character).length - 1;
+
+function mdx(text) {
+  let depth = 0;
+  return text.replace(MDX, (token, ...rest) => {
+    const { dropped, span, esm } = rest.at(-1);
+    if (dropped) return newlines(token);
+    if (span && depth === 0) return "`" + newlines(token) + "`";
+    if (span || token.startsWith("\\")) return token;
+    const code = esm ? js(esm) : token;
+    depth = Math.max(0, depth + count(code, "{") - count(code, "}"));
+    return code;
+  });
+}
 
 const JS_STRING = new RegExp(STRING, "y");
 const JS_REGEX = /\/(?![*/>])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/\w*/y;

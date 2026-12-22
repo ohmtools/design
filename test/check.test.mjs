@@ -295,6 +295,25 @@ test("uppercase text is found in rarer spellings and in Less, SVG and MDX", () =
   }
 });
 
+test("a page about the word uppercase may show it as code, in MDX that sets no text", () => {
+  for (const text of [
+    "Use the `uppercase` class (`a\nuppercase`), {x} and ``a ` uppercase``.",
+    "- a\n\n  ```css\n  .a { text-transform: uppercase }\n  ```\n",
+    "import a from 'a'; // uppercase\n\nText",
+    "`a` or an uppercase letter, as in `b`.\n\n[c](d)",
+  ]) {
+    assert.deepEqual(checkUppercase(text, "a.mdx"), [], text);
+  }
+  for (const [text, line] of [
+    ["<p className={`uppercase ${a}`}>`a`</p>", 1],
+    ["{f({ a: 1 }, `uppercase`)}", 1],
+    ["export const c = {\n  a: 1,\n\n  b: `uppercase`,\n};", 4],
+    ['a ` b\n\n<p className="uppercase" />\n\nc ` d', 3],
+  ]) {
+    assert.deepEqual(checkUppercase(text, "a.mdx"), [`line ${line}: uppercase text`], text);
+  }
+});
+
 test("--help names every file type in which uppercase text is looked for", (t) => {
   const { output } = cli(folder(t, {}), "--help");
   const named = output.match(/no uppercase text in ([\s\S]*?)\n\n/)[1].match(/\.\w+/g);
