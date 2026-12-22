@@ -141,7 +141,8 @@ class Browser {
     const newURL = this.now.url;
     this.fire("currententrychange", { navigationType: "traverse", from: left });
     this.fire("popstate", { state: this.now.state, hasUAVisualTransition });
-    if (new URL(from.url).hash !== new URL(newURL).hash) {
+    const [before, after] = [from.url, newURL].map((url) => url.split("#")[0]);
+    if (before === after && from.url !== newURL) {
       const tell = () => this.fire("hashchange", { oldURL: from.url, newURL });
       if (this.busy) this.late.push(tell);
       else tell();
@@ -597,6 +598,18 @@ test("a busy app hears nothing of the moves either", async () => {
   assert.deepEqual([location.href, browser.loaded], ["https://app/#newer", ["https://app/#newer"]]);
 });
 
+test("an address that changed in more than its hash leaves no later hashchange unheard", async () => {
+  const browser = await app("https://app/?v=1#a");
+  const notes = page(browser, "notes");
+  await browser.tap(notes.show);
+  history.replaceState(null, "", "/?v=2#b");
+  await browser.back();
+  assert.deepEqual([location.href, browser.loaded], ["https://app/?v=2#b", []]);
+  history.replaceState(null, "", "/?v=1#z");
+  browser.follow("#a");
+  assert.deepEqual(browser.loaded, ["https://app/?v=1#a"]);
+});
+
 test("an address typed or a link followed still reaches the app", async () => {
   const browser = await app("https://app/#old");
   const measure = page(browser, "measure");
@@ -659,6 +672,21 @@ test("an entry the app adds while a page's own is still being left stays", async
   assert.deepEqual([location.href, browser.gone], ["https://app/#one", false]);
   await browser.back();
   assert.ok(browser.gone);
+});
+
+test("one with another query leaves no later hashchange unheard either", async () => {
+  const browser = await app("https://app/?v=1#a");
+  const notes = page(browser, "notes");
+  await browser.tap(notes.show);
+  notes.close();
+  await soon();
+  assert.ok(browser.travelling);
+  history.pushState(null, "", "/?v=2#b");
+  await settled();
+  assert.deepEqual([location.href, browser.loaded], ["https://app/?v=2#b", []]);
+  browser.follow("#c");
+  browser.follow("#b");
+  assert.deepEqual(browser.loaded, ["https://app/?v=2#c", "https://app/?v=2#b"]);
 });
 
 test("forward over the entries of closed pages, each gets the newest address", async () => {

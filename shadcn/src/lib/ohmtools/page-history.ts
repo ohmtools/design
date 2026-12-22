@@ -215,7 +215,7 @@ function addedMeanwhile(): Entry | undefined {
 }
 
 function returnTo(by: Navigation, added: Entry) {
-  if (last && new URL(last.url).hash !== location.hash)
+  if (last && firesHashChange(last.url, location.href))
     undoneAddresses.push(location.href, last.url);
   travel(by, added.key);
 }
@@ -241,9 +241,12 @@ function keepAddressAndState(): boolean {
   } catch {
     return false;
   }
-  if (new URL(gone).hash !== new URL(url).hash) undoneAddresses.push(gone);
+  if (firesHashChange(url, gone)) undoneAddresses.push(gone);
   return true;
 }
+
+const firesHashChange = (from: string, to: string) =>
+  from !== to && from.split("#")[0] === to.split("#")[0];
 
 function onHashChange(event: HashChangeEvent) {
   const at = undoneAddresses.indexOf(event.newURL);
