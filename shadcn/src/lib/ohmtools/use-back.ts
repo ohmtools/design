@@ -1,25 +1,44 @@
 // ohmtools/design: shadcn/src/lib/ohmtools/use-back.ts (copied by `ohmtools-design add`, do not edit)
 import { useEffect, useEffectEvent, useState } from "react";
 import { withoutMotion } from "@/lib/ohmtools/motion";
+import { focusTrail } from "@/lib/ohmtools/page-focus";
 import { nextOpening, openLevel, type Layer } from "@/lib/ohmtools/page-history";
+import { useStep, type Step } from "@/lib/ohmtools/steps";
 
-// Counts what opens. A turned phone shows it as another element and keeps its number.
-export function useOpening(open: boolean): number {
-  const [last, setLast] = useState({ open: false, opening: 0 });
-  if (last.open === open) return last.opening;
-  const next = { open, opening: open ? nextOpening() : last.opening };
-  setLast(next);
-  return next.opening;
+export type Opening = {
+  order: number;
+  focusBefore: readonly HTMLElement[];
+  // The phone was: another element shows it now, opened without the focus on what opened it.
+  turned: boolean;
+};
+
+export function useOpening(open: boolean): Opening {
+  const step = useStep();
+  const [last, setLast] = useState<Opening & { open: boolean; step: Step }>({
+    open: false,
+    step,
+    order: 0,
+    focusBefore: [],
+    turned: false,
+  });
+  let next = last;
+  if (last.open !== open) {
+    next = open
+      ? { open, step, order: nextOpening(), focusBefore: focusTrail(), turned: false }
+      : { ...last, open };
+  } else if (last.step !== step) next = { ...last, step, turned: open || last.turned };
+  if (next !== last) setLast(next);
+  return next;
 }
 
 export function useBack(
   open: boolean,
   layer: Layer,
   back: (() => void) | undefined,
-  opening?: number,
+  opening?: Opening,
 ) {
   const own = useOpening(open);
-  const at = opening ?? own;
+  const { order } = opening ?? own;
   const onBack = useEffectEvent((seen: boolean) => {
     if (!back) return false;
     if (seen) withoutMotion(back);
@@ -27,7 +46,7 @@ export function useBack(
     return true;
   });
   useEffect(
-    () => (open ? openLevel(layer, (seen) => onBack(seen), at) : undefined),
-    [open, layer, at],
+    () => (open ? openLevel(layer, (seen) => onBack(seen), order) : undefined),
+    [open, layer, order],
   );
 }

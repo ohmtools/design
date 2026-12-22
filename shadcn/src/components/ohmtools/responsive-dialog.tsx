@@ -14,7 +14,7 @@ import { usePageSlot } from "@/components/ohmtools/app-shell";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { PhoneDrawer, dismissible, leave, usePopupBack } from "@/components/ohmtools/phone-drawer";
 import { slideIn } from "@/lib/ohmtools/motion";
-import { focusInSight, goesBack } from "@/lib/ohmtools/page-focus";
+import { focusAfter, focusInSight, goesBack } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useOpening } from "@/lib/ohmtools/use-back";
 
@@ -93,6 +93,7 @@ export function ResponsiveDialog({
         ref={popup}
         closeLabel={closeLabel}
         initialFocus={initialFocus ?? ((openedBy) => focusInSight(popup.current, openedBy))}
+        finalFocus={() => focusAfter(opening)}
         className={cn("max-h-[calc(100dvh-1.5rem)] overflow-y-auto", className)}
       >
         <DialogHeader className={cn(onCancel === undefined && "pr-0")}>

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import {
   coverPages,
+  focusAfter,
   focusInSight,
   focusTrail,
   followFocus,
@@ -102,6 +103,17 @@ test("after a touch no ring shows, not even when the phone's keyboard was used",
   listeners.keydown({ key: "Tab" });
   closePage(focusTrail());
   assert.equal(opener.ring, true);
+});
+
+test("after a turn of the phone the sheet, too, gives the focus to what opened the page", () => {
+  const shown = (one, rects = [{}]) => Object.assign(one, { getClientRects: () => rects });
+  const opener = shown(new Element());
+  const [field, gone] = [shown(new Element({ typed: true })), shown(new Element(), [])];
+  const focusBefore = [opener, field, gone];
+  assert.equal(focusAfter({ turned: true, focusBefore }), opener);
+  // Base UI's own choice.
+  assert.equal(focusAfter({ turned: false, focusBefore }), true);
+  assert.equal(focusAfter({ turned: true, focusBefore: [gone] }), true);
 });
 
 const page = (role) => ({ inert: false, getAttribute: () => role });

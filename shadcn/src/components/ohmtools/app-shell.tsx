@@ -19,13 +19,13 @@ import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
 import { coverPages, focusTrail, followFocus, returnFocus } from "@/lib/ohmtools/page-focus";
 import { followHistory } from "@/lib/ohmtools/page-history";
 import { useStep } from "@/lib/ohmtools/steps";
-import { useBack } from "@/lib/ohmtools/use-back";
+import { useBack, type Opening } from "@/lib/ohmtools/use-back";
 
 type Slot = "views" | "bar" | "sidebar" | "page";
 
 type Shell = {
   slots: Partial<Record<Slot, HTMLElement>>;
-  addPage: () => (closed: boolean) => void;
+  addPage: (focusBefore?: readonly HTMLElement[]) => (closed: boolean) => void;
 };
 
 const ShellContext = createContext<Shell | null>(null);
@@ -36,23 +36,28 @@ export function useShell(): Shell {
   return shell;
 }
 
-function useAddedPage(active: boolean, addPage: Shell["addPage"] | undefined) {
+function useAddedPage(
+  active: boolean,
+  addPage: Shell["addPage"] | undefined,
+  opening: Opening | undefined,
+) {
+  const before = opening?.focusBefore;
   const step = useStep();
   const stepBefore = useRef(step);
   const closed = useEffectEvent(() => step === stepBefore.current);
   useLayoutEffect(() => {
     if (!active || !addPage) return;
-    const remove = addPage();
+    const remove = addPage(before);
     return () => remove(closed());
-  }, [active, addPage]);
+  }, [active, addPage, before]);
   // Runs after every cleanup of the same commit, `remove` above included.
   useEffect(() => {
     stepBefore.current = step;
   }, [step]);
 }
 
-export function usePage(active: boolean, onBack?: () => void, opening?: number) {
-  useAddedPage(active, useShell().addPage);
+export function usePage(active: boolean, onBack?: () => void, opening?: Opening) {
+  useAddedPage(active, useShell().addPage, opening);
   useBack(active && onBack !== undefined, "page", onBack, opening);
 }
 
@@ -61,10 +66,10 @@ export function usePage(active: boolean, onBack?: () => void, opening?: number) 
 export function usePageSlot(
   active: boolean,
   onBack?: () => void,
-  opening?: number,
+  opening?: Opening,
 ): HTMLElement | null {
   const shell = useContext(ShellContext);
-  useAddedPage(active, shell?.addPage);
+  useAddedPage(active, shell?.addPage, opening);
   useBack(active, "dialog", onBack, opening);
   return shell?.slots.page ?? null;
 }
@@ -133,8 +138,7 @@ export function AppShell({
     };
   }, []);
   const focusBefore = useRef<readonly HTMLElement[] | null>(null);
-  const addPage = useCallback(() => {
-    const before = focusTrail();
+  const addPage = useCallback((before: readonly HTMLElement[] = focusTrail()) => {
     focusBefore.current = null;
     setPages(({ open }) => ({ open: open + 1 }));
     // Not closed: another step shows it as a sheet, a sidebar or a dialog.

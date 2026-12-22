@@ -3,7 +3,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { onePopupPerEsc } from "@/lib/ohmtools/page-focus";
-import { useBack } from "@/lib/ohmtools/use-back";
+import { useBack, type Opening } from "@/lib/ohmtools/use-back";
 
 // Base UI's reasons for leaving without choosing anything.
 const DISMISS = new Set([
@@ -39,7 +39,7 @@ export function usePopupBack(
   open: boolean,
   dismiss: Dismiss,
   onOpenChange: (open: boolean) => void,
-  opening?: number,
+  opening?: Opening,
 ) {
   const back = dismiss === "block" ? undefined : () => leave(dismiss, onOpenChange);
   useBack(open, "popup", back, opening);

@@ -324,7 +324,8 @@ page, so without this, back left the app while a page filled the screen
   `lib/ohmtools/page-focus.ts`. It never goes to a text field, which would
   open a phone's keyboard, never takes the focus from where the app has put
   it, and shows no ring after a touch. A page that becomes a sheet, a sidebar
-  or a dialog because the phone is turned has not closed. Of several pages
+  or a dialog because the phone is turned has not closed; what opened it gets
+  the focus when that closes, however often it was turned. Of several pages
   only the top one is usable, the last dialog, else the page opened last, which
   alone is shown; `AppShell` alone decides
   (dialogs covering each other left two opened at once both dead, found in

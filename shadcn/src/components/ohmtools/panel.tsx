@@ -58,7 +58,13 @@ export function Panel({
   );
   if (step === "compact") {
     return (
-      <PanelSheet open={open} initialFocus={initialFocus} width={initial} onClose={onClose}>
+      <PanelSheet
+        open={open}
+        opening={opening}
+        initialFocus={initialFocus}
+        width={initial}
+        onClose={onClose}
+      >
         <PanelHeader
           title={title}
           subtitle={subtitle}

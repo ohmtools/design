@@ -44,6 +44,18 @@ export function returnFocus(before: readonly HTMLElement[]) {
   }
 }
 
+// Without a turn Base UI knows itself what had the focus.
+export function focusAfter({
+  turned,
+  focusBefore,
+}: {
+  turned: boolean;
+  focusBefore: readonly HTMLElement[];
+}): HTMLElement | true {
+  const shown = (one: HTMLElement) => one.getClientRects().length > 0 && !one.matches(TYPED_INTO);
+  return (turned && [...focusBefore].reverse().find(shown)) || true;
+}
+
 // Base UI scrolls to the control it focuses, away from a long popup's beginning.
 // `true` leaves the choice to Base UI.
 export function focusInSight(popup: HTMLElement | null, openedBy: string): HTMLElement | true {

@@ -6,8 +6,8 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Page } from "@/components/ohmtools/page";
 import { transition } from "@/lib/ohmtools/motion";
-import { onePopupPerEsc } from "@/lib/ohmtools/page-focus";
-import { useBack } from "@/lib/ohmtools/use-back";
+import { focusAfter, onePopupPerEsc } from "@/lib/ohmtools/page-focus";
+import { useBack, type Opening } from "@/lib/ohmtools/use-back";
 
 export type SettingsSection = {
   key: string;
@@ -25,6 +25,7 @@ export function SettingsDialog({
   sections,
   section: at,
   onSectionChange,
+  opening,
   title,
   closeLabel = "Close",
 }: Labels & {
@@ -33,6 +34,7 @@ export function SettingsDialog({
   sections: readonly SettingsSection[];
   section?: string;
   onSectionChange?: (key: string | undefined) => void;
+  opening?: Opening;
 }) {
   const [key, setKey] = useState(at ?? sections[0]?.key);
   // While rendering, not in an effect: the right section from the first frame on.
@@ -59,6 +61,7 @@ export function SettingsDialog({
       <DialogContent
         showCloseButton={false}
         initialFocus={current}
+        finalFocus={opening && (() => focusAfter(opening))}
         className="flex h-[min(45rem,calc(100dvh-3rem))] gap-0 overflow-hidden p-0 short:h-[calc(100dvh-1.5rem)] compact:max-w-[min(62.5rem,calc(100%-3rem-env(safe-area-inset-left)-env(safe-area-inset-right)))] compact:p-0"
       >
         <nav
@@ -114,7 +117,7 @@ export function SettingsPage({
   sections: readonly SettingsSection[];
   section?: string;
   onSectionChange?: (key: string | undefined) => void;
-  opening?: number;
+  opening?: Opening;
 }) {
   const [key, setKey] = useState<string | null>(at ?? null);
   const [last, setLast] = useState(key);

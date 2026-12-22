@@ -37,6 +37,7 @@ export function Area({
         sections={sections}
         section={section}
         onSectionChange={onSectionChange}
+        opening={opening}
         closeLabel={closeLabel}
       />
     );
