@@ -8,9 +8,12 @@ const read = (name) =>
 
 const entries = (group) => Object.entries(group).filter(([key]) => !key.startsWith("$"));
 
-function checkColour(value, where) {
+export function checkColour(value, where) {
   if (value?.colorSpace === "oklch" && value.components?.length === 3) return;
   if (value?.colorSpace === "srgb" && /^#[0-9a-f]{6}$/.test(value.hex ?? "")) {
+    if ((value.alpha ?? 1) !== 1) {
+      throw new Error(`${where}: an srgb colour is written as its hex, without alpha; use oklch`);
+    }
     const rgb = value.components?.map((c) => Math.round(c * 255));
     if (rgb?.length === 3 && rgb.map(hex2).join("") === value.hex.slice(1)) return;
     throw new Error(`${where}: components do not match hex ${value.hex}`);

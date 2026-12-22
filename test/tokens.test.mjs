@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hex, loadTokens, splitShadcn } from "../scripts/tokens.mjs";
+import { checkColour, hex, loadTokens, splitShadcn } from "../scripts/tokens.mjs";
 
 const oklch = (...components) => ({ colorSpace: "oklch", components });
 
@@ -29,6 +29,13 @@ test("an sRGB token is its hex", () => {
   assert.equal(hex(value("accent-red")), "#dc2626");
   assert.equal(hex(value("background")), "#ffffff");
   assert.equal(t.dark.find((c) => c.name === "background").value.hex, "#000000");
+});
+
+test("an sRGB token with alpha is refused, its hex would come out opaque", () => {
+  const white = { colorSpace: "srgb", components: [1, 1, 1], hex: "#ffffff" };
+  assert.throws(() => checkColour({ ...white, alpha: 0.1 }, "border"), /^Error: border: .*alpha/);
+  assert.doesNotThrow(() => checkColour({ ...white, alpha: 1 }, "border"));
+  assert.doesNotThrow(() => checkColour({ ...oklch(1, 0, 0), alpha: 0.1 }, "border"));
 });
 
 test("light and dark name the same colours", () => {
