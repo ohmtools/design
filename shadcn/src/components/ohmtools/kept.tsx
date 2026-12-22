@@ -155,7 +155,10 @@ function createHolder({ entered, left }: Moves): Holder {
     // `Suspense` and `Activity` let go of the place only to hide it: the content stays in it.
     else
       queueMicrotask(() => {
-        if (!at && !place.isConnected) left(false);
+        if (at || place.isConnected) return;
+        scrolled.clear();
+        lost = undefined;
+        left(false);
       });
   };
   return {
