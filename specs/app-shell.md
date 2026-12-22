@@ -76,7 +76,8 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   Safari does not reliably move a field out from under it (iPad, found in
   bandkante, 2026-12-17): call `keepFieldsAboveKeyboard()` from
   `lib/ohmtools/keyboard.ts` once at the start, which lifts the page while a
-  covered field is typed in. It cannot show a field taller than what the
+  covered field is typed in, by at most what the keyboard covers: a field
+  scrolled away does not take the page along. It cannot show a field taller than what the
   keyboard leaves (a long text area): the app shortens that one itself.
 
   `short:` (under 600px height in landscape) lowers the header and puts less

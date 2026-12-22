@@ -50,8 +50,9 @@ function update() {
   if (viewport && box && viewport.scale === 1) {
     const top = viewport.offsetTop + GAP;
     const bottom = viewport.offsetTop + viewport.height - GAP;
+    const covered = document.documentElement.clientHeight - viewport.offsetTop - viewport.height;
     if (box.bottom > bottom && box.bottom - box.top <= bottom - top) {
-      next = Math.max(0, Math.min(box.bottom - bottom, box.top - top));
+      next = Math.max(0, Math.min(box.bottom - bottom, box.top - top, covered));
     }
   }
   next = Math.round(next);
