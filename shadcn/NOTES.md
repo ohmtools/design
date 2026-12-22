@@ -50,6 +50,9 @@ after every regeneration:
   lies over its trigger gets its height from Base UI, which counts on the
   whole window; the space beside the trigger as its limit hid the selected
   item under the scroll arrow. An app's own `max-h-*` still applies.
+- `DropdownMenu`'s rows and label: `data-inset={inset || undefined}`, so
+  `inset={false}` does not indent (`data-inset:` asks only whether the
+  attribute is there).
 - `TabsList` (default variant): one indicator span glides to the tab picked
   (when only the layout changes, it is in place at once, or it would stick
   out of a list that got narrower); the active tab has no fill, border or
