@@ -84,8 +84,9 @@ export function useArea(initial = false): AreaState {
     const kind = same || currentStep() === "wide" ? null : open ? "forward" : "back";
     change(kind, () => setState({ open, section }), how);
   };
-  const keepsSection = state.open || currentStep() === "wide";
-  const show = (how?: Change) => set(true, keepsSection ? state.section : undefined, how);
+  // Asked as it opens: the app does not render again when the phone is turned.
+  const keepsSection = () => state.open || currentStep() === "wide";
+  const show = (how?: Change) => set(true, keepsSection() ? state.section : undefined, how);
   const hide = (how?: Change) => set(false, state.section, how);
   return {
     open: state.open,
