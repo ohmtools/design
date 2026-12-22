@@ -69,6 +69,8 @@ after every regeneration:
   the list works beside the list's.
 - `Tabs` and `ToggleGroup` pass `orientation` on to Base UI, not only to the
   styles: vertical ones move with the up and down keys.
+- `Toggle` and `ToggleGroupItem`: `accent` when pressed instead of `muted`,
+  which stays the hover of one that is not.
 - `ToggleGroup`: an app's `style` is added to the one with `--gap`, instead
   of replacing it.
 - `SelectContent` gives its `aria-label` to the list inside: Base UI's popup
