@@ -109,7 +109,7 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   measured at their own full width, wherever they stand, so the header does
   not waver between one row and two; they move to the other row, and
   to the bar at the bottom of a phone, as they are, with the focus and what is
-  typed in them; a part that may truncate (a long name) needs a `max-w-*` of the app's to do so. On phones the left part gives way
+  typed in them (a field left before the turn does not get the focus back); a part that may truncate (a long name) needs a `max-w-*` of the app's to do so. On phones the left part gives way
   to the buttons (a long name truncates). The page has one `<h1>`, `sr-only`
   if nothing shows it.
 - **Settings are never a panel**, so an app can grow its settings without

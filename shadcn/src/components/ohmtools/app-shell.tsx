@@ -16,7 +16,13 @@ import { cn } from "@/lib/utils";
 import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { bottomBar, publishBarHeight } from "@/lib/ohmtools/bottom-bar-height";
-import { coverPages, focusTrail, followFocus, returnFocus } from "@/lib/ohmtools/page-focus";
+import {
+  coverPages,
+  focusedOrHidden,
+  focusTrail,
+  followFocus,
+  returnFocus,
+} from "@/lib/ohmtools/page-focus";
 import { followHistory } from "@/lib/ohmtools/page-history";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useBack, type Opening } from "@/lib/ohmtools/use-back";
@@ -121,8 +127,7 @@ export function AppShell({
       set("views", element);
       return () => {
         // The style sheet may have hidden the bar, and with it the focus, before this runs.
-        const active = document.activeElement as HTMLElement | null;
-        focused = active === document.body ? (focusTrail().at(-1) ?? null) : active;
+        focused = focusedOrHidden();
         set("views", undefined);
       };
     };
