@@ -48,6 +48,10 @@ const { useArea, usePanels } = await import("../shadcn/src/lib/ohmtools/open-sta
 let wide = true;
 globalThis.matchMedia = (query) => ({ matches: query.includes("reduce") ? false : wide });
 globalThis.document = {};
+globalThis.MutationObserver = class {
+  observe() {}
+  disconnect() {}
+};
 
 // Takes its shots later, as the browser does. `use` renders after the handler and after each update.
 const animated = async (run, use = () => {}) => {

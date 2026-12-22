@@ -14,6 +14,20 @@ let still = false;
 
 const READY_WAIT_MS = 400;
 
+// A popup of Base UI's, but no tooltip, or a dialog shown as a page.
+const POPUP =
+  "[data-base-ui-portal]:has([role=dialog], [role=alertdialog], [role=menu], [role=listbox]), [role=dialog]";
+
+// The browser paints what moves over everything else, a popup opened meanwhile too.
+function endAsPopupOpens(shown: ViewTransition) {
+  const observer = new MutationObserver((changes) => {
+    const added = changes.flatMap(({ addedNodes }) => [...addedNodes]);
+    if (added.some((one) => one instanceof Element && one.matches(POPUP))) shown.skipTransition();
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+  void shown.finished.finally(() => observer.disconnect());
+}
+
 export function transition(kind: string, update: () => void, ready?: () => boolean): void {
   if (
     still ||
@@ -41,6 +55,7 @@ export function transition(kind: string, update: () => void, ready?: () => boole
     if (running === mine) delete root.dataset.transition;
   });
   shown.ready.catch(() => {});
+  if (kind === "panel" || kind.startsWith("view-")) endAsPopupOpens(shown);
 }
 
 export function withoutMotion(action: () => void): void {

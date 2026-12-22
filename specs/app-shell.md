@@ -422,7 +422,9 @@ The app moves where state changes, never for decoration.
   the content slides (a crossfade of the page's two widths shows every line
   twice), and what stands takes clicks meanwhile. With a shot of the page, or
   with a layer of shots that takes the pointer, every click of that half
-  second is lost.
+  second is lost. The browser paints the shots over everything else, so the
+  movement of a sidebar or a view ends as soon as a popup opens; a page's
+  does not.
 - **`prefers-reduced-motion`: no movement anywhere**, the app's own or
   shadcn's; state changes still show, at once (the rule at the end of
   the design's stylesheet).
