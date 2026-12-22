@@ -538,7 +538,8 @@ stands in elements without a box of their own (`display: contents`). So a
 gap or a padding from `className` reaches it, a selector for direct children
 (`divide-y`, `*:`) does not: that goes on an element inside the content. A
 frame or a video in it loads anew. A `PageEditor` keeps what was typed in the
-page for its editor. Content closed is gone, as ever, and so is the content
+page for its editor, which opens only with its button, also after a turn to
+wide screens and back. Content closed is gone, as ever, and so is the content
 of a question that has to come anew in front of something a turn has built
 under it: what is typed there the app holds itself.
 

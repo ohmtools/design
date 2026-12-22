@@ -24,6 +24,7 @@ export function PageEditor({
   const step = useStep();
   const [open, setOpen] = useState(false);
   const inPage = fits ?? step === "wide";
+  if (inPage && open) setOpen(false);
   const keep = useKept(true);
   return (
     <>
@@ -39,7 +40,7 @@ export function PageEditor({
         </div>
       )}
       <KeptEditor
-        open={open && !inPage}
+        open={open}
         onOpenChange={setOpen}
         title={title}
         closeLabel={closeLabel}
