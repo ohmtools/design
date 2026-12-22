@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";
+import { focusAlong, pathOf } from "@/lib/ohmtools/page-focus";
 import { useMedia, useStep, SHORT_QUERY } from "@/lib/ohmtools/steps";
 
 type Slot = "views" | "bar" | "sidebar" | "page";
@@ -136,6 +137,30 @@ export function AppShell({
   }, [step, short]);
 
   const inert = pages > 0;
+  const frame = useRef<HTMLDivElement>(null);
+  const opener = useRef<readonly Element[]>([]);
+  useEffect(() => {
+    const root = frame.current;
+    if (!root) return;
+    opener.current = [root];
+    const remember = ({ target }: Event) => {
+      if (target instanceof Element && !slots.page?.contains(target)) {
+        opener.current = pathOf(target, root);
+      }
+    };
+    // The click as well: Safari does not focus the button it presses.
+    const events = ["focusin", "click"];
+    for (const event of events) root.addEventListener(event, remember, true);
+    return () => {
+      for (const event of events) root.removeEventListener(event, remember, true);
+    };
+  }, [slots.page]);
+  useEffect(() => {
+    if (!inert) return;
+    return () => {
+      if ((document.activeElement ?? document.body) === document.body) focusAlong(opener.current);
+    };
+  }, [inert]);
   const views = (
     <div ref={refs.views} className="flex w-max min-w-0 items-center gap-4 empty:hidden" />
   );
@@ -143,7 +168,10 @@ export function AppShell({
   return (
     <ShellContext value={shell}>
       <ThemeProvider>
-        <div className={cn("relative flex h-dvh flex-col overflow-hidden text-sm", className)}>
+        <div
+          ref={frame}
+          className={cn("relative flex h-dvh flex-col overflow-hidden text-sm", className)}
+        >
           <h1 className="sr-only">{title}</h1>
           <header
             inert={inert}

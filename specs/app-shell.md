@@ -115,6 +115,19 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
     name, what is set now muted at the right (language, mode, version in
     mono), a chevron; lines between the rows from the name on. A section
     opens as a page one level deeper; its back arrow returns to the list.
+- **A page of its own** (a panel on phones, the settings on phones and
+  compact screens) replaces the view, so it takes the focus and gives it
+  back:
+  - It takes the focus as it opens, without a focus ring: the next Tab is
+    its back arrow. A field that focuses itself keeps the focus. Back in the
+    settings' list the focus is on the row of the section just left.
+  - When the last page closes, the focus returns to the button that opened
+    it; when that is gone meanwhile (a notice that the settings have
+    settled), to the first control left around it.
+  - Esc does what the back arrow does, one level per press, however long it
+    is held. What lies over the page (drawer, popup, menu, dialog) takes Esc
+    first, and so does a field that uses it, with `preventDefault` or
+    `stopPropagation`.
 - Page, header, bars, sheets and toasts pad by `env(safe-area-inset-*)`
   (needs `viewport-fit=cover` in the viewport meta).
 - **No haze over the status bar.** iOS 26 blurs and darkens the top edge of
@@ -405,10 +418,11 @@ components with the hand-edits below (zeiteisen's; `dropdown-menu` and
 hand-edits); the step-switching popups `ResponsiveDialog`,
 `ResponsiveAlertDialog`, `ResponsivePopover`, `ResponsiveMenu`,
 `ResponsiveSelect` on `PhoneDrawer`, `EditorSheet`, `PanelSheet`,
-`PanelHeader`, `SettingsDialog`, `SettingsPage`, `LanguageTabs`,
-`BottomBar`, `AppToaster`, `ThemeProvider`, `GitHubLink`; and in
-`lib/ohmtools/` `steps.ts` (the step queries, `useStep()`, `useMedia()`),
-`motion.ts` (the easing, view transitions, `slideIn`, `easeInOut`) and
+`PanelHeader`, `Page` (a page of its own: header with back arrow, Esc,
+focus), `SettingsDialog`, `SettingsPage`, `LanguageTabs`, `BottomBar`,
+`AppToaster`, `ThemeProvider`, `GitHubLink`; and in `lib/ohmtools/`
+`steps.ts` (the step queries, `useStep()`, `useMedia()`), `motion.ts` (the
+easing, view transitions, `slideIn`, `easeInOut`), `page-focus.ts` and
 `bottom-bar-height.ts`. Texts come in as props (`closeLabel`, `backLabel`,
 titles), in the app's language.
 
