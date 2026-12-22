@@ -6,6 +6,7 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Page } from "@/components/ohmtools/page";
 import { transition } from "@/lib/ohmtools/motion";
+import { onePopupPerEsc } from "@/lib/ohmtools/page-focus";
 import { useBack } from "@/lib/ohmtools/use-back";
 
 export type SettingsSection = {
@@ -44,9 +45,9 @@ export function SettingsDialog({
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={onePopupPerEsc((next) => {
         if (!next) onClose();
-      }}
+      })}
     >
       <DialogContent
         showCloseButton={false}

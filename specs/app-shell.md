@@ -260,7 +260,8 @@ and then → popup.
   something, next to Cancel.
 - **At most one level on top**: over a panel, a page or the settings a
   popup; over a popup only a dialog or a question (on phones a second
-  drawer, stacked). Never three.
+  drawer, stacked). Never three. A press outside or Esc, however long it is
+  held, leaves only the one on top.
 - Popups scroll inside themselves. On phones a dialog longer than one screen
   or with several steps becomes a page of its own (`Popup kind="dialog"
   page`): over everything, a panel's page too, coming in from the right,

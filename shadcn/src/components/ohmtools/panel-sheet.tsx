@@ -1,6 +1,7 @@
 // ohmtools/design: shadcn/src/components/ohmtools/panel-sheet.tsx (copied by `ohmtools-design add`, do not edit)
 import type { ReactNode } from "react";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { onePopupPerEsc } from "@/lib/ohmtools/page-focus";
 
 export function PanelSheet({
   open,
@@ -19,9 +20,9 @@ export function PanelSheet({
   return (
     <Sheet
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={onePopupPerEsc((next) => {
         if (!next) onClose();
-      }}
+      })}
     >
       <SheetContent
         side="right"

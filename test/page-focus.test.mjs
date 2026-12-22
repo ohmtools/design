@@ -5,6 +5,7 @@ import {
   focusTrail,
   followFocus,
   goesBack,
+  onePopupPerEsc,
   returnFocus,
 } from "../shadcn/src/lib/ohmtools/page-focus.ts";
 
@@ -157,4 +158,20 @@ test("Esc that ends a composition does not leave the page, nor in Safari, which 
 
 test("holding Esc goes back one level, not all of them", () => {
   assert.ok(!goesBack(press({ repeat: true }), under));
+});
+
+test("Esc held to leave a question does not close the dialog under it, too", () => {
+  const changes = [];
+  let kept = 0;
+  let prevented = 0;
+  const change = onePopupPerEsc((open) => changes.push(open));
+  const by = (event) => ({
+    event: { preventDefault: () => prevented++, ...event },
+    cancel: () => kept++,
+  });
+  change(false, by({ key: "Escape", repeat: true }));
+  assert.deepEqual([changes, kept, prevented], [[], 1, 1]);
+  change(false, by({ key: "Escape", repeat: false }));
+  change(false, by({ type: "click" }));
+  assert.deepEqual([changes, kept, prevented], [[false, false], 1, 1]);
 });

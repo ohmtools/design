@@ -3,6 +3,7 @@ import { cloneElement, useState, type ReactElement, type ReactNode } from "react
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { PhoneDrawer, useOpenState } from "@/components/ohmtools/phone-drawer";
+import { onePopupPerEsc } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
 
 export function ResponsivePopover({
@@ -56,10 +57,10 @@ export function ResponsivePopover({
       open={shown}
       // Else a press outside closes the dialog, too.
       modal={inDialog}
-      onOpenChange={(next, { trigger: opener }) => {
+      onOpenChange={onePopupPerEsc((next, { trigger: opener }) => {
         if (next) setInDialog(opener?.closest('[role="dialog"]') != null);
         setShown(next);
-      }}
+      })}
     >
       <PopoverTrigger render={trigger} />
       <PopoverContent

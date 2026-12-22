@@ -66,3 +66,18 @@ export function goesBack(event: KeyboardEvent, page: Element): boolean {
     (page.contains(target) || target === page.ownerDocument.body)
   );
 }
+
+type ChangeDetails = { event: Event; cancel: () => void };
+
+export function onePopupPerEsc<Details extends ChangeDetails>(
+  onOpenChange: (open: boolean, details: Details) => void,
+): (open: boolean, details: Details) => void {
+  return (open, details) => {
+    const { key, repeat } = details.event as KeyboardEvent;
+    if (key === "Escape" && repeat) {
+      details.cancel();
+      // Android's `CloseWatcher` of a drawer takes every Esc that is left.
+      details.event.preventDefault();
+    } else onOpenChange(open, details);
+  };
+}
