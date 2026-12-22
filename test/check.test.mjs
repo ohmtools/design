@@ -236,3 +236,36 @@ test("add with a wrong name copies nothing, also beside --all", (t) => {
   assert.deepEqual(fs.readdirSync(dir), []);
   assert.equal(cli(dir, "add", "--all").status, 0);
 });
+
+test("a sentence with the word uppercase sets no text in uppercase", () => {
+  for (const [file, text] of [
+    ["a.ts", 'const hint = "At least one uppercase letter";'],
+    ["a.ts", "const hint = 'Use uppercase letters, digits and signs.';"],
+    ["a.ts", '["Password must contain an uppercase letter", "8 characters"]'],
+    ["a.ts", "`${name} must be uppercase`"],
+    ["a.tsx", "<p>\n  Don't use only\n  uppercase letters\n</p>"],
+    ["a.html", "<p>The code is written in uppercase.</p>"],
+  ]) {
+    assert.deepEqual(checkUppercase(text, file), [], `${file}: ${text}`);
+  }
+});
+
+test("a class or style is never taken for a sentence", () => {
+  for (const [file, text] of [
+    ["a.tsx", '<p className="flex uppercase italic truncate">The letter is a</p>'],
+    ["a.tsx", '<p title="At least one letter" className="uppercase">'],
+    ["a.tsx", "<p className={`uppercase ${the} letter must be`}>"],
+    ["a.tsx", '<p style={{ textTransform: "uppercase" }}>The letter must be a</p>'],
+    ["a.ts", 'cn("Header uppercase", a && "one")'],
+    ["a.ts", "cn({ uppercase: a, letter: the })"],
+    ["a.ts", 'cva("the-letter uppercase", { variants: { to: { a: "md:uppercase" } } })'],
+    ["a.ts", 'const c = "[text-transform:uppercase] a the";'],
+    ["a.ts", 'const c = "text-xs uppercase the one";'],
+    ["a.ts", 'const c = "label block uppercase",\n  hint = "must be the one";'],
+    ["a.html", "<p class=uppercase>The letter is a</p>"],
+    ["a.vue", "<style>.a { @apply uppercase; }</style><p>The letter is a</p>"],
+    ["a.svelte", "<p class:uppercase={a}>The letter is a</p>"],
+  ]) {
+    assert.deepEqual(checkUppercase(text, file), ["line 1: uppercase text"], `${file}: ${text}`);
+  }
+});

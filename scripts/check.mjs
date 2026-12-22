@@ -206,6 +206,27 @@ const appliedUppercase = (css) =>
     return positions(/(?<![^\s:!])uppercase(?![^\s!\]])/g)(rule[1]).map((i) => start + i);
   });
 
+const TEXT_END = /["`<>{}()=;:]|(?<![a-z])'|'(?![a-z])/i;
+const CLASS_LIKE = /[\w\]][-/_][\w[]|[[\]@&]/;
+const PROSE = new Set(
+  (
+    "a an and are at be character characters contain contains is least letter letters " +
+    "must need needs not of one only or should the to use with without your"
+  ).split(" "),
+);
+
+function inSentence(code, index) {
+  const before = code.slice(0, index).split(TEXT_END).at(-1);
+  const after = code.slice(index + "uppercase".length).split(TEXT_END, 1)[0];
+  if (/\S$/.test(before) || /^[^\s.,?]/.test(after)) return false;
+  if (CLASS_LIKE.test(before) || CLASS_LIKE.test(after)) return false;
+  const words = `${before} ${after}`.toLowerCase().match(/[a-z]+/g) ?? [];
+  return new Set(words.filter((word) => PROSE.has(word))).size >= 2;
+}
+
+const uppercaseClasses = (code) =>
+  positions(/\buppercase\b/g)(code).filter((index) => !inSentence(code, index));
+
 const UPPERCASE = [
   {
     ext: [".css", ".scss"],
@@ -216,7 +237,7 @@ const UPPERCASE = [
   },
   {
     ext: [".tsx", ".jsx", ".ts", ".js", ".mjs", ".html", ".vue", ".svelte", ".astro"],
-    find: positions(/\buppercase\b/g),
+    find: uppercaseClasses,
   },
   { ext: [".tex", ".cls", ".sty"], find: positions(/\\(?:MakeUppercase|uppercase)\b/g) },
 ];
