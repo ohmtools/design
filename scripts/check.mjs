@@ -164,7 +164,7 @@ export function checkComponentsJson(text) {
   const design = JSON.parse(fs.readFileSync(path.join(root, "shadcn/components.json"), "utf8"));
   let config;
   try {
-    config = JSON.parse(text);
+    config = JSON.parse(text.replace(/^\uFEFF/, ""));
   } catch (error) {
     return [`not JSON: ${error.message}`];
   }

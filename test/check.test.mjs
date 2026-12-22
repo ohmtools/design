@@ -5,7 +5,13 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { checkCss, checkFile, checkShell, checkUppercase } from "../scripts/check.mjs";
+import {
+  checkComponentsJson,
+  checkCss,
+  checkFile,
+  checkShell,
+  checkUppercase,
+} from "../scripts/check.mjs";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const theme = fs.readFileSync(path.join(repo, "shadcn/src/styles/ohmtools.css"), "utf8");
@@ -148,4 +154,9 @@ test("the class uppercase counts in @apply too, with variants, not as part of a 
   ]) {
     assert.deepEqual(checkUppercase(css, "a.css"), [], css);
   }
+});
+
+test("a components.json with a byte order mark is read like one without", () => {
+  const config = fs.readFileSync(path.join(repo, "shadcn/components.json"), "utf8");
+  assert.deepEqual(checkComponentsJson(`\uFEFF${config}`), []);
 });
