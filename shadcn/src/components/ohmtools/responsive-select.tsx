@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { PhoneDrawer, useOpenState } from "@/components/ohmtools/phone-drawer";
 import { useStep } from "@/lib/ohmtools/steps";
+import { useInTurn } from "@/lib/ohmtools/use-back";
 
 export type ResponsiveSelectItem<Value extends string> = { value: Value; label: ReactNode };
 
@@ -35,7 +36,8 @@ export function ResponsiveSelect<Value extends string>({
   className?: string;
 }) {
   const narrow = useStep() === "narrow";
-  const [shown, setShown] = useOpenState();
+  const [shown, setShown, opening] = useOpenState();
+  const inTurn = useInTurn(shown, opening, narrow);
   const chosen = useRef<HTMLButtonElement>(null);
 
   return (
@@ -60,7 +62,7 @@ export function ResponsiveSelect<Value extends string>({
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
-        {!narrow && (
+        {!narrow && inTurn && (
           <SelectContent aria-label={title}>
             {items.map((item) => (
               <SelectItem key={item.value} value={item.value}>
@@ -72,7 +74,7 @@ export function ResponsiveSelect<Value extends string>({
       </Select>
       {narrow && (
         <PhoneDrawer
-          open={shown}
+          open={shown && inTurn}
           onOpenChange={setShown}
           dismiss="close"
           title={title}

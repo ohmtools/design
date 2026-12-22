@@ -330,9 +330,10 @@ page, so without this, back left the app while a page filled the screen
   under it.
 - **Popups a turn builds anew open in the order they were opened** (`useInTurn`
   in `lib/ohmtools/use-back.ts`): Base UI hides what is there from screen
-  readers when a modal opens, and all at once they hid each other. A dialog
-  that fits the new step as it is comes anew, too, if something under it does:
-  the settings or a sheet would else cover it.
+  readers when a modal opens, and all at once they hid each other. A menu
+  and a select's list wait, too, or the dialog they were opened in would cover
+  them. A dialog that fits the new step as it is comes anew, too, if something
+  under it does: the settings or a sheet would else cover it.
 - **One history entry per open level**, added while the tap that opened it
   still counts: browsers skip entries added without one. A page open on the
   first render gets its entry with the next tap. So does one opened while the

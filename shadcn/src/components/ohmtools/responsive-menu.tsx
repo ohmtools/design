@@ -26,6 +26,7 @@ import {
 import { PhoneDrawer, useOpenState } from "@/components/ohmtools/phone-drawer";
 import { focusAfter } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
+import { useInTurn } from "@/lib/ohmtools/use-back";
 
 type MenuContext = { narrow: boolean; open: boolean; close: () => void; checks: boolean };
 
@@ -61,6 +62,7 @@ export function ResponsiveMenu({
   const id = useId();
   const list = useRef<HTMLUListElement>(null);
   const [shown, setShown, opening] = useOpenState(open, onOpenChange);
+  const inTurn = useInTurn(shown, opening, narrow);
   const finalFocus = focusAfter(opening);
   const context = { narrow, open: shown, close: () => setShown(false), checks };
 
@@ -80,7 +82,7 @@ export function ResponsiveMenu({
           ),
         )}
         <PhoneDrawer
-          open={shown}
+          open={shown && inTurn}
           onOpenChange={setShown}
           dismiss="close"
           title={title}
@@ -106,14 +108,16 @@ export function ResponsiveMenu({
     <Context.Provider value={context}>
       <DropdownMenu open={shown} onOpenChange={setShown}>
         <DropdownMenuTrigger data-trigger={id} render={trigger} />
-        <DropdownMenuContent
-          finalFocus={finalFocus}
-          align={align}
-          aria-label={title}
-          className={cn("w-auto max-w-[calc(100vw-1rem)] wrap-anywhere", className)}
-        >
-          {children}
-        </DropdownMenuContent>
+        {inTurn && (
+          <DropdownMenuContent
+            finalFocus={finalFocus}
+            align={align}
+            aria-label={title}
+            className={cn("w-auto max-w-[calc(100vw-1rem)] wrap-anywhere", className)}
+          >
+            {children}
+          </DropdownMenuContent>
+        )}
       </DropdownMenu>
     </Context.Provider>
   );
