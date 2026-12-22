@@ -59,6 +59,9 @@ after every regeneration:
   `card` and `popup-glass` over a page, scrim included, it is 3.5:1 or more
   in light mode and 5:1 in dark mode; over solid black behind the glass
   still 3.1:1 (WCAG 1.4.11 asks for 3:1).
+- `Checkbox` and the `Label` after it: dimmed by `data-disabled:` and
+  `peer-data-disabled:`. Base UI renders a `span`, which `disabled:` and
+  `peer-disabled:` never match.
 - `Input`: date and time fields without their native appearance (and
   WebKit's `::-webkit-date-and-time-value` without margin, minimum width,
   centring). WebKit's own minimum size ignored the field's width and height,
