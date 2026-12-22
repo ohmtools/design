@@ -38,7 +38,7 @@ function AlertDialogContent({
   size?: "default" | "sm";
 }) {
   return (
-    <AlertDialogPortal>
+    <AlertDialogPortal className="absolute inset-x-0 top-0 z-50">
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Popup
         data-slot="alert-dialog-content"

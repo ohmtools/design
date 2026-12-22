@@ -53,6 +53,8 @@ after every regeneration:
   has no `z-index` and lay below a dialog's scrim, so a press outside the list
   closed the dialog, too. At the top, not `relative`: there the popup lay below
   the page until it was placed, and its first focus scrolled the app away.
+- `DialogContent` and `AlertDialogContent`: the same portal, or a press outside a
+  dialog over another one landed on the lower one's scrim and closed neither.
 - `SelectContent`: `data-[side=none]:[--available-height:none]`. A list that
   lies over its trigger gets its height from Base UI, which counts on the
   whole window; the space beside the trigger as its limit hid the selected

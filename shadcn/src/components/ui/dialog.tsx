@@ -46,7 +46,7 @@ function DialogContent({
   closeLabel?: string;
 }) {
   return (
-    <DialogPortal>
+    <DialogPortal className="absolute inset-x-0 top-0 z-50">
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
