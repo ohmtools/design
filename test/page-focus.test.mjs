@@ -14,9 +14,11 @@ import {
 
 const listeners = {};
 const body = {};
+let open = [];
 globalThis.document = {
   body,
   activeElement: body,
+  querySelectorAll: () => open,
   addEventListener: (type, listener) => (listeners[type] = listener),
 };
 globalThis.Element = class {
@@ -28,8 +30,8 @@ globalThis.Element = class {
   closest() {
     return this;
   }
-  matches() {
-    return this.typed;
+  matches(selector) {
+    return this.typed && selector !== ":disabled";
   }
   focus(options) {
     if (this.gone) return;
@@ -107,15 +109,39 @@ test("after a touch no ring shows, not even when the phone's keyboard was used",
   assert.equal(opener.ring, true);
 });
 
+const shown = (one, rects = [{}]) =>
+  Object.assign(one, { getClientRects: () => rects, tabIndex: 0 });
+
 test("after a turn of the phone the sheet, too, gives the focus to what opened the page", () => {
-  const shown = (one, rects = [{}]) => Object.assign(one, { getClientRects: () => rects });
   const opener = shown(new Element());
   const [field, gone] = [shown(new Element({ typed: true })), shown(new Element(), [])];
   const focusBefore = [opener, field, gone];
-  assert.equal(focusAfter({ turned: true, focusBefore }), opener);
+  open = [];
+  assert.equal(focusAfter({ turned: true, focusBefore })(), opener);
   // Base UI's own choice.
-  assert.equal(focusAfter({ turned: false, focusBefore }), true);
-  assert.equal(focusAfter({ turned: true, focusBefore: [gone] }), true);
+  assert.equal(focusAfter({ turned: false, focusBefore }), undefined);
+  assert.equal(focusAfter({ turned: true, focusBefore: [gone] })(), true);
+});
+
+test("after a turn a question gives the focus to the dialog under it, not to a button behind", () => {
+  const behind = shown(new Element());
+  const controls = [shown(new Element({ typed: true })), shown(new Element())];
+  const dialog = {
+    contains: (one) => controls.includes(one),
+    querySelectorAll: () => controls,
+  };
+  open = [dialog];
+  assert.equal(focusAfter({ turned: true, focusBefore: [behind] })(), controls[1]);
+  controls.length = 0;
+  assert.equal(focusAfter({ turned: true, focusBefore: [behind] })(), dialog);
+});
+
+test("after a turn, too, what the app has focused meanwhile keeps the focus", () => {
+  open = [];
+  const chosen = new Element();
+  chosen.closest = () => null;
+  document.activeElement = chosen;
+  assert.equal(focusAfter({ turned: true, focusBefore: [shown(new Element())] })(), false);
 });
 
 const page = (role) => ({ inert: false, getAttribute: () => role });

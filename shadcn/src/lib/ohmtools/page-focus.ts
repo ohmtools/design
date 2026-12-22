@@ -3,6 +3,7 @@ const LENGTH = 8;
 const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]:not([aria-hidden])";
 // A focus the app sets here could open a phone's keyboard.
 const TYPED_INTO = "input, select, textarea, [contenteditable]";
+const OPEN = "[role=dialog]:not([data-closed], [inert]), [data-opening]:not([inert])";
 
 let trail: HTMLElement[] = [];
 let touched = false;
@@ -51,16 +52,27 @@ export function returnFocus(before: readonly HTMLElement[]) {
   }
 }
 
-// Without a turn Base UI knows itself what had the focus.
+const tabbable = (one: HTMLElement) =>
+  one.tabIndex >= 0 && !one.matches(":disabled") && one.getClientRects().length > 0;
+
+// Without a turn Base UI knows itself what had the focus, and `undefined` leaves it where
+// the app has put it meanwhile; a function has to see to that itself.
 export function focusAfter({
   turned,
   focusBefore,
 }: {
   turned: boolean;
   focusBefore: readonly HTMLElement[];
-}): HTMLElement | true {
-  const shown = (one: HTMLElement) => one.getClientRects().length > 0 && !one.matches(TYPED_INTO);
-  return (turned && [...focusBefore].reverse().find(shown)) || true;
+}): (() => HTMLElement | boolean) | undefined {
+  if (!turned) return undefined;
+  return () => {
+    if (!nothingFocused() && !document.activeElement?.closest("[data-closed]")) return false;
+    const under = [...document.querySelectorAll<HTMLElement>(OPEN)].at(-1);
+    const inside = [...(under?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
+    const usable = (one: HTMLElement) =>
+      tabbable(one) && !one.matches(TYPED_INTO) && (!under || under.contains(one));
+    return [...focusBefore].reverse().concat(inside).find(usable) ?? under ?? true;
+  };
 }
 
 // Base UI scrolls to the control it focuses, away from a long popup's beginning.
@@ -68,9 +80,7 @@ export function focusAfter({
 export function focusInSight(popup: HTMLElement | null, openedBy: string): HTMLElement | true {
   if (!popup) return true;
   if (openedBy === "touch") return popup;
-  const first = [...popup.querySelectorAll<HTMLElement>(FOCUSABLE)].find(
-    (one) => one.tabIndex >= 0 && !one.matches(":disabled") && one.getClientRects().length > 0,
-  );
+  const first = [...popup.querySelectorAll<HTMLElement>(FOCUSABLE)].find(tabbable);
   const below = (one: HTMLElement) =>
     one.getBoundingClientRect().bottom > popup.getBoundingClientRect().bottom;
   return first && below(first) ? popup : true;

@@ -94,7 +94,7 @@ export function ResponsiveDialog({
         ref={popup}
         closeLabel={closeLabel}
         initialFocus={initialFocus ?? ((openedBy) => focusInSight(popup.current, openedBy))}
-        finalFocus={() => focusAfter(opening)}
+        finalFocus={focusAfter(opening)}
         className={cn("max-h-[calc(100dvh-1.5rem)] overflow-y-auto", className)}
       >
         <DialogHeader className={cn(onCancel === undefined && "pr-0")}>

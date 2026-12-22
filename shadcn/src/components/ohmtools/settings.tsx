@@ -61,7 +61,7 @@ export function SettingsDialog({
       <DialogContent
         showCloseButton={false}
         initialFocus={current}
-        finalFocus={opening && (() => focusAfter(opening))}
+        finalFocus={opening && focusAfter(opening)}
         className="flex h-[min(45rem,calc(100dvh-3rem))] gap-0 overflow-hidden p-0 short:h-[calc(100dvh-1.5rem)] compact:max-w-[min(62.5rem,calc(100%-3rem-env(safe-area-inset-left)-env(safe-area-inset-right)))] compact:p-0"
       >
         <nav

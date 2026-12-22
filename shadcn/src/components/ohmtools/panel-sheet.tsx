@@ -34,7 +34,7 @@ export function PanelSheet({
         aria-label={label}
         showCloseButton={false}
         initialFocus={initialFocus}
-        finalFocus={opening && (() => focusAfter(opening))}
+        finalFocus={opening && focusAfter(opening)}
         style={{ width: w }}
         className="max-w-[calc(100%-2rem)] gap-0 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] data-[side=right]:sm:max-w-[calc(100%-2rem)]"
       >
