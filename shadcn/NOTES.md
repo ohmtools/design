@@ -54,11 +54,12 @@ after every regeneration:
   `inset={false}` does not indent (`data-inset:` asks only whether the
   attribute is there).
 - `TabsList` (default variant): one indicator span glides to the tab picked
-  (when only the layout changes, it is in place at once, or it would stick
-  out of a list that got narrower); the active tab has no fill, border or
-  shadow of its own. In a vertical list it takes the tab's height and place
-  too. Measured by the list itself: Base UI's `Tabs.Indicator` cost 3 KB gzip
-  of the first load. An app's own `ref` on the list works beside the list's.
+  (when only the layout or the order of the tabs changes, it is in place at
+  once, or it would stick out of a list that got narrower); the active tab
+  has no fill, border or shadow of its own. In a vertical list it takes
+  the tab's height and place too. Measured by the list itself: Base UI's
+  `Tabs.Indicator` cost 3 KB gzip of the first load. An app's own `ref` on
+  the list works beside the list's.
 - `Tabs` and `ToggleGroup` pass `orientation` on to Base UI, not only to the
   styles: vertical ones move with the up and down keys.
 - `SelectContent` gives its `aria-label` to the list inside: Base UI's popup
