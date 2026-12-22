@@ -5,8 +5,9 @@ part of the design (zeiteisen's `src/components/ui/NOTES.md`) and go back in
 after every regeneration:
 
 - `uppercase` and `tracking-wider` / `tracking-widest` stripped.
-- `Button` variant `destructive`: filled red, `bg-red text-red-foreground
-  hover:bg-red/90`.
+- `Button` variant `destructive`: filled red, `bg-red text-red-foreground`,
+  under the pointer 10 % black in the red. shadcn's `/90` lets the ground
+  through, which over white took the text below 4.5:1.
 - `AlertDialogCancel` defaults to `ghost`.
 - The overlays of `Dialog`, `AlertDialog`, `Sheet` and `Drawer`: a plain
   scrim, `bg-black/40 dark:bg-black/70`, no blur.
@@ -16,7 +17,11 @@ after every regeneration:
   (its `before:` blur layer removed); the ring `ring-foreground/30`, on
   sheets and drawers `border-foreground/30`. Sonner's toasts:
   `--normal-bg` the glass colour, `--normal-border` `foreground` at 30 %,
-  `popup-glass` on the toast.
+  `popup-glass` on the toast. The glass sets its own `muted-foreground`
+  (`foreground` at 68 %) and `destructive` (`accent-red` with 32 %
+  `foreground`), as the theme's are made for its own grounds: over a scrim
+  both keep 4.5:1 at rest, also with coloured content behind; only red text
+  over solid black in light mode falls to 4:1 (`test/glass.test.mjs`).
 - `AlertDialogContent`: corners 10px (`rounded-lg`).
 - `DialogContent`: corners 10px, centred from `compact:` on, at most 28rem. Below
   `compact:` it falls back to a sheet from the bottom edge, full width,
