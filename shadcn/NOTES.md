@@ -101,6 +101,8 @@ after every regeneration:
 - `Checkbox` and the `Label` after it: dimmed by `data-disabled:` and
   `peer-data-disabled:`. Base UI renders a `span`, which `disabled:` and
   `peer-disabled:` never match.
+- `FieldError`: errors without a message do not count. Next to another one
+  they made an empty alert, or a list of a single point.
 - `Input`: date and time fields without their native appearance (and
   WebKit's `::-webkit-date-and-time-value` without margin, minimum width,
   centring). WebKit's own minimum size ignored the field's width and height,
