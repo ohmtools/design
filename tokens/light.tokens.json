@@ -93,16 +93,16 @@
     "muted-foreground": {
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.451, 0.451, 0.451],
-        "hex": "#737373"
+        "components": [0.4157, 0.4157, 0.4157],
+        "hex": "#6a6a6a"
       },
       "$description": "Secondary text: descriptions, hints, captions, trailing notes, icons in lists."
     },
     "accent": {
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.9608, 0.9608, 0.9608],
-        "hex": "#f5f5f5"
+        "components": [0.9216, 0.9216, 0.9216],
+        "hex": "#ebebeb"
       },
       "$description": "Highlighted item in menus, lists and selects; a pressed toggle (an open panel's button)."
     },

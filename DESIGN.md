@@ -238,8 +238,8 @@ Every token, as sRGB hex (the chart colours are OKLCH in the tokens).
 | `secondary` | `#e5e5e5` | `#1f1f1f` | Secondary buttons. |
 | `secondary-foreground` | `#0a0a0a` | `#fafafa` | Text on secondary. |
 | `muted` | `#f5f5f5` | `#111111` | Subtle fills: the tab track, hover of ghost and outline controls. |
-| `muted-foreground` | `#737373` | `#a3a3a3` | Secondary text: descriptions, hints, captions, trailing notes, icons in lists. |
-| `accent` | `#f5f5f5` | `#1f1f1f` | Highlighted item in menus, lists and selects; a pressed toggle (an open panel's button). |
+| `muted-foreground` | `#6a6a6a` | `#a3a3a3` | Secondary text: descriptions, hints, captions, trailing notes, icons in lists. |
+| `accent` | `#ebebeb` | `#1f1f1f` | Highlighted item in menus, lists and selects; a pressed toggle (an open panel's button). |
 | `accent-foreground` | `#0a0a0a` | `#fafafa` | Text on accent. |
 | `destructive` | `#dc2626` | `#ef4444` | Red text: errors, invalid fields, destructive menu items. A destructive button is filled accent-red. |
 | `border` | `#e5e5e5` | `#1f1f1f` | Divider lines and borders. |

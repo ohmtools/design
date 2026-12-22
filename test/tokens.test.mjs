@@ -55,3 +55,34 @@ test("the design's own colours follow shadcn's", () => {
     ["grid", "hour", "red", "red-foreground"],
   );
 });
+
+const luminance = (value) => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(hex(value).slice(i, i + 2), 16) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const [dark, bright] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  return (bright + 0.05) / (dark + 0.05);
+};
+
+test("secondary text is readable on every ground it stands on, a hovered or pressed one included", () => {
+  const tokens = loadTokens();
+  for (const mode of ["light", "dark"]) {
+    const colour = Object.fromEntries(tokens[mode].map(({ name, value }) => [name, value]));
+    for (const ground of ["background", "card", "muted", "accent"]) {
+      const ratio = contrast(colour["muted-foreground"], colour[ground]);
+      assert.ok(ratio >= 4.5, `${mode}, on ${ground}: ${ratio.toFixed(2)}`);
+    }
+  }
+});
+
+test("a pressed toggle looks different from a hovered one", () => {
+  const tokens = loadTokens();
+  for (const mode of ["light", "dark"]) {
+    const [muted, accent] = ["muted", "accent"].map((n) => tokens[mode].find((c) => c.name === n));
+    assert.notEqual(hex(accent.value), hex(muted.value), mode);
+  }
+});
