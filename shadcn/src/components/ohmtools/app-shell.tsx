@@ -103,8 +103,22 @@ export function AppShell({
       set(name, element);
       return () => set(name, undefined);
     };
+    // The views take their element along to the other row: built anew, they would lose the focus.
+    let views: HTMLElement | undefined;
+    let focused: HTMLElement | null = null;
     return {
-      views: ref("views"),
+      views: (place: HTMLElement | null) => {
+        if (!place) return;
+        const element = (views ??= document.createElement("div"));
+        element.className = "flex w-max shrink-0 items-center gap-4 empty:hidden";
+        place.append(element);
+        if (element.contains(focused)) focused?.focus({ preventScroll: true });
+        set("views", element);
+        return () => {
+          focused = document.activeElement as HTMLElement | null;
+          set("views", undefined);
+        };
+      },
       sidebar: ref("sidebar"),
       page: ref("page"),
       bar: (element: HTMLElement | null) => {
@@ -170,9 +184,7 @@ export function AppShell({
   }, [step]);
 
   const inert = pages.open > 0;
-  const views = (
-    <div ref={refs.views} className="flex w-max shrink-0 items-center gap-4 empty:hidden" />
-  );
+  const views = <div ref={refs.views} className="contents" />;
 
   return (
     <ShellContext value={shell}>
@@ -194,7 +206,7 @@ export function AppShell({
                 <>
                   <div
                     aria-hidden
-                    className="h-6 w-px shrink-0 bg-border has-[+div:empty]:hidden"
+                    className="h-6 w-px shrink-0 bg-border has-[+div>div:empty]:hidden"
                   />
                   {views}
                 </>

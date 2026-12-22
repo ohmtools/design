@@ -95,7 +95,8 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   shorten), or a second row would flash up while a window is dragged narrower
   (found in bandkante, 2026-12-22). The views are
   measured at their own full width, wherever they stand, so the header does
-  not waver between one row and two; a part that may truncate (a long name)
+  not waver between one row and two; they move to the other row as they are,
+  with the focus and what is typed in them; a part that may truncate (a long name)
   needs a `max-w-*` of the app's to do so. On phones the left part gives way
   to the buttons (a long name truncates). The page has one `<h1>`, `sr-only`
   if nothing shows it.
