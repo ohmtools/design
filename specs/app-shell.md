@@ -340,7 +340,8 @@ page, so without this, back left the app while a page filled the screen
   the move, no `popstate` and no `hashchange`, as long as it adds its
   listeners after importing the shell (the body of `main.tsx` is late
   enough). Entries the app adds itself are never passed over, and one
-  it adds just as a page closes stays the current one. One case is left open: a jump in the browser's history list over the entries of closed pages
+  it adds just as a page closes stays the current one, several in a row in
+  their order. One case is left open: a jump in the browser's history list over the entries of closed pages
   to the app's entry behind them. They keep the address and state they had, and
   back from there brings those back instead of the newest.
 - While the app reloads or is left for another page, the levels that close

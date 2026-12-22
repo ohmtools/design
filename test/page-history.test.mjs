@@ -98,7 +98,9 @@ class Browser {
         const committed = (async () => {
           await soon();
           browser.travelling = false;
-          browser.go(browser.entries.findIndex((entry) => entry.key === key) - browser.index);
+          const at = browser.entries.findIndex((entry) => entry.key === key);
+          if (at === -1) throw new Error("AbortError");
+          browser.go(at - browser.index);
         })();
         return { committed, finished: committed };
       },
@@ -712,6 +714,38 @@ test("one with another query leaves no later hashchange unheard either", async (
   browser.follow("#b");
   assert.deepEqual(browser.loaded, ["https://app/?v=2#c", "https://app/?v=2#b"]);
 });
+
+for (const [kind, below] of Object.entries({ pushState: "#two", replaceState: "#one" })) {
+  test(`${kind} on the way back to an entry just added acts on that entry`, async () => {
+    const browser = await app("https://app/#one");
+    const notes = page(browser, "notes");
+    await browser.tap(notes.show);
+    browser.heard = [];
+    notes.close();
+    await soon();
+    history.pushState("two", "", "#two");
+    const map = page(browser, "map");
+    browser.tapped = true;
+    const { traverseTo } = window.navigation;
+    window.navigation.traverseTo = (key) => {
+      queueMicrotask(() => {
+        history[kind]("three", "", "#three");
+        map.show();
+      });
+      return traverseTo(key);
+    };
+    await settled();
+    assert.deepEqual([location.href, history.state], ["https://app/#three", "three"]);
+    assert.deepEqual([browser.heard, browser.loaded], [[], []]);
+    await browser.back();
+    assert.deepEqual([location.href, map.open], ["https://app/#three", false]);
+    await browser.back();
+    assert.equal(location.href, `https://app/${below}`);
+    browser.loaded = [];
+    browser.follow("#two");
+    assert.deepEqual(browser.loaded, ["https://app/#two"]);
+  });
+}
 
 test("forward over the entries of closed pages, each gets the newest address", async () => {
   const browser = await app();
