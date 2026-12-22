@@ -95,7 +95,10 @@ export function SettingsDialog({
               <X />
             </DialogClose>
           </div>
-          <div className="relative flex min-h-0 flex-1 flex-col divide-y overflow-y-auto px-6 short:px-5">
+          <div
+            key={section?.key}
+            className="relative flex min-h-0 flex-1 flex-col divide-y overflow-y-auto px-6 short:px-5"
+          >
             {section?.content}
           </div>
         </div>
