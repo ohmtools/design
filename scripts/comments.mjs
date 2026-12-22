@@ -4,10 +4,11 @@ const CSS_OTHER = String.raw`${STRING}|url\(\s*(?!["'\s])[^)]*\)|\\[\s\S]`;
 const CSS = new RegExp(`(${CSS_BLOCK})|${CSS_OTHER}`, "gi");
 const SCSS = new RegExp(`(${CSS_BLOCK}|\\/\\/.*)|${CSS_OTHER}`, "gi");
 const TEX = /(%.*)|\\verb\*?([^\w\s*]).*?\2|\\(?:url|href|path)\s*\{[^{}\n]*\}|\\[\s\S]/g;
-const HTML =
-  /(<!--[\s\S]*?-->)|<(script|style)\b((?:"[^"]*"|'[^']*'|[^>"'])*)>([\s\S]*?)<\/\2\s*>|<[a-z](?:"[^"]*"|'[^']*'|[^>"'])*>/gi;
-
 const BRACED = String.raw`(?<=\{\s*)\/\*[\s\S]*?\*\/(?=\s*\})`;
+const ATTRIBUTES = String.raw`(?:"[^"]*"|'[^']*'|[^>"'])*`;
+const TAGS = String.raw`<(script|style)\b(${ATTRIBUTES})>([\s\S]*?)<\/\2\s*>|<[a-z]${ATTRIBUTES}>`;
+const HTML = new RegExp(String.raw`(<!--[\s\S]*?-->)|${TAGS}`, "gi");
+const TEMPLATE = new RegExp(String.raw`(<!--[\s\S]*?-->|${BRACED})|${TAGS}`, "gi");
 const FENCE = String.raw`^[ \t]*(?<fence>${"```"}+|~~~+)[\s\S]*?^[ \t]*\k<fence>`;
 const SPAN = "(?<!`)(?<ticks>`+)(?!`)(?:(?!\\n\\s*\\n)[^])*?(?<!`)\\k<ticks>(?!`)";
 const ESM = String.raw`^(?:import|export)\s(?:.*\S.*\n?)*`;
@@ -24,8 +25,8 @@ const css = dropFirstGroup(CSS);
 const scss = dropFirstGroup(SCSS);
 const tex = dropFirstGroup(TEX);
 
-const html = (text) =>
-  text.replace(HTML, (token, comment, element, attributes, content) => {
+const markup = (pattern) => (text) =>
+  text.replace(pattern, (token, comment, element, attributes, content) => {
     if (comment) return newlines(comment);
     if (!content) return token;
     const styles = /\blang=["']?(?:s[ac]ss|less)/i.test(attributes) ? scss : css;
@@ -33,6 +34,14 @@ const html = (text) =>
     const start = token.lastIndexOf(content);
     return token.slice(0, start) + strip(content) + token.slice(start + content.length);
   });
+
+const html = markup(HTML);
+const template = markup(TEMPLATE);
+const FRONTMATTER = /^\s*---\r?\n[\s\S]*?\n---/;
+const astro = (text) => {
+  const head = text.match(FRONTMATTER)?.[0] ?? "";
+  return js(head) + template(text.slice(head.length));
+};
 
 const count = (text, character) => text.split(character).length - 1;
 
@@ -117,7 +126,9 @@ const BY_EXTENSION = [
   [[".css"], css],
   [[".scss", ".less"], scss],
   [[".tsx", ".jsx", ".ts", ".js", ".mjs"], js],
-  [[".html", ".svg", ".vue", ".svelte", ".astro"], html],
+  [[".html", ".svg", ".vue"], html],
+  [[".svelte"], template],
+  [[".astro"], astro],
   [[".mdx"], mdx],
   [[".tex", ".cls", ".sty"], tex],
 ];

@@ -78,6 +78,8 @@ test("a comment sets no text in uppercase", () => {
     ["a.scss", "// text-transform: uppercase"],
     ["a.html", "<!-- uppercase --><script>// uppercase\n</script><style>/* uppercase */</style>"],
     ["a.vue", '<style lang="scss">\n// uppercase\n</style>'],
+    ["a.astro", "---\n// uppercase\nf(); /* uppercase */\n---\n{/* <b class=\"uppercase\"> */}"],
+    ["a.svelte", "<p>\n  {/* uppercase */}\n</p>"],
     ["a.tex", "% never \\MakeUppercase\n50\\,\\% \\\\% \\uppercase"],
   ]) {
     assert.deepEqual(checkUppercase(text, file), [], `${file}: ${text}`);
@@ -99,6 +101,9 @@ test("what only looks like a comment hides no uppercase text", () => {
     ["a.css", ".a { background: url(//x.de/*.png); text-transform: uppercase } /* x */"],
     ["a.scss", '@use "https://x.de"; .a { text-transform: uppercase }'],
     ["a.html", '<p title="<!--" class="uppercase">a</p><!-- x -->'],
+    ["a.html", '<p>{/* <b class="uppercase">x</b> */}</p>'],
+    ["a.astro", '<p class="uppercase" title="{/*">a</p>{/* x */}'],
+    ["a.astro", "<p class='uppercase'>it's --- // /*</p> {/* x */}"],
     ["a.tex", "50\\,\\% \\MakeUppercase{a}"],
     ["a.tex", "\\url{https://x.de/a%20b} \\verb|%| \\MakeUppercase{a}"],
   ]) {
