@@ -5,21 +5,33 @@ import { checkCopy } from "./components.mjs";
 import { DESIGN_CSS } from "./outputs.mjs";
 import { cssColor, cssDimension, cssFont, loadTokens, root } from "./tokens.mjs";
 
+const CONDITION = /^@(?:media|supports|container|variant)\b/;
+const COLOR_SCHEME =
+  /^@media\s*(?:(?:only\s+)?(?:screen|all)\s+and\s*)?\(\s*prefers-color-scheme\s*:\s*(?:dark|light)\s*\)$/;
+
 export function themeDeclarations(css) {
   const text = stripComments(css, ".css");
   const found = { light: new Map(), dark: new Map(), font: null, mono: null };
+  const unconditional = new Set();
   const stack = [];
   let buffer = "";
   const declare = (raw) => {
     const match = raw.trim().match(/^--([\w-]+)\s*:\s*([\s\S]+)$/);
     if (!match) return;
     const [, name, value] = match;
-    if (name === "font-sans") found.font = value.trim();
-    if (name === "font-mono") found.mono = value.trim();
+    const conditional = stack.some((p) => CONDITION.test(p) && !COLOR_SCHEME.test(p));
+    const applies = (key) => {
+      if (conditional) return !unconditional.has(key);
+      unconditional.add(key);
+      return true;
+    };
+    if (name === "font-sans" && applies(name)) found.font = value.trim();
+    if (name === "font-mono" && applies(name)) found.mono = value.trim();
     const selector = stack.at(-1);
     const darkMedia = stack.some((p) => /prefers-color-scheme\s*:\s*dark/.test(p));
-    if (selector === ":root") (darkMedia ? found.dark : found.light).set(name, value.trim());
-    else if (selector === ".dark") found.dark.set(name, value.trim());
+    if (selector !== ":root" && selector !== ".dark") return;
+    const mode = selector === ".dark" || darkMedia ? "dark" : "light";
+    if (applies(`${mode} ${name}`)) found[mode].set(name, value.trim());
   };
   for (const ch of text) {
     if (ch === "{") {

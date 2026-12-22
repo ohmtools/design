@@ -105,3 +105,24 @@ test("uppercase text keeps its line number after a comment", () => {
     "line 4: uppercase text",
   ]);
 });
+
+test("a value under a condition does not replace the theme's own", () => {
+  for (const override of [
+    "@media print { .dark { --background: #ffffff; } }",
+    "@media (prefers-contrast: more) { :root { --border: #000000; --font-sans: serif; } }",
+    "@media (prefers-color-scheme: dark) and (prefers-contrast: more) { :root { --border: #fff; } }",
+    "@supports (color: color(display-p3 0 0 0)) { :root { --primary: color(display-p3 0 0 0); } }",
+  ]) {
+    assert.deepEqual(checkCss(theme + override), [], override);
+    assert.deepEqual(checkCss(override + theme), [], override);
+  }
+});
+
+test("a changed value of the theme is found, also in a layer or by the system's colour scheme", () => {
+  const changed = ":root { --border: #123456; }";
+  assert.match(checkCss(`${theme}@layer base { ${changed} }`).join(), /^light: --border is #123456/);
+  assert.match(
+    checkCss(`${theme}@media (prefers-color-scheme: dark) { ${changed} }`).join(),
+    /^dark: --border is #123456/,
+  );
+});
