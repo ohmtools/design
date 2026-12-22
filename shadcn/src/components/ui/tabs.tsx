@@ -69,7 +69,15 @@ function TabsList({
       );
     };
     measure(false);
+    const sizes = new ResizeObserver(() => flushSync(() => measure(false)));
+    const observeTabs = () => {
+      const tabs = list.querySelectorAll(":scope > :not([data-slot=tabs-indicator])");
+      for (const tab of tabs) sizes.observe(tab);
+    };
+    sizes.observe(list);
+    observeTabs();
     const mutations = new MutationObserver((records) => {
+      if (records.some((record) => record.type === "childList")) observeTabs();
       if (records.some((record) => record.type === "attributes")) measure(true);
       else flushSync(() => measure(false));
     });
@@ -78,9 +86,6 @@ function TabsList({
       childList: true,
       attributeFilter: ["data-active"],
     });
-    const sizes = new ResizeObserver(() => flushSync(() => measure(false)));
-    sizes.observe(list);
-    for (const tab of list.children) sizes.observe(tab);
     return () => {
       mutations.disconnect();
       sizes.disconnect();
