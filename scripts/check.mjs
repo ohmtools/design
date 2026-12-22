@@ -1,11 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
+import { stripComments } from "./comments.mjs";
 import { checkCopy } from "./components.mjs";
 import { DESIGN_CSS } from "./outputs.mjs";
 import { cssColor, cssDimension, cssFont, loadTokens, root } from "./tokens.mjs";
 
 export function themeDeclarations(css) {
-  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const text = stripComments(css, ".css");
   const found = { light: new Map(), dark: new Map(), font: null, mono: null };
   const stack = [];
   let buffer = "";
@@ -125,9 +126,8 @@ const squash = (text) =>
     .trim();
 
 export function checkShell(css) {
-  const strip = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "");
-  const app = strip(css);
-  const design = strip(fs.readFileSync(path.join(root, DESIGN_CSS), "utf8"));
+  const app = stripComments(css, ".css");
+  const design = stripComments(fs.readFileSync(path.join(root, DESIGN_CSS), "utf8"), ".css");
   return SHELL.flatMap((head) => {
     const actual = statement(app, head);
     if (actual === null) return [`${head} missing, copy it from ${DESIGN_CSS}`];
@@ -172,9 +172,10 @@ const UPPERCASE = [
 ];
 
 export function checkUppercase(text, file) {
-  const rule = UPPERCASE.find((r) => r.ext.includes(path.extname(file)));
+  const extension = path.extname(file);
+  const rule = UPPERCASE.find((r) => r.ext.includes(extension));
   if (!rule) return [];
-  return text
+  return stripComments(text, extension)
     .split("\n")
     .flatMap((line, i) =>
       rule.pattern.test(line) ? [`line ${i + 1}: uppercase text`] : [],
@@ -182,6 +183,13 @@ export function checkUppercase(text, file) {
 }
 
 const READ_ERRORS = { ENOENT: "no such file", EISDIR: "a directory, name the files in it" };
+
+function checkStylesheet(text) {
+  const css = stripComments(text, ".css");
+  if (!/(?:^|[{};])\s*--primary\s*:/.test(css)) return [];
+  const shell = /@import\s+["']tailwindcss["']/.test(css) ? checkShell(text) : [];
+  return [...checkCss(text), ...shell];
+}
 
 export function checkFile(file) {
   let text;
@@ -192,10 +200,7 @@ export function checkFile(file) {
   }
   const problems = [];
   if (path.basename(file) === "components.json") problems.push(...checkComponentsJson(text));
-  else if (path.extname(file) === ".css" && /--primary\s*:/.test(text)) {
-    problems.push(...checkCss(text));
-    if (/@import\s+["']tailwindcss["']/.test(text)) problems.push(...checkShell(text));
-  }
+  else if (path.extname(file) === ".css") problems.push(...checkStylesheet(text));
   problems.push(...checkCopy(text));
   problems.push(...checkUppercase(text, file));
   return problems;

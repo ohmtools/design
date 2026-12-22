@@ -5,8 +5,10 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { checkCss, checkFile, checkShell, checkUppercase } from "../scripts/check.mjs";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
+const theme = fs.readFileSync(path.join(repo, "shadcn/src/styles/ohmtools.css"), "utf8");
 
 function folder(t, files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ohmtools-check-"));
@@ -39,4 +41,67 @@ test("an unknown option exits 2 with the usage", (t) => {
   assert.match(output, /Unknown option '--strict'/);
   assert.match(output, /usage: ohmtools-design check/);
   assert.doesNotMatch(output, /^\s+at /m);
+});
+
+test("only a declaration of --primary makes a stylesheet a theme, no selector or comment", (t) => {
+  const dir = folder(t, {
+    "bem.css": ".button--primary:hover { color: var(--primary); }",
+    "comment.css": '/* --primary: comes from ohmtools.css */\n@import "./ohmtools.css";',
+    "theme.css": ":root{--primary:#ff0000}",
+  });
+  assert.deepEqual(checkFile(path.join(dir, "bem.css")), []);
+  assert.deepEqual(checkFile(path.join(dir, "comment.css")), []);
+  assert.match(checkFile(path.join(dir, "theme.css")).join("\n"), /--primary is #ff0000/);
+});
+
+test("a glob in a string opens no comment", () => {
+  const uncommented = theme.replace(/\/\*[\s\S]*?\*\//g, "");
+  const css = `@source "../node_modules/streamdown/dist/*.js";\n${uncommented}/* end */`;
+  assert.deepEqual(checkCss(css), []);
+  assert.deepEqual(checkShell(css), []);
+});
+
+test("a comment sets no text in uppercase", () => {
+  for (const [file, text] of [
+    ["a.ts", "// Codes are uppercase in the PDF."],
+    ["a.ts", "f(); // uppercase\n/** uppercase\n * uppercase */"],
+    ["a.ts", "const quote = /['\"`]/; // uppercase"],
+    ["a.ts", "const s = `${f({ a: `x` })}`; // uppercase"],
+    ["a.tsx", "<p>\n  Don't {/* uppercase */}\n  {`a`} {/* uppercase */}\n</p>"],
+    ["a.css", "/* no text-transform: uppercase */"],
+    ["a.scss", "// text-transform: uppercase"],
+    ["a.html", "<!-- uppercase --><script>// uppercase\n</script><style>/* uppercase */</style>"],
+    ["a.vue", '<style lang="scss">\n// uppercase\n</style>'],
+    ["a.tex", "% never \\MakeUppercase\n50\\,\\% \\\\% \\uppercase"],
+  ]) {
+    assert.deepEqual(checkUppercase(text, file), [], `${file}: ${text}`);
+  }
+});
+
+test("what only looks like a comment hides no uppercase text", () => {
+  for (const [file, text] of [
+    ["a.tsx", '<a href="https://x.de" className="uppercase">'],
+    ["a.tsx", '<a href="//x.de // y" className="uppercase">'],
+    ["a.tsx", '<p>https://x.de <b className="uppercase">x</b></p>'],
+    ["a.tsx", '<p>a // b <b className="uppercase">x</b></p>'],
+    ["a.tsx", '<code>src/*</code><b className="uppercase" /> {/* x */}'],
+    ["a.tsx", '<Input accept="image/*" className="uppercase" /> // */'],
+    ["a.ts", "const c = `a // ${x ? `b` : '}'} // uppercase`;"],
+    ["a.ts", 'const r = /[/*]\\/\\//, c = "uppercase"; /* x */'],
+    ["a.ts", 'const n = a / b, c = "uppercase"; // c'],
+    ["a.css", '@source "../x/*.js";.a { text-transform: uppercase } /* x */'],
+    ["a.css", ".a { background: url(//x.de/*.png); text-transform: uppercase } /* x */"],
+    ["a.scss", '@use "https://x.de"; .a { text-transform: uppercase }'],
+    ["a.html", '<p title="<!--" class="uppercase">a</p><!-- x -->'],
+    ["a.tex", "50\\,\\% \\MakeUppercase{a}"],
+    ["a.tex", "\\url{https://x.de/a%20b} \\verb|%| \\MakeUppercase{a}"],
+  ]) {
+    assert.deepEqual(checkUppercase(text, file), ["line 1: uppercase text"], `${file}: ${text}`);
+  }
+});
+
+test("uppercase text keeps its line number after a comment", () => {
+  assert.deepEqual(checkUppercase('/* a\n b\n*/\nconst c = "uppercase";\n', "a.ts"), [
+    "line 4: uppercase text",
+  ]);
 });
