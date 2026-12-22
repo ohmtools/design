@@ -58,6 +58,12 @@ export function ResponsivePopover({
   useLayoutEffect(() => {
     (narrow ? popoverActions : drawerActions).current?.unmount();
   }, [narrow]);
+  // Opened as a drawer or by the app, no trigger has said so. Before `inTurn` the dialog's content,
+  // the trigger in it, may not stand in the page yet.
+  const placed = shown && !narrow && inTurn;
+  useLayoutEffect(() => {
+    if (placed) setInDialog(isInDialog(document.querySelector(`[data-trigger="${id}"]`)));
+  }, [placed, id]);
   const keep = useKept(shown);
   const place = <KeptHere keep={keep} />;
 
