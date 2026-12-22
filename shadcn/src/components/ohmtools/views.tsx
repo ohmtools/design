@@ -18,7 +18,7 @@ export function Views<Value extends string>({
   label: string;
 }) {
   const narrow = useStep() === "narrow";
-  const target = useShell().slots[narrow ? "bar" : "views"];
+  const target = useShell().slots.views;
   if (!target) return null;
   const index = (one: string) => items.findIndex((item) => item.value === one);
   return createPortal(
@@ -45,7 +45,7 @@ export function Views<Value extends string>({
 
 export function ViewControls({ children, narrow }: { children?: ReactNode; narrow?: ReactNode }) {
   const isNarrow = useStep() === "narrow";
-  const target = useShell().slots[isNarrow ? "bar" : "views"];
+  const target = useShell().slots.views;
   if (!target) return null;
   return createPortal(
     <>

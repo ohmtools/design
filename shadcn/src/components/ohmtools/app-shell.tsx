@@ -108,31 +108,44 @@ export function AppShell({
       set(name, element);
       return () => set(name, undefined);
     };
-    // The views take their element along to the other row: built anew, they would lose the focus.
+    // The views take their element along to the other row or the bottom bar: built anew, they would
+    // lose the focus.
     let views: HTMLElement | undefined;
     let focused: HTMLElement | null = null;
+    const viewsIn = (className: string) => (place: HTMLElement | null) => {
+      if (!place) return;
+      const element = (views ??= document.createElement("div"));
+      element.className = className;
+      place.append(element);
+      if (element.contains(focused)) focused?.focus({ preventScroll: true });
+      set("views", element);
+      return () => {
+        // The style sheet may have hidden the bar, and with it the focus, before this runs.
+        const active = document.activeElement as HTMLElement | null;
+        focused = active === document.body ? (focusTrail().at(-1) ?? null) : active;
+        set("views", undefined);
+      };
+    };
+    const viewsInBar = viewsIn("contents");
+    const bar = (element: HTMLElement | null) => {
+      if (!element) return;
+      const stop = bottomBar(element);
+      set("bar", element);
+      return () => {
+        stop?.();
+        set("bar", undefined);
+      };
+    };
     return {
-      views: (place: HTMLElement | null) => {
-        if (!place) return;
-        const element = (views ??= document.createElement("div"));
-        element.className = "flex w-max shrink-0 items-center gap-4 empty:hidden";
-        place.append(element);
-        if (element.contains(focused)) focused?.focus({ preventScroll: true });
-        set("views", element);
-        return () => {
-          focused = document.activeElement as HTMLElement | null;
-          set("views", undefined);
-        };
-      },
+      views: viewsIn("flex w-max shrink-0 items-center gap-4 empty:hidden"),
       sidebar: ref("sidebar"),
       page: ref("page"),
-      bar: (element: HTMLElement | null) => {
-        if (!element) return;
-        const stop = bottomBar(element);
-        set("bar", element);
+      bar,
+      barWithViews: (element: HTMLElement | null) => {
+        const [stopBar, stopViews] = [bar(element), viewsInBar(element)];
         return () => {
-          stop?.();
-          set("bar", undefined);
+          stopViews?.();
+          stopBar?.();
         };
       },
     };
@@ -242,8 +255,8 @@ export function AppShell({
           </div>
           <div
             inert={inert}
-            ref={refs.bar}
-            className="flex shrink-0 flex-col gap-3 border-t pt-4 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] empty:hidden compact:hidden"
+            ref={step === "narrow" ? refs.barWithViews : refs.bar}
+            className="flex shrink-0 flex-col gap-3 border-t pt-4 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] empty:hidden has-[>div:only-child:empty]:hidden compact:hidden"
           />
           <div
             ref={refs.page}
