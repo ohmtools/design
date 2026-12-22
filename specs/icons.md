@@ -84,8 +84,9 @@ keep their own logos.
   as above. An omega drawn as one 40px stroke (at 512) with a terminal at
   each foot, the left one in the ink, the right one the red. The omega is a
   resistor: on its arc three colour bands as wide as the stroke, 20° each,
-  blue at -40°, violet at the top, orange at 40°. Nothing else: no circuit
-  around it.
+  blue at -40°, violet at the top, orange at 40°. Their gradients do not run
+  over each band's own shape but share one span, y 116 to 200. Nothing else:
+  no circuit around it.
 - **The wordmark**: the mark, then "OhmTools" (that spelling), "Ohm" in Geist
   bold and "Tools" in Geist light, both in the ink; never red, never another
   weight (`wordmark-on-dark.svg`, `wordmark-on-light.svg`, the text as
