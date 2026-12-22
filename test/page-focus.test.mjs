@@ -11,6 +11,7 @@ import {
   goesBack,
   onePopupPerEsc,
   returnFocus,
+  takeFocus,
   unlessFocused,
 } from "../shadcn/src/lib/ohmtools/page-focus.ts";
 
@@ -370,4 +371,21 @@ test("a press that began beside a list or a popover does not close the dialog un
   listeners.pointerdown({ target: inPopup("dialog"), pointerType: "mouse" });
   click("dialog");
   assert.equal(open, false);
+});
+
+test("a sidebar takes over the focus the page or the sheet had, but none that is elsewhere", async () => {
+  const sidebar = Object.assign(new Element(), {
+    contains: (one) => one === sidebar,
+    addEventListener: () => {},
+  });
+  const opener = new Element();
+  const inDialog = new Element();
+  document.activeElement = inDialog;
+  takeFocus(sidebar);
+  assert.equal(document.activeElement, inDialog);
+  document.activeElement = body;
+  takeFocus(sidebar);
+  document.activeElement = opener;
+  await null;
+  assert.equal(document.activeElement, sidebar);
 });

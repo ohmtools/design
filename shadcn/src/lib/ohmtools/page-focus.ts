@@ -78,6 +78,20 @@ export function returnFocus(before: readonly HTMLElement[]) {
   }
 }
 
+// What a turned phone shows as a page or a sheet had the focus, the sidebar takes it over.
+export function takeFocus(sidebar: HTMLElement) {
+  if (!nothingFocused()) return;
+  const focus = () => {
+    if (sidebar.contains(document.activeElement)) return;
+    sidebar.tabIndex = -1;
+    sidebar.addEventListener("blur", () => sidebar.removeAttribute("tabindex"), { once: true });
+    sidebar.focus({ preventScroll: true });
+  };
+  focus();
+  // The sheet that goes gives it to what opened it in a microtask.
+  queueMicrotask(focus);
+}
+
 const tabbable = (one: HTMLElement) =>
   one.tabIndex >= 0 && !one.matches(":disabled") && one.getClientRects().length > 0;
 

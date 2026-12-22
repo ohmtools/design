@@ -363,7 +363,7 @@ page, so without this, back left the app while a page filled the screen
   or a dialog because the phone is turned has not closed; what opened it gets
   the focus when that closes, however often it was turned, or the
   dialog that lies under it. A sidebar gives the focus back, too, if it was
-  inside as it closed. Of several pages
+  inside as it closed, and takes it over from the page or the sheet it was. Of several pages
   only the top one is usable, the last dialog, else the page opened last, which
   alone is shown; `AppShell` alone decides
   (dialogs covering each other left two opened at once both dead, found in

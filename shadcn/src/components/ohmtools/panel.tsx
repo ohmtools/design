@@ -15,7 +15,7 @@ import { Page } from "@/components/ohmtools/page";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { PanelSheet } from "@/components/ohmtools/panel-sheet";
 import { usePage, useShell } from "@/components/ohmtools/app-shell";
-import { focusTrail, focusWentAway, returnFocus } from "@/lib/ohmtools/page-focus";
+import { focusTrail, focusWentAway, returnFocus, takeFocus } from "@/lib/ohmtools/page-focus";
 import { currentStep, useStep } from "@/lib/ohmtools/steps";
 import { useBack, useInTurn, useOpening } from "@/lib/ohmtools/use-back";
 
@@ -63,6 +63,10 @@ export function Panel({
   const [drag, setDrag] = useState<number | null>(null);
   const asked = Math.max(range.min, drag ?? stored.width ?? initial);
 
+  const column = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (step === "wide" && opening.turned && column.current) takeFocus(column.current);
+  }, [opening.turned, step]);
   // A page opened later lies over the panel: the sheet comes back as that closes.
   const covered = step === "compact" && lastPage > opening.order;
   const keep = useKept(open, covered);
@@ -96,12 +100,15 @@ export function Panel({
       createPortal(
         step === "wide" ? (
           <section
-            ref={(column) => () => {
-              if (currentStep() !== "wide" || !column?.contains(document.activeElement)) return;
-              queueMicrotask(() => returnFocus(opening.focusBefore));
+            ref={(element) => {
+              column.current = element;
+              return () => {
+                if (currentStep() !== "wide" || !element?.contains(document.activeElement)) return;
+                queueMicrotask(() => returnFocus(opening.focusBefore));
+              };
             }}
             aria-label={title}
-            className="relative flex min-h-0 flex-col border-l"
+            className="relative flex min-h-0 flex-col border-l outline-none"
             style={{ width: asked, minWidth: range.min, maxWidth: range.max }}
           >
             <ResizeEdge
