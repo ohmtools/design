@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import {
   coverPages,
+  focusInSight,
   focusTrail,
   followFocus,
   goesBack,
@@ -174,4 +175,34 @@ test("Esc held to leave a question does not close the dialog under it, too", () 
   change(false, by({ key: "Escape", repeat: false }));
   change(false, by({ type: "click" }));
   assert.deepEqual([changes, kept, prevented], [[false, false], 1, 1]);
+});
+
+const popupWith = (...controls) => ({
+  getBoundingClientRect: () => ({ bottom: 600 }),
+  querySelectorAll: () =>
+    controls.map(({ bottom, tabIndex = 0, disabled = false, shown = true }) => ({
+      tabIndex,
+      matches: () => disabled,
+      getClientRects: () => (shown ? [{}] : []),
+      getBoundingClientRect: () => ({ bottom }),
+    })),
+});
+
+test("a long text opens at its beginning, its only button is out of sight", () => {
+  const popup = popupWith({ bottom: 2000 }, { bottom: 40 });
+  assert.equal(focusInSight(popup, "mouse"), popup);
+});
+
+test("a dialog's first field in sight gets the focus, but no phone's keyboard opens", () => {
+  const popup = popupWith({ bottom: 200 }, { bottom: 2000 });
+  assert.equal(focusInSight(popup, "keyboard"), true);
+  assert.equal(focusInSight(popup, "touch"), popup);
+});
+
+test("a control that takes no focus does not count as in sight", () => {
+  const out = [{ tabIndex: -1 }, { disabled: true }, { shown: false }];
+  for (const control of out) {
+    const popup = popupWith({ bottom: 10, ...control }, { bottom: 2000 });
+    assert.equal(focusInSight(popup, "mouse"), popup);
+  }
 });

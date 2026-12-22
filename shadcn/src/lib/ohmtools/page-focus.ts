@@ -44,6 +44,19 @@ export function returnFocus(before: readonly HTMLElement[]) {
   }
 }
 
+// Base UI scrolls to the control it focuses, away from a long popup's beginning.
+// `true` leaves the choice to Base UI.
+export function focusInSight(popup: HTMLElement | null, openedBy: string): HTMLElement | true {
+  if (!popup) return true;
+  if (openedBy === "touch") return popup;
+  const first = [...popup.querySelectorAll<HTMLElement>(FOCUSABLE)].find(
+    (one) => one.tabIndex >= 0 && !one.matches(":disabled") && one.getClientRects().length > 0,
+  );
+  const below = (one: HTMLElement) =>
+    one.getBoundingClientRect().bottom > popup.getBoundingClientRect().bottom;
+  return first && below(first) ? popup : true;
+}
+
 // Dialogs lie over the other pages, the one opened last on top.
 export function coverPages(slot: HTMLElement | undefined): HTMLElement | undefined {
   const pages = [...(slot?.children ?? [])] as HTMLElement[];

@@ -262,7 +262,8 @@ and then → popup.
   popup; over a popup only a dialog or a question (on phones a second
   drawer, stacked). Never three. A press outside or Esc, however long it is
   held, leaves only the one on top.
-- Popups scroll inside themselves. On phones a dialog longer than one screen
+- Popups scroll inside themselves and open at the beginning: a dialog or a
+  popover whose first control is out of sight takes the focus itself. On phones a dialog longer than one screen
   or with several steps becomes a page of its own (`Popup kind="dialog"
   page`): over everything, a panel's page too, coming in from the right,
   its back arrow, the browser's back ("Back") and Esc run Cancel, the

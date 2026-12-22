@@ -1,10 +1,10 @@
 // ohmtools/design: shadcn/src/components/ohmtools/responsive-popover.tsx (copied by `ohmtools-design add`, do not edit)
-import { cloneElement, useState, type ReactElement, type ReactNode } from "react";
+import { cloneElement, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { PhoneDrawer, useOpenState } from "@/components/ohmtools/phone-drawer";
-import { onePopupPerEsc } from "@/lib/ohmtools/page-focus";
+import { focusInSight, onePopupPerEsc } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
 
 export function ResponsivePopover({
@@ -31,6 +31,7 @@ export function ResponsivePopover({
   const narrow = useStep() === "narrow";
   const [shown, setShown] = useOpenState(open, onOpenChange);
   const [inDialog, setInDialog] = useState(false);
+  const popup = useRef<HTMLDivElement>(null);
 
   if (narrow) {
     return (
@@ -67,6 +68,8 @@ export function ResponsivePopover({
     >
       <PopoverTrigger render={trigger} />
       <PopoverContent
+        ref={popup}
+        initialFocus={(openedBy) => focusInSight(popup.current, openedBy)}
         align={align}
         side={side}
         aria-label={title}
