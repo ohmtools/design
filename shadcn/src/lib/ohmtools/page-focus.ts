@@ -149,6 +149,18 @@ export function unlessFocused<By extends string>(
   };
 }
 
+// Its own scrolling: `scrollIntoView()` would move the page around the scrollers, too.
+export function bringIntoSight(element: Element) {
+  for (let one = element.parentElement; one && one !== document.body; one = one.parentElement) {
+    if (!/auto|scroll/.test(getComputedStyle(one).overflowY)) continue;
+    const [inner, outer] = [element.getBoundingClientRect(), one.getBoundingClientRect()];
+    const by = Math.max(0, inner.bottom - outer.bottom) + Math.min(0, inner.top - outer.top);
+    // A dialog that comes in is still a little smaller.
+    const top = (by * one.offsetHeight) / outer.height;
+    if (by !== 0) one.scrollBy({ top, behavior: "instant" });
+  }
+}
+
 export const firstTabbable = (inside: HTMLElement) =>
   [...inside.querySelectorAll<HTMLElement>(FOCUSABLE)].find(tabbable);
 

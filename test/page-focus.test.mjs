@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import {
+  bringIntoSight,
   coverPages,
   focusAfter,
   focusedOrHidden,
@@ -391,4 +392,34 @@ test("a sidebar takes over the focus the page or the sheet had, but none that is
   document.activeElement = opener;
   await null;
   assert.equal(document.activeElement, sidebar);
+});
+
+test("a trigger out of sight after a turn is scrolled to in its own scroller, the page around stays", () => {
+  const box = (top, bottom) => ({ top, bottom, height: bottom - top });
+  const around = (parentElement, overflowY, rect, offsetHeight = rect.height) => ({
+    parentElement,
+    overflowY,
+    offsetHeight,
+    by: 0,
+    getBoundingClientRect: () => rect,
+    scrollBy({ top }) {
+      this.by += top;
+    },
+  });
+  globalThis.getComputedStyle = ({ overflowY }) => ({ overflowY });
+  const shell = around(document.body, "hidden", box(0, 390));
+  const scroller = around(shell, "auto", box(50, 390));
+  const trigger = (rect, parent = scroller) => ({
+    parentElement: parent,
+    getBoundingClientRect: () => rect,
+  });
+  bringIntoSight(trigger(box(600, 640)));
+  assert.deepEqual([scroller.by, shell.by], [250, 0]);
+  bringIntoSight(trigger(box(100, 140)));
+  assert.equal(scroller.by, 250, "in sight already");
+  bringIntoSight(trigger(box(20, 60)));
+  assert.equal(scroller.by, 220);
+  const comingIn = around(shell, "auto", box(0, 95), 100);
+  bringIntoSight(trigger(box(180, 190), comingIn));
+  assert.equal(Math.round(comingIn.by), 100, "of a dialog that is still a little smaller");
 });

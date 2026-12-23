@@ -10,7 +10,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { PhoneDrawer, useOpenState, type PopupActions } from "@/components/ohmtools/phone-drawer";
+import {
+  PhoneDrawer,
+  useOpenState,
+  useTriggerInSight,
+  type PopupActions,
+} from "@/components/ohmtools/phone-drawer";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useInTurn } from "@/lib/ohmtools/use-back";
 
@@ -43,6 +48,8 @@ export function ResponsiveSelect<Value extends string>({
   useLayoutEffect(() => {
     if (narrow) actions.current?.unmount();
   }, [narrow]);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useTriggerInSight(shown && !narrow && inTurn, opening, () => trigger.current);
   const chosen = useRef<HTMLButtonElement>(null);
 
   return (
@@ -61,6 +68,7 @@ export function ResponsiveSelect<Value extends string>({
         }}
       >
         <SelectTrigger
+          ref={trigger}
           id={id}
           aria-label={id === undefined ? title : undefined}
           {...(narrow && { "aria-haspopup": "dialog", "aria-expanded": shown })}

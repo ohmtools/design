@@ -335,7 +335,8 @@ page, so without this, back left the app while a page filled the screen
   them. A dialog that fits the new step as it is comes anew, too, if something
   under it does: the settings or a sheet would else cover it. So does
   what was opened over a dialog that the app's `Suspense` hid until its content
-  had loaded.
+  had loaded. The button or field a popover, a menu or a list hangs on is
+  scrolled into sight: the turned phone shows less around it.
 - **One history entry per open level**, added while the tap that opened it
   still counts: browsers skip entries added without one. A page open on the
   first render gets its entry with the next tap. So does one opened while the
