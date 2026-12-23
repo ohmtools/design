@@ -69,7 +69,9 @@ design and, if it is written down, is written down in the project itself.
    own `src/index.css` changes no value of the theme:
 
    ```yaml
-   - run: npx --yes github:ohmtools/design check src/index.css src/styles/ohmtools.css components.json src/components/**/*.tsx src/lib/ohmtools/*.ts
+   - run: |
+       shopt -s globstar
+       npx --yes github:ohmtools/design check src/index.css src/styles/ohmtools.css components.json src/components/**/*.tsx src/lib/ohmtools/*.ts
    ```
 
 ### Web page without shadcn

@@ -353,3 +353,25 @@ test("--primary in another selector or under a condition makes no stylesheet a t
     assert.match(problems(css).join("\n"), /^light: --background missing/, css);
   }
 });
+
+test("the CI step of the READMEs checks components at every depth, though bash leaves ** at one level", (t) => {
+  for (const readme of ["README.md", "README.en.md"]) {
+    const [, step] = fs
+      .readFileSync(path.join(repo, readme), "utf8")
+      .match(/- run: (?:\|\n)?([\s\S]*?)\n\s*```/);
+    const dir = folder(t, {});
+    for (const place of ["", "a", "a/b"]) {
+      fs.mkdirSync(path.join(dir, "src/components", place), { recursive: true });
+      fs.writeFileSync(path.join(dir, "src/components", place, "T.tsx"), 'cn("uppercase");');
+    }
+    const command = `node "${path.join(repo, "bin/ohmtools-design.mjs")}"`;
+    fs.writeFileSync(
+      path.join(dir, "step.sh"),
+      step.replace("npx --yes github:ohmtools/design", () => command),
+    );
+    const { stderr } = spawnSync("bash", ["-e", "step.sh"], { cwd: dir, encoding: "utf8" });
+    for (const file of ["T.tsx", "a/T.tsx", "a/b/T.tsx"]) {
+      assert.ok(stderr.includes(`src/components/${file}: line 1: uppercase text`), `${readme}: ${file}`);
+    }
+  }
+});
