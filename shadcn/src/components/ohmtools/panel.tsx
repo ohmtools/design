@@ -323,6 +323,8 @@ function ResizeEdge({
     handle.addEventListener("pointercancel", end);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // The browser's own, as Alt and the left arrow for back.
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const column = event.currentTarget.parentElement;
     const measured = column && measure(column);
     if (!measured) return;
