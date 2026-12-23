@@ -24,10 +24,12 @@ import { useBack, useOpening, type Opening } from "@/lib/ohmtools/use-back";
 
 type Slot = "views" | "bar" | "sidebar" | "page";
 
+type OpenPage = Pick<Opening, "order" | "focusBefore">;
+
 type Shell = {
   slots: Partial<Record<Slot, HTMLElement>>;
-  // The `Opening` of the page opened last, 0 without one.
-  lastPage: number;
+  // The page opened last.
+  lastPage?: OpenPage;
   addPage: (opening: Omit<Opening, "turned">) => (closed: boolean) => void;
 };
 
@@ -96,7 +98,7 @@ export function AppShell({
   const step = useStep();
   const [slots, setSlots] = useState<Shell["slots"]>({});
   // Not their number: a page that closes while another opens is a change, too.
-  const [pages, setPages] = useState<readonly { order: number }[]>([]);
+  const [pages, setPages] = useState<readonly OpenPage[]>([]);
   const header = useRef<HTMLDivElement>(null);
   const brandRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -155,7 +157,7 @@ export function AppShell({
   }, []);
   const focusBefore = useRef<readonly HTMLElement[] | null>(null);
   const addPage = useCallback(({ order, focusBefore: before }: Omit<Opening, "turned">) => {
-    const page = { order };
+    const page = { order, focusBefore: before };
     focusBefore.current = null;
     setPages((open) => [...open, page]);
     // Not closed: another step shows it as a sheet, a sidebar or a dialog.
@@ -174,7 +176,7 @@ export function AppShell({
     if (focusBefore.current) returnFocus([...(top ? [top] : []), ...focusBefore.current]);
     focusBefore.current = null;
   }, [pages, pageSlot]);
-  const lastPage = Math.max(0, ...pages.map((page) => page.order));
+  const lastPage = pages.toSorted((a, b) => a.order - b.order).at(-1);
   const shell = useMemo(() => ({ slots, lastPage, addPage }), [slots, lastPage, addPage]);
   useEffect(followHistory, []);
   useEffect(followFocus, []);
