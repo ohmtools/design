@@ -78,6 +78,8 @@ test("a comment sets no text in uppercase", () => {
     ["a.scss", "// text-transform: uppercase"],
     ["a.html", "<!-- uppercase --><script>// uppercase\n</script><style>/* uppercase */</style>"],
     ["a.vue", '<style lang="scss">\n// uppercase\n</style>'],
+    ["a.astro", "---\n// uppercase\nf(); /* uppercase */\n---\n{/* <b class=\"uppercase\"> */}"],
+    ["a.svelte", "<p>\n  {/* uppercase */}\n</p>"],
     ["a.tex", "% never \\MakeUppercase\n50\\,\\% \\\\% \\uppercase"],
   ]) {
     assert.deepEqual(checkUppercase(text, file), [], `${file}: ${text}`);
@@ -99,11 +101,21 @@ test("what only looks like a comment hides no uppercase text", () => {
     ["a.css", ".a { background: url(//x.de/*.png); text-transform: uppercase } /* x */"],
     ["a.scss", '@use "https://x.de"; .a { text-transform: uppercase }'],
     ["a.html", '<p title="<!--" class="uppercase">a</p><!-- x -->'],
+    ["a.html", '<p>{/* <b class="uppercase">x</b> */}</p>'],
+    ["a.astro", '<p class="uppercase" title="{/*">a</p>{/* x */}'],
+    ["a.astro", "<p class='uppercase'>it's --- // /*</p> {/* x */}"],
     ["a.tex", "50\\,\\% \\MakeUppercase{a}"],
     ["a.tex", "\\url{https://x.de/a%20b} \\verb|%| \\MakeUppercase{a}"],
   ]) {
     assert.deepEqual(checkUppercase(text, file), ["line 1: uppercase text"], `${file}: ${text}`);
   }
+});
+
+test("a large generated page full of uppercase text takes a moment, not one pass over it per hit", () => {
+  const page = '<p class="uppercase">x</p>\n'.repeat(10000);
+  const started = process.cpuUsage();
+  assert.equal(checkUppercase(page, "a.html").length, 10000);
+  assert.ok(process.cpuUsage(started).user < 3e6);
 });
 
 test("uppercase text keeps its line number after a comment", () => {
@@ -292,6 +304,25 @@ test("uppercase text is found in rarer spellings and in Less, SVG and MDX", () =
     ["a.mdx", "{/* uppercase */}\n\n```tsx\n<p className=\"uppercase\">\n```\n"],
   ]) {
     assert.deepEqual(checkUppercase(text, file), [], `${file}: ${text}`);
+  }
+});
+
+test("a page about the word uppercase may show it as code, in MDX that sets no text", () => {
+  for (const text of [
+    "Use the `uppercase` class (`a\nuppercase`), {x} and ``a ` uppercase``.",
+    "- a\n\n  ```css\n  .a { text-transform: uppercase }\n  ```\n",
+    "import a from 'a'; // uppercase\n\nText",
+    "`a` or an uppercase letter, as in `b`.\n\n[c](d)",
+  ]) {
+    assert.deepEqual(checkUppercase(text, "a.mdx"), [], text);
+  }
+  for (const [text, line] of [
+    ["<p className={`uppercase ${a}`}>`a`</p>", 1],
+    ["{f({ a: 1 }, `uppercase`)}", 1],
+    ["export const c = {\n  a: 1,\n\n  b: `uppercase`,\n};", 4],
+    ['a ` b\n\n<p className="uppercase" />\n\nc ` d', 3],
+  ]) {
+    assert.deepEqual(checkUppercase(text, "a.mdx"), [`line ${line}: uppercase text`], text);
   }
 });
 

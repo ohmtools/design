@@ -96,7 +96,7 @@
         "components": [0.4157, 0.4157, 0.4157],
         "hex": "#6a6a6a"
       },
-      "$description": "Secondary text: descriptions, hints, captions, trailing notes, icons in lists."
+      "$description": "Secondary text: descriptions, hints, captions, trailing notes, icons in lists. Not on secondary: there secondary-foreground."
     },
     "accent": {
       "$value": {

@@ -92,6 +92,14 @@ for (const mode of ["light", "dark"]) {
     }
   });
 
+  test(`${mode}: a pressed toggle differs from a hovered one on the glass`, () => {
+    for (const scrim of [0, SCRIM[mode]]) {
+      const ground = glassOver(token("background"), scrim);
+      const ratio = contrast(over(text, ground, ACCENT), over(text, ground, MUTED));
+      assert.ok(ratio >= 1.09, `scrim ${scrim}: ${ratio.toFixed(3)}:1`);
+    }
+  });
+
   // Over solid black in light mode a red dark enough would look brown everywhere else.
   const behindRed = mode === "light" ? PAGES.filter((page) => page !== "#000000") : PAGES;
 

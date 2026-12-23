@@ -314,7 +314,8 @@ back key) does what the page's back arrow does, one level at a time: from a
 panel's sub view to the panel, from a section of the settings to the list,
 then the page closes. A dialog shown as a page runs Cancel; without a Cancel
 it stays. A popup over a page (every kind of `Popup`, `PageEditor`'s editor)
-is a level, too: back leaves it as Esc does and the page under it stays, a
+is a level, too, and so is a panel's sheet opened from the settings on compact
+screens: back leaves it as Esc does and the page under it stays, a
 question over a dialog before the dialog. To the browser the app is a single
 page, so without this, back left the app while a page filled the screen
 (found in zeiteisen, 2026-12-21).
@@ -325,12 +326,14 @@ page, so without this, back left the app while a page filled the screen
   back closes a drawer anywhere, before it comes to the history: Base UI's
   `CloseWatcher`. Over a page the drawer then takes its entry back like any
   other.) A panel's page that becomes a sheet because the phone is turned
-  gives its entry back, and so do the popups over it.
+  gives its entry back, and so do the popups over it, unless the settings lie
+  under it.
 - **Popups a turn builds anew open in the order they were opened** (`useInTurn`
   in `lib/ohmtools/use-back.ts`): Base UI hides what is there from screen
-  readers when a modal opens, and all at once they hid each other. A dialog
-  that fits the new step as it is comes anew, too, if something under it does:
-  the settings or a sheet would else cover it.
+  readers when a modal opens, and all at once they hid each other. A menu
+  and a select's list wait, too, or the dialog they were opened in would cover
+  them. A dialog that fits the new step as it is comes anew, too, if something
+  under it does: the settings or a sheet would else cover it.
 - **One history entry per open level**, added while the tap that opened it
   still counts: browsers skip entries added without one. A page open on the
   first render gets its entry with the next tap. So does one opened while the
@@ -420,7 +423,9 @@ The app moves where state changes, never for decoration.
   the content slides (a crossfade of the page's two widths shows every line
   twice), and what stands takes clicks meanwhile. With a shot of the page, or
   with a layer of shots that takes the pointer, every click of that half
-  second is lost.
+  second is lost. The browser paints the shots over everything else, so the
+  movement of a sidebar or a view ends as soon as a popup opens; a page's
+  does not.
 - **`prefers-reduced-motion`: no movement anywhere**, the app's own or
   shadcn's; state changes still show, at once (the rule at the end of
   the design's stylesheet).
@@ -538,7 +543,9 @@ control, the content's own state, the focus and the scroll position. It
 stands in elements without a box of their own (`display: contents`). So a
 gap or a padding from `className` reaches it, a selector for direct children
 (`divide-y`, `*:`) does not: that goes on an element inside the content. A
-frame or a video in it loads anew. A `PageEditor` keeps what was typed in the
+frame or a video in it loads anew. A handler of the capture
+phase (`onClickCapture`) around a group hears what happens in its content once
+more than one that waits for the event to bubble. A `PageEditor` keeps what was typed in the
 page for its editor, which opens only with its button, also after a turn to
 wide screens and back. Content closed is gone, as ever, and so is the content
 of a question that has to come anew in front of something a turn has built

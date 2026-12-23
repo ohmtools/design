@@ -69,6 +69,15 @@ export class Kept extends Component<KeptProps> {
   }
 }
 
+// All that bubble in React but `change` and `select`, which it hands on from the content alone.
+const BUBBLING =
+  "Click AuxClick DoubleClick ContextMenu Wheel Focus Blur MouseDown MouseUp MouseMove MouseOver " +
+  "MouseOut PointerDown PointerUp PointerMove PointerOver PointerOut PointerCancel " +
+  "GotPointerCapture LostPointerCapture TouchStart TouchMove TouchEnd TouchCancel Drag DragStart " +
+  "DragEnd DragEnter DragExit DragLeave DragOver Drop KeyDown KeyUp KeyPress BeforeInput Input " +
+  "Submit Reset CompositionStart CompositionUpdate CompositionEnd Copy Cut Paste AnimationStart " +
+  "AnimationIteration AnimationEnd TransitionRun TransitionStart TransitionEnd TransitionCancel";
+
 function KeptContent({ keep, scrim, inPlace = false, children }: KeptProps) {
   const element = keep.element();
   // React hands an event on from here and from `KeptHere`: around the group it would count twice.
@@ -78,16 +87,7 @@ function KeptContent({ keep, scrim, inPlace = false, children }: KeptProps) {
   return createPortal(
     <div
       className="contents"
-      onClick={once}
-      onKeyDown={once}
-      onKeyUp={once}
-      onPointerDown={once}
-      onPointerUp={once}
-      onMouseDown={once}
-      onInput={once}
-      onSubmit={once}
-      onFocus={once}
-      onBlur={once}
+      {...Object.fromEntries(BUBBLING.split(" ").map((name) => [`on${name}`, once]))}
     >
       <ScrimContext value={scrim}>{children}</ScrimContext>
     </div>,
@@ -96,6 +96,15 @@ function KeptContent({ keep, scrim, inPlace = false, children }: KeptProps) {
 }
 
 type Moves = { entered: (name: string) => void; left: (moving: boolean) => void };
+
+type Selected = readonly [anchor: Node, from: number, focus: Node, to: number];
+
+// A field keeps its own, an element that is edited in place does not.
+function selectedIn(edited: HTMLElement | null): Selected | null {
+  const { anchorNode, anchorOffset, focusNode, focusOffset } = document.getSelection() ?? {};
+  if (!edited?.isContentEditable || !anchorNode || !focusNode) return null;
+  return [anchorNode, anchorOffset ?? 0, focusNode, focusOffset ?? 0];
+}
 
 type ScrollPlace = readonly [left: number, top: number];
 
@@ -106,6 +115,7 @@ type Lost = {
   name: string;
   content: Node | null;
   focused: HTMLElement | null;
+  selected: Selected | null;
   scrolled: readonly (readonly [HTMLElement, ScrollPlace])[];
   around: ScrollPlace | null;
 };
@@ -139,19 +149,28 @@ function createHolder({ entered, left }: Moves): Holder {
     lost = undefined;
     entered(name);
   };
-  const leave = () => {
+  const leave = (place: HTMLElement) => {
     if (at && !lost) {
       const { name } = at;
       lost = {
         name,
         content: element().firstChild,
         focused: null,
+        selected: null,
         scrolled: [...scrolled],
         around: null,
       };
     }
     at = undefined;
-    left(moving);
+    if (moving) left(true);
+    // `Suspense` and `Activity` let go of the place only to hide it: the content stays in it.
+    else
+      queueMicrotask(() => {
+        if (at || place.isConnected) return;
+        scrolled.clear();
+        lost = undefined;
+        left(false);
+      });
   };
   return {
     element,
@@ -159,13 +178,15 @@ function createHolder({ entered, left }: Moves): Holder {
       moving = true;
       if (!at) return;
       const content = element();
-      const focused = focusedOrHidden();
+      const last = focusedOrHidden();
+      const focused = content.contains(last) ? last : null;
       const around = scrollerAround(at.place);
       for (const one of scrolled.keys()) if (!content.contains(one)) scrolled.delete(one);
       lost = {
         name: at.name,
         content: content.firstChild,
-        focused: content.contains(focused) ? focused : null,
+        focused,
+        selected: selectedIn(focused),
         scrolled: [...scrolled],
         around: around && scrollPlace(around),
       };
@@ -180,7 +201,7 @@ function createHolder({ entered, left }: Moves): Holder {
         ((place: HTMLElement | null) => {
           if (!place) return;
           enter(name, place);
-          return leave;
+          return () => leave(place);
         });
       refs.set(name, ref);
       return ref;
@@ -188,12 +209,14 @@ function createHolder({ entered, left }: Moves): Holder {
   };
 }
 
-function restore({ focused, scrolled, around }: Lost, place: HTMLElement) {
+function restore({ focused, selected, scrolled, around }: Lost, place: HTMLElement) {
   const scroller = around && scrollerAround(place);
   const all = scroller ? [...scrolled, [scroller, around] as const] : scrolled;
   for (const [one, [left, top]] of all) one.scrollTo({ left, top, behavior: "instant" });
   const refocus = () => {
-    if (focused && document.activeElement !== focused) focused.focus({ preventScroll: true });
+    if (!focused || document.activeElement === focused) return;
+    focused.focus({ preventScroll: true });
+    if (selected) document.getSelection()?.setBaseAndExtent(...selected);
   };
   refocus();
   // A popup that goes returns the focus in a microtask, one shown anew under this one takes it a

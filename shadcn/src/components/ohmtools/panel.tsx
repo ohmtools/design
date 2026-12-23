@@ -55,6 +55,9 @@ export function Panel({
   const inTurn = useInTurn(open, opening, step);
   usePage(page, onClose, opening);
   useBack(page && onBack !== undefined, "sub", onBack, opening);
+  // A page opened later lies over the panel: the sheet comes back as that closes.
+  const covered = step === "compact" && lastPage > opening.order;
+  useBack(open && step === "compact" && !covered, "popup", onClose, opening);
   const range = { min: width.min, max: Math.max(width.min, width.max) };
   const initial = clamp(width.initial ?? DEFAULT_WIDTH.initial, range);
   const [stored, setStored] = useState(() => ({ key: storageKey, width: readWidth(storageKey) }));
@@ -67,8 +70,6 @@ export function Panel({
   useLayoutEffect(() => {
     if (step === "wide" && opening.turned && column.current) takeFocus(column.current);
   }, [opening.turned, step]);
-  // A page opened later lies over the panel: the sheet comes back as that closes.
-  const covered = step === "compact" && lastPage > opening.order;
   const keep = useKept(open, covered);
   const place = <KeptHere keep={keep} />;
   const target = slots[step === "wide" ? "sidebar" : "page"];
@@ -104,7 +105,10 @@ export function Panel({
               column.current = element;
               return () => {
                 if (currentStep() !== "wide" || !element?.contains(document.activeElement)) return;
-                queueMicrotask(() => returnFocus(opening.focusBefore));
+                // A render alone comes here, too: only a sidebar that is gone gives it back.
+                queueMicrotask(() => {
+                  if (!element.isConnected) returnFocus(opening.focusBefore);
+                });
               };
             }}
             aria-label={title}

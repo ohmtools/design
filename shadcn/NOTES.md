@@ -21,10 +21,12 @@ after every regeneration:
   sheets and drawers `border-foreground/30`. Sonner's toasts:
   `--normal-bg` the glass colour, `--normal-border` `foreground` at 30 %,
   `popup-glass` on the toast. The glass sets its own `muted-foreground`
-  (`foreground` at 68 %) and `destructive` (`accent-red` with 32 %
+  (`foreground` at 70 %) and `destructive` (`accent-red` with 32 %
   `foreground`), as the theme's are made for its own grounds: over a scrim
   both keep 4.5:1 at rest, also with coloured content behind; only red text
-  over solid black in light mode falls to 4:1 (`test/glass.test.mjs`).
+  over solid black in light mode falls to 4:1 (`test/glass.test.mjs`). Its
+  `accent` is `foreground` at 12 %, twice its `muted`, so a pressed toggle
+  differs from a hovered one there, too.
 - `AlertDialogContent`: corners 10px (`rounded-lg`).
 - `DialogContent`: corners 10px, centred from `compact:` on, at most 28rem. Below
   `compact:` it falls back to a sheet from the bottom edge, full width,
@@ -58,6 +60,9 @@ after every regeneration:
   the page until it was placed, and its first focus scrolled the app away.
 - `DialogContent` and `AlertDialogContent`: the same portal, or a press outside a
   dialog over another one landed on the lower one's scrim and closed neither.
+- `DialogContent` and `AlertDialogContent`: `grid-cols-[minmax(0,1fr)]`. Content wider
+  than the dialog, a select with a long value too, took the title and the
+  buttons along out of it.
 - `SelectContent`: `data-[side=none]:[--available-height:none]`. A list that
   lies over its trigger gets its height from Base UI, which counts on the
   whole window; the space beside the trigger as its limit hid the selected
@@ -65,7 +70,10 @@ after every regeneration:
   `animate-none`: the list fades and grows like the other popups, also over
   its trigger.
 - `SelectItem`: a long entry wraps, beside the check mark (shadcn's
-  `shrink-0 whitespace-nowrap` ran under it and out of the list).
+  `shrink-0 whitespace-nowrap` ran under it and out of the list). It has the
+  whole window for that: `SelectContent` is as wide as its longest entry
+  (`w-max max-w-(--available-width)`), never narrower than its trigger. At the
+  trigger's own width even the chosen entry, which fits there, broke.
   `SelectTrigger`: a value of text only ends in an ellipsis; one with
   elements in it needs `truncate` on its own text.
 - `DropdownMenu`'s rows and label: `data-inset={inset || undefined}`, so
@@ -99,7 +107,8 @@ after every regeneration:
   around it is only presentational.
 - `Calendar`: no `bg-background` of its own (nor its exceptions for card and
   popover), it shows what it stands on: in a dialog, sheet or drawer it was
-  an opaque square on the glass.
+  an opaque square on the glass. Its marks for today and a range are `muted`: on
+  a `muted` ground give it `bg-background`, or they do not show.
 - `CalendarDayButton`: its `ref` is on the button. shadcn's Base UI version
   makes the ref and never attaches it (its Radix version does), so the arrow
   keys moved react-day-picker's day but not the focus, and Enter picked the
@@ -120,9 +129,10 @@ after every regeneration:
   `card` and `popup-glass` over a page, scrim included, it is 3.5:1 or more
   in light mode and 5:1 in dark mode; over solid black behind the glass
   still 3.1:1 (WCAG 1.4.11 asks for 3:1).
-- `Checkbox` and the `Label` after it: dimmed by `data-disabled:` and
-  `peer-data-disabled:`. Base UI renders a `span`, which `disabled:` and
-  `peer-disabled:` never match.
+- `Checkbox` and the `Label` right after it: dimmed by `data-disabled:` and by
+  the disabled `input` Base UI puts between the two. Base UI renders a `span`,
+  which `disabled:` and `peer-disabled:` never match; `peer-data-disabled:`
+  dimmed every later label in the same element, too.
 - `FieldError`: errors without a message do not count. Next to another one
   they made an empty alert, or a list of a single point.
 - `Input`: date and time fields without their native appearance (and

@@ -1,10 +1,15 @@
 // ohmtools/design: shadcn/src/components/ohmtools/editor-sheet.tsx (copied by `ohmtools-design add`, do not edit)
-import { useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Drawer } from "@/components/ui/drawer";
 import { SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Kept, KeptHere, useKept, type Keep } from "@/components/ohmtools/kept";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
-import { PhoneDrawerContent, dismissible, usePopupBack } from "@/components/ohmtools/phone-drawer";
+import {
+  PhoneDrawerContent,
+  dismissible,
+  usePopupBack,
+  type PopupActions,
+} from "@/components/ohmtools/phone-drawer";
 import { focusAfter, unlessFocused } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useInTurn, useOpening } from "@/lib/ohmtools/use-back";
@@ -38,10 +43,20 @@ export function KeptEditor({
   const inTurn = useInTurn(open, opening, narrow);
   const popup = useRef<HTMLDivElement>(null);
   usePopupBack(open, "close", onOpenChange, opening);
+  const actions = useRef<PopupActions>(null);
+  // Closed as its popup changes, Base UI would never finish closing it.
+  useLayoutEffect(() => {
+    if (inPlace) actions.current?.unmount();
+  }, [inPlace]);
   const place = !inPlace && <KeptHere keep={keep} />;
 
   return (
-    <Drawer open={open} onOpenChange={dismissible("close", onOpenChange)} showSwipeHandle>
+    <Drawer
+      actionsRef={actions}
+      open={open}
+      onOpenChange={dismissible("close", onOpenChange)}
+      showSwipeHandle
+    >
       {inTurn &&
         (narrow ? (
           <PhoneDrawerContent

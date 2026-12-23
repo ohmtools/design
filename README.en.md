@@ -151,7 +151,8 @@ npm test        # node:test
 npm run check   # fails if a generated file is out of date (runs in CI)
 ```
 
-Node 22 or later, no dependencies. Commit the generated files together with
+Node 22 or later, for `npm test` 22.18 or later (from there on Node runs `.ts`
+without a flag), no dependencies. Commit the generated files together with
 the change.
 
 ## License
