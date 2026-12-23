@@ -8,7 +8,26 @@ import { cssColor, cssDimension, cssFont, loadTokens, root } from "./tokens.mjs"
 const CONDITION = /^@(?:media|supports|container|variant)\b/;
 const COLOR_SCHEME =
   /^@media\s*(?:(?:only\s+)?(?:screen|all)\s+and\s*)?\(\s*prefers-color-scheme\s*:\s*(?:dark|light)\s*\)$/;
+const DARK_VARIANT = /^@variant\s+dark$/;
+const KEEPS_SELECTOR = /^@(?:media|supports|container|variant|layer)\b/;
 const DARK = new Set([".dark", ":root.dark", ".dark:root", "html.dark"]);
+
+const isCondition = (rule) =>
+  CONDITION.test(rule) && !COLOR_SCHEME.test(rule) && !DARK_VARIANT.test(rule);
+const setsDark = (rule) =>
+  /prefers-color-scheme\s*:\s*dark/.test(rule) || DARK_VARIANT.test(rule);
+
+function nestedSelectors(rules) {
+  let outer = [];
+  for (const rule of rules) {
+    if (KEEPS_SELECTOR.test(rule)) continue;
+    const own = rule.startsWith("@") ? [] : rule.split(/,(?![^(]*\))/).map((part) => part.trim());
+    const nest = (parent) =>
+      own.map((part) => (part.includes("&") ? part.replaceAll("&", () => parent) : `${parent} ${part}`));
+    outer = own.length && outer.length ? outer.flatMap(nest) : own;
+  }
+  return outer;
+}
 
 export function themeDeclarations(css) {
   const text = stripComments(css, ".css");
@@ -20,9 +39,8 @@ export function themeDeclarations(css) {
     const match = raw.trim().match(/^--([\w-]+)\s*:\s*([\s\S]+)$/);
     if (!match) return;
     const [, name, value] = match;
-    const conditional = stack.some((p) => CONDITION.test(p) && !COLOR_SCHEME.test(p));
-    const selector = stack.at(-1) ?? "";
-    const scopes = selector.split(",").map((part) => part.trim());
+    const conditional = stack.some(isCondition);
+    const scopes = nestedSelectors(stack);
     const isDark = scopes.some((scope) => DARK.has(scope));
     const isRoot = scopes.includes(":root");
     const inTheme = isRoot || isDark;
@@ -31,13 +49,13 @@ export function themeDeclarations(css) {
       unconditional.add(key);
       return true;
     };
-    const setsFont = inTheme || /^@theme\b/.test(selector);
+    const setsFont = inTheme || /^@theme\b/.test(stack.at(-1) ?? "");
     if (name === "font-sans" && applies(name, setsFont)) found.font = value.trim();
     if (name === "font-mono" && applies(name, setsFont)) found.mono = value.trim();
-    const darkMedia = stack.some((p) => /prefers-color-scheme\s*:\s*dark/.test(p));
+    const darkMode = stack.some(setsDark);
     if (!inTheme) return;
     const modes = new Set([
-      ...(isRoot ? [darkMedia ? "dark" : "light"] : []),
+      ...(isRoot ? [darkMode ? "dark" : "light"] : []),
       ...(isDark ? ["dark"] : []),
     ]);
     for (const mode of modes) {

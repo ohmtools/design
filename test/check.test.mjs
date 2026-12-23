@@ -375,3 +375,43 @@ test("the CI step of the READMEs checks components at every depth, though bash l
     }
   }
 });
+
+test("a value of the theme changed in nested CSS is found like one written flat", (t) => {
+  const problems = (css) => checkFile(path.join(folder(t, { "index.css": css }), "index.css"));
+  const value = "--background: #123456;";
+  const light = "light: --background is #123456, expected #ffffff";
+  const dark = "dark: --background is #123456, expected #000000";
+  for (const [css, expected] of [
+    [`:root { @media (prefers-color-scheme: dark) { ${value} } }`, dark],
+    [`:root { @media (prefers-color-scheme: light) { ${value} } }`, light],
+    [`:root { @variant dark { ${value} } }`, dark],
+    [`@variant dark { :root { ${value} } }`, dark],
+    [`:root { &.dark { ${value} } }`, dark],
+    [`html { &.dark { ${value} } }`, dark],
+    [`:root { .a &, & { ${value} } }`, light],
+    [`:root { @layer base { ${value} } }`, light],
+    [`:root { --a: 1; @media print { --b: 2; } ${value} }`, light],
+  ]) {
+    assert.deepEqual(problems(css), [expected], css);
+    assert.deepEqual(checkCss(theme + css), [expected], css);
+  }
+  for (const css of [
+    `:root { @media print { ${value} } }`,
+    `:root { @media print { &.dark { ${value} --primary: #000; } } }`,
+    `:root { @supports (color: color(display-p3 0 0 0)) { ${value} } }`,
+    `:root { @media (prefers-color-scheme: dark) { @media print { ${value} } } }`,
+    `:root { @variant dark { @variant wide { ${value} } } }`,
+    `:root { @starting-style { ${value} } }`,
+    `:root { .map { ${value} } }`,
+    `:root { :is(.a, &, .b) .map { ${value} } }`,
+    `.dark { & .map { ${value} } }`,
+    `.map { .dark & { ${value} } }`,
+    `.map { .dark { ${value} } }`,
+    `.map { &.dark { ${value} } }`,
+    `.map { @variant dark { ${value} --primary: #000; } }`,
+  ]) {
+    assert.deepEqual(problems(css), [], css);
+    assert.deepEqual(checkCss(theme + css), [], css);
+    assert.deepEqual(checkCss(css + theme), [], css);
+  }
+});
