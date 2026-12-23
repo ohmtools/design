@@ -383,7 +383,17 @@ page, so without this, back left the app while a page filled the screen
 
 The groups do it by themselves (`Panel`, `Area`, `Popup`, `PageEditor`); a
 page an app builds itself passes what its arrow does to
-`usePage(open, onBack)`. `useBack` (`lib/ohmtools/use-back.ts`) is for a level
+`usePage(open, onBack)`, stands in the shell's page slot and hands the opening
+it gets to `Page`; without that two open pages would share the screen:
+
+```tsx
+const opening = usePage(open, onBack);
+const { page } = useShell().slots;
+return open && page && createPortal(
+  <Page title={m.help} onBack={onBack} opening={opening}>…</Page>, page);
+```
+
+`useBack` (`lib/ohmtools/use-back.ts`) is for a level
 on it, `useBack(open, "sub", onBack)`, and for a drawer or sheet of the app's
 own over a page, `useBack(open, "popup", onCancel)`; given `undefined`
 instead of a function the level stays.

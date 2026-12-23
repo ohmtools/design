@@ -60,11 +60,14 @@ function useAddedPage(
   useEffect(() => {
     stepBefore.current = step;
   }, [step]);
+  return opening ?? own;
 }
 
-export function usePage(active: boolean, onBack?: () => void, opening?: Opening) {
-  useAddedPage(active, useShell().addPage, opening);
-  useBack(active && onBack !== undefined, "page", onBack, opening);
+// `Page` needs what it returns: it tells which of several pages lies on top.
+export function usePage(active: boolean, onBack?: () => void, opening?: Opening): Opening {
+  const shown = useAddedPage(active, useShell().addPage, opening);
+  useBack(active && onBack !== undefined, "page", onBack, shown);
+  return shown;
 }
 
 // `null` outside an `AppShell` (a popup on an error screen): the caller falls
