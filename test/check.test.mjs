@@ -415,3 +415,10 @@ test("a value of the theme changed in nested CSS is found like one written flat"
     assert.deepEqual(checkCss(css + theme), [], css);
   }
 });
+
+test("a comment in an export over several lines of MDX is one with Windows line endings, too", () => {
+  const text = "export const a = {\n  // uppercase\n  b: 1,\n};\n\n// uppercase\n";
+  for (const written of [text, text.replaceAll("\n", "\r\n")]) {
+    assert.deepEqual(checkUppercase(written, "a.mdx"), ["line 6: uppercase text"]);
+  }
+});
