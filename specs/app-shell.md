@@ -537,7 +537,9 @@ whose back arrow leads to the list of sections (back again closes the area,
 as always; the browser's back does the same). An area already open goes to
 that section. `show()` opens it as it was. `Area` takes the whole state
 (`state={settings}`) and tells it where the person goes, so `section` is the
-section last chosen, and a turned phone or iPad keeps it (the list has none).
+section last chosen or worked in, and a turned phone or iPad keeps it (the
+list has none, nor has the section the dialog shows first until something in
+it is focused or pressed).
 
 **What is typed stays.** When a turned phone or iPad shows a panel, a section
 of the settings, a popover, a dialog or an editor in another element, its

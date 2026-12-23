@@ -57,7 +57,7 @@ export function SettingsDialog({
   useEffect(() => {
     if (open && wasOpen.current) current.current?.focus();
     wasOpen.current = open;
-  }, [open, at]);
+  }, [open, key]);
 
   return (
     <Dialog
