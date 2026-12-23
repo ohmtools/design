@@ -106,3 +106,20 @@ test("add reads a package.json with a byte order mark, as Windows editors write 
   assert.ok(!packages.includes("@base-ui/react"));
   fs.rmSync(app, { recursive: true });
 });
+
+test("a byte order mark makes no copy the app's own: an edit is found, and add updates it", () => {
+  const app = fs.mkdtempSync(path.join(os.tmpdir(), "ohmtools-app-"));
+  add(["input"], { cwd: app });
+  const copy = path.join(app, "src/components/ui/input.tsx");
+  const text = fs.readFileSync(copy, "utf8");
+  fs.writeFileSync(copy, `\uFEFF${text}`);
+  assert.deepEqual(checkFile(copy), []);
+  fs.writeFileSync(copy, `\uFEFF${text.replaceAll("\n", "\r\n")}`);
+  assert.deepEqual(checkFile(copy), []);
+  fs.writeFileSync(copy, `\uFEFF${text}// edited\n`);
+  assert.match(checkFile(copy).join(), /differs from the design's/);
+  const { results } = add(["input"], { cwd: app });
+  assert.equal(results.find((r) => r.file.endsWith("ui/input.tsx")).status, "updated");
+  assert.equal(fs.readFileSync(copy, "utf8"), text);
+  fs.rmSync(app, { recursive: true });
+});
