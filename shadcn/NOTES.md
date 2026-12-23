@@ -43,6 +43,8 @@ after every regeneration:
   that opens somewhere else than at its trigger.
 - `SheetContent`: free corners 10px (`rounded-*-lg`). The sheet and its scrim
   560 ms in, 400 ms out, `ease-[cubic-bezier(0.2,0,0,1)]`.
+- `SheetHeader`: `pr-14` while the sheet shows its close button
+  (`data-close-button` on `SheetContent`), or a long title ran under it.
 - `Drawer`: free corners 10px, 560 ms in on its own easing (a swipe's close
   keeps its own speed), `popup-glass` with its bleed in the same colour.
   `DrawerContent` wraps its viewport in Base UI's
