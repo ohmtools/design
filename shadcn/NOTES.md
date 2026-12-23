@@ -148,6 +148,8 @@ after every regeneration:
   dimmed every later label in the same element, too.
 - `FieldError`: errors without a message do not count. Next to another one
   they made an empty alert, or a list of a single point.
+- `FieldSeparator` with a text: a line on each side of it instead of one
+  behind it, covered by `bg-background`: on the glass that was an opaque box.
 - `Input`: date and time fields without their native appearance (and
   WebKit's `::-webkit-date-and-time-value` without margin, minimum width,
   centring). WebKit's own minimum size ignored the field's width and height,
