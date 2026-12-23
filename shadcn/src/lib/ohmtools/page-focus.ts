@@ -99,13 +99,16 @@ const tabbable = (one: HTMLElement) =>
 // the app has put it meanwhile; a function has to see to that itself.
 export function focusAfter({
   turned,
+  turning,
   focusBefore,
 }: {
   turned: boolean;
+  turning?: () => boolean;
   focusBefore: readonly HTMLElement[];
 }): (() => HTMLElement | boolean) | undefined {
   if (!turned) return undefined;
   return () => {
+    if (turning?.()) return false;
     if (!nothingFocused() && !document.activeElement?.closest("[data-closed]")) return false;
     const under = [...document.querySelectorAll<HTMLElement>(OPEN)].at(-1);
     const inside = [...(under?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];

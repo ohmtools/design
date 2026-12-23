@@ -130,6 +130,8 @@ test("after a turn of the phone the sheet, too, gives the focus to what opened t
   // Base UI's own choice.
   assert.equal(focusAfter({ turned: false, focusBefore }), undefined);
   assert.equal(focusAfter({ turned: true, focusBefore: [gone] })(), true);
+  const turning = () => true;
+  assert.equal(focusAfter({ turned: true, turning, focusBefore })(), false, "it is not closing");
 });
 
 test("after a turn a question gives the focus to the dialog under it, not to a button behind", () => {

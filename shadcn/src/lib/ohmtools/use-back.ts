@@ -5,30 +5,37 @@ import { showInTurn } from "@/lib/ohmtools/in-turn";
 import { withoutMotion } from "@/lib/ohmtools/motion";
 import { focusTrail } from "@/lib/ohmtools/page-focus";
 import { nextOpening, openLevel, type Layer } from "@/lib/ohmtools/page-history";
-import { useStep, type Step } from "@/lib/ohmtools/steps";
+import { currentStep, useStep, type Step } from "@/lib/ohmtools/steps";
 
 export type Opening = {
   order: number;
   focusBefore: readonly HTMLElement[];
   // The phone was: another element shows it now, opened without the focus on what opened it.
   turned: boolean;
+  // Asked as an element goes: open still, another one takes its place.
+  turning?: () => boolean;
 };
+
+type OpeningState = Omit<Opening, "turning"> & { open: boolean; step: Step };
+
+const openingFrom = (state: OpeningState) => ({
+  ...state,
+  turning: () => state.open && state.step !== currentStep(),
+});
 
 export function useOpening(open: boolean): Opening {
   const step = useStep();
-  const [last, setLast] = useState<Opening & { open: boolean; step: Step }>({
-    open: false,
-    step,
-    order: 0,
-    focusBefore: [],
-    turned: false,
-  });
+  const [last, setLast] = useState(() =>
+    openingFrom({ open: false, step, order: 0, focusBefore: [], turned: false }),
+  );
   let next = last;
   if (last.open !== open) {
-    next = open
-      ? { open, step, order: nextOpening(), focusBefore: focusTrail(), turned: false }
-      : { ...last, open };
-  } else if (last.step !== step) next = { ...last, step, turned: open || last.turned };
+    next = openingFrom(
+      open
+        ? { open, step, order: nextOpening(), focusBefore: focusTrail(), turned: false }
+        : { ...last, open },
+    );
+  } else if (last.step !== step) next = openingFrom({ ...last, step, turned: open || last.turned });
   if (next !== last) setLast(next);
   return next;
 }

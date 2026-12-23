@@ -98,7 +98,12 @@ export function ResponsivePopover({
           ),
         )
       ) : (
-        <PopoverTrigger data-trigger={id} render={trigger} />
+        <PopoverTrigger
+          // The same after a turn has built it anew, or Tab would not leave the popover any more.
+          id={(trigger.props.id as string | undefined) ?? id}
+          data-trigger={id}
+          render={trigger}
+        />
       )}
       {!narrow && inTurn && (
         <PopoverContent
