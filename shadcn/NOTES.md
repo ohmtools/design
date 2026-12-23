@@ -121,6 +121,9 @@ after every regeneration:
   The day's cell keeps its rounding when today is selected (`today` and
   `range_middle` without `rounded-none`), and a range of one day has no
   `after` strip: grey corners showed behind the day.
+- `CalendarDayButton`: in dark mode a chosen day and a range keep their
+  colours under the pointer (`dark:data-[…]:hover:`); the ghost button's
+  `dark:hover:bg-muted/50` won over them.
 - `Checkbox`: a minus for `indeterminate`, read from Base UI's state, which
   also knows a `CheckboxGroup`'s `parent`. The unticked box's border is
   `foreground/50` instead of `border-input` (also in the `group-has` rule for
