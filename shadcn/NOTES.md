@@ -132,6 +132,8 @@ after every regeneration:
 - `CalendarDayButton`: in dark mode a chosen day and a range keep their
   colours under the pointer (`dark:data-[…]:hover:`); the ghost button's
   `dark:hover:bg-muted/50` won over them.
+- `Calendar`: without a `locale` the months in the dropdown are English like
+  the rest (react-day-picker's default), not in the browser's language.
 - `Checkbox`: a minus for `indeterminate`, read from Base UI's state, which
   also knows a `CheckboxGroup`'s `parent`. The unticked box's border is
   `foreground/50` instead of `border-input` (also in the `group-has` rule for
