@@ -28,6 +28,9 @@ after every regeneration:
   `accent` is `foreground` at 12 %, twice its `muted`, so a pressed toggle
   differs from a hovered one there, too.
 - `AlertDialogContent`: corners 10px (`rounded-lg`).
+- `AlertDialogContent`: at most the window's height less 1.5rem, scrolling
+  inside itself. On a phone on its side the buttons of a long question lay
+  outside the window.
 - `DialogContent`: corners 10px, centred from `compact:` on, at most 28rem. Below
   `compact:` it falls back to a sheet from the bottom edge, full width,
   scrolling inside itself; apps never show it there (phones get a drawer,
