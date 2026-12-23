@@ -79,6 +79,9 @@ after every regeneration:
   trigger's own width even the chosen entry, which fits there, broke.
   `SelectTrigger`: a value of text only ends in an ellipsis; one with
   elements in it needs `truncate` on its own text.
+- `DropdownMenuContent`: as wide as its longest row
+  (`w-max max-w-(--available-width)`), never narrower than its trigger. At
+  the trigger's own width a menu on an icon button cut its shortcuts off.
 - `DropdownMenu`'s rows and label: `data-inset={inset || undefined}`, so
   `inset={false}` does not indent (`data-inset:` asks only whether the
   attribute is there).

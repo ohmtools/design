@@ -119,7 +119,7 @@ export function ResponsiveMenu({
             finalFocus={finalFocus}
             align={align}
             aria-label={title}
-            className={cn("w-auto max-w-[calc(100vw-1rem)] wrap-anywhere", className)}
+            className={cn("w-auto min-w-32 max-w-[calc(100vw-1rem)] wrap-anywhere", className)}
           >
             {children}
           </DropdownMenuContent>
