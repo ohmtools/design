@@ -9,6 +9,7 @@ type Holder = {
   place: (name: string) => (place: HTMLElement | null) => (() => void) | void;
   beforeMove: () => void;
   afterMove: () => void;
+  forget: () => void;
 };
 
 export type Keep = Holder & {
@@ -60,8 +61,10 @@ export class Kept extends Component<KeptProps> {
     return null;
   }
 
-  override componentDidUpdate() {
-    this.props.keep.afterMove();
+  override componentDidUpdate({ keep: before }: KeptProps) {
+    const { keep } = this.props;
+    keep.afterMove();
+    if (before.shown && !keep.shown) keep.forget();
   }
 
   override render() {
@@ -166,10 +169,7 @@ function createHolder({ entered, left }: Moves): Holder {
     // `Suspense` and `Activity` let go of the place only to hide it: the content stays in it.
     else
       queueMicrotask(() => {
-        if (at || place.isConnected) return;
-        scrolled.clear();
-        lost = undefined;
-        left(false);
+        if (!at && !place.isConnected) left(false);
       });
   };
   return {
@@ -194,6 +194,10 @@ function createHolder({ entered, left }: Moves): Holder {
     afterMove: () => {
       moving = false;
       if (at) lost = undefined;
+    },
+    forget: () => {
+      scrolled.clear();
+      lost = undefined;
     },
     place: (name) => {
       const ref =
