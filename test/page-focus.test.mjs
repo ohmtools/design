@@ -129,6 +129,7 @@ test("after a turn of the phone the sheet, too, gives the focus to what opened t
   assert.equal(focusAfter({ turned: true, focusBefore })(), opener);
   // Base UI's own choice.
   assert.equal(focusAfter({ turned: false, focusBefore }), undefined);
+  assert.equal(focusAfter({ turned: false, hidden: true, focusBefore })(), opener);
   assert.equal(focusAfter({ turned: true, focusBefore: [gone] })(), true);
   const turning = () => true;
   assert.equal(focusAfter({ turned: true, turning, focusBefore })(), false, "it is not closing");

@@ -100,13 +100,15 @@ const tabbable = (one: HTMLElement) =>
 export function focusAfter({
   turned,
   turning,
+  hidden = false,
   focusBefore,
 }: {
   turned: boolean;
   turning?: () => boolean;
+  hidden?: boolean;
   focusBefore: readonly HTMLElement[];
 }): (() => HTMLElement | boolean) | undefined {
-  if (!turned) return undefined;
+  if (!turned && !hidden) return undefined;
   return () => {
     if (turning?.()) return false;
     if (!nothingFocused() && !document.activeElement?.closest("[data-closed]")) return false;
