@@ -1,7 +1,7 @@
 // ohmtools/design: shadcn/src/lib/ohmtools/use-back.ts (copied by `ohmtools-design add`, do not edit)
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { showInTurn } from "@/lib/ohmtools/in-turn";
+import { comeAnewAbove, showInTurn, whileOpen } from "@/lib/ohmtools/in-turn";
 import { withoutMotion } from "@/lib/ohmtools/motion";
 import { focusTrail } from "@/lib/ohmtools/page-focus";
 import { nextOpening, openLevel, type Layer } from "@/lib/ohmtools/page-history";
@@ -14,7 +14,8 @@ export type Opening = {
   turned: boolean;
   // Asked as an element goes: open still, another one takes its place.
   turning?: () => boolean;
-  // The app's own `Suspense` has hidden it while open: Base UI then forgets what had the focus.
+  // The app's own `Suspense` has hidden it while open, or what lies under it: Base UI then no
+  // longer knows where the focus belongs.
   hidden?: boolean;
 };
 
@@ -46,7 +47,14 @@ export function useOpening(open: boolean): Opening {
     );
   } else if (last.step !== step) next = openingFrom({ ...last, step, turned: open || last.turned });
   if (next !== last) setLast(next);
-  useShownAgain(() => setLast((one) => (one.open ? openingFrom({ ...one, hidden: true }) : one)));
+  const { order } = next;
+  const markHidden = useEffectEvent(() => setLast(openingFrom({ ...next, hidden: true })));
+  useEffect(() => (open ? whileOpen(order, () => markHidden()) : undefined), [open, order]);
+  useShownAgain(() => {
+    if (!open) return;
+    markHidden();
+    comeAnewAbove(order);
+  });
   return next;
 }
 
@@ -76,6 +84,8 @@ export function useInTurn(open: boolean, { order }: Opening, place: unknown): bo
       return waits;
     });
   }, [waits, turned, order, step, place]);
+  const comeAnew = useEffectEvent(() => setShown(null));
+  useEffect(() => (open ? whileOpen(order, () => comeAnew()) : undefined), [open, order]);
   return !waits;
 }
 
