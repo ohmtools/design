@@ -186,3 +186,33 @@ test("a panel dropped as the window got narrower stays closed when another one o
   render(two).show("ruler", { motion: false });
   assert.deepEqual(render(two).open, ["map", "ruler"]);
 });
+
+test("of two panels opened at once the newer one is built after the older one, so it stands on the right", () => {
+  wide = true;
+  const shown = (use) => ["notes", "map"].filter(render(use).isOpen);
+  const initial = () => usePanels({ max: 2, initial: ["map", "notes"] });
+  assert.deepEqual(shown(initial), ["map"]);
+  assert.deepEqual(shown(initial), ["map"], "the sidebar comes with the second render");
+  assert.deepEqual(shown(initial), ["notes", "map"]);
+  render(initial).hideAll({ motion: false });
+  shown(initial);
+  const { show } = render(initial);
+  show("map", { motion: false });
+  show("notes", { motion: false });
+  assert.deepEqual(shown(initial), ["map"]);
+  assert.deepEqual(shown(initial), ["notes", "map"]);
+});
+
+test("a panel opened beside one that stands is there at once, and none that stands goes for a moment", () => {
+  wide = true;
+  const use = () => usePanels({ max: 2 });
+  render(use);
+  render(use).show("map", { motion: false });
+  assert.equal(render(use).isOpen("map"), true);
+  render(use).show("notes", { motion: false });
+  assert.equal(render(use).isOpen("notes"), true);
+  const { hide, show } = render(use);
+  hide("map", { motion: false });
+  show("ruler", { motion: false });
+  assert.equal(render(use).isOpen("notes"), true);
+});
