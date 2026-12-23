@@ -1,36 +1,71 @@
 // ohmtools/design: shadcn/src/lib/ohmtools/use-back.ts (copied by `ohmtools-design add`, do not edit)
-import { useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { showInTurn } from "@/lib/ohmtools/in-turn";
+import { comeAnewAbove, showInTurn, whileOpen } from "@/lib/ohmtools/in-turn";
 import { withoutMotion } from "@/lib/ohmtools/motion";
 import { focusTrail } from "@/lib/ohmtools/page-focus";
 import { nextOpening, openLevel, type Layer } from "@/lib/ohmtools/page-history";
-import { useStep, type Step } from "@/lib/ohmtools/steps";
+import { currentStep, useStep, type Step } from "@/lib/ohmtools/steps";
 
 export type Opening = {
   order: number;
   focusBefore: readonly HTMLElement[];
   // The phone was: another element shows it now, opened without the focus on what opened it.
   turned: boolean;
+  // Asked as an element goes: open still, another one takes its place.
+  turning?: () => boolean;
+  // The app's own `Suspense` has hidden it while open, or what lies under it: Base UI then no
+  // longer knows where the focus belongs.
+  hidden?: boolean;
 };
+
+type OpeningState = Omit<Opening, "turning"> & { open: boolean; step: Step };
+
+const openingFrom = (state: OpeningState) => ({
+  ...state,
+  turning: () => state.open && state.step !== currentStep(),
+});
 
 export function useOpening(open: boolean): Opening {
   const step = useStep();
-  const [last, setLast] = useState<Opening & { open: boolean; step: Step }>({
-    open: false,
-    step,
-    order: 0,
-    focusBefore: [],
-    turned: false,
-  });
+  const [last, setLast] = useState(() =>
+    openingFrom({ open: false, step, order: 0, focusBefore: [], turned: false }),
+  );
   let next = last;
   if (last.open !== open) {
-    next = open
-      ? { open, step, order: nextOpening(), focusBefore: focusTrail(), turned: false }
-      : { ...last, open };
-  } else if (last.step !== step) next = { ...last, step, turned: open || last.turned };
+    next = openingFrom(
+      open
+        ? {
+            open,
+            step,
+            order: nextOpening(),
+            focusBefore: focusTrail(),
+            turned: false,
+            hidden: false,
+          }
+        : { ...last, open },
+    );
+  } else if (last.step !== step) next = openingFrom({ ...last, step, turned: open || last.turned });
   if (next !== last) setLast(next);
+  const { order } = next;
+  const markHidden = useEffectEvent(() => setLast(openingFrom({ ...next, hidden: true })));
+  useEffect(() => (open ? whileOpen(order, () => markHidden()) : undefined), [open, order]);
+  useShownAgain(() => {
+    if (!open) return;
+    markHidden();
+    comeAnewAbove(order);
+  });
   return next;
+}
+
+// Runs as `Suspense` or `Activity` shows the component again: layout effects start anew then.
+function useShownAgain(run: () => void) {
+  const before = useRef(false);
+  const again = useEffectEvent(run);
+  useLayoutEffect(() => {
+    if (before.current) again();
+    before.current = true;
+  }, []);
 }
 
 // `false` for a moment when an open popup is built anew: for another `place`, or because the turn
@@ -49,6 +84,8 @@ export function useInTurn(open: boolean, { order }: Opening, place: unknown): bo
       return waits;
     });
   }, [waits, turned, order, step, place]);
+  const comeAnew = useEffectEvent(() => setShown(null));
+  useEffect(() => (open ? whileOpen(order, () => comeAnew()) : undefined), [open, order]);
   return !waits;
 }
 

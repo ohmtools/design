@@ -1,7 +1,23 @@
 // ohmtools/design: shadcn/src/lib/ohmtools/in-turn.ts (copied by `ohmtools-design add`, do not edit)
 type Waiting = { order: number; show: (overAnother: boolean) => boolean };
 
+type Open = { order: number; comeAnew: () => void };
+
 let waiting: Waiting[] = [];
+let open: Open[] = [];
+
+export function whileOpen(order: number, comeAnew: () => void): () => void {
+  const one = { order, comeAnew };
+  open.push(one);
+  return () => {
+    open = open.filter((other) => other !== one);
+  };
+}
+
+// For a popup that appears under others without a turn: it hides them as if it lay on top.
+export function comeAnewAbove(order: number) {
+  for (const one of open) if (one.order > order) one.comeAnew();
+}
 
 // Base UI hides from screen readers what is there as a modal opens. Popups a turned phone
 // shows anew all at once would hide each other, so they come one by one, the lowest first.

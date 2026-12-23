@@ -1,8 +1,9 @@
 // ohmtools/design: shadcn/src/components/ohmtools/phone-drawer.tsx (copied by `ohmtools-design add`, do not edit)
-import { useRef, useState, type ReactNode } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
-import { onePopupPerEsc, unlessFocused } from "@/lib/ohmtools/page-focus";
+import { bringIntoSight, onePopupPerEsc, unlessFocused } from "@/lib/ohmtools/page-focus";
+import { useStep } from "@/lib/ohmtools/steps";
 import { useBack, useOpening, type Opening } from "@/lib/ohmtools/use-back";
 
 // Base UI's reasons for leaving without choosing anything.
@@ -61,6 +62,24 @@ export function useOpenState(
   const opening = useOpening(shown);
   usePopupBack(shown, "close", setShown, opening);
   return [shown, setShown, opening];
+}
+
+export const triggerOf = (id: string) => document.querySelector(`[data-trigger="${id}"]`);
+
+// The turned phone shows less of what the popup hangs on: its trigger may lie out of sight.
+export function useTriggerInSight(
+  placed: boolean,
+  { turned }: Opening,
+  findTrigger: () => Element | null,
+) {
+  const step = useStep();
+  const show = useEffectEvent(() => {
+    const trigger = turned && findTrigger();
+    if (trigger) bringIntoSight(trigger);
+  });
+  useLayoutEffect(() => {
+    if (placed) show();
+  }, [placed, step]);
 }
 
 type DrawerParts = {

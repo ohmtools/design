@@ -99,13 +99,18 @@ const tabbable = (one: HTMLElement) =>
 // the app has put it meanwhile; a function has to see to that itself.
 export function focusAfter({
   turned,
+  turning,
+  hidden = false,
   focusBefore,
 }: {
   turned: boolean;
+  turning?: () => boolean;
+  hidden?: boolean;
   focusBefore: readonly HTMLElement[];
 }): (() => HTMLElement | boolean) | undefined {
-  if (!turned) return undefined;
+  if (!turned && !hidden) return undefined;
   return () => {
+    if (turning?.()) return false;
     if (!nothingFocused() && !document.activeElement?.closest("[data-closed]")) return false;
     const under = [...document.querySelectorAll<HTMLElement>(OPEN)].at(-1);
     const inside = [...(under?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
@@ -142,6 +147,18 @@ export function unlessFocused<By extends string>(
     if (typeof initialFocus === "function") return initialFocus(openedBy);
     return typeof initialFocus === "boolean" ? initialFocus : initialFocus.current;
   };
+}
+
+// Its own scrolling: `scrollIntoView()` would move the page around the scrollers, too.
+export function bringIntoSight(element: Element) {
+  for (let one = element.parentElement; one && one !== document.body; one = one.parentElement) {
+    if (!/auto|scroll/.test(getComputedStyle(one).overflowY)) continue;
+    const [inner, outer] = [element.getBoundingClientRect(), one.getBoundingClientRect()];
+    const by = Math.max(0, inner.bottom - outer.bottom) + Math.min(0, inner.top - outer.top);
+    // A dialog that comes in is still a little smaller.
+    const top = (by * one.offsetHeight) / outer.height;
+    if (by !== 0) one.scrollBy({ top, behavior: "instant" });
+  }
 }
 
 export const firstTabbable = (inside: HTMLElement) =>

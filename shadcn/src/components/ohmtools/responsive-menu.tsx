@@ -23,7 +23,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { PhoneDrawer, useOpenState } from "@/components/ohmtools/phone-drawer";
+import {
+  PhoneDrawer,
+  triggerOf,
+  useOpenState,
+  useTriggerInSight,
+} from "@/components/ohmtools/phone-drawer";
 import { focusAfter } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useInTurn } from "@/lib/ohmtools/use-back";
@@ -64,6 +69,7 @@ export function ResponsiveMenu({
   const [shown, setShown, opening] = useOpenState(open, onOpenChange);
   const inTurn = useInTurn(shown, opening, narrow);
   const finalFocus = focusAfter(opening);
+  useTriggerInSight(shown && !narrow && inTurn, opening, () => triggerOf(id));
   const context = { narrow, open: shown, close: () => setShown(false), checks };
 
   if (narrow) {

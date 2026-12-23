@@ -84,6 +84,8 @@ after every regeneration:
   `max-height` and `transform-origin` a transition, which Base UI's
   positioning restarted again and again on short screens; the popup stays in
   the document until its transitions end.
+  `DialogContent` and `AlertDialogContent`, too: a turned iPad shrank a long
+  dialog slowly, and a popover in it was placed by the old height.
 - `TabsList` (default variant): one indicator span glides to the tab picked
   (when only the layout or the order of the tabs changes, it is in place at
   once, or it would stick out of a list that got narrower); the active tab

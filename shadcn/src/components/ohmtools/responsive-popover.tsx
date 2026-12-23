@@ -15,8 +15,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Kept, KeptHere, useKept } from "@/components/ohmtools/kept";
 import {
   PhoneDrawerContent,
+  triggerOf,
   dismissible,
   useOpenState,
+  useTriggerInSight,
   type PopupActions,
 } from "@/components/ohmtools/phone-drawer";
 import { focusAfter, focusInSight, onePopupPerEsc, unlessFocused } from "@/lib/ohmtools/page-focus";
@@ -64,8 +66,9 @@ export function ResponsivePopover({
   // the trigger in it, may not stand in the page yet.
   const placed = shown && !narrow && inTurn;
   useLayoutEffect(() => {
-    if (placed) setInDialog(isInDialog(document.querySelector(`[data-trigger="${id}"]`)));
+    if (placed) setInDialog(isInDialog(triggerOf(id)));
   }, [placed, id]);
+  useTriggerInSight(placed, opening, () => triggerOf(id));
   const keep = useKept(shown);
   const place = <KeptHere keep={keep} />;
 
@@ -98,7 +101,12 @@ export function ResponsivePopover({
           ),
         )
       ) : (
-        <PopoverTrigger data-trigger={id} render={trigger} />
+        <PopoverTrigger
+          // The same after a turn has built it anew, or Tab would not leave the popover any more.
+          id={(trigger.props.id as string | undefined) ?? id}
+          data-trigger={id}
+          render={trigger}
+        />
       )}
       {!narrow && inTurn && (
         <PopoverContent
