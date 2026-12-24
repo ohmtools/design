@@ -8,6 +8,7 @@ import { watchPresses } from "~/lib/ohmtools/double-press";
 import { fitsOneRow } from "~/lib/ohmtools/header-row";
 import { keepFieldsAboveKeyboard } from "~/lib/ohmtools/keyboard";
 import { rememberUse } from "~/lib/ohmtools/last-used";
+import { createColumns } from "~/lib/ohmtools/panel-width";
 import { QUERIES } from "~/lib/ohmtools/steps";
 import { centeredToast, toast } from "~/lib/ohmtools/toasts";
 import { type Locale, WORDS } from "~/lib/ohmtools/words";
@@ -41,6 +42,7 @@ export function AppShell(props: {
   const [aside, setAside] = createSignal<HTMLElement>();
   const [covers, setCovers] = createSignal<HTMLElement>();
   const { top, createCover } = createCovers();
+  const { createColumn } = createColumns();
   const covered = () => top() !== undefined;
 
   const [widths, setWidths] = createSignal({ header: 0, brand: 0, views: 0, actions: 0 });
@@ -65,7 +67,9 @@ export function AppShell(props: {
 
   return (
     <WordsContext value={() => WORDS[props.locale]}>
-      <ShellContext value={{ views, viewsScroller, main, aside, covers, top, createCover }}>
+      <ShellContext
+        value={{ views, viewsScroller, main, aside, covers, top, createCover, createColumn }}
+      >
         <div
           ref={setRoot}
           class={[

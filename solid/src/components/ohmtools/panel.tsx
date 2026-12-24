@@ -4,12 +4,13 @@ import { createEffect, createMemo, createSignal, Show, useContext } from "solid-
 import { Button } from "~/components/ui/button";
 import { createOpening } from "~/lib/ohmtools/opening";
 import { widthByKey } from "~/lib/ohmtools/panel-rules";
-import { createColumn, type PanelColumn, type WidthRange } from "~/lib/ohmtools/panel-width";
+import type { PanelColumn, WidthRange } from "~/lib/ohmtools/panel-width";
 import { createStep } from "~/lib/ohmtools/steps";
 import { WordsContext } from "~/lib/ohmtools/words-context";
 import { cn } from "~/lib/utils";
 import { Cover } from "./cover";
 import { PageContent, PageHeader } from "./page";
+import { ShellContext } from "./shell-context";
 
 /**
  * Something beside the content that stays open: a column on wide screens, a sheet from the right on
@@ -36,7 +37,7 @@ export function Panel(props: {
   const step = createStep();
   const opening = createOpening(() => props.open && props.storageKey);
   const isColumn = createMemo(() => step() === "wide");
-  const column = createColumn({
+  const column = useContext(ShellContext).createColumn({
     shown: () => props.open && isColumn(),
     storageKey: () => props.storageKey,
     range: () => props.width,

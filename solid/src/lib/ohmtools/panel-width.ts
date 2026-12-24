@@ -1,6 +1,6 @@
 import { useWindowSize } from "@solid-primitives/resize-observer";
 import { createLocalStorage } from "@ui-sdk/core";
-import { type Accessor, createEffect, createMemo, createRoot, createSignal } from "solid-js";
+import { type Accessor, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
 import { type Column, shownWidth, sizedTo, storedWidth } from "./panel-rules";
 
 export type WidthRange = {
@@ -38,12 +38,11 @@ function createKeptWidth(key: Accessor<string>) {
   return { width, keep };
 }
 
-// One window, one half of it for all columns.
-const { columns, setColumns, sized, setSized } = createRoot(() => {
-  const [columns, setColumns] = createSignal<readonly Column[]>([]);
-  const [sized, setSized] = createSignal<Column>();
-  return { columns, setColumns, sized, setSized };
-});
+export type ColumnOptions = {
+  shown: Accessor<boolean>;
+  storageKey: Accessor<string>;
+  range: Accessor<WidthRange | undefined>;
+};
 
 export type PanelColumn = {
   /** The width shown, in px. In a narrow window or beside another column it may be less than asked for. */
@@ -55,46 +54,47 @@ export type PanelColumn = {
   reset: () => void;
 };
 
-/** A panel as a column beside the content, which keeps half of the window */
-export function createColumn(options: {
-  shown: Accessor<boolean>;
-  storageKey: Accessor<string>;
-  range: Accessor<WidthRange | undefined>;
-}): PanelColumn {
+/** The part of a shell that divides half of the window among its columns; `AppShell` calls it once. */
+export function createColumns() {
   const windowSize = useWindowSize();
   const room = () => windowSize.width / 2;
-  const bounds = createMemo(() => widthBounds(options.range()));
-  const kept = createKeptWidth(options.storageKey);
-  const column: Column = {
-    get min() {
-      return bounds().min;
-    },
-    get asks() {
-      const { min, max, initial } = bounds();
-      return within(kept.width() ?? initial, min, max);
-    },
-  };
-  createEffect(options.shown, (shown) => {
-    if (!shown) return undefined;
-    setColumns((all) => [...all, column]);
-    return () => {
-      setColumns((all) => all.filter((one) => one !== column));
-      setSized((last) => (last === column ? undefined : last));
-    };
+  const [all, setAll] = createSignal<readonly Accessor<Column | undefined>[]>([], {
+    ownedWrite: true,
   });
-  const other = () => columns().find((one) => one !== column);
-
-  const width = createMemo(() =>
-    shownWidth(column, { other: other(), sized: sized(), room: room() }),
+  const columns = createMemo(() => all().flatMap((column) => column() ?? []));
+  const [sized, setSized] = createSignal<Column | undefined>((last) =>
+    columns().find((one) => one === last),
   );
-  return {
-    bounds,
-    width,
-    resize: (width) => {
-      const next = sizedTo(width, bounds(), { other: other(), room: room() });
-      setSized(() => column);
-      kept.keep(next === bounds().initial ? undefined : next);
-    },
-    reset: () => kept.keep(undefined),
+
+  const createColumn = ({ shown, storageKey, range }: ColumnOptions): PanelColumn => {
+    const bounds = createMemo(() => widthBounds(range()));
+    const kept = createKeptWidth(storageKey);
+    const column: Column = {
+      get min() {
+        return bounds().min;
+      },
+      get asks() {
+        const { min, max, initial } = bounds();
+        return within(kept.width() ?? initial, min, max);
+      },
+    };
+    const shownColumn = createMemo(() => (shown() ? column : undefined));
+    setAll((others) => [...others, shownColumn]);
+    onCleanup(() => setAll((others) => others.filter((one) => one !== shownColumn)));
+    const other = () => columns().find((one) => one !== column);
+    const width = createMemo(() =>
+      shownWidth(column, { other: other(), sized: sized(), room: room() }),
+    );
+    return {
+      bounds,
+      width,
+      resize: (width) => {
+        const next = sizedTo(width, bounds(), { other: other(), room: room() });
+        setSized(() => column);
+        kept.keep(next === bounds().initial ? undefined : next);
+      },
+      reset: () => kept.keep(undefined),
+    };
   };
+  return { createColumn };
 }

@@ -1,13 +1,22 @@
 import { createRoot, createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { createColumn, type WidthRange } from "./panel-width";
+import { createColumns, type WidthRange } from "./panel-width";
 
 const { innerWidth, innerHeight } = window;
-beforeEach(() => page.viewport(1600, 900));
 let dispose: (() => void)[] = [];
+const inRoot = <T>(create: () => T) =>
+  createRoot((end) => {
+    dispose.push(end);
+    return create();
+  });
+let shell: ReturnType<typeof createColumns>;
+beforeEach(async () => {
+  await page.viewport(1600, 900);
+  shell = inRoot(createColumns);
+});
 afterEach(async () => {
-  for (const end of dispose) end();
+  for (const end of dispose.reverse()) end();
   dispose = [];
   localStorage.clear();
   await page.viewport(innerWidth, innerHeight);
@@ -20,10 +29,7 @@ function column(range?: WidthRange, key = freshKey()) {
   const [shown, setShown] = createSignal(true);
   const [storageKey, setStorageKey] = createSignal(key);
   const [bounds, setBounds] = createSignal(range);
-  const made = createRoot((end) => {
-    dispose.push(end);
-    return createColumn({ shown, storageKey, range: bounds });
-  });
+  const made = inRoot(() => shell.createColumn({ shown, storageKey, range: bounds }));
   flush();
   return { ...made, key, setShown, setStorageKey, setBounds };
 }
@@ -140,4 +146,18 @@ test("a column takes the room from the other one, whose own width comes back as 
   groups.setShown(false);
   flush();
   expect(notes.width()).toBe(330);
+});
+
+test("a column takes no room in another shell, nor once it is gone", () => {
+  const groups = column({ min: 300, max: 560, initial: 560 });
+  const own = shell;
+  shell = inRoot(createColumns);
+  column();
+  expect(groups.width()).toBe(560);
+  shell = own;
+  column();
+  expect(groups.width()).toBeLessThan(560);
+  dispose.pop()?.();
+  flush();
+  expect(groups.width()).toBe(560);
 });

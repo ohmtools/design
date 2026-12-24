@@ -2,6 +2,7 @@ import { type Accessor, createContext, createMemo, createSignal, onCleanup } fro
 import { type Covering, inPlaceOfSheet, isUnderPage, topmost } from "~/lib/ohmtools/covers";
 // With the shell, so that its listeners come before the app's.
 import "~/lib/ohmtools/page-history";
+import type { ColumnOptions, PanelColumn } from "~/lib/ohmtools/panel-width";
 
 export type Shell = {
   /** Holds the views and their controls */
@@ -23,6 +24,8 @@ export type Shell = {
     /** It came as another sheet went. */
     isInPlaceOfSheet: Accessor<boolean>;
   };
+  /** For `Panel`, which is a column beside the content while it is `shown` */
+  createColumn: (options: ColumnOptions) => PanelColumn;
 };
 
 export const ShellContext = createContext<Shell>();
