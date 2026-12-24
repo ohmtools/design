@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { ChevronLeft, X } from "@lucide/solid";
-import { Show } from "solid-js";
+import { Loading, Show } from "solid-js";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
@@ -90,7 +90,7 @@ export function PopupDialog(props: {
               <DialogDescription>{props.description}</DialogDescription>
             </Show>
           </DialogHeader>
-          {props.children}
+          <Loading>{props.children}</Loading>
           <DialogFooter
             class={cn(
               popup.page() && [

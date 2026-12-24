@@ -1,5 +1,5 @@
 import type { ComponentProps, JSX } from "@solidjs/web";
-import { createSignal, Show } from "solid-js";
+import { createSignal, Loading, Show } from "solid-js";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,7 +47,9 @@ export function PopupMenu(
       >
         <PopupFrame popup={popup} list class={cn(LIST, props.class)}>
           <DrawerTitle hidden={props.titleHidden}>{props.title}</DrawerTitle>
-          <div class="flex flex-col narrow:-mx-2">{props.children}</div>
+          <div class="flex flex-col narrow:-mx-2">
+            <Loading>{props.children}</Loading>
+          </div>
         </PopupFrame>
       </DropdownMenuContent>
     </DropdownMenu>
