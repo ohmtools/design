@@ -81,15 +81,19 @@ test("a screen reader finds the app's name as the one heading of the first level
   await expect(spoken.filter({ hasText: "Link copied" })).toBeAttached();
 });
 
-test("a toast goes by itself, but not while the pointer is on it", async ({ open, step }) => {
+test("a toast goes by itself, but not while the pointer is on it", async ({ page, open, step }) => {
   test.skip(step !== "wide", "only a mouse rests on something");
-  const page = await open("shell");
+  await page.clock.install({ time: 0 });
+  await open("shell");
+  await page.clock.pauseAt(60_000);
   const message = toast(page, "Gone soon");
   await button(page, "Short message").click();
+  await page.clock.runFor(500);
   await message.hover();
-  await page.evaluate(() => new Promise((done) => setTimeout(done, 1500)));
+  await page.clock.runFor(2000);
   await expect(message).toBeVisible();
   await page.mouse.move(400, 400);
+  await page.clock.runFor(2000);
   await expect(message).toBeHidden();
 });
 

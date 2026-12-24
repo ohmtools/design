@@ -1,6 +1,6 @@
 import { AppShell } from "~/components/ohmtools/app-shell";
 import { ViewControls } from "~/components/ohmtools/views";
-import { toast } from "~/lib/ohmtools/toast";
+import { toast } from "~/lib/ohmtools/toasts";
 
 toast("Welcome back", { id: "welcome", duration: Infinity });
 

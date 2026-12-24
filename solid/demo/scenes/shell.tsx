@@ -3,18 +3,45 @@ import { createSignal } from "solid-js";
 import { AppShell } from "~/components/ohmtools/app-shell";
 import { Expand } from "~/components/ohmtools/expand";
 import { GitHubLink } from "~/components/ohmtools/github-link";
+import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { ViewControls, Views } from "~/components/ohmtools/views";
 import { Button } from "~/components/ui/button";
+import { Field, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
-import { toast } from "~/lib/ohmtools/toast";
+import { toast } from "~/lib/ohmtools/toasts";
 
 const VIEWS = ["Day", "Week", "Month"].map((label) => ({ value: label, label }));
+
+/** A dialog long enough for its field to lie behind a keyboard */
+function Entry(props: { title: string; open: boolean; onClose: () => void; page?: boolean }) {
+  const check = () =>
+    toast.success("Entry checked", {
+      duration: Infinity,
+      action: { label: "Understood", onAction: () => {} },
+    });
+  return (
+    <PopupDialog
+      title={props.title}
+      page={props.page}
+      open={props.open}
+      onCancel={props.onClose}
+      footer={<Button onClick={check}>Check entry</Button>}
+    >
+      <div class="h-60 shrink-0" />
+      <Field>
+        <FieldLabel>Room</FieldLabel>
+        <Input />
+      </Field>
+    </PopupDialog>
+  );
+}
 
 export default function Shell() {
   const [view, setView] = createSignal("Day");
   const [searches, setSearches] = createSignal(0);
   const [update, setUpdate] = createSignal("waiting");
+  const [entry, setEntry] = createSignal<"dialog" | "page">();
   let failures = 0;
   const fail = () =>
     toast.error(`Failed ${++failures} times`, { id: "failure", duration: Infinity });
@@ -75,6 +102,12 @@ export default function Shell() {
           Look for updates
         </Button>
         <p>Update {update()}</p>
+        <Button variant="outline" onClick={() => setEntry("dialog")}>
+          New entry
+        </Button>
+        <Button variant="outline" onClick={() => setEntry("page")}>
+          Long form
+        </Button>
         <Expand title="Details">Everything in detail</Expand>
         <Expand title="Notes" defaultOpen>
           Written down
@@ -82,6 +115,8 @@ export default function Shell() {
         <GitHubLink href="https://github.com/ohmtools/design" label="Source code" />
         <Input aria-label="Comment" class="mt-auto shrink-0" />
       </div>
+      <Entry title="New entry" open={entry() === "dialog"} onClose={() => setEntry(undefined)} />
+      <Entry title="Long form" page open={entry() === "page"} onClose={() => setEntry(undefined)} />
     </AppShell>
   );
 }
