@@ -2,8 +2,8 @@ import { type ComponentProps } from "@solidjs/web";
 import * as AlertDialogPrimitive from "@ui-sdk/solid/alert-dialog";
 import { omit, type Component } from "solid-js";
 
-import { cn } from "@/lib/utils";
-import { Button, type ButtonProps } from "@/components/ui/button";
+import { cn } from "~/lib/utils";
+import { Button, type ButtonProps } from "~/components/ui/button";
 type AlertDialogProps = ComponentProps<typeof AlertDialogPrimitive.AlertDialog>;
 const AlertDialog: Component<AlertDialogProps> = (props) => (
   <AlertDialogPrimitive.AlertDialog {...props} />

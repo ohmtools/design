@@ -3,8 +3,8 @@ import { type ComponentProps } from "@solidjs/web";
 import * as DialogPrimitive from "@ui-sdk/solid/dialog";
 import { omit, Show, type Component } from "solid-js";
 
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { cn } from "~/lib/utils";
+import { Button } from "~/components/ui/button";
 type DialogProps = ComponentProps<typeof DialogPrimitive.Dialog>;
 const Dialog: Component<DialogProps> = (props) => <DialogPrimitive.Dialog {...props} />;
 type DialogTriggerProps = Omit<ComponentProps<typeof DialogPrimitive.DialogTrigger>, "class"> & {

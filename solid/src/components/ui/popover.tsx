@@ -2,7 +2,7 @@ import { type ComponentProps } from "@solidjs/web";
 import * as PopoverPrimitive from "@ui-sdk/solid/popover";
 import { omit } from "solid-js";
 
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 type PopoverProps = ComponentProps<typeof PopoverPrimitive.Popover>;
 const Popover = (props: PopoverProps) => <PopoverPrimitive.Popover {...props} />;
 type PopoverTriggerProps = Omit<ComponentProps<typeof PopoverPrimitive.PopoverTrigger>, "class"> & {

@@ -3,8 +3,8 @@ import * as TogglePrimitive from "@ui-sdk/solid/toggle";
 import type { VariantProps } from "class-variance-authority";
 import { createContext, merge, omit, useContext } from "solid-js";
 
-import { cn } from "@/lib/utils";
-import { toggleVariants } from "@/components/ui/toggle";
+import { cn } from "~/lib/utils";
+import { toggleVariants } from "~/components/ui/toggle";
 type ToggleGroupContextValue = VariantProps<typeof toggleVariants> & {
   spacing?: number | undefined;
   orientation?: "horizontal" | "vertical" | undefined;

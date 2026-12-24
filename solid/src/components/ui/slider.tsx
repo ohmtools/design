@@ -2,7 +2,7 @@ import type { ComponentProps } from "@solidjs/web";
 import * as SliderPrimitive from "@ui-sdk/solid/slider";
 import { createMemo, For, merge, omit } from "solid-js";
 
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 type SliderProps = Omit<ComponentProps<typeof SliderPrimitive.Slider<number[]>>, "class"> & {
   class?: string;
   thumbLabels?: readonly string[];

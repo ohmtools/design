@@ -2,9 +2,9 @@ import { type ComponentProps, type JSX } from "@solidjs/web";
 import { cva, type VariantProps } from "class-variance-authority";
 import { createMemo, For, omit, Show } from "solid-js";
 
-import { cn } from "@/lib/utils";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
+import { cn } from "~/lib/utils";
+import { Label } from "~/components/ui/label";
+import { Separator } from "~/components/ui/separator";
 
 type FieldSetProps = ComponentProps<"fieldset"> & {
   class?: string | undefined;

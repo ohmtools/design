@@ -14,7 +14,7 @@
     "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
-    "paths": { "@/*": ["./src/*"] }
+    "paths": { "~/*": ["./src/*"] }
   },
   "include": ["src", "demo", "e2e", "test", "*.ts"]
 }

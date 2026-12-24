@@ -3,7 +3,7 @@ import * as TabsPrimitive from "@ui-sdk/solid/tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { omit } from "solid-js";
 
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 type TabsProps = Omit<ComponentProps<typeof TabsPrimitive.Tabs>, "class"> & {
   class?: string;
 };

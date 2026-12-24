@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { ChevronLeft } from "@lucide/solid";
 import { Show } from "solid-js";
-import { createOpening } from "@/lib/ohmtools/opening";
+import { createOpening } from "~/lib/ohmtools/opening";
 import { Cover } from "./cover";
 
 /** A page an app builds itself: it covers the whole shell on every step it is open. */

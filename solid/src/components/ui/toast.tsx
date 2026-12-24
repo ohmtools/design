@@ -3,8 +3,8 @@ import type { ComponentProps } from "@solidjs/web";
 import * as ToastPrimitive from "@ui-sdk/solid/toast";
 import { Match, Switch } from "solid-js";
 
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { cn } from "~/lib/utils";
+import { Button } from "~/components/ui/button";
 
 export { toast, createToaster } from "@ui-sdk/solid/toast";
 

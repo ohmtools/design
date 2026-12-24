@@ -1,5 +1,5 @@
 import { type Accessor, createContext, createMemo, createSignal, useContext } from "solid-js";
-import { type Covering, topmost } from "@/lib/ohmtools/covers";
+import { type Covering, topmost } from "~/lib/ohmtools/covers";
 
 export type Shell = {
   /** Holds the views and their controls */

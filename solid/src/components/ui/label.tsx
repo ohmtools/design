@@ -1,6 +1,6 @@
 import { type ComponentProps } from "@solidjs/web";
 
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 type LabelProps = ComponentProps<"label">;
 
