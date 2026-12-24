@@ -5,6 +5,8 @@ const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]:not([ari
 const TYPED_INTO = "input, select, textarea, [contenteditable]";
 const OPEN =
   ":is([role=dialog], [role=alertdialog]):not([data-closed], [inert]), [data-opening]:not([inert])";
+const POPUPS =
+  "[data-base-ui-portal] :is([role=dialog], [role=alertdialog], [role=menu], [role=listbox])";
 
 let trail: HTMLElement[] = [];
 let touched = false;
@@ -14,7 +16,10 @@ let pressed: Element | null | undefined;
 let left = false;
 
 const LISTENERS: Record<string, (event: Event) => void> = {
-  focusin: remember,
+  focusin: (event) => {
+    remember(event);
+    letTabIn(popupAround(event));
+  },
   focusout: ({ target }) => (left = (target as Element).getClientRects().length > 0),
   // Safari does not focus a button that is pressed.
   click: remember,
@@ -25,6 +30,7 @@ const LISTENERS: Record<string, (event: Event) => void> = {
   // Not every key: a phone's keyboard sends them, too.
   keydown: (event) => {
     if ((event as KeyboardEvent).key === "Tab") touched = false;
+    if ((event as KeyboardEvent).key === "Escape") handToTopPopup(event as KeyboardEvent);
   },
 };
 
@@ -45,6 +51,20 @@ function remember({ target }: Event) {
 
 export function focusTrail(): readonly HTMLElement[] {
   return trail;
+}
+
+// Base UI takes a popover's controls from Tab as the focus leaves for a question or a list opened in
+// it, and does not give them back if the focus returns from an element that is gone.
+function letTabIn(popup: Element | null) {
+  const taken = popup?.querySelectorAll<HTMLElement>('[data-tabindex][tabindex="-1"]') ?? [];
+  for (const one of taken) {
+    const before = one.getAttribute("data-tabindex") ?? "";
+    // The popup itself, whose own value this is.
+    if (before.startsWith("-")) continue;
+    one.removeAttribute("data-tabindex");
+    if (before) one.setAttribute("tabindex", before);
+    else one.removeAttribute("tabindex");
+  }
 }
 
 const nothingFocused = () =>
@@ -73,9 +93,13 @@ const lastFirst = (before: readonly HTMLElement[]) =>
 export function returnFocus(before: readonly HTMLElement[]) {
   for (const element of lastFirst(before)) {
     if (!nothingFocused()) return;
-    if (element.matches(TYPED_INTO)) continue;
-    element.focus({ preventScroll: true, ...(touched && { focusVisible: false }) });
+    if (!element.matches(TYPED_INTO)) focusIfNothing(element);
   }
+}
+
+function focusIfNothing(element: HTMLElement | undefined) {
+  if (!nothingFocused()) return;
+  element?.focus({ preventScroll: true, ...(touched && { focusVisible: false }) });
 }
 
 // What a turned phone shows as a page or a sheet had the focus, the sidebar takes it over.
@@ -100,8 +124,8 @@ export const lastFocusedIn = (popup: HTMLElement | null, before: readonly HTMLEl
     (one) => popup?.contains(one) && tabbable(one) && !one.matches(TYPED_INTO),
   );
 
-// Without a turn Base UI knows itself what had the focus, and `undefined` leaves it where
-// the app has put it meanwhile; a function has to see to that itself.
+// Without a turn Base UI knows itself what had the focus, unless that is gone by now: a field in the
+// popup that focused itself, or a button whose own menu has deleted what it belongs to.
 export function focusAfter({
   turned,
   turning,
@@ -112,16 +136,23 @@ export function focusAfter({
   turning?: () => boolean;
   hidden?: boolean;
   focusBefore: readonly HTMLElement[];
-}): (() => HTMLElement | boolean) | undefined {
-  if (!turned && !hidden) return undefined;
-  return () => {
-    if (turning?.()) return false;
-    if (!nothingFocused() && !document.activeElement?.closest("[data-closed]")) return false;
+}): () => HTMLElement | boolean {
+  const known = !turned && !hidden;
+  const opener = () => {
     const under = [...document.querySelectorAll<HTMLElement>(OPEN)].at(-1);
-    const inside = [...(under?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
+    letTabIn(under ?? null);
+    const inside = known ? [] : [...(under?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
     const usable = (one: HTMLElement) =>
       tabbable(one) && !one.matches(TYPED_INTO) && (!under || under.contains(one));
-    return lastFirst(focusBefore).concat(inside).find(usable) ?? under ?? true;
+    return lastFirst(focusBefore).concat(inside).find(usable) ?? under;
+  };
+  return () => {
+    if (turning?.()) return false;
+    // Base UI returns it in a microtask it queues after this.
+    queueMicrotask(() => queueMicrotask(() => focusIfNothing(opener())));
+    if (!nothingFocused() && !document.activeElement?.closest("[data-closed]")) return false;
+    if (known) return focusBefore.at(-1)?.isConnected !== false;
+    return opener() ?? true;
   };
 }
 
@@ -196,6 +227,17 @@ export function goesBack(event: KeyboardEvent, page: Element): boolean {
     !page.closest("[inert]") &&
     (page.contains(target) || target === page.ownerDocument.body)
   );
+}
+
+// With the focus in no popup every one that is open would take the Esc, not only the one on top.
+function handToTopPopup(event: KeyboardEvent) {
+  if (event.target !== document.body) return;
+  const top = [...document.querySelectorAll<HTMLElement>(POPUPS)]
+    .filter((one) => !one.closest("[data-closed], [inert]") && one.getClientRects().length > 0)
+    .at(-1);
+  if (!top) return;
+  event.stopImmediatePropagation();
+  if (!top.dispatchEvent(new KeyboardEvent(event.type, event))) event.preventDefault();
 }
 
 type ChangeDetails = { reason?: string; event: Event; cancel: () => void };

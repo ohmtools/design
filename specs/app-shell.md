@@ -289,7 +289,8 @@ and then → popup.
 - **At most one level on top**: over a panel, a page or the settings a
   popup; over a popup only a dialog or a question (on phones a second
   drawer, stacked). Never three. A press outside or Esc, however long it is
-  held, leaves only the one on top.
+  held, leaves only the one on top, one the app builds itself with Base UI
+  included, and also when nothing has the focus.
 - Long entries of a menu or a select wrap, in the drawer at least 44px high
   and on the left; the select's own field ends in an ellipsis.
 - Popups scroll inside themselves and open at the beginning: a dialog or a
@@ -298,7 +299,9 @@ and then → popup.
   a dialog longer than one screen or with several steps becomes a page of its
   own (`Popup kind="dialog" page`): over everything, a panel's page too, coming
   in from the right, its back arrow, the browser's back ("Back") and Esc run
-  Cancel, the buttons at the bottom as in a drawer. In a drawer and on a
+  Cancel, the buttons at the bottom as in a drawer. Opened over another popup
+  it is a second drawer instead, a page would lie under the first; it stays one
+  when that closes. In a drawer and on a
   dialog's page the part that scrolls has the focus first, so the arrow keys
   and Page Down scroll a text without controls; the next Tab is the first
   control, on the page Shift and Tab the back arrow. `initialFocus` and a field
@@ -365,7 +368,10 @@ page, so without this, back left the app while a page filled the screen
   focused before it that is still there (the button of a menu, for its item):
   `lib/ohmtools/page-focus.ts`. It never goes to a text field, which would
   open a phone's keyboard, never takes the focus from where the app has put
-  it, and shows no ring after a touch. A page that becomes a sheet, a sidebar
+  it, and shows no ring after a touch. A popup whose field focuses itself gives
+  it back the same way. If what opened a popup is gone with the action (an entry
+  deleted from its own menu), the focus goes to the control used last in the
+  dialog or sheet on top, else to that itself. A page that becomes a sheet, a sidebar
   or a dialog because the phone is turned has not closed; what opened it gets
   the focus when that closes, however often it was turned, or the
   dialog that lies under it. A sidebar gives the focus back, too, if it was
