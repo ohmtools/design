@@ -42,8 +42,7 @@ export function usePanels<Key extends string>({
   useLayoutEffect(() => {
     if (room === 2) setStood(first ? [] : keys);
   }, [room, first, keys]);
-  const comes = (key: Key) =>
-    key === open[0] || !!stood?.some((one) => one === key || one === open[0]);
+  const comes = (key: Key) => key === open[0] || (!!stood?.includes(open[0]) && stood[0] !== key);
 
   const set = (next: readonly Key[], how?: Change) => {
     const open = asked();

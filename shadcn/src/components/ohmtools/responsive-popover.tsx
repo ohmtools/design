@@ -18,6 +18,7 @@ import {
   triggerOf,
   dismissible,
   useOpenState,
+  useTriggerFocus,
   useTriggerInSight,
   type PopupActions,
 } from "@/components/ohmtools/phone-drawer";
@@ -70,6 +71,7 @@ export function ResponsivePopover({
     if (placed) setInDialog(isInDialog(triggerOf(id)));
   }, [placed, id]);
   useTriggerInSight(placed, opening, () => triggerOf(id));
+  useTriggerFocus(id, narrow, shown);
   const keep = useKept(shown);
   const place = <KeptHere keep={keep} />;
 

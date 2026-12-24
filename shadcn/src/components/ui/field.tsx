@@ -146,7 +146,7 @@ function FieldSeparator({
       data-content={!!children}
       className={cn(
         "-my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2 relative",
-        children && "flex items-start",
+        children && "flex h-auto min-h-5 items-start",
         className,
       )}
       {...props}
@@ -155,7 +155,7 @@ function FieldSeparator({
         <>
           <Separator className="mt-2.5 flex-1 data-horizontal:w-auto" />
           <span
-            className="text-muted-foreground px-2 relative block w-fit"
+            className="text-muted-foreground px-2 relative block w-fit empty:hidden"
             data-slot="field-separator-content"
           >
             {children}

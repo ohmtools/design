@@ -1,12 +1,7 @@
 // ohmtools/design: shadcn/src/components/ohmtools/panel-sheet.tsx (copied by `ohmtools-design add`, do not edit)
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import {
-  focusAfter,
-  lastFocusedIn,
-  onePopupPerEsc,
-  unlessFocused,
-} from "@/lib/ohmtools/page-focus";
+import { focusAfter, focusLastIn, onePopupPerEsc, unlessFocused } from "@/lib/ohmtools/page-focus";
 import type { PopupActions } from "@/components/ohmtools/phone-drawer";
 import type { Opening } from "@/lib/ohmtools/use-back";
 
@@ -41,7 +36,8 @@ export function PanelSheet({
   useLayoutEffect(() => {
     if (focusBeforeCover) before.current = focusBeforeCover;
   }, [focusBeforeCover]);
-  const firstFocus = () => lastFocusedIn(popup.current, before.current) ?? initialFocus;
+  const firstFocus = () =>
+    !focusLastIn(popup.current, before.current, opening?.turned) && initialFocus;
   return (
     <Sheet
       actionsRef={actions}

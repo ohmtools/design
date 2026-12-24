@@ -1,7 +1,7 @@
 // ohmtools/design: shadcn/src/components/ohmtools/kept.tsx (copied by `ohmtools-design add`, do not edit)
 import { Component, useEffectEvent, useState, type ReactNode, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
-import { focusedOrHidden } from "@/lib/ohmtools/page-focus";
+import { builtAnew, focusedOrHidden } from "@/lib/ohmtools/page-focus";
 import { ScrimContext, type Scrim } from "@/lib/ohmtools/scrim";
 
 type Holder = {
@@ -10,6 +10,8 @@ type Holder = {
   beforeMove: () => void;
   afterMove: () => void;
   forget: () => void;
+  // For one that cannot scroll there: it is not in the page yet.
+  comeBackAt: (scroller: HTMLElement, top: number) => void;
 };
 
 export type Keep = Holder & {
@@ -199,6 +201,10 @@ function createHolder({ entered, left }: Moves): Holder {
       scrolled.clear();
       lost = undefined;
     },
+    comeBackAt: (scroller, top) => {
+      scrolled.set(scroller, [0, top]);
+      if (lost) lost = { ...lost, scrolled: [...scrolled] };
+    },
     place: (name) => {
       const ref =
         refs.get(name) ??
@@ -218,8 +224,9 @@ function restore({ focused, selected, scrolled, around }: Lost, place: HTMLEleme
   const all = scroller ? [...scrolled, [scroller, around] as const] : scrolled;
   for (const [one, [left, top]] of all) one.scrollTo({ left, top, behavior: "instant" });
   const refocus = () => {
-    if (!focused || document.activeElement === focused) return;
-    focused.focus({ preventScroll: true });
+    const now = focused && builtAnew(focused);
+    if (!now || document.activeElement === now) return;
+    now.focus({ preventScroll: true });
     if (selected) document.getSelection()?.setBaseAndExtent(...selected);
   };
   refocus();

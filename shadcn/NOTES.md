@@ -26,11 +26,17 @@ after every regeneration:
   both keep 4.5:1 at rest, also with coloured content behind; only red text
   over solid black in light mode falls to 4:1 (`test/glass.test.mjs`). Its
   `accent` is `foreground` at 12 %, twice its `muted`, so a pressed toggle
-  differs from a hovered one there, too.
+  differs from a hovered one there, too. In light mode its `warning` is the
+  theme's with 15 % `foreground`: 4.8:1 over a scrim and a white page, where
+  the theme's own had 3.8:1; over a scrim with black or a strong colour behind
+  it, it falls to 3.1 to 4.2:1. Its `secondary` is `foreground` at 12 %: the
+  theme's stood out from it by 1.06:1 (light, over a scrim) and 1.04:1 (dark),
+  so the button looked like `ghost`; now it is 1.3:1 and 1.4:1.
 - `AlertDialogContent`: corners 10px (`rounded-lg`).
 - `AlertDialogContent`: at most the window's height less 1.5rem, scrolling
   inside itself. On a phone on its side the buttons of a long question lay
-  outside the window.
+  outside the window. `AlertDialogFooter`: buttons that do not fit side by side
+  stand one above the other, or the scrolling would cut the first one off.
 - `DialogContent`: corners 10px, centred from `compact:` on, at most 28rem. Below
   `compact:` it falls back to a sheet from the bottom edge, full width,
   scrolling inside itself; apps never show it there (phones get a drawer,
@@ -43,8 +49,9 @@ after every regeneration:
   that opens somewhere else than at its trigger.
 - `SheetContent`: free corners 10px (`rounded-*-lg`). The sheet and its scrim
   560 ms in, 400 ms out, `ease-[cubic-bezier(0.2,0,0,1)]`.
-- `SheetHeader`: `pr-14` while the sheet shows its close button
-  (`data-close-button` on `SheetContent`), or a long title ran under it.
+- `SheetHeader`: 3.5rem on the right while the sheet shows its close button
+  (`SheetContent` sets `--sheet-header-end`), or a long title ran under it. An
+  app's own padding replaces it.
 - `Drawer`: free corners 10px, 560 ms in on its own easing (a swipe's close
   keeps its own speed), `popup-glass` with its bleed in the same colour.
   `DrawerContent` wraps its viewport in Base UI's
@@ -83,7 +90,8 @@ after every regeneration:
   elements in it needs `truncate` on its own text.
 - `DropdownMenuContent`: as wide as its longest row
   (`w-max max-w-(--available-width)`), never narrower than its trigger. At
-  the trigger's own width a menu on an icon button cut its shortcuts off.
+  the trigger's own width a menu on an icon button cut its shortcuts off. An
+  app's own `min-w-*` replaces the trigger's width, as in `SelectContent`.
 - `DropdownMenu`'s rows and label: `data-inset={inset || undefined}`, so
   `inset={false}` does not indent (`data-inset:` asks only whether the
   attribute is there).
@@ -152,6 +160,9 @@ after every regeneration:
   they made an empty alert, or a list of a single point.
 - `FieldSeparator` with a text: a line on each side of it instead of one
   behind it, covered by `bg-background`: on the glass that was an opaque box.
+  The row grows with a text that wraps, which lay on the next field; `min-h-0`
+  lets it be lower than 20px. A text that renders nothing leaves no gap
+  between the lines (`empty:hidden`).
 - `Input`: date and time fields without their native appearance (and
   WebKit's `::-webkit-date-and-time-value` without margin, minimum width,
   centring). WebKit's own minimum size ignored the field's width and height,

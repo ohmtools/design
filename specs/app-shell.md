@@ -151,7 +151,8 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
     The one under it stays open and keeps its history entry, so the next back
     closes it, not the app. On compact screens, where the panel is a sheet over
     everything, the sheet goes while a page opened later is there and comes back
-    after it, the focus on the button in it that opened the page. The app does not hide the panel itself (`open={… && !settings.open}`):
+    after it, scrolled to where it was, the focus on the button in its content
+    that opened the page. The app does not hide the panel itself (`open={… && !settings.open}`):
     to the shell that closes it, and its entry is gone (found in bandkante,
     2026-12-22).
   - As it closes, the focus returns to what opened it ("Back").
@@ -330,13 +331,16 @@ page, so without this, back left the app while a page filled the screen
   `CloseWatcher`. Over a page the drawer then takes its entry back like any
   other.) A panel's page that becomes a sheet because the phone is turned
   gives its entry back, and so do the popups over it, unless the settings lie
-  under it.
+  under it. A sheet that a page opened later covers has one of its own
+  meanwhile: without it back left the app with a page still open under both.
 - **Popups a turn builds anew open in the order they were opened** (`useInTurn`
   in `lib/ohmtools/use-back.ts`): Base UI hides what is there from screen
   readers when a modal opens, and all at once they hid each other. A menu
   and a select's list wait, too, or the dialog they were opened in would cover
   them. A dialog that fits the new step as it is comes anew, too, if something
-  under it does: the settings or a sheet would else cover it. So does
+  under it does: the settings or a sheet would else cover it. So does what is
+  opened as the page over a sheet closes (a button in the settings that closes
+  them and asks a question), and
   what was opened over a dialog that the app's `Suspense` hid until its content
   had loaded. The button or field a popover, a menu or a list hangs on is
   scrolled into sight: the turned phone shows less around it.
@@ -375,7 +379,13 @@ page, so without this, back left the app while a page filled the screen
   or a dialog because the phone is turned has not closed; what opened it gets
   the focus when that closes, however often it was turned, or the
   dialog that lies under it. A sidebar gives the focus back, too, if it was
-  inside as it closed, and takes it over from the page or the sheet it was. Of several pages
+  inside as it closed, and takes it over from the page or the sheet it was. A
+  panel nothing has opened (open since the app loaded) gives it to its button
+  in the header, the one that was pressed (`aria-pressed`) until then. One
+  `Panel` that shows several in turn, told apart by their `storageKey`, gives
+  it to what switched it last (found in zeiteisen, 2026-12-23), or if that is
+  gone, to what opened it. The button of a
+  menu or a popover keeps the focus while the phone is turned. Of several pages
   only the top one is usable, the last dialog, else the page opened last, which
   alone is shown; `AppShell` alone decides
   (dialogs covering each other left two opened at once both dead, found in
@@ -398,6 +408,12 @@ const { page } = useShell().slots;
 return open && page && createPortal(
   <Page title={m.help} onBack={onBack} opening={opening}>…</Page>, page);
 ```
+
+If wide screens show it as something else, it is open on the others only:
+`const opening = useOpening(open)` (`lib/ohmtools/use-back.ts`),
+`usePage(open && step !== "wide", onBack, opening)` and the same condition
+before `createPortal`. Without an opening of its own it would lie over pages
+opened after it once an iPad was turned to wide and back.
 
 `useBack` (`lib/ohmtools/use-back.ts`) is for a level
 on it, `useBack(open, "sub", onBack)`, and for a drawer or sheet of the app's
@@ -545,6 +561,15 @@ const panels = usePanels<"measure" | "map">({ initial: ["measure"], max: 2 });
   storageKey="bandkante:width-map" width={{ min: 300, max: 560, initial: 360 }}>…</Panel>
 ```
 
+`isOpen(key)` is for a `Panel`'s `open`: of two panels opened at once it is
+true for the newer one a moment later, so that it is built to the right of the
+other. A toggle in the header asks `panels.open.includes(key)`. Two panels
+built anew together (a `key` around them that changes, a shell that loads
+late) stand in the order the app lists them: there the app gives each a `key`
+and sorts all of them, the closed ones too, by `panels.open.indexOf(key)`
+(found in bandkante, 2026-12-24). Rendered only while open, a sheet would
+neither slide in nor out.
+
 **An area at a section.** `useArea().showSection(key)` opens the area at one
 section, for a button outside the area that leads to it ("Constants
 changed" opening the constants): the dialog with that section selected and
@@ -601,8 +626,9 @@ page, "Back"), `page-focus.ts` (the focus after a page, "Back", and Esc) and
 **The stylesheet** `styles/ohmtools.css` (generated from `tokens/`) holds
 all of the design's CSS: Tailwind, shadcn, the fonts, the theme, the step
 variants, `popup-glass` (the frosted ground of every popup; inside it
-`border`, `input`, `muted`, `accent`, `muted-foreground` and `destructive`
-are its own, so that they show and read on the glass), the view transitions
+`border`, `input`, `secondary`, `muted`, `accent`, `muted-foreground`,
+`destructive` and, in light mode, `warning` are its own, so that they show
+and read on the glass), the view transitions
 (`panel`, `forward`, `back`, `view-next`, `view-previous`) and the
 reduced-motion rule, which also stills view transitions an app starts
 itself. An app's

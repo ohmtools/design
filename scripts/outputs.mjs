@@ -25,6 +25,7 @@ export function shadcnCss(t) {
       const line = `  --${c.name}: ${cssColor(c.value)};`;
       return c.name === "chart-5" ? [line, `  --radius: ${cssDimension(t.radius)};`] : [line];
     });
+  const amber = cssColor(t.light.find((c) => c.name === "warning").value);
   return `/* ohmtools/design: ${DESIGN_CSS} (copied by \`ohmtools-design add\`, do not edit) */
 /* ${SOURCE}. */
 @import "tailwindcss";
@@ -91,10 +92,14 @@ ${decls(t.dark)}
   /* Tints of the foreground show on the glass in both modes. */
   --border: color-mix(in oklab, var(--foreground) 12%, transparent);
   --input: color-mix(in oklab, var(--foreground) 15%, transparent);
+  --secondary: color-mix(in oklab, var(--foreground) 12%, transparent);
   --muted: color-mix(in oklab, var(--foreground) 6%, transparent);
   --accent: color-mix(in oklab, var(--foreground) 12%, transparent);
   --muted-foreground: color-mix(in oklab, var(--foreground) 70%, transparent);
   --destructive: color-mix(in oklab, var(--accent-red) 68%, var(--foreground));
+  &:where(:not(.dark *)) {
+    --warning: color-mix(in oklab, ${amber} 85%, var(--foreground));
+  }
   @apply shadow-xl shadow-black/15 dark:shadow-black/60;
 }
 

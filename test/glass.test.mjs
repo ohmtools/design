@@ -12,6 +12,11 @@ const MUTED = percent(/--muted: .*?(\d+)%/);
 const ACCENT = percent(/--accent: .*?(\d+)%/);
 const MUTED_TEXT = percent(/--muted-foreground: .*var\(--foreground\) (\d+)%, transparent/);
 const RED_TEXT = percent(/--destructive: .*var\(--accent-red\) (\d+)%, var\(--foreground\)/);
+const [, AMBER, amberShare] = glass.match(
+  /--warning: color-mix\(in oklab, (#[0-9a-f]{6}) (\d+)%, var\(--foreground\)\)/,
+);
+const AMBER_TEXT = Number(amberShare) / 100;
+const SECONDARY = percent(/--secondary: .*?(\d+)%/);
 const SATURATE = Number(glass.match(/saturate\(([\d.]+)\)/)[1]);
 
 const SCRIM = { light: 0.4, dark: 0.7 };
@@ -71,10 +76,25 @@ const contrast = (a, b) => {
   return (high + 0.05) / (low + 0.05);
 };
 
+test("no colour of the glass is mixed from itself, which CSS would drop", () => {
+  for (const [, name, value] of glass.matchAll(/--([\w-]+): ([^;]+);/g)) {
+    assert.ok(!value.includes(`var(--${name})`), name);
+  }
+});
+
+test("the glass darkens amber in light mode only, no more specific than its other colours: an app's class replaces it", () => {
+  assert.equal(glass.match(/--warning:/g).length, 1);
+  assert.match(glass, /&:where\(:not\(\.dark \*\)\) \{\s*--warning:/);
+});
+
 for (const mode of ["light", "dark"]) {
   const token = (name) => rgb(hex(tokens[mode].find((c) => c.name === name).value));
   const text = token("foreground");
   const red = fromOklab(over(oklab(token("accent-red")), oklab(text), RED_TEXT));
+  const amber =
+    mode === "light"
+      ? fromOklab(over(oklab(rgb(AMBER)), oklab(text), AMBER_TEXT))
+      : token("warning");
   const glassOver = (page, scrim) =>
     over(token("popover"), saturated(over([0, 0, 0], page, scrim)), POPOVER);
   const readable = (colour, ground, where) => {
@@ -111,5 +131,21 @@ for (const mode of ["light", "dark"]) {
     const page = token("background");
     readable(red, over(text, glassOver(page, SCRIM[mode]), MUTED), "a row in a drawer");
     readable(red, over(red, glassOver(page, 0), MENU_FOCUS[mode]), "a row in a menu");
+  });
+
+  test(`${mode}: amber text on the glass is readable over the app's own ground`, () => {
+    for (const scrim of [0, SCRIM[mode]]) {
+      readable(amber, glassOver(token("background"), scrim), `scrim ${scrim}`);
+    }
+  });
+
+  test(`${mode}: a secondary button is seen as one on the glass, and its text is readable`, () => {
+    for (const scrim of [0, SCRIM[mode]]) {
+      const ground = glassOver(token("background"), scrim);
+      const button = over(text, ground, SECONDARY);
+      const ratio = contrast(button, ground);
+      assert.ok(ratio >= 1.25, `scrim ${scrim}: ${ratio.toFixed(3)}:1`);
+      readable(token("secondary-foreground"), button, `scrim ${scrim}`);
+    }
   });
 }

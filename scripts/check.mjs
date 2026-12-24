@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { stripComments } from "./comments.mjs";
+import { CSS_TOKEN, stripComments } from "./comments.mjs";
 import { checkCopy } from "./components.mjs";
 import { DESIGN_CSS } from "./outputs.mjs";
 import { cssColor, cssDimension, cssFont, loadTokens, root } from "./tokens.mjs";
@@ -17,11 +17,25 @@ const isCondition = (rule) =>
 const setsDark = (rule) =>
   /prefers-color-scheme\s*:\s*dark/.test(rule) || DARK_VARIANT.test(rule);
 
+const tokens = (css) => css.match(CSS_TOKEN) ?? [];
+
+function selectorList(rule) {
+  const parts = [""];
+  let depth = 0;
+  for (const token of tokens(rule)) {
+    if (token === "(") depth++;
+    if (token === ")") depth--;
+    if (token === "," && depth === 0) parts.push("");
+    else parts[parts.length - 1] += token;
+  }
+  return parts.map((part) => part.trim());
+}
+
 function nestedSelectors(rules) {
   let outer = [];
   for (const rule of rules) {
     if (KEEPS_SELECTOR.test(rule)) continue;
-    const own = rule.startsWith("@") ? [] : rule.split(/,(?![^(]*\))/).map((part) => part.trim());
+    const own = rule.startsWith("@") ? [] : selectorList(rule);
     const nest = (parent) =>
       own.map((part) => (part.includes("&") ? part.replaceAll("&", () => parent) : `${parent} ${part}`));
     outer = own.length && outer.length ? outer.flatMap(nest) : own;
@@ -62,19 +76,19 @@ export function themeDeclarations(css) {
       if (applies(`${mode} ${name}`)) found[mode].set(name, value.trim());
     }
   };
-  for (const ch of text) {
-    if (ch === "{") {
+  for (const token of tokens(text)) {
+    if (token === "{") {
       stack.push(buffer.trim());
       buffer = "";
-    } else if (ch === "}") {
+    } else if (token === "}") {
       declare(buffer);
       stack.pop();
       buffer = "";
-    } else if (ch === ";") {
+    } else if (token === ";") {
       declare(buffer);
       buffer = "";
     } else {
-      buffer += ch;
+      buffer += token;
     }
   }
   return found;
