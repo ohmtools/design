@@ -36,6 +36,10 @@ export const button = (page: Page | Locator, name: string) =>
 export const field = (page: Page | Locator, name: string) =>
   page.getByRole("textbox", { name, exact: true });
 
+/** What a toast says. For screen readers its text may stand a second time in a hidden live region. */
+export const toast = (page: Page, text: string | RegExp) =>
+  page.locator("body > :not([data-ui-sdk-announcer])").getByText(text, { exact: true });
+
 /** Resolves once the element has stopped moving */
 export async function restingBox(element: Locator) {
   await expect(element).toBeVisible();

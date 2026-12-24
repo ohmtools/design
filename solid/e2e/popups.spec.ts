@@ -1,4 +1,4 @@
-import { button, expect, restingBox, test } from "./test";
+import { button, expect, restingBox, test, toast } from "./test";
 
 test("a menu's action takes effect at once and its toast undoes it", async ({ demo }) => {
   await button(demo, "Actions").click();
@@ -31,7 +31,7 @@ test("a dialog counts only with its main button, Esc runs Cancel", async ({ demo
   await expect(dialog).toBeVisible();
   await demo.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(demo.getByText("Cancelled")).toBeVisible();
+  await expect(toast(demo, "Cancelled")).toBeVisible();
   await expect(demo.getByText("3 items")).toBeVisible();
   await button(demo, "New item").click();
   await button(demo, "Create").click();

@@ -180,7 +180,7 @@ test("a tooltip names an icon button under the mouse and with the keyboard, neve
   if (step === "narrow") {
     await button(page, "Search").tap();
     await expect(page.getByText("1 searches")).toBeVisible();
-    await expect(tip).toHaveCount(0);
+    await expect(tip).toBeHidden();
     return;
   }
   await button(page, "Search").hover();

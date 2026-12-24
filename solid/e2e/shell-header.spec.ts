@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { button, expect, field, restingBox, test } from "./test";
+import { button, expect, field, restingBox, test, toast } from "./test";
 
 const PHONE = { width: 390, height: 844 };
 const PHONE_SIDEWAYS = { width: 844, height: 390 };
@@ -50,8 +50,8 @@ test("a phone without anything to switch has no empty bar: content and toasts re
   const page = await open("shell-bare");
   const { y, height } = await restingBox(page.getByRole("main"));
   expect(y + height).toBe(PHONE.height);
-  const toast = await restingBox(page.getByText("Welcome back"));
-  expect(PHONE.height - toast.y - toast.height).toBeLessThan(48);
+  const welcome = await restingBox(toast(page, "Welcome back"));
+  expect(PHONE.height - welcome.y - welcome.height).toBeLessThan(48);
 });
 
 test("what is typed in the view's controls and its focus stay when the phone is turned", async ({
@@ -247,8 +247,8 @@ test("header, bar and toasts keep clear of the camera, the corners and the home 
   await cutOff({ top: 0, bottom: 40, left: 60, right: 60 });
   await expect.poll(async () => (await page.getByText("Planner").last().boundingBox())!.x).toBe(60);
   await button(page, "Copy link").click();
-  const toast = await restingBox(page.getByText("Link copied"));
-  expect(toast.y + toast.height).toBeLessThan(PHONE_SIDEWAYS.height - 40);
+  const copied = await restingBox(toast(page, "Link copied"));
+  expect(copied.y + copied.height).toBeLessThan(PHONE_SIDEWAYS.height - 40);
   const settings = await boxOf(page, "Settings");
   expect(settings.x + settings.width / 2).toBeLessThanOrEqual(PHONE_SIDEWAYS.width - 60);
 });
