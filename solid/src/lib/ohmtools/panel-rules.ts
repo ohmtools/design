@@ -3,7 +3,6 @@ import type { Step } from "./steps";
 /** How many panels stand side by side at most */
 export type Room = 1 | 2;
 
-/** What there is room for of the open panels (oldest first): the ones opened last */
 export const fitting = <Key>(open: readonly Key[], room: Room) =>
   open.length > room ? open.slice(-room) : open;
 
@@ -13,7 +12,6 @@ export const withPanel = <Key>(open: readonly Key[], panel: Key, room: Room) =>
 export const withoutPanel = <Key>(open: readonly Key[], panel: Key) =>
   open.includes(panel) ? open.filter((one) => one !== panel) : open;
 
-/** Only columns move together, by a view transition: a page or a sheet comes and goes by itself. */
 export const movesColumns = <Key>(step: Step, before: readonly Key[], after: readonly Key[]) =>
   step === "wide" &&
   (before.length !== after.length || before.some((panel, i) => panel !== after[i]));
@@ -53,7 +51,6 @@ export type Column = { readonly min: number; readonly asks: number };
 /** `sized` is the column the person made wider or narrower last: it has its width before the other. */
 type Beside = { other?: Column | undefined; sized?: Column | undefined; room: number };
 
-/** The width of a column where all of them together have `room`, never less than its `min` */
 export function shownWidth(column: Column, { other, sized, room }: Beside): number {
   const together = column.asks + (other?.asks ?? 0);
   const share =
@@ -65,7 +62,6 @@ export function shownWidth(column: Column, { other, sized, room }: Beside): numb
   return Math.floor(Math.max(column.min, Math.min(share, room - (other?.min ?? 0))));
 }
 
-/** What a column gets as the person asks for `width`: the other one gives way down to its `min`. */
 export function sizedTo(
   width: number,
   { min, max }: { min: number; max: number },
@@ -76,7 +72,7 @@ export function sizedTo(
 
 type Key = Pick<KeyboardEvent, "key" | "shiftKey" | "altKey" | "ctrlKey" | "metaKey">;
 
-/** The width a key asks for on the edge of a column at the right, which grows to the left */
+/** A column stands at the right of the content: it grows to the left. */
 export function widthByKey(
   { key, shiftKey, altKey, ctrlKey, metaKey }: Key,
   { width, min, max }: { width: number; min: number; max: number },
@@ -91,7 +87,6 @@ export function widthByKey(
   ]).get(key);
 }
 
-/** What a device remembers: whole px as plain text. Anything else counts as nothing. */
 export function storedWidth(text: string): number | undefined {
   return /^\d+$/.test(text) ? Number(text) : undefined;
 }

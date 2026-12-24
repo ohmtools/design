@@ -1,11 +1,13 @@
 import type { JSX } from "@solidjs/web";
 import { X } from "@lucide/solid";
-import { createEffect, createMemo, createSignal, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, Show, useContext } from "solid-js";
 import { Button } from "~/components/ui/button";
+import { LocaleContext } from "~/lib/ohmtools/locale-context";
 import { createOpening } from "~/lib/ohmtools/opening";
 import { widthByKey } from "~/lib/ohmtools/panel-rules";
 import { createColumn, type PanelColumn, type WidthRange } from "~/lib/ohmtools/panel-width";
 import { createStep } from "~/lib/ohmtools/steps";
+import { WORDS } from "~/lib/ohmtools/words";
 import { cn } from "~/lib/utils";
 import { Cover } from "./cover";
 import { PageContent, PageHeader } from "./page";
@@ -29,14 +31,9 @@ export function Panel(props: {
   onBack?: (() => void) | undefined;
   /** Its place among two columns, the oldest is 0. `createPanels` says it. */
   order?: number;
-  /** Default "Close" */
-  closeLabel?: string | undefined;
-  /** Default "Back" */
-  backLabel?: string | undefined;
-  /** What screen readers call the column's edge. Default "Width" */
-  widthLabel?: string | undefined;
   children: JSX.Element;
 }) {
+  const locale = useContext(LocaleContext);
   const step = createStep();
   const opening = createOpening(() => props.open && props.storageKey);
   const isColumn = createMemo(() => step() === "wide");
@@ -68,12 +65,11 @@ export function Panel(props: {
       )}
     >
       <Show when={isColumn()}>
-        <Edge column={column} label={props.widthLabel} />
+        <Edge column={column} />
       </Show>
       <PageHeader
         title={props.title}
         subtitle={props.subtitle}
-        backLabel={props.backLabel}
         onBack={
           step() === "narrow" || props.onBack ? () => (props.onBack ?? props.onClose)() : undefined
         }
@@ -84,7 +80,7 @@ export function Panel(props: {
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={props.closeLabel ?? "Close"}
+                aria-label={WORDS[locale()].close}
                 onClick={() => props.onClose()}
               >
                 <X />
@@ -100,8 +96,8 @@ export function Panel(props: {
   );
 }
 
-/** The left edge of a column: dragged or moved with the keyboard it makes the column wider */
-function Edge(props: { column: PanelColumn; label?: string | undefined }) {
+function Edge(props: { column: PanelColumn }) {
+  const locale = useContext(LocaleContext);
   const [dragging, setDragging] = createSignal(false);
   let start = { x: 0, width: 0 };
   createEffect(dragging, (dragging) => {
@@ -115,7 +111,7 @@ function Edge(props: { column: PanelColumn; label?: string | undefined }) {
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label={props.label ?? "Width"}
+      aria-label={WORDS[locale()].width}
       aria-valuemin={props.column.bounds().min}
       aria-valuemax={props.column.bounds().max}
       aria-valuenow={props.column.width()}

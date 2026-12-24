@@ -1,11 +1,22 @@
 import { Dynamic, type JSX } from "@solidjs/web";
 import { ChevronRight, X } from "@lucide/solid";
-import { type Component, createEffect, createMemo, For, Loading, Show, untrack } from "solid-js";
+import {
+  type Component,
+  createEffect,
+  createMemo,
+  For,
+  Loading,
+  Show,
+  untrack,
+  useContext,
+} from "solid-js";
 import { Button } from "~/components/ui/button";
 import { focusQuietly } from "~/lib/ohmtools/last-used";
+import { LocaleContext } from "~/lib/ohmtools/locale-context";
 import { slideIn } from "~/lib/ohmtools/motion";
 import { createOpening } from "~/lib/ohmtools/opening";
 import { createStep } from "~/lib/ohmtools/steps";
+import { WORDS } from "~/lib/ohmtools/words";
 import { Cover } from "./cover";
 import { PageHeader } from "./page";
 
@@ -36,14 +47,11 @@ export function Area<Key extends string>(props: {
   /** The person goes to a section or works in the one that is shown; `undefined`: to the list */
   onSectionChange: (section: Key | undefined) => void;
   title: string;
-  /** Default "Close" */
-  closeLabel?: string | undefined;
-  /** Default "Back" */
-  backLabel?: string | undefined;
   /** "General" first, "About" last */
   sections: readonly AreaSection<NoInfer<Key>>[];
 }) {
   const opening = createOpening(() => props.open);
+  const locale = useContext(LocaleContext);
   const step = createStep();
   const isDialog = createMemo(() => step() === "wide");
   const shown = createMemo(
@@ -95,7 +103,7 @@ export function Area<Key extends string>(props: {
         class="grid h-full min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] outline-none wide:grid-cols-[15rem_minmax(0,1fr)] wide:short:grid-cols-[11.5rem_minmax(0,1fr)]"
       >
         <Show when={!isDialog()}>
-          <PageHeader title={pageTitle()} backLabel={props.backLabel} onBack={goBack} />
+          <PageHeader title={pageTitle()} onBack={goBack} />
         </Show>
         <nav
           aria-label={props.title}
@@ -137,7 +145,7 @@ export function Area<Key extends string>(props: {
             <Button
               variant="ghost"
               size="icon"
-              aria-label={props.closeLabel ?? "Close"}
+              aria-label={WORDS[locale()].close}
               onClick={() => props.onClose()}
             >
               <X />
@@ -164,7 +172,6 @@ export function Area<Key extends string>(props: {
     </Cover>
   );
 
-  /** What the dialog merely shows becomes where the person is, for the turned device. */
   function workIn(section: Key) {
     if (isDialog() && props.section === undefined) props.onSectionChange(section);
   }

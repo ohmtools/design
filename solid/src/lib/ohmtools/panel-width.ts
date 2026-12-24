@@ -18,10 +18,8 @@ export function widthBounds({ min = 280, max = 480, initial = 340 }: WidthRange 
   return { min, max, initial: within(initial, min, max) };
 }
 
-/** The width the person gave the column with this key, as this device keeps it */
 function createKeptWidth(key: Accessor<string>) {
   const storage = createMemo(() => createLocalStorage(key()));
-  // Where the browser keeps nothing (blocked, full) a width lasts until the page closes.
   const refused = new Map<string, string | null>();
   const [text, setText] = createSignal(() => {
     const { id, get } = storage();
@@ -57,10 +55,7 @@ export type PanelColumn = {
   reset: () => void;
 };
 
-/**
- * The width of a panel while it is a column beside the content. All columns together leave the content
- * half of the window.
- */
+/** A panel as a column beside the content, which keeps half of the window */
 export function createColumn(options: {
   shown: Accessor<boolean>;
   storageKey: Accessor<string>;

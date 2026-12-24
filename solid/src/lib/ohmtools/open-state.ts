@@ -16,7 +16,7 @@ import {
 import { currentStep, QUERIES } from "./steps";
 
 export type Change = {
-  /** More to change in the same movement. It runs also when nothing else changes. */
+  /** More to change in the same movement */
   also?: () => void;
   /**
    * At once, and no column moves: for a shortcut that focuses what it opens, or while the app starts. A
@@ -50,14 +50,12 @@ export function createPanels<Key extends string>(
 ): Panels<Key> {
   const wideForTwo = createMediaQuery(QUERIES.twoPanels);
   const room = () => (options.atMost === 2 && wideForTwo() ? 2 : 1);
-  // What has no room any more is closed, not hidden: it does not come back in a wider window.
   const [open, setOpen] = createSignal<readonly Key[]>((before) =>
     fitting(before ?? options.open ?? [], room()),
   );
   let asked: readonly Key[] = [];
   let waiting = 0;
 
-  // A view transition makes its change a moment later: until then the next one builds on what was asked for.
   const change = (next: (now: readonly Key[]) => readonly Key[], { also, still }: Change = {}) => {
     const before = waiting > 0 ? asked : open();
     asked = next(before);
@@ -120,7 +118,6 @@ export type AreaState<Key extends string> = {
   };
 };
 
-/** Where an area (the settings) is open */
 export function createArea<Key extends string>(): AreaState<Key> {
   const [place, setPlace] = createSignal<AreaPlace<Key>>({ open: false });
   const open = () => place().open;
