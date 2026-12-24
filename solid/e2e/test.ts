@@ -1,0 +1,52 @@
+import { expect, test as base, type Locator, type Page } from "@playwright/test";
+
+export { expect };
+export type Step = "narrow" | "compact" | "wide";
+
+const IGNORED = /interactive-widget/; // WebKit does not know it yet
+
+/** Opens `/?scene=<name>` and waits until it shows; without a name the main demo */
+export type Open = (scene?: string) => Promise<Page>;
+
+export const test = base.extend<{ step: Step; open: Open; demo: Page }>({
+  step: async ({}, use, info) => use(info.project.name.split("-")[1] as Step),
+  open: async ({ page }, use) => {
+    const problems: string[] = [];
+    page.on("pageerror", (error) => problems.push(String(error)));
+    page.on("console", (message) => {
+      const text = message.text();
+      if (["error", "warning"].includes(message.type()) && !IGNORED.test(text)) problems.push(text);
+    });
+    await use(async (scene) => {
+      await page.goto(scene ? `/?scene=${scene}` : "/");
+      await expect(page.locator("#root > *").first()).toBeAttached();
+      return page;
+    });
+    expect(problems).toEqual([]);
+  },
+  demo: async ({ open }, use) => {
+    const page = await open();
+    await expect(page.getByRole("tab", { name: "Popups" })).toBeVisible();
+    await use(page);
+  },
+});
+
+export const button = (page: Page | Locator, name: string) =>
+  page.getByRole("button", { name, exact: true });
+export const field = (page: Page | Locator, name: string) =>
+  page.getByRole("textbox", { name, exact: true });
+
+/** Resolves once the element has stopped moving */
+export async function restingBox(element: Locator) {
+  await expect(element).toBeVisible();
+  let last = "";
+  await expect
+    .poll(async () => {
+      const box = JSON.stringify(await element.boundingBox());
+      const rests = box === last;
+      last = box;
+      return rests;
+    })
+    .toBe(true);
+  return (await element.boundingBox())!;
+}
