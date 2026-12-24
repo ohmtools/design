@@ -18,8 +18,8 @@
 - Changing a shared component, even a comment, makes every app copy it again.
 - Comments in the shared components point to "App shell" and "Back" in `specs/app-shell.md`: keep these
   headings.
-- The components cannot be run here, as there are no dependencies. Try them in a throwaway app: a folder
-  with `node_modules` linked from zeiteisen, `ohmtools-design add --all`, a `src/lib/utils.ts`
-  re-exporting `cn`, `tsc` in strict mode, and a demo page in Playwright. Format them with zeiteisen's
-  `oxfmt` (defaults).
+- `demo/` runs the components as an app does: `npm run copies` puts them there with `ohmtools-design add`
+  (git ignores the copies), the React Compiler compiles them. `npm run dev` to look, `npm run test:e2e` for
+  what `specs/app-shell.md` says about each step. A new element group goes into `demo/src/App.tsx`.
+- Format the components and `demo/` with zeiteisen's `oxfmt` (defaults).
 - Hand-edits to shadcn's components: `shadcn/NOTES.md`.

@@ -1,0 +1,11 @@
+dist
+playwright-report
+test-results
+
+# written by `npm run copies`
+components.json
+public/favicon.svg
+src/components
+src/index.css
+src/lib/ohmtools
+src/styles

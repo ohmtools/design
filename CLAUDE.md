@@ -14,16 +14,17 @@ before touching tokens, components or outputs and put what concerns more than on
 - Components and token values come from zeiteisen, never from another repo.
 - Never edit a generated file (`shadcn/src/styles/ohmtools.css`, `shadcn/index.css`, `dist/*`, the colour
   table in `DESIGN.md`): edit `tokens/` or `scripts/outputs.mjs`, then `npm run build`.
-- No npm dependencies: other repos run `bin/ohmtools-design.mjs` straight from git.
+- No npm dependencies outside `demo/`: other repos run `bin/ohmtools-design.mjs` straight from git.
 
 ## Checks
 
 ```sh
 npm run check && npm test
+cd demo && npm ci && npm run build && npm run test:e2e  # the components in a browser
 ```
 
 Every visible change in the browser, too: 360 and 400 px, 844 × 390, 834 × 1194 and 1440 px, German and
-English, light and dark. Components have no app here: `NOTES.md` says how to try them.
+English, light and dark. The app to try the components in is `demo/`.
 
 ## Language and comments
 

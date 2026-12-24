@@ -158,10 +158,14 @@ Standardeinstellungen), dann:
 npm run build   # erzeugte Dateien und die Tabelle in DESIGN.md neu schreiben
 npm test        # node:test
 npm run check   # schlägt fehl, wenn eine erzeugte Datei veraltet ist (läuft in der CI)
+
+cd demo && npm ci
+npm run dev                        # die Komponenten in einer kleinen App ansehen
+npm run build && npm run test:e2e  # Playwright, prüft sie im Browser
 ```
 
 Node 22 oder neuer, für `npm test` 22.18 oder neuer (ab da führt Node `.ts`
-ohne Schalter aus), keine Abhängigkeiten. Die erzeugten Dateien mit der
+ohne Schalter aus), Abhängigkeiten nur in `demo/`. Die erzeugten Dateien mit der
 Änderung committen.
 
 ## Lizenz
