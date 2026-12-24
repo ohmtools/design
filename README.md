@@ -92,28 +92,33 @@ In die `CLAUDE.md` des Projekts aufnehmen:
 ```md
 ## Design
 
-Gehört zur OhmTools-Familie: https://github.com/ohmtools/design, Regeln in
-dessen DESIGN.md. Von dort kommt nur, was alle Projekte teilen: das Farbschema
-(Farben über dessen Tokens, Rot `accent-red` als Markenfarbe), in Web-Apps die
-geteilten Komponenten für alles, was sich öffnet, schließt und navigiert, das
-Abstandsraster, die drei Schriftgrößen (12, 14 und 16 px), keine
-Großbuchstaben, keine scharfen Ecken und das Logo. Alles andere ist offen und wird hier entschieden;
-was festgehalten werden soll, steht in `DESIGN.md` hier. Das Aussehen anderer
-OhmTools-Projekte nicht ungefragt übernehmen.
+What all projects share comes from [ohmtools/design](https://github.com/ohmtools/design): colours only
+through its tokens (red `accent-red` as the brand colour), in web apps its components for everything that
+opens, closes and navigates, spacing, three type sizes (12, 14 and 16px), no uppercase text, no sharp
+corners, the logo. The rest is decided here, in `DESIGN.md`. Do not adopt the look of other OhmTools
+projects without being asked.
 
-## Sprache und Kommentare
+## Language and comments
 
-Regeln für alle OhmTools-Repos: https://github.com/ohmtools/design, `CONVENTIONS.md`. Kurz:
+Rules for every OhmTools repo: `CONVENTIONS.md` in ohmtools/design. In short:
 
-- Dokumente für Nutzer (README und Ähnliches) zuerst auf Deutsch, dazu eine englische Zweitversion:
-  `README.md` und `README.en.md`, gleicher Inhalt, immer im selben Commit geändert.
-- Code komplett auf Englisch: Bezeichner, Kommentare, Testnamen, Skriptausgaben, Konfiguration,
-  Workflows. Ausgenommen sind Texte der Oberfläche und Namen, die außerhalb des Repos schon benutzt
-  werden (Speicherschlüssel, Parameter im Link).
-- Kommentare minimal: Der Code erklärt sich selbst (Namen, Typen, kleine Funktionen). Dass etwas auf
-  eine bestimmte Weise gebaut ist, hält ein Test fest, dessen Name den Grund nennt. Ein Kommentar
-  bleibt nur, wo beides nicht geht (Umweg um einen Browserfehler, Quelle einer Formel, Direktive),
-  in ein bis zwei Zeilen.
+- Documents for users are German first with an English version (`README.md`, `README.en.md`), changed
+  in the same commit.
+- Code, comments, tests and script output are English. Interface texts and names already in use outside
+  the repo (storage keys, link parameters, file formats) are not affected.
+- A comment only where neither code nor a test can say it, in one or two lines.
+
+## Working with agents
+
+User decisions, in Ultracode, too:
+
+- An agent solves its task, checks it itself and is done. No second agent checks it. One check of the
+  whole comes at the end; what it finds becomes new tasks.
+- Never give out the same work twice: sort the tasks by cause and file first.
+- Look at the machine first (`nproc`, `free -g`): with a browser or a build, about one agent per core.
+- Fix findings, small ones too, one commit each. "Braucht eine Entscheidung" is only for large things,
+  real doubt and what breaks a rule of the user.
+- Known, not to be solved now: browser checks take the most time, every agent scripts its own.
 ```
 
 ## Die Prüfung

@@ -93,28 +93,33 @@ Add this to the project's `CLAUDE.md`:
 ```md
 ## Design
 
-Part of the OhmTools family: https://github.com/ohmtools/design, rules in its
-DESIGN.md. Only what all projects share comes from there: the colour scheme
-(colours through its tokens, red `accent-red` as the brand colour), in web apps
-the shared components for everything that opens, closes and navigates, the
-spacing scale, the three type sizes (12, 14 and 16px), no uppercase text, no
-sharp corners and the logo. Everything else is open and is decided here; what
-should be written down goes into `DESIGN.md` here. Do not adopt the look of
-other OhmTools projects without being asked.
+What all projects share comes from [ohmtools/design](https://github.com/ohmtools/design): colours only
+through its tokens (red `accent-red` as the brand colour), in web apps its components for everything that
+opens, closes and navigates, spacing, three type sizes (12, 14 and 16px), no uppercase text, no sharp
+corners, the logo. The rest is decided here, in `DESIGN.md`. Do not adopt the look of other OhmTools
+projects without being asked.
 
 ## Language and comments
 
-Rules for all OhmTools repos: https://github.com/ohmtools/design, `CONVENTIONS.md`. In short:
+Rules for every OhmTools repo: `CONVENTIONS.md` in ohmtools/design. In short:
 
-- Documents for users (the README and the like) are German first, with an English second version:
-  `README.md` and `README.en.md`, same content, always changed in the same commit.
-- Code is English, all of it: identifiers, comments, test names, script output, configuration,
-  workflows. Interface texts and names already in use outside the repo (storage keys, link
-  parameters) are not affected.
-- Comments are minimal: the code explains itself (names, types, small functions). That something is
-  built in a particular way is held by a test whose name gives the reason. A comment stays only
-  where neither works (a workaround for a browser bug, the source of a formula, a directive), in
-  one or two lines.
+- Documents for users are German first with an English version (`README.md`, `README.en.md`), changed
+  in the same commit.
+- Code, comments, tests and script output are English. Interface texts and names already in use outside
+  the repo (storage keys, link parameters, file formats) are not affected.
+- A comment only where neither code nor a test can say it, in one or two lines.
+
+## Working with agents
+
+User decisions, in Ultracode, too:
+
+- An agent solves its task, checks it itself and is done. No second agent checks it. One check of the
+  whole comes at the end; what it finds becomes new tasks.
+- Never give out the same work twice: sort the tasks by cause and file first.
+- Look at the machine first (`nproc`, `free -g`): with a browser or a build, about one agent per core.
+- Fix findings, small ones too, one commit each. "Braucht eine Entscheidung" is only for large things,
+  real doubt and what breaks a rule of the user.
+- Known, not to be solved now: browser checks take the most time, every agent scripts its own.
 ```
 
 ## The check
