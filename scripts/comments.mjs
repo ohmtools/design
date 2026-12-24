@@ -1,6 +1,7 @@
 const STRING = String.raw`"(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?`;
 const CSS_BLOCK = String.raw`\/\*[\s\S]*?(?:\*\/|$)`;
 const CSS_OTHER = String.raw`${STRING}|url\(\s*(?!["'\s])[^)]*\)|\\[\s\S]`;
+export const CSS_TOKEN = new RegExp(`${CSS_OTHER}|[^]`, "gi");
 const CSS = new RegExp(`(${CSS_BLOCK})|${CSS_OTHER}`, "gi");
 const SCSS = new RegExp(`(${CSS_BLOCK}|\\/\\/.*)|${CSS_OTHER}`, "gi");
 const TEX = /(%.*)|\\verb\*?([^\w\s*]).*?\2|\\(?:url|href|path)\s*\{[^{}\n]*\}|\\[\s\S]/g;

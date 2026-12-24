@@ -391,6 +391,7 @@ test("a value of the theme changed in nested CSS is found like one written flat"
     [`:root { .a &, & { ${value} } }`, light],
     [`:root { @layer base { ${value} } }`, light],
     [`:root { --a: 1; @media print { --b: 2; } ${value} }`, light],
+    [`:root, [data-x=")"] { ${value} }`, light],
   ]) {
     assert.deepEqual(problems(css), [expected], css);
     assert.deepEqual(checkCss(theme + css), [expected], css);
@@ -409,10 +410,28 @@ test("a value of the theme changed in nested CSS is found like one written flat"
     `.map { .dark { ${value} } }`,
     `.map { &.dark { ${value} } }`,
     `.map { @variant dark { ${value} --primary: #000; } }`,
+    `:root { .map:is(.a, &, :not(.b)) { ${value} } }`,
   ]) {
     assert.deepEqual(problems(css), [], css);
     assert.deepEqual(checkCss(theme + css), [], css);
     assert.deepEqual(checkCss(css + theme), [], css);
+  }
+});
+
+test("a brace in a string, a url or an escaped class opens and closes no rule", (t) => {
+  for (const rule of [
+    `.a::before { content: "{"; }`,
+    `.a::before { content: "}"; }`,
+    `.a { background: url(data:image/svg+xml,{); }`,
+    `.\\{a { color: red; }`,
+  ]) {
+    const changed = `${rule} :root { --mark: "}"; --background: #123456; }`;
+    assert.deepEqual(
+      checkFile(path.join(folder(t, { "index.css": changed }), "index.css")),
+      ["light: --background is #123456, expected #ffffff"],
+      rule,
+    );
+    assert.deepEqual(checkCss(theme.replace(".dark {", () => `${rule} .dark {`)), [], rule);
   }
 });
 
