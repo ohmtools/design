@@ -138,7 +138,7 @@ export default function Panels() {
         <Lines from={21} to={40} />
       </Panel>
       <Panel {...panels.panel("map")} title="Map" storageKey="demo.panels.map">
-        <p>Where everything is</p>
+        <p class="sticky top-0 z-20 bg-background">Where everything is</p>
       </Panel>
       <Area
         {...settings.area}

@@ -342,6 +342,23 @@ test("what is typed, focused and scrolled in a panel stays as another element sh
   await expect(note).toHaveValue("Then: Bring the ruler");
 });
 
+test("nothing in a sidebar lies over the settings, whatever `z-index` an app gives it", async ({
+  panels,
+  step,
+}) => {
+  test.skip(step !== "wide", "only a sidebar stays beside the settings");
+  await button(panels, "Map").click();
+  const legend = panels.getByText("Where everything is");
+  const { x, y, height } = await restingBox(legend);
+  await button(panels, "Settings").click();
+  const box = await restingBox(panels.getByRole("dialog", { name: "Settings" }));
+  expect(box.x + box.width).toBeGreaterThan(x + 60);
+  const seen = () => panels.screenshot({ clip: { x: x + 4, y, width: 50, height } });
+  const before = await seen();
+  await legend.evaluate((one) => (one.style.zIndex = "auto"));
+  expect((await seen()).equals(before)).toBe(true);
+});
+
 test("the settings opened from a panel cover it, and it is back where it was as they close", async ({
   panels,
   step,

@@ -60,7 +60,7 @@ export function Panel(props: {
       }
       class={cn(
         "flex flex-col",
-        isColumn() && "shrink-0 border-l pr-[env(safe-area-inset-right)]",
+        isColumn() && "isolate shrink-0 border-l pr-[env(safe-area-inset-right)]",
         props.order === 0 && "order-first",
       )}
     >
