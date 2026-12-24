@@ -27,7 +27,7 @@ festgehalten wird, im Projekt selbst.
 | [`CONVENTIONS.md`](CONVENTIONS.md) | Sprache der Dokumente und des Codes, Umgang mit Kommentaren |
 | [`tokens/`](tokens/) | Quelle aller Werte ([DTCG](https://www.designtokens.org)-JSON) |
 | [`shadcn/`](shadcn/) | Für shadcn-Apps: `components.json`, die Vorlage `index.css` und unter `src/` die geteilten Komponenten samt `styles/ohmtools.css`, dem ganzen CSS des Designs (erzeugt). Handanpassungen an shadcns Komponenten: [`NOTES.md`](shadcn/NOTES.md) |
-| [`solid/`](solid/) | Dasselbe für Solid-Apps, auf [Solid UI](https://solid-ui.com) |
+| [`solid/`](solid/) | Dasselbe für Solid-Apps, auf [Solid UI](https://solid-ui.com), dazu eine Demo und die Tests im Browser. Aufbau und Handanpassungen: [`NOTES.md`](solid/NOTES.md) |
 | [`dist/`](dist/) | Erzeugt: `tokens.css` (CSS-Variablen für Seiten ohne shadcn) und `ohmtools-colors.sty` (die Farben für LaTeX) |
 | [`specs/`](specs/) | Was für DESIGN.md zu lang ist: die App-Shell im Detail, Maße und Dateien für Icons |
 | [`assets/`](assets/) | Das Logo (Icon, Favicon, Zeichen, Wortmarke, Avatar, Vorschaubild, Banner) und die Vorlage für App-Icons |
@@ -76,11 +76,37 @@ festgehalten wird, im Projekt selbst.
 
 ### Solid-App (SolidJS 2, Tailwind v4)
 
-Wie bei der shadcn-App, nur kommen `components.json` und `index.css` aus
-[`solid/`](solid/). `list` und `add` erkennen die App an `solid-js` in ihrer
-`package.json`. Die Komponenten importieren mit `~/`; `~/lib/utils` (`cn`)
-bringt die App mit. In der CI (Schritt 4) prüfen:
-`src/index.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts`
+1. Das Projekt nach Solids [Vorlagen](https://github.com/solidjs/templates)
+   (`solid-v2`) aufsetzen, mit dem Alias `~/` für `src/`. Dann
+   [`solid/components.json`](solid/components.json) und
+   [`solid/index.css`](solid/index.css) (als `src/index.css`) übernehmen und
+   das Stylesheet holen: `npx --yes github:ohmtools/design add ohmtools`.
+   `~/lib/utils` (`cn`) bringt die App mit.
+2. Die Oberfläche aus denselben Elementgruppen bauen, ein Beispiel mit allen
+   ist [`solid/demo/scenes/demo.tsx`](solid/demo/scenes/demo.tsx): `AppShell`,
+   darin `Views`, `PageEditor`, `Panel`, `Area`, `Expand`, `toast()` und je
+   Popup eine Komponente (`PopupMenu`, `PopupSelect`, `PopupPopover`,
+   `PopupDialog`, `PopupQuestion`). Den Zustand halten `createPanels()` und
+   `createArea()` aus `~/lib/ohmtools/open-state`.
+
+   ```sh
+   npx --yes github:ohmtools/design list   # was es gibt; erkennt die App an solid-js in package.json
+   npx --yes github:ohmtools/design add app-shell views panel area open-state popup-menu toasts
+   ```
+
+   Die npm-Pakete, die `add` am Ende nennt, mit genau den genannten Versionen
+   installieren: UI SDK ist noch eine Beta.
+3. Dunkelmodus: [`public/dark.js`](solid/public/dark.js) im `<head>` laden wie
+   in [`solid/demo/Document.tsx`](solid/demo/Document.tsx) und
+   `followColorScheme()` aus `~/lib/ohmtools/color-scheme` einmal beim Start
+   aufrufen. Aus `Document.tsx` auch die `<meta>`-Angaben übernehmen.
+4. In der CI prüfen:
+
+   ```yaml
+   - run: |
+       shopt -s globstar
+       npx --yes github:ohmtools/design check src/index.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts
+   ```
 
 ### Webseite ohne shadcn
 
@@ -159,7 +185,7 @@ Weitere Stilregeln prüft sie nicht. Für reproduzierbare CI einen Commit festle
 Hierher gehört nur, was alle Projekte teilen; was ein Projekt betrifft, gehört
 in das Projekt. Eine Änderung an Tokens, Regeln oder geteilten Komponenten ist
 eine Änderung für alle Apps. `tokens/`, `DESIGN.md` oder eine Komponente in
-`shadcn/src/` bearbeiten (im Stil von zeiteisen: `oxfmt` mit
+`shadcn/src/` und `solid/src/` bearbeiten (im Stil von zeiteisen: `oxfmt` mit
 Standardeinstellungen), dann:
 
 ```sh
@@ -170,10 +196,16 @@ npm run check   # schlägt fehl, wenn eine erzeugte Datei veraltet ist (läuft i
 cd demo && npm ci
 npm run dev                        # die Komponenten in einer kleinen App ansehen
 npm run build && npm run test:e2e  # Playwright, prüft sie im Browser
+
+cd solid && npm ci
+npm run dev                        # dasselbe für Solid
+npm run lint && npm run build
+npx playwright install --only-shell chromium && npx playwright install webkit
+npm test && npm run test:e2e       # Komponenten (Vitest) und die ganze Demo (Playwright)
 ```
 
 Node 22 oder neuer, für `npm test` 22.18 oder neuer (ab da führt Node `.ts`
-ohne Schalter aus), Abhängigkeiten nur in `demo/`. Die erzeugten Dateien mit der
+ohne Schalter aus), Abhängigkeiten nur in `demo/` und `solid/`. Die erzeugten Dateien mit der
 Änderung committen.
 
 ## Lizenz

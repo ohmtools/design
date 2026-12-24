@@ -1,7 +1,7 @@
 # OhmTools design — working notes
 
 What every OhmTools repo shares: `DESIGN.md` (the look), `CONVENTIONS.md` (language and code), `tokens/`
-(values), `shadcn/src/` (components), `specs/` (their detail). Usage: `README.md`. Read `NOTES.md`
+(values), `shadcn/src/` and `solid/src/` (components), `specs/` (their detail). Usage: `README.md`. Read `NOTES.md`
 before touching tokens, components or outputs and put what concerns more than one place there, not here.
 
 ## Rules
@@ -12,19 +12,26 @@ before touching tokens, components or outputs and put what concerns more than on
 - **A change here is a change for every app.** Change a token, a fixed rule or an output format only when
   the user asks, and list first what it changes for which repo.
 - Components and token values come from zeiteisen, never from another repo.
-- Never edit a generated file (`shadcn/src/styles/ohmtools.css`, `shadcn/index.css`, `dist/*`, the colour
-  table in `DESIGN.md`): edit `tokens/` or `scripts/outputs.mjs`, then `npm run build`.
-- No npm dependencies outside `demo/`: other repos run `bin/ohmtools-design.mjs` straight from git.
+- Never edit a generated file (`src/styles/ohmtools.css` and `index.css` in `shadcn/` and `solid/`,
+  `dist/*`, the colour table in `DESIGN.md`): edit `tokens/` or `scripts/outputs.mjs`, then
+  `npm run build`.
+- No npm dependencies outside `demo/` and `solid/`: other repos run `bin/ohmtools-design.mjs` straight
+  from git.
+- `solid/` follows Solid's own recommendations (its skill in `solid/node_modules/solid-js/skills/`, its
+  templates, Solid UI, UI SDK) and takes a well-kept library before logic of its own (user decisions,
+  2026-12-24). Read `solid/NOTES.md` first; nothing is translated line by line from `shadcn/`.
 
 ## Checks
 
 ```sh
 npm run check && npm test
 cd demo && npm ci && npm run build && npm run test:e2e  # the components in a browser
+cd solid && npm ci && npm run lint && npm run build && npm test && npm run test:e2e
 ```
 
 Every visible change in the browser, too: 360 and 400 px, 844 × 390, 834 × 1194 and 1440 px, German and
-English, light and dark. The app to try the components in is `demo/`.
+English, light and dark. The app to try the components in is `demo/`, for Solid
+`solid/demo/`. A bug gets a failing test first; nothing is only clicked through by hand.
 
 ## Language and comments
 
@@ -34,7 +41,7 @@ Rules for every OhmTools repo: `CONVENTIONS.md`. In short:
   in the same commit.
 - Code, comments, tests and script output are English. Interface texts and names already in use outside
   the repo (storage keys, link parameters, file formats) are not affected.
-- Logic stays out of React, in the apps' `src/lib/`.
+- Logic stays out of React and Solid, in the apps' `src/lib/`.
 - A remark about a piece of code is a comment at that code, not a line in `NOTES.md` or `CLAUDE.md`. Only
   what neither the code nor a test can say, in one or two lines.
 

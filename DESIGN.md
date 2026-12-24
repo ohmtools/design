@@ -12,7 +12,7 @@ use, and other projects keep to them where they can.
 Whatever is not named here belongs to the design.
 
 The values live in [`tokens/`](tokens/), the web apps' shared components in
-[`shadcn/src/`](shadcn/src/).
+[`shadcn/src/`](shadcn/src/) for React and [`solid/src/`](solid/src/) for Solid.
 
 ## Colour
 
@@ -97,8 +97,8 @@ can, so the rhythm is the same from an app to a printed sheet.
 What makes the web apps work alike: the same job is done by the same kind
 of element in every app, and each screen size has its own element for it.
 
-Apps build on shadcn/ui (`base-vega`) with the design's stylesheet and take
-these elements from the shared components
+Apps build on shadcn/ui (`base-vega`), in Solid on Solid UI (`vega`), with the
+design's stylesheet and take these elements from the shared components
 (`npx github:ohmtools/design add …`, see the [README](README.md)). The
 shared components are not rebuilt or restyled per app; a change to one goes
 into this repository, for every app. What an app puts inside them, and its
@@ -125,7 +125,7 @@ step. An app names the group, never the element.
 | Area | `Area` | page of sections | page of sections | large dialog |
 | Toast | `toast()` | above the bar | bottom right | bottom right |
 | Expanding | `Expand` | in the page | in the page | in the page |
-| Popup | `Popup` | drawer from the bottom | menu, popover, dialog or question | menu, popover, dialog or question |
+| Popup | `Popup`, in Solid `PopupMenu`, `PopupDialog` … | drawer from the bottom | menu, popover, dialog or question | menu, popover, dialog or question |
 
 Ask in this order; the first yes decides:
 
