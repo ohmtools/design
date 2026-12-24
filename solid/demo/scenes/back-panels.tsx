@@ -19,6 +19,7 @@ export default function BackPanels() {
   const shown = createMemo<Key>((before) => panels.open()[0] ?? before ?? "groups");
   return (
     <AppShell
+      locale="en"
       title="Panels"
       brand="Panels"
       actions={

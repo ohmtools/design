@@ -1,9 +1,10 @@
 import type { JSX } from "@solidjs/web";
 import { ChevronLeft } from "@lucide/solid";
-import { createEffect, createMemo, Loading, Show } from "solid-js";
+import { createEffect, createMemo, Loading, Show, useContext } from "solid-js";
 import { Button } from "~/components/ui/button";
 import { focusIsLost, focusQuietly, lastUsed, takesFocus } from "~/lib/ohmtools/last-used";
 import { createOpening } from "~/lib/ohmtools/opening";
+import { WordsContext } from "~/lib/ohmtools/words-context";
 import { Cover } from "./cover";
 
 /** A page an app builds itself: it covers the whole shell on every step it is open. */
@@ -17,8 +18,6 @@ export function Page(props: {
   subtitle?: string | undefined;
   /** Icon buttons at the right of the header */
   actions?: JSX.Element;
-  /** Default "Back" */
-  backLabel?: string;
   children: JSX.Element;
 }) {
   const opening = createOpening(() => props.open);
@@ -33,7 +32,6 @@ export function Page(props: {
       <PageHeader
         title={props.title}
         subtitle={props.subtitle}
-        backLabel={props.backLabel}
         onBack={() => (props.onBack ?? props.onClose)()}
         actions={props.actions}
       />
@@ -50,18 +48,17 @@ export function PageHeader(props: {
   subtitle?: string | undefined;
   /** No arrow without it */
   onBack?: (() => void) | undefined;
-  /** Default "Back" */
-  backLabel?: string | undefined;
   /** Icon buttons at the right */
   actions?: JSX.Element;
 }) {
+  const words = useContext(WordsContext);
   return (
     <div class="flex h-14 shrink-0 items-center gap-2 px-4 compact:px-6">
       <Show when={props.onBack}>
         <Button
           variant="ghost"
           size="icon"
-          aria-label={props.backLabel ?? "Back"}
+          aria-label={words().back}
           class="-ml-2"
           onClick={() => props.onBack?.()}
         >

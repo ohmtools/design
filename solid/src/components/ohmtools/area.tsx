@@ -12,11 +12,10 @@ import {
 } from "solid-js";
 import { Button } from "~/components/ui/button";
 import { focusQuietly } from "~/lib/ohmtools/last-used";
-import { LocaleContext } from "~/lib/ohmtools/locale-context";
 import { slideIn } from "~/lib/ohmtools/motion";
 import { createOpening } from "~/lib/ohmtools/opening";
 import { createStep } from "~/lib/ohmtools/steps";
-import { WORDS } from "~/lib/ohmtools/words";
+import { WordsContext } from "~/lib/ohmtools/words-context";
 import { Cover } from "./cover";
 import { PageHeader } from "./page";
 
@@ -51,7 +50,7 @@ export function Area<Key extends string>(props: {
   sections: readonly AreaSection<NoInfer<Key>>[];
 }) {
   const opening = createOpening(() => props.open);
-  const locale = useContext(LocaleContext);
+  const words = useContext(WordsContext);
   const step = createStep();
   const isDialog = createMemo(() => step() === "wide");
   const shown = createMemo(
@@ -145,7 +144,7 @@ export function Area<Key extends string>(props: {
             <Button
               variant="ghost"
               size="icon"
-              aria-label={WORDS[locale()].close}
+              aria-label={words().close}
               onClick={() => props.onClose()}
             >
               <X />

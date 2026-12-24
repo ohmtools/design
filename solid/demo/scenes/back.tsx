@@ -29,6 +29,7 @@ export default function Back() {
 
   return (
     <AppShell
+      locale="en"
       title="Back"
       brand="Back"
       actions={

@@ -21,6 +21,7 @@ export default function ShellCrowded() {
     }));
   return (
     <AppShell
+      locale={german() ? "de" : "en"}
       title="Semiconductors"
       brand={
         <span class="truncate text-base font-semibold compact:max-w-40">

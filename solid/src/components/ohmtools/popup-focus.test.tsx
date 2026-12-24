@@ -1,11 +1,11 @@
 import type { JSX } from "@solidjs/web";
-import { render } from "@solidjs/testing-library";
 import { createSignal, For, Show } from "solid-js";
 import { beforeEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "~/components/ui/button";
 import { PopupDialog } from "./popup-dialog";
 import { PopupChoice, PopupItem, PopupMenu, PopupOption } from "./popup-menu";
+import { renderInEnglish } from "../../../test/render-in-english";
 
 beforeEach(() => page.viewport(1280, 800));
 
@@ -20,7 +20,7 @@ const UNUSABLE: Record<string, () => JSX.Element> = {
 };
 
 test.each(Object.keys(UNUSABLE))("%s does not cost the first focus", async (name) => {
-  render(() => (
+  renderInEnglish(() => (
     <PopupDialog open title="Photo" onCancel={() => {}}>
       {UNUSABLE[name]!()}
       <Button>Choose</Button>
@@ -38,7 +38,7 @@ test("a menu opens at the picked entry; a choice that comes later leaves the foc
     </PopupChoice>
   );
   const entry = (name: string) => page.getByRole("menuitemradio", { name, exact: true });
-  render(() => (
+  renderInEnglish(() => (
     <PopupMenu title="View" trigger={(trigger) => <Button {...trigger}>View</Button>}>
       <PopupItem onSelect={() => {}}>Reset</PopupItem>
       <Choice value="Medium" of={sizes} />

@@ -35,7 +35,7 @@ export default function PopupLists() {
     setCount((before) => before + 1);
   };
   return (
-    <AppShell title="Lists" brand="Lists">
+    <AppShell locale="en" title="Lists" brand="Lists">
       <div class="flex flex-col items-start gap-4 p-4">
         <p>
           Last: {last()}, {count()} in all

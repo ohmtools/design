@@ -3,14 +3,17 @@ import { render, screen } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { type Locale, WORDS } from "~/lib/ohmtools/words";
+import { WordsContext } from "~/lib/ohmtools/words-context";
 import { Calendar } from "./calendar";
 import { OWN_SCOPES } from "../../../test/own-scopes";
+import { renderInEnglish } from "../../../test/render-in-english";
 
 const day = (name: string) => screen.getByRole("gridcell", { name });
 
 test("several days are picked and given back in their order", async () => {
   const [days, setDays] = createSignal(["2026-12-24"]);
-  render(() => <Calendar mode="multiple" value={days()} onValueChange={setDays} />);
+  renderInEnglish(() => <Calendar mode="multiple" value={days()} onValueChange={setDays} />);
   const picked = () =>
     screen.getAllByRole("gridcell", { selected: true }).map((day) => day.textContent);
   expect(picked()).toEqual(["24"]);
@@ -23,7 +26,7 @@ test("several days are picked and given back in their order", async () => {
 test("an app marks a week by its days, and the mark stays under the pointer", async () => {
   const [marked, setMarked] = createSignal("2026-12-07");
   const pressed: string[] = [];
-  render(() => (
+  renderInEnglish(() => (
     <Calendar
       value={null}
       onValueChange={(day) => pressed.push(day)}
@@ -43,9 +46,13 @@ test("an app marks a week by its days, and the mark stays under the pointer", as
   expect(screen.queryByRole("gridcell", { selected: true })).toBeNull();
 });
 
-test("its names are in the app's language, English without one", async () => {
-  const [locale, setLocale] = createSignal<"de">();
-  render(() => <Calendar value="2027-01-01" onValueChange={() => {}} locale={locale()} />);
+test("its names are in the app's language", async () => {
+  const [locale, setLocale] = createSignal<Locale>("en");
+  render(() => (
+    <WordsContext value={() => WORDS[locale()]}>
+      <Calendar value="2027-01-01" onValueChange={() => {}} />
+    </WordsContext>
+  ));
   await expect.element(page.getByRole("rowheader", { name: "Week 53" })).toBeVisible();
   await userEvent.click(page.getByRole("button", { name: "Next month" }));
   await expect.element(page.getByText("February 2027")).toBeVisible();
@@ -58,7 +65,7 @@ test("its names are in the app's language, English without one", async () => {
 
 test("a pick makes nothing anew", async () => {
   const [picked, setPicked] = createSignal("2026-12-10");
-  render(() => <Calendar value={picked()} onValueChange={setPicked} />);
+  renderInEnglish(() => <Calendar value={picked()} onValueChange={setPicked} />);
   const { artifact } = await captureArtifact(() => day("Thursday, December 17, 2026").click(), {
     scenario: "calendar-pick",
   });

@@ -23,8 +23,8 @@ function show() {
   const [title, setTitle] = createSignal("Functions");
   const [count, setCount] = createSignal(1);
   render(() => (
-    <AppShell title="App" brand="App">
-      <PageEditor title={title()} summary="f(t) = 1" editLabel="Edit" fits={fits()}>
+    <AppShell locale="en" title="App" brand="App">
+      <PageEditor title={title()} summary="f(t) = 1" fits={fits()}>
         <input aria-label="Formula" />
         <p>{count()} functions</p>
         <PopupMenu

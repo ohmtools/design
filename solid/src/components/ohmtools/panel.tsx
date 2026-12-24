@@ -2,12 +2,11 @@ import type { JSX } from "@solidjs/web";
 import { X } from "@lucide/solid";
 import { createEffect, createMemo, createSignal, Show, useContext } from "solid-js";
 import { Button } from "~/components/ui/button";
-import { LocaleContext } from "~/lib/ohmtools/locale-context";
 import { createOpening } from "~/lib/ohmtools/opening";
 import { widthByKey } from "~/lib/ohmtools/panel-rules";
 import { createColumn, type PanelColumn, type WidthRange } from "~/lib/ohmtools/panel-width";
 import { createStep } from "~/lib/ohmtools/steps";
-import { WORDS } from "~/lib/ohmtools/words";
+import { WordsContext } from "~/lib/ohmtools/words-context";
 import { cn } from "~/lib/utils";
 import { Cover } from "./cover";
 import { PageContent, PageHeader } from "./page";
@@ -33,7 +32,7 @@ export function Panel(props: {
   order?: number;
   children: JSX.Element;
 }) {
-  const locale = useContext(LocaleContext);
+  const words = useContext(WordsContext);
   const step = createStep();
   const opening = createOpening(() => props.open && props.storageKey);
   const isColumn = createMemo(() => step() === "wide");
@@ -80,7 +79,7 @@ export function Panel(props: {
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={WORDS[locale()].close}
+                aria-label={words().close}
                 onClick={() => props.onClose()}
               >
                 <X />
@@ -97,7 +96,7 @@ export function Panel(props: {
 }
 
 function Edge(props: { column: PanelColumn }) {
-  const locale = useContext(LocaleContext);
+  const words = useContext(WordsContext);
   const [dragging, setDragging] = createSignal(false);
   let start = { x: 0, width: 0 };
   createEffect(dragging, (dragging) => {
@@ -111,7 +110,7 @@ function Edge(props: { column: PanelColumn }) {
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label={WORDS[locale()].width}
+      aria-label={words().width}
       aria-valuemin={props.column.bounds().min}
       aria-valuemax={props.column.bounds().max}
       aria-valuenow={props.column.width()}

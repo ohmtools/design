@@ -18,6 +18,7 @@ export default function PopupPage() {
   };
   return (
     <AppShell
+      locale="en"
       title="Trips"
       brand="Trips"
       actions={
@@ -66,7 +67,7 @@ export default function PopupPage() {
         open={plans()}
         title="New trip"
         description="Where it goes and what to take along."
-        backLabel="Back to the trips"
+
         onCancel={cancel}
         footer={
           <>

@@ -19,7 +19,7 @@ const region = (name: string) => page.getByRole("region", { name, exact: true })
 const lines = () => <For each={Array.from({ length: 60 }, (_, i) => i)}>{(i) => <p>{i}</p>}</For>;
 const inShell = (children: () => JSX.Element) =>
   render(() => (
-    <AppShell title="App" brand="App">
+    <AppShell locale="en" title="App" brand="App">
       {children()}
     </AppShell>
   ));

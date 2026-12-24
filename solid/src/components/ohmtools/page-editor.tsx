@@ -11,10 +11,12 @@ import {
   onSettled,
   Show,
   untrack,
+  useContext,
 } from "solid-js";
 import { Button } from "~/components/ui/button";
 import { createStep } from "~/lib/ohmtools/steps";
 import { swipeAway } from "~/lib/ohmtools/swipe";
+import { WordsContext } from "~/lib/ohmtools/words-context";
 import { DrawerHandle } from "./popup-frame";
 import { createPopup } from "./popup-root";
 
@@ -26,13 +28,11 @@ export function PageEditor(props: {
   /** The name of the drawer and the sheet */
   title: string;
   summary: JSX.Element;
-  editLabel: string;
   /** Default: only on wide screens */
   fits?: boolean;
-  /** Default "Close" */
-  closeLabel?: string;
   children: JSX.Element;
 }) {
+  const words = useContext(WordsContext);
   const step = createStep();
   const fits = createMemo(() => props.fits ?? step() === "wide");
   let surface!: HTMLDivElement;
@@ -65,7 +65,7 @@ export function PageEditor(props: {
             <div class="min-w-0">{props.summary}</div>
             <Button {...sheet().trigger} variant="outline" class="narrow:h-10">
               <Pencil />
-              {props.editLabel}
+              {words().edit}
             </Button>
           </div>
         )}
@@ -83,7 +83,7 @@ export function PageEditor(props: {
                   ref={closeButton}
                   variant="ghost"
                   size="icon"
-                  aria-label={props.closeLabel ?? "Close"}
+                  aria-label={words().close}
                   class="-mr-2 narrow:hidden"
                   onClick={(event) => sheet().leave(event)}
                 >

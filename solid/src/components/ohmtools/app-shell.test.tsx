@@ -3,6 +3,7 @@ import { render } from "@solidjs/testing-library";
 import { createSignal, flush, Show } from "solid-js";
 import { beforeEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import type { Locale } from "~/lib/ohmtools/words";
 import { centeredToast, toast } from "~/lib/ohmtools/toasts";
 import { AppShell } from "./app-shell";
 import { Expand } from "./expand";
@@ -25,31 +26,32 @@ const box = (one: { element: () => Element }) => one.element().getBoundingClient
 const named = (...labels: string[]): View[] => labels.map((label) => ({ value: label, label }));
 const tab = (name: string) => page.getByRole("tab", { name, exact: true });
 
-test("what the app calls itself, its toasts and their button follows its language", async () => {
-  const [german, setGerman] = createSignal(false);
+test("the shell's title and its toasts follow the app's language", async () => {
+  const [locale, setLocale] = createSignal<Locale>("en");
+  const german = () => locale() === "de";
   render(() => (
     <AppShell
+      locale={locale()}
       title={german() ? "Stundenplan" : "Timetable"}
       brand={german() ? "Plan" : "Table"}
-      toastsLabel={german() ? "Meldungen" : "Messages"}
-      closeLabel={german() ? "Schließen" : "Close"}
     >
       <p>Content</p>
     </AppShell>
   ));
   toast("Offline", { duration: Infinity });
-  const region = (name: string) => page.getByRole("region", { name: new RegExp(name) });
-  await expect.element(region("Messages").getByRole("button", { name: "Close" })).toBeVisible();
+  const close = (region: string, name: string) =>
+    page.getByRole("region", { name: region }).getByRole("button", { name });
+  await expect.element(close("Notifications", "Close")).toBeVisible();
 
-  change(() => setGerman(true));
+  change(() => setLocale("de"));
   await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Stundenplan");
   await expect.element(page.getByRole("banner").getByText("Plan", { exact: true })).toBeVisible();
-  await userEvent.click(region("Meldungen").getByRole("button", { name: "Schließen" }));
+  await userEvent.click(close("Benachrichtigungen", "Schließen"));
   await expect.element(page.getByText("Offline")).not.toBeInTheDocument();
 });
 
 test("a message about the whole app stands in the middle of its edge", async () => {
-  render(() => <AppShell title="App" brand="App" children={<p>Content</p>} />);
+  render(() => <AppShell locale="en" title="App" brand="App" children={<p>Content</p>} />);
   const above = centeredToast.top("Read only", { duration: Infinity });
   const below = centeredToast.bottom("Update ready", { duration: Infinity });
   const place = (text: string) => box(page.getByRole("region").filter({ hasText: text }));
@@ -65,7 +67,7 @@ test("a message about the whole app stands in the middle of its edge", async () 
 test("what an app writes is set in 14px, in the page and in a popup", async () => {
   const [open, setOpen] = createSignal<"popover" | "dialog">();
   render(() => (
-    <AppShell title="App" brand="App">
+    <AppShell locale="en" title="App" brand="App">
       <p>In the page</p>
       <PopupPopover
         title="Details"
@@ -97,7 +99,7 @@ function showViews(first: View[]) {
   const [controls, setControls] = createSignal(false);
   const [follows, setFollows] = createSignal(true);
   render(() => (
-    <AppShell title="App" brand="App">
+    <AppShell locale="en" title="App" brand="App">
       <Views
         label="Views"
         views={views()}
@@ -186,7 +188,7 @@ test("an app without views has no bar, one that gets views does", async () => {
   await page.viewport(...PHONE);
   const [views, setViews] = createSignal(false);
   render(() => (
-    <AppShell title="App" brand="App">
+    <AppShell locale="en" title="App" brand="App">
       <Show when={views()}>
         <Views label="Views" views={named("Day", "Week")} value="Day" onValueChange={() => {}} />
       </Show>

@@ -16,7 +16,7 @@ beforeEach(async () => {
 });
 
 const Frame = (props: { children: JSX.Element }) => (
-  <AppShell title="App" brand="App">
+  <AppShell locale="en" title="App" brand="App">
     {props.children}
   </AppShell>
 );
