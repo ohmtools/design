@@ -3,6 +3,7 @@ import { createSignal, For, Repeat, Show } from "solid-js";
 import { AppShell } from "~/components/ohmtools/app-shell";
 import { Area, AreaSection } from "~/components/ohmtools/area";
 import { Panel } from "~/components/ohmtools/panel";
+import { PopupItem, PopupMenu } from "~/components/ohmtools/popup-menu";
 import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
 import { createArea, createPanels } from "~/lib/ohmtools/open-state";
@@ -62,6 +63,16 @@ export default function Panels() {
         <Button variant="outline" onClick={() => setCount((count) => count + 1)}>
           Add one
         </Button>
+        <PopupMenu
+          title="Actions"
+          trigger={(trigger) => (
+            <Button variant="outline" {...trigger}>
+              Actions
+            </Button>
+          )}
+        >
+          <PopupItem onSelect={() => setCount((count) => count + 10)}>Add ten</PopupItem>
+        </PopupMenu>
         <Button
           variant="outline"
           onClick={() => {

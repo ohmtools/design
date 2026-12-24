@@ -24,6 +24,11 @@ type Section = {
 /** One section of an `Area`. Each direct child is a group with a line above it. */
 export const AreaSection = (props: Section) => props as unknown as JSX.Element;
 
+// Without `wide:`: as a device turns, the style sheet knows before the cover does. A moment without a
+// height of its own would lose the scroll position.
+const DIALOG =
+  "h-[min(45rem,100dvh-3rem)] w-[min(62.5rem,100%-3rem-env(safe-area-inset-left)-env(safe-area-inset-right))] overflow-hidden rounded-[10px] short:h-[calc(100dvh-1.5rem)]";
+
 /**
  * The settings of an app: one large dialog on wide screens, elsewhere a page that lists the sections,
  * each a page one level deeper.
@@ -85,7 +90,7 @@ export function Area<Key extends string>(props: {
         })
       }
       firstFocus={() => (isDialog() ? rows.get(shown()?.key ?? "") : undefined)}
-      class="wide:h-[min(45rem,100dvh-3rem)] wide:w-[min(62.5rem,100%-3rem-env(safe-area-inset-left)-env(safe-area-inset-right))] wide:overflow-hidden wide:rounded-[10px] wide:short:h-[calc(100dvh-1.5rem)]"
+      class={isDialog() ? DIALOG : undefined}
     >
       <div
         ref={(element) => (frame = element)}
