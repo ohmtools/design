@@ -48,6 +48,54 @@ for (const [language, longValue] of Object.entries(LONG))
     }
   });
 
+const SMALL = { width: 320, height: 568 };
+const FLAT = { width: 568, height: 320 };
+const WORD = "Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz";
+
+test("the longest words and lines stay whole and in their boxes", async ({ open }) => {
+  const page = await open("look-long-words");
+  for (const size of [SMALL, FLAT, ...SIZES]) {
+    await resize(page, size);
+    const at = `${size.width}px`;
+    expect.soft(await misplaced(page, { shortened: [WORD] }), at).toEqual([]);
+    for (const name of ["Fragen", "Bearbeiten", "Menü"]) {
+      await button(page, name).click();
+      await settled(page);
+      const found = await misplaced(page, { shortened: [WORD], covered: true });
+      expect.soft(found, `${name} at ${at}`).toEqual([]);
+      await page.keyboard.press("Escape");
+      await settled(page);
+    }
+  }
+});
+
+test("a toast's text ends before its button, however long its words", async ({ open }) => {
+  const page = await open("look-long-words");
+  await button(page, "Melden").click();
+  const texts = page.getByRole("region", { name: "Benachrichtigungen" }).getByText(WORD);
+  await expect(texts).toHaveCount(2);
+  for (const size of [SMALL, ...SIZES]) {
+    await resize(page, size);
+    const undo = (await button(page, "Rückgängig").boundingBox())!;
+    for (const text of await texts.all()) {
+      const right = await text.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return range.getBoundingClientRect().right;
+      });
+      expect.soft(right, `${size.width}px`).toBeLessThanOrEqual(undo.x);
+    }
+  }
+});
+
+test("a control keeps its height where its column is too short and scrolls", async ({ demo }) => {
+  const select = demo.getByRole("combobox", { name: "Size" });
+  for (const size of [{ width: 844, height: 390 }, SMALL]) {
+    await resize(demo, size);
+    expect.soft((await select.boundingBox())!.height, `${size.width}px`).toBe(36);
+  }
+});
+
 test("the calendar has no accessibility violation", async ({ open }) => {
   test.fail(
     process.env.DEMO === "react",

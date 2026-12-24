@@ -115,8 +115,13 @@ export const misplaced = (
         if (!whole.width) continue;
         let { left, right, top, bottom } = whole;
         for (let box: Element | null = parent; box && box !== root; box = box.parentElement) {
-          const { overflowX, overflowY, textOverflow } = getComputedStyle(box);
+          const style = getComputedStyle(box);
+          const { overflowX, overflowY, textOverflow } = style;
           const edge = box.getBoundingClientRect();
+          const framed =
+            parseFloat(style.borderLeftWidth) || !style.backgroundColor.endsWith(", 0)");
+          if (overflowX === "visible" && framed && (left < edge.left - 1 || right > edge.right + 1))
+            problems.add(`"${text}" runs out of its box`);
           if (/auto|scroll/.test(overflowX)) ({ left, right } = edge);
           else if (overflowX !== "visible" && (left < edge.left - 1 || right > edge.right + 1)) {
             if (textOverflow !== "ellipsis") problems.add(`"${text}" is cut off`);

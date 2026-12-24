@@ -34,6 +34,7 @@ test("the stylesheets for React and Solid differ in nothing but this", () => {
     ...(css.includes("popup.css") ? ['@import "./popup.css";'] : []),
     "@custom-variant narrow",
     "@theme",
+    "@layer base",
     MOVING,
     'html[data-transition="panel"]',
     PANEL_GOES,

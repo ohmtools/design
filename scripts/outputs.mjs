@@ -51,6 +51,14 @@ export function solidCss(t, beside) {
       ...beside.map((file) => `@import "./${file}";`),
     ],
     steps: `@custom-variant narrow (@media (width < 40rem) and (not (${SHORT})));\n`,
+    // Not `anywhere`: beside something a label would give way letter by letter.
+    base: `@layer base {
+  body {
+    @apply wrap-break-word;
+  }
+}
+
+`,
     motionTheme: `@theme {
   --ease-move: ${easing};
   --duration-in: ${durationIn};
@@ -78,6 +86,7 @@ function styleSheet(
     imports,
     steps = "",
     motionTheme = "",
+    base = "",
     motion,
     rootStays,
     movements = "",
@@ -153,7 +162,7 @@ ${decls(t.dark)}
   }
 }
 
-@utility popup-glass {
+${base}@utility popup-glass {
   background-color: color-mix(in oklab, var(--popover) 72%, transparent);
   -webkit-backdrop-filter: blur(24px) saturate(1.5);
   backdrop-filter: blur(24px) saturate(1.5);
