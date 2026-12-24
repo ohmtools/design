@@ -1,9 +1,15 @@
 import { createVelocityTracker } from "@ui-sdk/core/gesture";
+import { controlAt, opensKeyboard } from "./controls";
 import { DURATION_OUT } from "./motion";
 
 /** In px/ms: faster than this the finger throws the drawer. */
 const THROWN = 0.5;
-const HELD = "input, textarea, select, [contenteditable], [role=slider], [data-no-swipe]";
+const HELD = "[type=range], [role=slider], [data-no-swipe]";
+/** Does a finger move or pick something in it itself? */
+const holdsFinger = (target: Element) => {
+  const control = controlAt(target);
+  return target.closest(HELD) !== null || (control !== undefined && opensKeyboard(control));
+};
 
 type Release = { pulled: number; height: number; speed: number };
 
@@ -48,7 +54,7 @@ export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
       const target = event.target as Element;
       start = undefined;
       upright = false;
-      if (event.touches.length > 1 || !finger || !may() || target.closest(HELD)) return;
+      if (event.touches.length > 1 || !finger || !may() || holdsFinger(target)) return;
       start = { x: finger.clientX, y: finger.clientY };
       scrollers = scrollersBetween(target, drawer);
       pulled = 0;

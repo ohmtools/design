@@ -22,15 +22,13 @@ export function PopupFrame(props: {
   class?: string | undefined;
   children: JSX.Element;
 }) {
-  let scroller!: HTMLDivElement;
-  onSettled(() => props.popup.attach(scroller.parentElement!));
+  onSettled(() => props.popup.attach());
   return (
     <>
       <Show when={!props.popup.page()}>
         <DrawerHandle hidden={!props.popup.leavable()} />
       </Show>
       <div
-        ref={scroller}
         data-popup-scroller=""
         tabindex={props.list ? undefined : -1}
         class={cn("narrow:p-4 narrow:pb-[max(1rem,env(safe-area-inset-bottom))]", props.class)}

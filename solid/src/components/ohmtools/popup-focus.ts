@@ -1,8 +1,5 @@
 import { sourceOf } from "@ui-sdk/core";
-
-const CONTROL =
-  "button:not(:disabled), a[href], input:not(:disabled), select, textarea, [tabindex='0']";
-const FIELD = "input, select, textarea, [contenteditable]";
+import { controlsIn, opensKeyboard } from "~/lib/ohmtools/controls";
 
 /** The one part of a popup that scrolls */
 const SCROLLER = "[data-popup-scroller]";
@@ -25,10 +22,10 @@ export function firstFocus(popup: HTMLElement, { named, preferred, narrow }: Fir
   const now = document.activeElement;
   if (now instanceof HTMLElement && now !== scroller && scroller.contains(now)) return now;
   if (narrow) return scroller;
-  const control = preferred?.() ?? scroller.querySelector<HTMLElement>(CONTROL);
+  const control = preferred?.() ?? controlsIn(scroller)[0];
   if (!control || !isInSight(control, scroller)) return scroller;
   // It would open the keyboard, which covers the popup.
-  return sourceOf() === "touch" && control.matches(FIELD) ? scroller : control;
+  return sourceOf() === "touch" && opensKeyboard(control) ? scroller : control;
 }
 
 const isInSight = (one: Element, scroller: Element) =>
@@ -37,19 +34,11 @@ const isInSight = (one: Element, scroller: Element) =>
 const PICKED = "[aria-checked=true], [aria-selected=true]";
 
 /** The picked entry of a list, scrolled to the middle */
-export function showPicked(list: HTMLElement) {
+export function scrollToPicked(list: HTMLElement) {
   const picked = list.querySelector<HTMLElement>(PICKED);
   const scroller = picked && scrollerOf(picked);
   if (!scroller) return undefined;
   const [entry, all] = [picked.getBoundingClientRect(), scroller.getBoundingClientRect()];
   scroller.scrollTop += entry.top - all.top - (all.height - entry.height) / 2;
   return picked;
-}
-
-/**
- * A ref for the choice in a menu: the picked entry has the focus first. UI SDK gives it to the menu or
- * to its first entry, after a press a frame later.
- */
-export function focusPicked(choice: HTMLElement) {
-  requestAnimationFrame(() => showPicked(choice)?.focus({ preventScroll: true }));
 }

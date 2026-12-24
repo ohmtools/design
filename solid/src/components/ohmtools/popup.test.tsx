@@ -102,6 +102,49 @@ test("what is dark already is not darkened again, what a closed editor leaves is
   }
 });
 
+test("a question left open as the dialog under it closes darkens the page itself", async () => {
+  const [open, setOpen] = createSignal(true);
+  render(() => (
+    <>
+      <PopupDialog open={open()} title="Name" onCancel={() => {}} />
+      <PopupQuestion
+        open
+        title="Sure?"
+        action="Yes"
+        onAction={() => {}}
+        cancel="No"
+        onCancel={() => {}}
+      />
+    </>
+  ));
+  const question = page.getByRole("alertdialog");
+  await expect.element(question).toBeVisible();
+  await expect.poll(() => scrim(question.element())).toBe(CLEAR);
+  setOpen(false);
+  await expect.poll(() => scrim(question.element())).not.toBe(CLEAR);
+});
+
+test("options written in place keep their entries as one of them changes in the open list", async () => {
+  const [name, setName] = createSignal("Two");
+  render(() => (
+    <PopupSelect
+      title="Number"
+      value="a"
+      onValueChange={() => {}}
+      options={[
+        { value: "a", label: "One" },
+        { value: "b", label: name() },
+      ]}
+    />
+  ));
+  await page.getByRole("combobox").click();
+  const before = page.getByRole("option").elements();
+  expect(before).toHaveLength(2);
+  setName("Three");
+  await expect.element(page.getByRole("option", { name: "Three" })).toBeVisible();
+  expect(page.getByRole("option").elements()).toEqual(before);
+});
+
 test("a popup can be used although what it was built in is inert", async () => {
   const [inert, setInert] = createSignal(false);
   const act = vi.fn();
