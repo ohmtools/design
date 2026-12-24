@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { comeAnewAbove, showInTurn, whileOpen } from "../shadcn/src/lib/ohmtools/in-turn.ts";
+import {
+  comeAnewAbove,
+  overPopup,
+  popupOpen,
+  showInTurn,
+  whileOpen,
+} from "../shadcn/src/lib/ohmtools/in-turn.ts";
 
 test("popups a turned phone shows anew come in the order they were opened, whichever asks first", async () => {
   const frames = [];
@@ -48,4 +54,12 @@ test("a dialog shown after its content has loaded makes what was opened over it 
   close();
   comeAnewAbove(2);
   assert.deepEqual(anew, ["question"]);
+});
+
+test("a dialog lies over a popup opened before it and still open, not over one opened on it or closed", () => {
+  const close = popupOpen(1);
+  popupOpen(3);
+  assert.deepEqual([1, 2, 3, 4].map(overPopup), [false, true, true, true]);
+  close();
+  assert.deepEqual([2, 4].map(overPopup), [false, true]);
 });

@@ -13,7 +13,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { PhoneDrawer, dismissible, leave, usePopupBack } from "@/components/ohmtools/phone-drawer";
 import { focusAfter, focusInSight } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
-import { useInTurn, useOpening } from "@/lib/ohmtools/use-back";
+import { useInTurn, useOpening, usePopupOpen } from "@/lib/ohmtools/use-back";
 
 export function ResponsiveAlertDialog({
   open,
@@ -46,6 +46,7 @@ export function ResponsiveAlertDialog({
   const finalFocus = focusAfter(opening);
   const popup = useRef<HTMLDivElement>(null);
   usePopupBack(open, dismiss, onOpenChange, opening);
+  usePopupOpen(open, opening);
   const actOnce = () => {
     if (open) onAction();
   };
