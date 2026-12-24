@@ -521,3 +521,47 @@ test("after a turn, too, a list that goes with its field in the same moment leav
   assert.equal(document.activeElement, used);
   open = [];
 });
+
+test("Esc with the focus nowhere goes to the popup on top alone, or a popover would close the dialog under it, too", () => {
+  globalThis.KeyboardEvent = class {
+    constructor(type, { key, repeat }) {
+      Object.assign(this, { type, key, repeat });
+    }
+  };
+  const popup = ({ closed = false, rects = [{}], uses = true } = {}) => ({
+    got: [],
+    closest: () => (closed ? {} : null),
+    getClientRects: () => rects,
+    dispatchEvent(event) {
+      this.got.push(event);
+      return !uses;
+    },
+  });
+  const pressEsc = (popups, target = body) => {
+    open = popups;
+    const done = { stopped: false, prevented: false };
+    listeners.keydown({
+      type: "keydown",
+      key: "Escape",
+      repeat: true,
+      target,
+      stopImmediatePropagation: () => (done.stopped = true),
+      preventDefault: () => (done.prevented = true),
+    });
+    open = [];
+    return done;
+  };
+  const [dialog, popover] = [popup(), popup()];
+  const [closing, keptList] = [popup({ closed: true }), popup({ rects: [] })];
+  const done = pressEsc([dialog, popover, closing, keptList]);
+  assert.deepEqual(done, { stopped: true, prevented: true });
+  assert.deepEqual(
+    [dialog, popover, closing, keptList].map(({ got }) => got.length),
+    [0, 1, 0, 0],
+  );
+  assert.equal(popover.got[0].repeat, true, "held, it still closes one only");
+  assert.deepEqual(pressEsc([popup({ uses: false })]), { stopped: true, prevented: false });
+  const untouched = { stopped: false, prevented: false };
+  assert.deepEqual(pressEsc([dialog], new Element()), untouched, "the popup has the focus");
+  assert.deepEqual(pressEsc([]), untouched, "a page takes it itself");
+});

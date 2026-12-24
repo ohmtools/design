@@ -5,6 +5,8 @@ const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]:not([ari
 const TYPED_INTO = "input, select, textarea, [contenteditable]";
 const OPEN =
   ":is([role=dialog], [role=alertdialog]):not([data-closed], [inert]), [data-opening]:not([inert])";
+const POPUPS =
+  "[data-base-ui-portal] :is([role=dialog], [role=alertdialog], [role=menu], [role=listbox])";
 
 let trail: HTMLElement[] = [];
 let touched = false;
@@ -28,6 +30,7 @@ const LISTENERS: Record<string, (event: Event) => void> = {
   // Not every key: a phone's keyboard sends them, too.
   keydown: (event) => {
     if ((event as KeyboardEvent).key === "Tab") touched = false;
+    if ((event as KeyboardEvent).key === "Escape") handToTopPopup(event as KeyboardEvent);
   },
 };
 
@@ -224,6 +227,17 @@ export function goesBack(event: KeyboardEvent, page: Element): boolean {
     !page.closest("[inert]") &&
     (page.contains(target) || target === page.ownerDocument.body)
   );
+}
+
+// With the focus in no popup every one that is open would take the Esc, not only the one on top.
+function handToTopPopup(event: KeyboardEvent) {
+  if (event.target !== document.body) return;
+  const top = [...document.querySelectorAll<HTMLElement>(POPUPS)]
+    .filter((one) => !one.closest("[data-closed], [inert]") && one.getClientRects().length > 0)
+    .at(-1);
+  if (!top) return;
+  event.stopImmediatePropagation();
+  if (!top.dispatchEvent(new KeyboardEvent(event.type, event))) event.preventDefault();
 }
 
 type ChangeDetails = { reason?: string; event: Event; cancel: () => void };

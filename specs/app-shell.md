@@ -289,7 +289,8 @@ and then → popup.
 - **At most one level on top**: over a panel, a page or the settings a
   popup; over a popup only a dialog or a question (on phones a second
   drawer, stacked). Never three. A press outside or Esc, however long it is
-  held, leaves only the one on top.
+  held, leaves only the one on top, one the app builds itself with Base UI
+  included, and also when nothing has the focus.
 - Long entries of a menu or a select wrap, in the drawer at least 44px high
   and on the left; the select's own field ends in an ellipsis.
 - Popups scroll inside themselves and open at the beginning: a dialog or a
