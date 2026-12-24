@@ -159,7 +159,13 @@ function Popups() {
         </PopupItem>
         <PopupItem onSelect={() => setOpen("delete")}>Delete all</PopupItem>
       </PopupMenu>
-      <PopupSelect title="Size" value={size()} onChange={setSize} options={SIZES} />
+      <PopupSelect
+        title="Size"
+        class="w-40"
+        value={size()}
+        onValueChange={setSize}
+        options={SIZES}
+      />
       <PopupPopover
         title="Details"
         trigger={(trigger) => (
