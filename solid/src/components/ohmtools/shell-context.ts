@@ -5,7 +5,6 @@ import {
   createSignal,
   onCleanup,
   onSettled,
-  useContext,
 } from "solid-js";
 import { type Covering, inPlaceOfSheet, isUnderPage, topmost } from "~/lib/ohmtools/covers";
 import { followHistory } from "~/lib/ohmtools/page-history";
@@ -31,7 +30,6 @@ export type Shell = {
 };
 
 export const ShellContext = createContext<Shell>();
-export const useShell = () => useContext(ShellContext);
 
 type Covers = { now: readonly Covering[]; inPlace: Covering | undefined };
 
