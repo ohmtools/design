@@ -399,6 +399,12 @@ return open && page && createPortal(
   <Page title={m.help} onBack={onBack} opening={opening}>…</Page>, page);
 ```
 
+If wide screens show it as something else, it is open on the others only:
+`const opening = useOpening(open)` (`lib/ohmtools/use-back.ts`),
+`usePage(open && step !== "wide", onBack, opening)` and the same condition
+before `createPortal`. Without an opening of its own it would lie over pages
+opened after it once an iPad was turned to wide and back.
+
 `useBack` (`lib/ohmtools/use-back.ts`) is for a level
 on it, `useBack(open, "sub", onBack)`, and for a drawer or sheet of the app's
 own over a page, `useBack(open, "popup", onCancel)`; given `undefined`

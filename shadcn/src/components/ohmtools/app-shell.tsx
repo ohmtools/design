@@ -83,6 +83,13 @@ export function usePageSlot(
   return shell?.slots.page ?? null;
 }
 
+function cover(slot: HTMLElement | undefined) {
+  const top = coverPages(slot);
+  // Of two pages a turn builds anew the lower one may have taken the focus.
+  if (document.activeElement?.closest("[data-covered]")) top?.focus();
+  return top;
+}
+
 export function AppShell({
   title,
   brand,
@@ -172,13 +179,18 @@ export function AppShell({
   const pageSlot = slots.page;
   // After the render without the page: until then the rest is inert.
   useLayoutEffect(() => {
-    const top = coverPages(pageSlot);
-    // Of two pages a turn builds anew the lower one may have taken the focus.
-    if (document.activeElement?.closest("[data-covered]")) top?.focus();
+    const top = cover(pageSlot);
     publishBarHeight();
     if (focusBefore.current) returnFocus([...(top ? [top] : []), ...focusBefore.current]);
     focusBefore.current = null;
   }, [pages, pageSlot]);
+  // A page that loads lazily or is replaced comes without a change of `pages`.
+  useEffect(() => {
+    if (!pageSlot) return;
+    const observer = new MutationObserver(() => cover(pageSlot));
+    observer.observe(pageSlot, { childList: true });
+    return () => observer.disconnect();
+  }, [pageSlot]);
   const lastPage = pages.toSorted((a, b) => a.order - b.order).at(-1);
   const shell = useMemo(() => ({ slots, lastPage, addPage }), [slots, lastPage, addPage]);
   useEffect(followHistory, []);
