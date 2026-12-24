@@ -7,7 +7,7 @@ import {
   Settings,
   Users,
 } from "@lucide/solid";
-import { createSignal, Match, Repeat, Switch } from "solid-js";
+import { createSignal, Match, omit, Repeat, Switch } from "solid-js";
 import { AppShell } from "~/components/ohmtools/app-shell";
 import { Area, AreaSection } from "~/components/ohmtools/area";
 import { Expand } from "~/components/ohmtools/expand";
@@ -20,7 +20,7 @@ import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { PopupQuestion } from "~/components/ohmtools/popup-question";
 import { PopupSelect } from "~/components/ohmtools/popup-select";
 import { ViewControls, Views } from "~/components/ohmtools/views";
-import { Button } from "~/components/ui/button";
+import { Button, type ButtonProps } from "~/components/ui/button";
 import { Field, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { languageName } from "~/lib/ohmtools/language-name";
@@ -42,9 +42,9 @@ export default function Demo() {
       brand={<span class="font-heading text-base font-semibold">Demo</span>}
       actions={
         <>
-          <Action label="Groups" icon={Users} onClick={() => panels.toggle("groups")} />
-          <Action label="Notes" icon={NotebookPen} onClick={() => panels.toggle("notes")} />
-          <Action label="Settings" icon={Settings} onClick={() => settings.toggle()} />
+          <Action {...panels.button("groups")} aria-label="Groups" icon={Users} />
+          <Action {...panels.button("notes")} aria-label="Notes" icon={NotebookPen} />
+          <Action onClick={() => settings.toggle()} aria-label="Settings" icon={Settings} />
         </>
       }
     >
@@ -211,8 +211,11 @@ const Text = () => (
   </section>
 );
 
-const Action = (props: { label: string; icon: LucideIcon; onClick: () => void }) => (
-  <Button variant="ghost" size="icon" aria-label={props.label} onClick={() => props.onClick()}>
-    <props.icon />
-  </Button>
-);
+const Action = (props: ButtonProps & { icon: LucideIcon }) => {
+  const rest = omit(props, "icon");
+  return (
+    <Button variant="ghost" size="icon" {...rest}>
+      <props.icon />
+    </Button>
+  );
+};

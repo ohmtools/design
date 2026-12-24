@@ -41,13 +41,7 @@ export default function Panels() {
         <>
           <For each={PANELS}>
             {({ key, label, icon: Icon }) => (
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={label}
-                aria-pressed={panels.isOpen(key) ? "true" : "false"}
-                onClick={() => panels.toggle(key)}
-              >
+              <Button {...panels.button(key)} variant="ghost" size="icon" aria-label={label}>
                 <Icon />
               </Button>
             )}

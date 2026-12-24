@@ -5,34 +5,21 @@ export const DURATION_OUT = 400;
 
 export const wantsLessMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/**
- * What moves by a view transition: the sidebars of a wide window; `ohmtools.css` says how. What covers
- * the shell moves by itself (`cover.tsx`), a view with `slideIn`.
- */
-export type Movement = "panel";
-
 const POPUP = "[role=dialog], [role=alertdialog], [role=menu], [role=listbox]";
 
 let running: ViewTransition | undefined;
 
 /**
- * Makes a change that the browser moves from the old to the new picture. The change is made a moment
- * later, or at once if nothing can or shall move (`undefined`).
- * @param applyNow brings the change into the document, in Solid `flush`
+ * Makes a change to the columns of a wide window that the browser moves from the old to the new picture
+ * (`ohmtools.css`): a moment later, or at once if nothing can or shall move. It has to be in the document
+ * as `change` returns, in Solid by `flush`.
  */
-export function move(movement: Movement | undefined, change: () => void, applyNow: () => void) {
-  const now = () => {
-    change();
-    applyNow();
-  };
-  if (!movement || document.hidden || wantsLessMotion() || !document.startViewTransition) {
-    now();
-    return;
-  }
+export function moveColumns(change: () => void) {
+  if (document.hidden || wantsLessMotion() || !document.startViewTransition) return change();
   const { dataset } = document.documentElement;
-  const transition = document.startViewTransition(now);
+  const transition = document.startViewTransition(change);
   running = transition;
-  dataset.transition = movement;
+  dataset.transition = "panel";
   // The pictures lie over everything, a popup in the top layer too.
   const onPopup = (event: Event) => {
     if ((event as ToggleEvent).newState === "open" && (event.target as Element).matches(POPUP))
