@@ -107,7 +107,7 @@ export function PopupDialog(props: {
             variant="ghost"
             size="icon-sm"
             aria-label={props.closeLabel ?? "Close"}
-            class="absolute top-4 right-4 bg-popover/60 backdrop-blur-sm narrow:hidden"
+            class="absolute top-4 right-4 narrow:hidden"
             onClick={(event) => popup.leave(event)}
           >
             <X />

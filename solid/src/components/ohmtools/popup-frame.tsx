@@ -3,6 +3,15 @@ import { onSettled, Show } from "solid-js";
 import { cn } from "~/lib/utils";
 import type { PopupState } from "./popup-root";
 
+/** What a phone's drawer is pulled by. `hidden`: nothing but its buttons leaves it. */
+export const DrawerHandle = (props: { hidden?: boolean }) => (
+  <div aria-hidden="true" class="flex h-3 shrink-0 items-end justify-center compact:hidden">
+    <Show when={!props.hidden}>
+      <div class="h-1.5 w-25 rounded-full bg-muted" />
+    </Show>
+  </div>
+);
+
 /**
  * The inside of every popup: a drawer's handle and the one part that scrolls, which carries the app's
  * classes. `list`: its entries have the focus, not it.
@@ -18,11 +27,7 @@ export function PopupFrame(props: {
   return (
     <>
       <Show when={!props.popup.page()}>
-        <div aria-hidden="true" class="flex h-3 shrink-0 items-end justify-center compact:hidden">
-          <Show when={props.popup.leavable()}>
-            <div class="h-1.5 w-25 rounded-full bg-muted" />
-          </Show>
-        </div>
+        <DrawerHandle hidden={!props.popup.leavable()} />
       </Show>
       <div
         ref={scroller}

@@ -59,7 +59,7 @@ export function Views(props: {
         >
           <For each={props.views} keyed={(view) => view.value}>
             {(view) => (
-              <TabsTrigger value={view().value} class="min-w-0 scroll-mx-4">
+              <TabsTrigger value={view().value} class="scroll-mx-4 narrow:min-w-0">
                 <Show when={typeof view().label === "string"} fallback={view().label}>
                   <span class="truncate">{view().label}</span>
                 </Show>

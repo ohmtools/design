@@ -371,7 +371,7 @@ function Kit(props: ParentProps<{ title: string; texts: Texts; class?: string }>
         </TableBody>
       </Table>
 
-      <Empty class="px-0">
+      <Empty class="p-0">
         <EmptyHeader>
           <EmptyTitle>{props.texts.noTimetable}</EmptyTitle>
           <EmptyDescription>{props.texts.noTimetableHint}</EmptyDescription>

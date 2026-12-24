@@ -1,6 +1,7 @@
 /* One element for every popup, with two or three looks. It is shown in the top layer. */
 @layer components {
   [data-popup] {
+    --dim: 40%;
     @apply popup-glass text-left text-sm font-normal text-popover-foreground;
     box-sizing: border-box;
     border: 0 solid color-mix(in oklab, var(--foreground) 30%, transparent);
@@ -11,6 +12,9 @@
       opacity 200ms ease-out,
       scale 200ms ease-out,
       translate 200ms ease-out;
+  }
+  .dark [data-popup] {
+    --dim: 70%;
   }
   [data-popup]:not([hidden]) {
     display: flex;
@@ -27,18 +31,15 @@
   }
 
   [data-popup]::backdrop {
-    background-color: rgb(0 0 0 / 40%);
+    background-color: rgb(0 0 0 / var(--dim));
     opacity: calc(1 - var(--sheet-drag, 0));
     transition: opacity 200ms ease-out;
-  }
-  .dark [data-popup]::backdrop {
-    background-color: rgb(0 0 0 / 70%);
   }
   [data-popup]:is([data-starting-style], [data-ending-style])::backdrop {
     opacity: 0;
   }
   /* What lies under it is dark already. */
-  [data-popup][data-over="centred"]::backdrop {
+  [data-popup][data-over="dark"]::backdrop {
     background-color: transparent;
   }
 
@@ -66,9 +67,36 @@
       margin: auto;
       border-radius: 10px;
     }
+    [data-popup="side"] {
+      position: fixed;
+      inset: 0 0 var(--keyboard-inset, 0px) auto;
+      width: 380px;
+      height: auto;
+      max-width: calc(100vw - 2rem);
+      max-height: none;
+      margin: 0;
+      border-radius: 10px 0 0 10px;
+      padding-top: var(--safe-top, env(safe-area-inset-top));
+      padding-right: env(safe-area-inset-right);
+      transition:
+        opacity 560ms cubic-bezier(0.2, 0, 0, 1),
+        translate 560ms cubic-bezier(0.2, 0, 0, 1);
+
+      &::backdrop {
+        transition: opacity 560ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      &[data-ending-style],
+      &[data-ending-style]::backdrop {
+        transition-duration: 400ms;
+      }
+    }
     [data-popup]:is([data-starting-style], [data-ending-style]) {
       opacity: 0;
       scale: 0.95;
+    }
+    [data-popup="side"]:is([data-starting-style], [data-ending-style]) {
+      translate: 40px 0;
+      scale: none;
     }
     [data-popup="anchored"]:is([data-starting-style], [data-ending-style]) {
       &[data-side="bottom"] {

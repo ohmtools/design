@@ -1,0 +1,424 @@
+import { captureArtifact } from "@solidjs/diagnostics";
+import { render } from "@solidjs/testing-library";
+import { createEffect, createSignal, flush, For, Show } from "solid-js";
+import { beforeEach, expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { Button } from "~/components/ui/button";
+import { PageEditor } from "./page-editor";
+import { PopupDialog } from "./popup-dialog";
+import { PopupChoice, PopupItem, PopupMenu, PopupOption } from "./popup-menu";
+import { PopupPopover } from "./popup-popover";
+import { PopupQuestion } from "./popup-question";
+import { PopupSelect } from "./popup-select";
+
+const WIDE = [1280, 800] as const;
+const PHONE = [390, 844] as const;
+
+beforeEach(async () => {
+  await page.viewport(...WIDE);
+  document.documentElement.classList.remove("dark");
+});
+
+const button = (name: string) => page.getByRole("button", { name, exact: true });
+const popup = (name: string) => page.getByRole("dialog", { name, exact: true });
+const scrim = (one: Element) => getComputedStyle(one, "::backdrop").backgroundColor;
+const CLEAR = "rgba(0, 0, 0, 0)";
+
+/** Is it what a press in its middle hits? */
+function isOnTop(one: Element) {
+  const { x, y, width, height } = one.getBoundingClientRect();
+  return one.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+}
+
+test.each(["light", "dark"])(
+  "in %s mode a dialog darkens what lies under it, a menu does not",
+  async (mode) => {
+    document.documentElement.classList.toggle("dark", mode === "dark");
+    const [open, setOpen] = createSignal(false);
+    render(() => (
+      <>
+        <PopupMenu title="Actions" trigger={(trigger) => <Button {...trigger}>Act</Button>}>
+          <PopupItem onSelect={() => setOpen(true)}>Rename</PopupItem>
+        </PopupMenu>
+        <PopupDialog open={open()} title="Name" onCancel={() => setOpen(false)} />
+      </>
+    ));
+    await button("Act").click();
+    expect(scrim(page.getByRole("menu").element())).toBe(CLEAR);
+    await page.getByRole("menuitem").click();
+    await expect.element(popup("Name")).toBeVisible();
+    expect(scrim(popup("Name").element())).toBe(
+      mode === "dark" ? "rgba(0, 0, 0, 0.7)" : "rgba(0, 0, 0, 0.4)",
+    );
+  },
+);
+
+test("what is dark already is not darkened again, what a closed editor leaves is not dark", async () => {
+  const [asks, setAsks] = createSignal(false);
+  const [edits, setEdits] = createSignal(false);
+  render(() => (
+    <>
+      <PageEditor fits={false} title="Lamp" editLabel="Open" summary="A lamp">
+        <Button onClick={() => setAsks(true)}>Clear</Button>
+      </PageEditor>
+      <Button onClick={() => setEdits(true)}>Rename</Button>
+      <PopupDialog open={edits()} title="Name" onCancel={() => setEdits(false)}>
+        <Button onClick={() => setAsks(true)}>Reset</Button>
+      </PopupDialog>
+      <PopupQuestion
+        open={asks()}
+        title="Sure?"
+        action="Yes"
+        onAction={() => {}}
+        cancel="No"
+        onCancel={() => setAsks(false)}
+      />
+    </>
+  ));
+  const question = page.getByRole("alertdialog");
+  for (const [width, height] of [WIDE, PHONE]) {
+    await page.viewport(width, height);
+    await button("Rename").click();
+    await expect.element(popup("Name")).toBeVisible();
+    expect(scrim(popup("Name").element())).not.toBe(CLEAR);
+    await button("Reset").click();
+    await expect.element(question).toBeVisible();
+    expect(scrim(question.element())).toBe(CLEAR);
+    await userEvent.keyboard("{Escape}");
+    await expect.element(question).not.toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(popup("Name")).not.toBeInTheDocument();
+
+    await button("Open").click();
+    await expect.element(popup("Lamp")).toBeVisible();
+    await button("Clear").click();
+    await expect.element(question).toBeVisible();
+    expect(scrim(question.element())).toBe(CLEAR);
+    await userEvent.keyboard("{Escape}");
+    await expect.element(question).not.toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(popup("Lamp")).not.toBeInTheDocument();
+  }
+});
+
+test("a popup can be used although what it was built in is inert", async () => {
+  const [inert, setInert] = createSignal(false);
+  const act = vi.fn();
+  render(() => (
+    <main inert={inert()}>
+      <PopupQuestion
+        open
+        title="Delete?"
+        action="Delete"
+        onAction={act}
+        cancel="Keep"
+        onCancel={() => {}}
+      />
+    </main>
+  ));
+  setInert(true);
+  flush();
+  await button("Delete").click();
+  expect(act).toHaveBeenCalledOnce();
+});
+
+test("the app's own handler on the trigger runs, too, and the state may be the app's", async () => {
+  const [open, setOpen] = createSignal(false);
+  const [follows, setFollows] = createSignal(false);
+  const pressed = vi.fn();
+  render(() => (
+    <PopupMenu
+      title="Actions"
+      open={open()}
+      onOpenChange={(wanted) => follows() && setOpen(wanted)}
+      trigger={(trigger) => (
+        <Button {...trigger} onPointerEnter={pressed}>
+          Act
+        </Button>
+      )}
+    >
+      <PopupItem onSelect={() => {}}>Rename</PopupItem>
+    </PopupMenu>
+  ));
+  await button("Act").click();
+  expect(pressed).toHaveBeenCalled();
+  await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+  setFollows(true);
+  flush();
+  await button("Act").click();
+  await expect.element(page.getByRole("menu", { name: "Actions" })).toBeVisible();
+  setOpen(false);
+  await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+});
+
+test("what a popup shows and is called follows the app while it is open", async () => {
+  const [name, setName] = createSignal("Lamp");
+  render(() => (
+    <PopupDialog
+      open
+      title={`Edit ${name()}`}
+      description={`All about ${name()}`}
+      onCancel={() => {}}
+    >
+      <p>{name()} is a thing.</p>
+    </PopupDialog>
+  ));
+  await expect.element(popup("Edit Lamp")).toBeVisible();
+  setName("Chair");
+  await expect.element(popup("Edit Chair")).toHaveAccessibleDescription("All about Chair");
+  await expect.element(page.getByText("Chair is a thing.")).toBeVisible();
+});
+
+test("a dialog stays open if the app does not follow Cancel, and closes with the next one", async () => {
+  const [open, setOpen] = createSignal(true);
+  let refuses = true;
+  const cancel = vi.fn(() => void (refuses || setOpen(false)));
+  render(() => <PopupDialog open={open()} title="Edit" onCancel={cancel} />);
+  await expect.element(popup("Edit")).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  expect(cancel).toHaveBeenCalledTimes(1);
+  await expect.element(popup("Edit")).toBeVisible();
+  refuses = false;
+  await button("Close").click();
+  await expect.element(popup("Edit")).not.toBeInTheDocument();
+  expect(cancel).toHaveBeenCalledTimes(2);
+});
+
+test("a popover may hang beside any element, leaves the focus outside and goes over to another one", async () => {
+  const [shown, setShown] = createSignal<HTMLElement>();
+  const lessons = ["Maths", "Physics"];
+  const pressed = (event: { currentTarget: HTMLElement }) => setShown(event.currentTarget);
+  render(() => (
+    <div style={{ display: "flex", "flex-direction": "column", gap: "200px", padding: "40px" }}>
+      <For each={lessons}>
+        {(lesson) => (
+          <button type="button" data-lesson="" style={{ width: "80px" }} onClick={pressed}>
+            {lesson}
+          </button>
+        )}
+      </For>
+      <button type="button">Elsewhere</button>
+      <PopupPopover
+        title="Lesson"
+        open={shown() !== undefined}
+        onOpenChange={(open, event) => {
+          const on = (event?.target as Element | null)?.closest("[data-lesson]");
+          if (!open && !on) setShown(undefined);
+        }}
+        anchor={shown()}
+        side="right"
+        align="start"
+      >
+        <p>{shown()?.textContent} in room 101</p>
+        <button type="button">Details</button>
+      </PopupPopover>
+    </div>
+  ));
+  for (const lesson of lessons) {
+    await button(lesson).click();
+    await expect.element(popup("Lesson").getByText(`${lesson} in room 101`)).toBeVisible();
+    const at = button(lesson).element().getBoundingClientRect();
+    await expect
+      .poll(() => {
+        const { x, y } = popup("Lesson").element().getBoundingClientRect();
+        return Math.hypot(x - at.right - 8, y - at.y);
+      })
+      .toBeLessThan(0.5);
+    expect(popup("Lesson").element().contains(document.activeElement)).toBe(false);
+  }
+  await button("Elsewhere").click();
+  await expect.element(popup("Lesson")).not.toBeInTheDocument();
+});
+
+test("a popover that becomes a drawer stays under the question opened from it", async () => {
+  await page.viewport(844, 390);
+  const [asks, setAsks] = createSignal(false);
+  render(() => (
+    <PopupPopover title="Settings" trigger={(trigger) => <Button {...trigger}>Set</Button>}>
+      <Button onClick={() => setAsks(true)}>Reset</Button>
+      <PopupQuestion
+        open={asks()}
+        title="Reset?"
+        action="Reset all"
+        onAction={() => setAsks(false)}
+        cancel="Keep all"
+        onCancel={() => setAsks(false)}
+      />
+    </PopupPopover>
+  ));
+  await button("Set").click();
+  await button("Reset").click();
+  await expect.element(button("Keep all")).toBeVisible();
+  for (const [width, height] of [PHONE, WIDE, PHONE]) {
+    await page.viewport(width, height);
+    await expect.poll(() => isOnTop(button("Keep all").element())).toBe(true);
+  }
+  await button("Keep all").click();
+  await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+  await expect.element(button("Reset")).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(button("Keep all")).toBeVisible();
+});
+
+test("a popover stays open while something in it goes away with the focus or the app moves the focus within it", async () => {
+  const [rows, setRows] = createSignal(1);
+  let field!: HTMLInputElement;
+  render(() => {
+    createEffect(rows, (now) => {
+      if (now === 0) field.focus();
+    });
+    return (
+      <PopupPopover title="Rows" trigger={(trigger) => <Button {...trigger}>Open</Button>}>
+        <Show when={rows() > 0}>
+          <Button onClick={() => setRows(0)}>Remove</Button>
+        </Show>
+        <input ref={field} aria-label="New row" />
+      </PopupPopover>
+    );
+  });
+  await button("Open").click();
+  await button("Remove").click();
+  await expect.element(page.getByLabelText("New row")).toHaveFocus();
+  await expect.element(popup("Rows")).toBeVisible();
+});
+
+test("closed, a menu, a list and a popover give the focus back to their trigger, not to what was used before", async () => {
+  const [value, setValue] = createSignal("a");
+  render(() => (
+    <>
+      <Button>First</Button>
+      <PopupMenu title="Actions" trigger={(trigger) => <Button {...trigger}>Menu</Button>}>
+        <PopupItem onSelect={() => {}}>Rename</PopupItem>
+      </PopupMenu>
+      <PopupSelect
+        title="List"
+        value={value()}
+        onChange={setValue}
+        options={[
+          { value: "a", label: "One" },
+          { value: "b", label: "Two" },
+        ]}
+      />
+      <PopupPopover title="Rows" trigger={(trigger) => <Button {...trigger}>Popover</Button>}>
+        <Button>Inside</Button>
+      </PopupPopover>
+    </>
+  ));
+  const isOpen = () => document.querySelector("[data-popup]:popover-open") !== null;
+  const list = page.getByRole("combobox");
+  for (const [trigger, leave] of [
+    [button("Menu"), () => page.getByRole("menuitem").click()],
+    [list, () => page.getByRole("option", { name: "Two" }).click()],
+    [button("Popover"), () => userEvent.keyboard("{Escape}")],
+  ] as const) {
+    await button("First").click();
+    await trigger.click();
+    await expect.poll(isOpen).toBe(true);
+    await leave();
+    await expect.poll(isOpen).toBe(false);
+    await expect.element(trigger).toHaveFocus();
+  }
+});
+
+test("a popover closes without a word when an effect of the app moves the focus out of it", async () => {
+  const [moves, setMoves] = createSignal(false);
+  let outside!: HTMLInputElement;
+  render(() => {
+    createEffect(moves, (now) => {
+      if (now) outside.focus();
+    });
+    return (
+      <>
+        <input ref={outside} aria-label="Outside" />
+        <PopupPopover title="Rows" trigger={(trigger) => <Button {...trigger}>Open</Button>}>
+          <Button>Inside</Button>
+        </PopupPopover>
+      </>
+    );
+  });
+  await button("Open").click();
+  await expect.element(button("Inside")).toHaveFocus();
+  setMoves(true);
+  await expect.element(popup("Rows")).not.toBeInTheDocument();
+  await expect.element(page.getByLabelText("Outside")).toHaveFocus();
+});
+
+test("a question starts on Cancel, also with a field in its content", async () => {
+  render(() => (
+    <PopupQuestion
+      open
+      title="Delete?"
+      action="Delete"
+      onAction={() => {}}
+      cancel="Keep"
+      onCancel={() => {}}
+    >
+      <input aria-label="Why" />
+    </PopupQuestion>
+  ));
+  await expect.element(button("Keep")).toHaveFocus();
+});
+
+test("a list shows labels that are more than text in the field, too", async () => {
+  const [value, setValue] = createSignal("a");
+  const code = (text: string) => () => <code>{text}</code>;
+  render(() => (
+    <PopupSelect
+      title="Fold"
+      value={value()}
+      onChange={setValue}
+      options={[
+        { value: "a", label: code("<<<") },
+        { value: "b", label: code(">>>") },
+      ]}
+    />
+  ));
+  const field = page.getByRole("combobox", { name: "Fold" });
+  await field.click();
+  await page.getByRole("option", { name: ">>>" }).click();
+  await expect.poll(() => field.element().querySelector("code")?.textContent).toBe(">>>");
+  setValue("a");
+  await expect.poll(() => field.element().querySelector("code")?.textContent).toBe("<<<");
+});
+
+test("a popup that goes with what it was built in leaves nothing behind", async () => {
+  await page.viewport(...PHONE);
+  const [shown, setShown] = createSignal(true);
+  const pressed = vi.fn();
+  render(() => (
+    <>
+      <button type="button" onClick={pressed}>
+        Page
+      </button>
+      <Show when={shown()}>
+        <PopupDialog open title="Edit" onCancel={() => {}} />
+      </Show>
+    </>
+  ));
+  await expect.element(popup("Edit")).toBeVisible();
+  setShown(false);
+  await expect.poll(() => document.querySelector("[data-popup]")).toBeNull();
+  await button("Page").click();
+  expect(pressed).toHaveBeenCalledOnce();
+});
+
+test("choosing in a menu is quiet", async () => {
+  const [value, setValue] = createSignal("Entry 4");
+  const all = Array.from({ length: 5 }, (_, i) => `Entry ${i + 1}`);
+  render(() => (
+    <PopupMenu title="Entry" trigger={(trigger) => <Button {...trigger}>{value()}</Button>}>
+      <PopupChoice value={value()} onChange={setValue}>
+        <For each={all}>{(one) => <PopupOption value={one}>{one}</PopupOption>}</For>
+      </PopupChoice>
+    </PopupMenu>
+  ));
+  await button("Entry 4").click();
+  const next = page.getByRole("menuitemradio", { name: "Entry 5", exact: true });
+  await expect.element(next).toBeVisible();
+  const { artifact } = await captureArtifact(() => (next.element() as HTMLElement).click(), {
+    scenario: "choose",
+  });
+  await expect.element(button("Entry 5")).toBeVisible();
+  expect(artifact).toHaveNoDiagnostics();
+  expect(artifact).toStayWithinRerunBudget(55);
+});

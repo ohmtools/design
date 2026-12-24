@@ -9,8 +9,8 @@ import { swipeAway } from "~/lib/ohmtools/swipe";
 import { type FirstFocus, firstFocus } from "./popup-focus";
 
 export type PopupOptions = {
-  /** Where it is from compact on: at its trigger or in the middle of the window */
-  place: "anchored" | "centred";
+  /** Where it is from compact on: at its trigger, in the middle of the window or at its right edge */
+  place: "anchored" | "centred" | "side";
   open: Accessor<boolean>;
   /** A wish: the popup stays as it is if `open` does not follow at once. */
   onOpenChange: (open: boolean, event?: Event) => void;
@@ -40,7 +40,7 @@ export function createOpenState(props: OpenState): Pick<PopupOptions, "open" | "
 }
 
 /** What UI SDK says about a change */
-type Change = { event?: Event | undefined; cancel: () => void };
+type Change = { reason: string; event?: Event | undefined; cancel: () => void };
 
 /** The press that has left a popup. It leaves no second one, neither one beside both nor a held Esc. */
 let spent: Event | undefined;
@@ -69,7 +69,13 @@ export function createPopup(options: PopupOptions) {
     return !options.open();
   };
 
-  const onOpenChange = (open: boolean, { event, cancel }: Change) => {
+  const onOpenChange = (open: boolean, { reason, event, cancel }: Change) => {
+    if (reason === "focus-out") {
+      // An effect may have moved the focus, and there is no `flush` in one: `open` follows later.
+      cancel();
+      if (leavable()) options.onOpenChange(false, event);
+      return;
+    }
     if (open) {
       options.onOpenChange(true, event);
       flush();
@@ -143,9 +149,12 @@ export function createPopup(options: PopupOptions) {
     /** For the time the content is there */
     attach(element: HTMLElement) {
       // Under a popup over another one it is dark already.
-      const under = document.querySelectorAll<HTMLElement>("[data-popup]:not([data-ending-style])");
-      const over = [...under].filter((one) => one !== element).map((one) => one.dataset.popup);
-      if (over.length > 0) element.dataset.over = over.includes("centred") ? "centred" : "anchored";
+      const open = document.querySelectorAll<HTMLElement>("[data-popup][data-open]");
+      const under = [...open].filter((one) => one !== element && !("endingStyle" in one.dataset));
+      if (under.length > 0)
+        element.dataset.over = under.every((one) => one.dataset.popup === "anchored")
+          ? "anchored"
+          : "dark";
       swipeAway(element, { may: () => narrow() && !page() && leavable(), leave });
       // A dialog's part does this itself.
       return options.place === "anchored" ? bindViewport(element) : undefined;

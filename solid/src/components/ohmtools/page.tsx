@@ -55,7 +55,7 @@ export function PageHeader(props: {
   actions?: JSX.Element;
 }) {
   return (
-    <header class="flex h-14 shrink-0 items-center gap-2 px-4 compact:px-6">
+    <div class="flex h-14 shrink-0 items-center gap-2 px-4 compact:px-6">
       <Show when={props.onBack}>
         <Button
           variant="ghost"
@@ -74,7 +74,7 @@ export function PageHeader(props: {
         </Show>
       </div>
       <div class="-mr-2 flex items-center gap-2 empty:hidden">{props.actions}</div>
-    </header>
+    </div>
   );
 }
 

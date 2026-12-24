@@ -7,7 +7,7 @@ import { fitsOneRow } from "~/lib/ohmtools/header-row";
 import { keepFieldsAboveKeyboard } from "~/lib/ohmtools/keyboard";
 import { followHistory } from "~/lib/ohmtools/page-history";
 import { QUERIES } from "~/lib/ohmtools/steps";
-import { BOTTOM_BAR, centeredToast, toast } from "~/lib/ohmtools/toast";
+import { BOTTOM_BAR, centeredToast, toast } from "~/lib/ohmtools/toasts";
 import { createCovers, ShellContext } from "./shell-context";
 
 const TOASTERS = [

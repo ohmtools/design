@@ -3,7 +3,8 @@ import { expect, test as base, type Locator, type Page } from "@playwright/test"
 export { expect };
 export type Step = "narrow" | "compact" | "wide";
 
-const IGNORED = /interactive-widget/; // WebKit does not know it yet
+// WebKit does not know the first yet and says the second when a busy machine loads the styles late.
+const IGNORED = /interactive-widget|was preloaded using link preload but not used/;
 
 /** Opens `/?scene=<name>` and waits until it shows; without a name the main demo */
 export type Open = (scene?: string) => Promise<Page>;

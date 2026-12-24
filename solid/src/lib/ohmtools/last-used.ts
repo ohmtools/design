@@ -16,9 +16,15 @@ if (typeof document !== "undefined") {
   document.addEventListener("focusin", use, true);
   // Safari does not focus a button that is pressed.
   document.addEventListener("click", use, true);
-  document.addEventListener("pointerdown", (event) => (touched = event.pointerType !== "mouse"), {
-    capture: true,
-  });
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      touched = event.pointerType !== "mouse";
+      // Menus open on it. A finger may only begin to scroll, and they wait for its click.
+      if (event.pointerType !== "touch") use(event);
+    },
+    true,
+  );
   document.addEventListener("keydown", (event) => (touched &&= event.key !== "Tab"), true);
 }
 
