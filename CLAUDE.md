@@ -33,6 +33,7 @@ Rules for every OhmTools repo: `CONVENTIONS.md`. In short:
   in the same commit.
 - Code, comments, tests and script output are English. Interface texts and names already in use outside
   the repo (storage keys, link parameters, file formats) are not affected.
+- Logic stays out of React, in the apps' `src/lib/`.
 - A remark about a piece of code is a comment at that code, not a line in `NOTES.md` or `CLAUDE.md`. Only
   what neither the code nor a test can say, in one or two lines.
 
