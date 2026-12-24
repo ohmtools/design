@@ -1,31 +1,62 @@
-import { type Accessor, createContext, createMemo, createSignal, useContext } from "solid-js";
-import { type Covering, topmost } from "~/lib/ohmtools/covers";
+import {
+  type Accessor,
+  createContext,
+  createMemo,
+  createSignal,
+  onCleanup,
+  onSettled,
+  useContext,
+} from "solid-js";
+import { type Covering, inPlaceOfSheet, isUnderPage, topmost } from "~/lib/ohmtools/covers";
+import { followHistory } from "~/lib/ohmtools/page-history";
 
 export type Shell = {
   /** Holds the views and their controls */
   views: Accessor<HTMLElement | undefined>;
+  /** The content: what moves as another view comes in */
+  main: Accessor<HTMLElement | undefined>;
   /** Holds the panels, right of the content */
   aside: Accessor<HTMLElement | undefined>;
   /** Holds what covers the shell: the settings, pages of an app's own */
   covers: Accessor<HTMLElement | undefined>;
   /** What covers the shell and is on top. While there is one, everything else in the shell is `inert`. */
   top: Accessor<Covering | undefined>;
-  /** Reports a cover; the function returned takes it back */
-  cover: (covering: Covering) => () => void;
+  /** For `Cover`, which covers the shell while `covering` returns something */
+  createCover: (covering: Accessor<Covering | undefined>) => {
+    /** A page opened after it hides it. */
+    isUnderPage: Accessor<boolean>;
+    /** It came as another sheet went. */
+    isInPlaceOfSheet: Accessor<boolean>;
+  };
 };
 
 export const ShellContext = createContext<Shell>();
 export const useShell = () => useContext(ShellContext);
 
-/** What `top` and `cover` of a shell need; `AppShell` calls it once. */
-export function createCovers(): Pick<Shell, "top" | "cover"> {
-  const [covers, setCovers] = createSignal<readonly Covering[]>([]);
-  const top = createMemo(() => topmost(covers()));
+type Covers = { now: readonly Covering[]; inPlace: Covering | undefined };
+
+/** The part of a shell that knows what covers it, with the browser's back; `AppShell` calls it once. */
+export function createCovers(): Pick<Shell, "top" | "createCover"> {
+  const [all, setAll] = createSignal<readonly Accessor<Covering | undefined>[]>([], {
+    ownedWrite: true,
+  });
+  const covers = createMemo<Covers>((before = { now: [], inPlace: undefined }) => {
+    const now = all().flatMap((covering) => covering() ?? []);
+    return { now, inPlace: inPlaceOfSheet(before.now, now) };
+  });
+  const top = createMemo(() => topmost(covers().now));
+  onSettled(followHistory);
   return {
     top,
-    cover: (covering) => {
-      setCovers((all) => [...all, covering]);
-      return () => setCovers((all) => all.filter((one) => one !== covering));
+    createCover: (covering) => {
+      setAll((others) => [...others, covering]);
+      onCleanup(() => setAll((others) => others.filter((one) => one !== covering)));
+      const order = createMemo(() => covering()?.order);
+      const underPage = createMemo(() => isUnderPage(order() ?? Infinity, covers().now));
+      const inPlace = createMemo(
+        () => order() !== undefined && order() === covers().inPlace?.order,
+      );
+      return { isUnderPage: underPage, isInPlaceOfSheet: inPlace };
     },
   };
 }

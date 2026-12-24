@@ -1,5 +1,19 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { existsSync } from "node:fs";
+import * as runner from "node:test";
+
+const VERSIONS = ["shadcn", "solid"].filter((version) =>
+  existsSync(new URL(`../${version}/src/lib/ohmtools/page-history.ts`, import.meta.url))
+);
+let tested;
+
+const test = (name, run) =>
+  VERSIONS.forEach((version) =>
+    runner.test(`${version}: ${name}`, () => {
+      tested = version;
+      return run();
+    })
+  );
 
 // Fires the events in the order of the HTML standard: `currententrychange`,
 // `popstate`, `hashchange`.
@@ -106,7 +120,7 @@ class Browser {
       },
     };
     this.pages = await import(
-      `../shadcn/src/lib/ohmtools/page-history.ts?${(Browser.runs = (Browser.runs ?? 0) + 1)}`
+      `../${tested}/src/lib/ohmtools/page-history.ts?${(Browser.runs = (Browser.runs ?? 0) + 1)}`
     );
     this.loaded = [];
     this.heard = [];
