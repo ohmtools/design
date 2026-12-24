@@ -51,7 +51,7 @@ export function Views(props: {
 
   return (
     <InShell>
-      <Tabs value={props.value} onValueChange={(value) => value && props.onValueChange(value)}>
+      <Tabs value={props.value} onValueChange={props.onValueChange}>
         <TabsList
           ref={setList}
           aria-label={props.label}

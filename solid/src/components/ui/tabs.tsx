@@ -7,13 +7,19 @@ import { cn } from "~/lib/utils";
 
 type TabsProps<Value extends string> = Omit<
   ComponentProps<typeof TabsPrimitive.Tabs<Value>>,
-  "class"
+  "class" | "value" | "defaultValue" | "onValueChange"
 > & {
   class?: string;
+  value: Value;
+  onValueChange: (value: Value) => void;
 };
 
 const Tabs = <Value extends string>(props: TabsProps<Value>) => (
-  <TabsPrimitive.Tabs<Value> {...props} class={cn("gap-2 flex flex-col", props.class)} />
+  <TabsPrimitive.Tabs<Value>
+    {...props}
+    onValueChange={(value) => value !== null && props.onValueChange(value)}
+    class={cn("gap-2 flex flex-col", props.class)}
+  />
 );
 
 const MarkContext = createContext<(mark: HTMLElement) => void>();

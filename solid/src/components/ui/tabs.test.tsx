@@ -8,7 +8,7 @@ function show(...first: string[]) {
   const [labels, setLabels] = createSignal(first);
   const [picked, setPicked] = createSignal("0");
   render(() => (
-    <Tabs value={picked()} onValueChange={(value) => value && setPicked(value)}>
+    <Tabs value={picked()} onValueChange={setPicked}>
       <TabsList aria-label="Scale">
         <For each={labels()} keyed={false}>
           {(label, index) => <TabsTrigger value={String(index)}>{label()}</TabsTrigger>}
