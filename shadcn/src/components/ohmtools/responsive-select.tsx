@@ -77,7 +77,8 @@ export function ResponsiveSelect<Value extends string>({
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         {!narrow && inTurn && (
-          <SelectContent aria-label={title}>
+          // Its list stays in the page once open, under a dialog that a turn has built anew.
+          <SelectContent key={opening.order} aria-label={title}>
             {items.map((item) => (
               <SelectItem key={item.value} value={item.value}>
                 {item.label}
