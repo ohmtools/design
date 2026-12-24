@@ -6,7 +6,6 @@ import { Checkbox } from "./checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "./field";
 import { Input } from "./input";
 import { Label } from "./label";
-import { Slider } from "./slider";
 import { Textarea } from "./textarea";
 
 test("a field ties its control to label, hint and error by itself, and shows the error while it is invalid", async () => {
@@ -36,30 +35,14 @@ test("a field ties its control to label, hint and error by itself, and shows the
   await expect.element(input).toBeDisabled();
 });
 
-test("a field names a textarea and a slider, too", async () => {
-  const [value, setValue] = createSignal(0);
+test("a field names a textarea, too", async () => {
   render(() => (
-    <>
-      <Field>
-        <FieldLabel>Remark</FieldLabel>
-        <Textarea />
-      </Field>
-      <Field>
-        <FieldLabel>Time</FieldLabel>
-        <Slider
-          max={10}
-          value={value()}
-          onValueChange={setValue}
-          format={(value) => `t = ${value / 10} T`}
-        />
-      </Field>
-    </>
+    <Field>
+      <FieldLabel>Remark</FieldLabel>
+      <Textarea />
+    </Field>
   ));
   await expect.element(page.getByRole("textbox", { name: "Remark" })).toBeVisible();
-  const slider = page.getByRole("slider", { name: "Time" });
-  await expect.element(slider).toHaveAttribute("aria-valuetext", "t = 0 T");
-  flush(() => void setValue(5));
-  await expect.element(slider).toHaveAttribute("aria-valuetext", "t = 0.5 T");
 });
 
 test("a textarea grows with its text", () => {

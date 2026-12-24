@@ -206,7 +206,9 @@ test("a slider's thumb stays within the width of its track and says what its pla
   const kit = ground(page, "On the page");
   const slider = kit.getByRole("slider", { name: "Time" });
   const column = (await field(kit, "Name").boundingBox())!;
+  await expect(slider).toHaveAttribute("aria-valuetext", "t = 0.3 T");
   await slider.focus();
+  await page.keyboard.press("Home");
   await expect(slider).toHaveAttribute("aria-valuetext", "t = 0 T");
   expect((await slider.boundingBox())!.x).toBeGreaterThanOrEqual(column.x - 1);
   await page.keyboard.press("End");

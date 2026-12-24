@@ -193,7 +193,7 @@ function Kit(props: ParentProps<{ title: string; texts: Texts; class?: string }>
   const [scale, setScale] = createSignal("linear");
   const [subject, setSubject] = createSignal("fields");
   const [room, setRoom] = createSignal<string>();
-  const [time, setTime] = createSignal(0);
+  const [time, setTime] = createSignal(3);
   const save = () => setSaved((count) => count + 1);
   return (
     <section aria-labelledby={id} class={cn("flex flex-col gap-6 p-4", props.class)}>
@@ -344,9 +344,10 @@ function Kit(props: ParentProps<{ title: string; texts: Texts; class?: string }>
         />
       </div>
 
-      <Field>
-        <FieldLabel>{props.texts.time}</FieldLabel>
+      <div class="flex flex-col gap-3">
+        <p class="text-sm leading-snug font-medium">{props.texts.time}</p>
         <Slider
+          aria-label={props.texts.time}
           min={0}
           max={10}
           step={1}
@@ -354,7 +355,7 @@ function Kit(props: ParentProps<{ title: string; texts: Texts; class?: string }>
           onValueChange={setTime}
           format={(value) => `t = ${value / 10} T`}
         />
-      </Field>
+      </div>
 
       <Table>
         <TableHeader>
