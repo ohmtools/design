@@ -2,7 +2,7 @@ import type { ComponentProps } from "@solidjs/web";
 import { Info, Settings, SlidersHorizontal, Users } from "@lucide/solid";
 import { createSignal, flush, For, onSettled, Show } from "solid-js";
 import { AppShell } from "~/components/ohmtools/app-shell";
-import { Area, AreaSection } from "~/components/ohmtools/area";
+import { Area } from "~/components/ohmtools/area";
 import { Page } from "~/components/ohmtools/page";
 import { Panel } from "~/components/ohmtools/panel";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
@@ -86,24 +86,36 @@ export default function Back() {
           history.pushState(null, "", "#map");
         }}
       />
-      <Area state={settings} title="Settings">
-        <AreaSection key="general" icon={SlidersHorizontal} label="General">
-          <div class="flex flex-col items-start gap-4 py-6">
-            <Outlined
-              onClick={() => {
-                settings.hide();
-                setAsksToDelete(true);
-              }}
-            >
-              Delete all groups
-            </Outlined>
-            <Outlined onClick={() => setAsksToReset(true)}>Reset</Outlined>
-          </div>
-        </AreaSection>
-        <AreaSection key="about" icon={Info} label="About">
-          <p class="py-6">Version 1.0</p>
-        </AreaSection>
-      </Area>
+      <Area
+        {...settings.area}
+        title="Settings"
+        sections={[
+          {
+            value: "general",
+            icon: SlidersHorizontal,
+            label: "General",
+            content: () => (
+              <div class="flex flex-col items-start gap-4 py-6">
+                <Outlined
+                  onClick={() => {
+                    settings.hide();
+                    setAsksToDelete(true);
+                  }}
+                >
+                  Delete all groups
+                </Outlined>
+                <Outlined onClick={() => setAsksToReset(true)}>Reset</Outlined>
+              </div>
+            ),
+          },
+          {
+            value: "about",
+            icon: Info,
+            label: "About",
+            content: () => <p class="py-6">Version 1.0</p>,
+          },
+        ]}
+      />
 
       <PopupQuestion
         open={asksToReset()}

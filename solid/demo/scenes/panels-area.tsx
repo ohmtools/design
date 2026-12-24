@@ -1,7 +1,7 @@
 import { FlaskConical, Info, Languages, Settings } from "@lucide/solid";
 import { createSignal, Repeat } from "solid-js";
 import { AppShell } from "~/components/ohmtools/app-shell";
-import { Area, AreaSection } from "~/components/ohmtools/area";
+import { Area } from "~/components/ohmtools/area";
 import { LanguageTabs } from "~/components/ohmtools/language-tabs";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -31,38 +31,55 @@ export default function PanelsArea() {
           Show the constants
         </Button>
       </div>
-      <Area state={settings} title="Settings">
-        <AreaSection key="general" icon={Languages} label="General" value={languageName(locale())}>
-          <div class="py-6">
-            <LanguageTabs
-              label="Language"
-              locales={["de", "en"]}
-              value={locale()}
-              onValueChange={setLocale}
-            />
-          </div>
-          <div class="py-6">
-            <Button variant="outline" onClick={() => settings.show("constants")}>
-              Go to the constants
-            </Button>
-          </div>
-        </AreaSection>
-        <AreaSection key="constants" icon={FlaskConical} label="Constants" value="2 changed">
-          <div class="flex flex-col gap-4 py-6">
-            <Constants from={1} />
-            <Input aria-label="Speed of light" />
-            <Constants from={21} />
-          </div>
-        </AreaSection>
-        <AreaSection
-          key="about"
-          icon={Info}
-          label="About"
-          value={<span class="font-mono">v1.2.3</span>}
-        >
-          <p class="py-6">What this is</p>
-        </AreaSection>
-      </Area>
+      <Area
+        {...settings.area}
+        title="Settings"
+        sections={[
+          {
+            value: "general",
+            icon: Languages,
+            label: "General",
+            note: languageName(locale()),
+            content: () => (
+              <>
+                <div class="py-6">
+                  <LanguageTabs
+                    label="Language"
+                    locales={["de", "en"]}
+                    value={locale()}
+                    onValueChange={setLocale}
+                  />
+                </div>
+                <div class="py-6">
+                  <Button variant="outline" onClick={() => settings.show("constants")}>
+                    Go to the constants
+                  </Button>
+                </div>
+              </>
+            ),
+          },
+          {
+            value: "constants",
+            icon: FlaskConical,
+            label: "Constants",
+            note: "2 changed",
+            content: () => (
+              <div class="flex flex-col gap-4 py-6">
+                <Constants from={1} />
+                <Input aria-label="Speed of light" />
+                <Constants from={21} />
+              </div>
+            ),
+          },
+          {
+            value: "about",
+            icon: Info,
+            label: "About",
+            note: <span class="font-mono">v1.2.3</span>,
+            content: () => <p class="py-6">What this is</p>,
+          },
+        ]}
+      />
     </AppShell>
   );
 }

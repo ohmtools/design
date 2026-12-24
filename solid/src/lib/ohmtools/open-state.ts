@@ -107,34 +107,43 @@ export function createPanels<Key extends string>(
 
 export type AreaState<Key extends string> = {
   open: Accessor<boolean>;
-  /** The section the person went to or worked in. Without one pages show the list, the dialog its first. */
-  section: Accessor<Key | undefined>;
   /** Opens it as it was, or leads to a section, also while it is open */
   show: (section?: Key) => void;
   hide: () => void;
   toggle: () => void;
-  /** From a section to the list, for `<Area>` */
-  showList: () => void;
-  /** The person did something in this section, for `<Area>` */
-  workIn: (section: Key) => void;
+  /** What `<Area {...settings.area}>` takes from here */
+  area: {
+    readonly open: boolean;
+    readonly section: Key | undefined;
+    onClose: () => void;
+    onSectionChange: (section: Key | undefined) => void;
+  };
 };
 
 /** Where an area (the settings) is open */
 export function createArea<Key extends string>(): AreaState<Key> {
   const [place, setPlace] = createSignal<AreaPlace<Key>>({ open: false });
-  const show = (section?: Key) =>
-    void setPlace((now) =>
-      section === undefined ? reopened(now, currentStep()) : inSection(section),
-    );
+  const open = () => place().open;
   const hide = () => void setPlace(closedArea);
   return {
-    open: () => place().open,
-    section: () => place().section,
-    show,
+    open,
+    show: (section) =>
+      void setPlace((now) =>
+        section === undefined ? reopened(now, currentStep()) : inSection(section),
+      ),
     hide,
     toggle: () =>
       void setPlace((now) => (now.open ? closedArea(now) : reopened(now, currentStep()))),
-    showList: () => void setPlace(inList),
-    workIn: (section) => void setPlace(inSection(section)),
+    area: {
+      get open() {
+        return open();
+      },
+      get section() {
+        return place().section;
+      },
+      onClose: hide,
+      onSectionChange: (section) =>
+        void setPlace((now) => (section === undefined ? inList(now) : inSection(section))),
+    },
   };
 }

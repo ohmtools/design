@@ -1,7 +1,7 @@
 import { Map as MapIcon, NotebookPen, Plus, Settings, Users } from "@lucide/solid";
 import { createSignal, For, Repeat, Show } from "solid-js";
 import { AppShell } from "~/components/ohmtools/app-shell";
-import { Area, AreaSection } from "~/components/ohmtools/area";
+import { Area } from "~/components/ohmtools/area";
 import { Panel } from "~/components/ohmtools/panel";
 import { PopupItem, PopupMenu } from "~/components/ohmtools/popup-menu";
 import { Button } from "~/components/ui/button";
@@ -139,14 +139,24 @@ export default function Panels() {
       <Panel {...panels.panel("map")} title="Map" storageKey="demo.panels.map">
         <p>Where everything is</p>
       </Panel>
-      <Area state={settings} title="Settings">
-        <AreaSection key="about" icon={Users} label="About">
-          <p class="py-6">What this is</p>
-        </AreaSection>
-        <AreaSection key="constants" icon={Plus} label="Constants">
-          <p class="py-6">c = 3</p>
-        </AreaSection>
-      </Area>
+      <Area
+        {...settings.area}
+        title="Settings"
+        sections={[
+          {
+            value: "about",
+            icon: Users,
+            label: "About",
+            content: () => <p class="py-6">What this is</p>,
+          },
+          {
+            value: "constants",
+            icon: Plus,
+            label: "Constants",
+            content: () => <p class="py-6">c = 3</p>,
+          },
+        ]}
+      />
     </AppShell>
   );
 }
