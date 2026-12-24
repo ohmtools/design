@@ -88,7 +88,8 @@ design and, if it is written down, is written down in the project itself.
    it `Views`, `PageEditor`, `Panel`, `Area`, `Expand`, `toast()` and one
    component per kind of popup (`PopupMenu`, `PopupSelect`, `PopupPopover`,
    `PopupDialog`, `PopupQuestion`). `createPanels()` and `createArea()` from
-   `~/lib/ohmtools/open-state` hold the state.
+   `~/lib/ohmtools/open-state` hold the state. What the design says itself
+   ("Close", "Back") is in the language `AppShell` is given as `locale`.
 
    ```sh
    npx --yes github:ohmtools/design list   # what there is; knows the app by solid-js in package.json

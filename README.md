@@ -87,7 +87,9 @@ festgehalten wird, im Projekt selbst.
    darin `Views`, `PageEditor`, `Panel`, `Area`, `Expand`, `toast()` und je
    Popup eine Komponente (`PopupMenu`, `PopupSelect`, `PopupPopover`,
    `PopupDialog`, `PopupQuestion`). Den Zustand halten `createPanels()` und
-   `createArea()` aus `~/lib/ohmtools/open-state`.
+   `createArea()` aus `~/lib/ohmtools/open-state`. Was das Design selbst sagt
+   („Schließen“, „Zurück“), sagt es in der Sprache, die `AppShell` als `locale`
+   bekommt.
 
    ```sh
    npx --yes github:ohmtools/design list   # was es gibt; erkennt die App an solid-js in package.json
