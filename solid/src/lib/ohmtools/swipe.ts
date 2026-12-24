@@ -1,0 +1,104 @@
+import { createVelocityTracker } from "@ui-sdk/core/gesture";
+import { DURATION_OUT } from "./motion";
+
+/** In px/ms: faster than this the finger throws the drawer. */
+const THROWN = 0.5;
+const HELD = "input, textarea, select, [contenteditable], [role=slider], [data-no-swipe]";
+
+type Release = { pulled: number; height: number; speed: number };
+
+/** Does a drawer that was let go leave? `speed` is in px/ms, downwards. */
+export const leaves = ({ pulled, height, speed }: Release) =>
+  pulled > 0 && (speed > THROWN || (speed >= 0 && pulled > height / 2));
+
+/** How long the rest of the way takes, in ms */
+export const exitDuration = (rest: number, speed: number) =>
+  speed > 0 ? Math.round(Math.min(DURATION_OUT, Math.max(120, rest / speed))) : DURATION_OUT;
+
+type SwipeOptions = {
+  may: () => boolean;
+  /** `true`: it leaves. The way out starts where the finger was. */
+  leave: () => boolean;
+};
+
+/**
+ * One finger pulls a drawer down and out of the window, also by its content once that is scrolled to
+ * its beginning. The style sheet reads `data-pulled`, `--sheet-drag` (0 to 1) and `--sheet-exit`.
+ */
+export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
+  let start: { x: number; y: number } | undefined;
+  let upright = false;
+  let from: number | undefined;
+  let pulled = 0;
+  let scrollers: Element[] = [];
+  const speed = createVelocityTracker();
+
+  const letGo = () => {
+    start = from = undefined;
+    delete drawer.dataset.pulled;
+    drawer.style.removeProperty("translate");
+    drawer.style.removeProperty("--sheet-drag");
+  };
+
+  drawer.addEventListener(
+    "touchstart",
+    (event) => {
+      if (from !== undefined) return letGo();
+      const [finger] = event.touches;
+      const target = event.target as Element;
+      start = undefined;
+      upright = false;
+      if (event.touches.length > 1 || !finger || !may() || target.closest(HELD)) return;
+      start = { x: finger.clientX, y: finger.clientY };
+      scrollers = scrollersBetween(target, drawer);
+      pulled = 0;
+      speed.reset();
+    },
+    { passive: true },
+  );
+
+  drawer.addEventListener(
+    "touchmove",
+    (event) => {
+      const finger = event.touches[0];
+      if (!start || !finger) return;
+      const { clientX: x, clientY: y } = finger;
+      speed.add(event.timeStamp, y);
+      if (from === undefined) {
+        upright ||= Math.abs(y - start.y) >= Math.abs(x - start.x);
+        if (!upright) return void (start = undefined);
+        if (y <= start.y || scrollers.some((one) => one.scrollTop > 0)) {
+          start = { x, y };
+          return;
+        }
+        from = start.y;
+        drawer.dataset.pulled = "";
+      }
+      // Without this on the first of them, the browser takes the gesture over.
+      if (event.cancelable) event.preventDefault();
+      pulled = Math.max(0, y - from);
+      drawer.style.translate = `0 ${pulled}px`;
+      drawer.style.setProperty("--sheet-drag", String(pulled / drawer.offsetHeight));
+    },
+    { passive: false },
+  );
+
+  drawer.addEventListener("touchend", (event) => {
+    if (from === undefined) return;
+    const height = drawer.offsetHeight;
+    const release = { pulled, height, speed: speed.velocity(event.timeStamp) };
+    letGo();
+    if (!leaves(release)) return;
+    drawer.style.setProperty("--sheet-exit", `${exitDuration(height - pulled, release.speed)}ms`);
+    if (!leave()) drawer.style.removeProperty("--sheet-exit");
+  });
+  drawer.addEventListener("touchcancel", () => from !== undefined && letGo());
+}
+
+function scrollersBetween(target: Element, drawer: Element) {
+  const found: Element[] = [];
+  for (let one: Element | null = target; one; one = one === drawer ? null : one.parentElement)
+    if (one.scrollHeight > one.clientHeight && /auto|scroll/.test(getComputedStyle(one).overflowY))
+      found.push(one);
+  return found;
+}
