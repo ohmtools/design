@@ -40,9 +40,10 @@ test("what opens over the page looks as it did, on phones and on desktops", asyn
     ["question", PHONE, "dark"],
     ["settings", PHONE, "light"],
     ["select", DESKTOP, "light"],
-    ["dialog", DESKTOP, "dark"],
     ["panel", DESKTOP, "light"],
     ["settings", DESKTOP, "dark"],
+    // Last: leaving it brings a toast.
+    ["dialog", DESKTOP, "dark"],
   ] as const) {
     await show(demo, size, colorScheme);
     await enter(demo, OPEN[name]);
