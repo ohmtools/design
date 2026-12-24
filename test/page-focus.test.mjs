@@ -133,6 +133,9 @@ test("after a touch no ring shows, not even when the phone's keyboard was used",
   assert.equal(opener.ring, true);
 });
 
+// None is marked by Base UI.
+const queried = (controls) => (selector) => (selector.includes("data-tabindex") ? [] : controls);
+
 const shown = (one, rects = [{}]) =>
   Object.assign(one, { getClientRects: () => rects, tabIndex: 0 });
 
@@ -155,7 +158,7 @@ test("after a turn a question gives the focus to the dialog under it, not to a b
   const controls = [shown(new Element({ typed: true })), shown(new Element())];
   const dialog = {
     contains: (one) => controls.includes(one),
-    querySelectorAll: () => controls,
+    querySelectorAll: queried(controls),
   };
   open = [dialog];
   assert.equal(focusAfter({ turned: true, focusBefore: [behind] })(), controls[1]);
@@ -206,22 +209,16 @@ const numbered = (opening) => {
 test("the settings opened from a panel cover it, in whatever order a turned phone has put them", () => {
   const [settings, panel, dialog] = [numbered(2), numbered(1), page("dialog")];
   assert.equal(coverPages({ children: [settings, panel] }), settings);
-  assert.deepEqual(
-    [settings, panel].map((one) => [one.inert, one.covered]),
-    [
-      [false, false],
-      [true, true],
-    ],
-  );
+  assert.deepEqual([settings, panel].map((one) => [one.inert, one.covered]), [
+    [false, false],
+    [true, true],
+  ]);
   // The dialog slides in over the settings, not over nothing.
   coverPages({ children: [settings, panel, dialog] });
-  assert.deepEqual(
-    [settings, panel].map((one) => [one.inert, one.covered]),
-    [
-      [true, false],
-      [true, true],
-    ],
-  );
+  assert.deepEqual([settings, panel].map((one) => [one.inert, one.covered]), [
+    [true, false],
+    [true, true],
+  ]);
   assert.equal(coverPages({ children: [panel] }), panel);
   assert.deepEqual([panel.inert, panel.covered], [false, false]);
 });
@@ -358,7 +355,7 @@ test("what closes under an open question gives the focus to the question, not to
     {
       role: "alertdialog",
       contains: (one) => one === cancel,
-      querySelectorAll: () => [cancel],
+      querySelectorAll: queried([cancel]),
     },
   ];
   assert.equal(focusAfter({ turned: true, focusBefore: [opener] })(), cancel);
