@@ -595,8 +595,9 @@ page, "Back"), `page-focus.ts` (the focus after a page, "Back", and Esc) and
 **The stylesheet** `styles/ohmtools.css` (generated from `tokens/`) holds
 all of the design's CSS: Tailwind, shadcn, the fonts, the theme, the step
 variants, `popup-glass` (the frosted ground of every popup; inside it
-`border`, `input`, `muted`, `accent`, `muted-foreground` and `destructive`
-are its own, so that they show and read on the glass), the view transitions
+`border`, `input`, `secondary`, `muted`, `accent`, `muted-foreground`,
+`destructive` and, in light mode, `warning` are its own, so that they show
+and read on the glass), the view transitions
 (`panel`, `forward`, `back`, `view-next`, `view-previous`) and the
 reduced-motion rule, which also stills view transitions an app starts
 itself. An app's

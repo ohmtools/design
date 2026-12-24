@@ -26,7 +26,12 @@ after every regeneration:
   both keep 4.5:1 at rest, also with coloured content behind; only red text
   over solid black in light mode falls to 4:1 (`test/glass.test.mjs`). Its
   `accent` is `foreground` at 12 %, twice its `muted`, so a pressed toggle
-  differs from a hovered one there, too.
+  differs from a hovered one there, too. In light mode its `warning` is the
+  theme's with 15 % `foreground`: 4.8:1 over a scrim and a white page, where
+  the theme's own had 3.8:1; over a scrim with black or a strong colour behind
+  it, it falls to 3.1 to 4.2:1. Its `secondary` is `foreground` at 12 %: the
+  theme's stood out from it by 1.06:1 (light, over a scrim) and 1.04:1 (dark),
+  so the button looked like `ghost`; now it is 1.3:1 and 1.4:1.
 - `AlertDialogContent`: corners 10px (`rounded-lg`).
 - `AlertDialogContent`: at most the window's height less 1.5rem, scrolling
   inside itself. On a phone on its side the buttons of a long question lay
