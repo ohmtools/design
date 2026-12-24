@@ -128,7 +128,7 @@ test("what is switched on looks different from what the pointer is on", async ({
       for (const [on, off] of [
         ["Lecture", "Exercise"],
         ["Notes", "Edit"],
-      ]) {
+      ] as const) {
         const at = `${on}, ${name}, ${colorScheme}`;
         await expect(button(kit, on)).toHaveAttribute("aria-pressed", "true");
         const rest = await colours(button(kit, off));
@@ -289,15 +289,16 @@ const colours = (one: Locator) =>
 
 function contrast(a: Colour, b: Colour) {
   const light = (colour: Colour) => {
-    const [r, g, b] = colour.map((part) => {
+    const linear = (part: number) => {
       const value = part / 255;
       return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
+    };
+    const [r, g, b] = colour;
+    return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b) + 0.05;
   };
   const [one, other] = [light(a), light(b)];
   return Math.max(one, other) / Math.min(one, other);
 }
 
 const difference = (a: Colour, b: Colour) =>
-  Math.max(...a.map((part, i) => Math.abs(part - b[i])));
+  Math.max(...a.map((part, i) => Math.abs(part - b[i]!)));
