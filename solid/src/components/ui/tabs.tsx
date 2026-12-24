@@ -70,10 +70,7 @@ const TabsTrigger = (props: TabsTriggerProps) => (
   </TabsPrimitive.TabsTab>
 );
 
-/**
- * The ground of a picked tab. It is a part of its tab, so the layout alone holds it in place, and only
- * a pick moves it. (UI SDK's `TabsIndicator` is measured and glides as well when a label changes.)
- */
+/** The ground of a picked tab, a part of it: UI SDK's `TabsIndicator` glides as well when a label changes */
 const Mark = (props: { picked: boolean }) => {
   let mark!: HTMLSpanElement;
   const glideTo = useContext(MarkContext);
