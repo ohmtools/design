@@ -3,6 +3,17 @@
 What an app sees is in [`../specs/app-shell.md`](../specs/app-shell.md) and `../DESIGN.md`. Here stands what
 holds for more than one file of `solid/`; a remark on one place is the comment there.
 
+## Names
+
+The specification names things as in React. In Solid:
+
+| React | Solid |
+| --- | --- |
+| `<Popup kind="menu">` and the other kinds | `PopupMenu`, `PopupSelect`, `PopupPopover`, `PopupDialog`, `PopupQuestion` |
+| `usePanels()`, `useArea()` | `createPanels()`, `createArea()` |
+| `ThemeProvider` | `followColorScheme()`, once at the start |
+| `keepFieldsAboveKeyboard()`, called by the app | in `AppShell` |
+
 ## The one idea
 
 **Every element is built once, stays where it is in the document and only changes how it looks and what it
