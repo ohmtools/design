@@ -14,6 +14,7 @@ import {
 } from "./look-checks";
 
 test.skip(({ step }) => step !== "wide", "each test goes over all sizes itself");
+test.slow(true, "WebKit takes its time to draw and check a page in every size");
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 /** One look at the page as it is; light and dark take turns, so a phone and what is wider get both */
