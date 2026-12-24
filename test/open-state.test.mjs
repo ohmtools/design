@@ -216,3 +216,21 @@ test("a panel opened beside one that stands is there at once, and none that stan
   show("ruler", { motion: false });
   assert.equal(render(use).isOpen("notes"), true);
 });
+
+test("a panel closed and opened again in one handler moves to the right of the one that stood beside it", () => {
+  wide = true;
+  const use = () => usePanels({ max: 2 });
+  const shown = () => ["notes", "map"].filter(render(use).isOpen);
+  render(use).hideAll({ motion: false });
+  render(use).show("map", { motion: false });
+  shown();
+  render(use).show("notes", { motion: false });
+  assert.deepEqual(shown(), ["notes", "map"]);
+  const { hideAll, show } = render(use);
+  hideAll({ motion: false });
+  show("notes", { motion: false });
+  show("map", { motion: false });
+  assert.deepEqual(shown(), ["notes"]);
+  assert.deepEqual(shown(), ["notes", "map"]);
+  assert.deepEqual(render(use).open, ["notes", "map"]);
+});

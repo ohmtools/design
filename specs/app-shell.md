@@ -551,6 +551,13 @@ const panels = usePanels<"measure" | "map">({ initial: ["measure"], max: 2 });
   storageKey="bandkante:width-map" width={{ min: 300, max: 560, initial: 360 }}>…</Panel>
 ```
 
+`isOpen(key)` is for a `Panel`'s `open`: of two panels opened at once it is
+true for the newer one a moment later, so that it is built to the right of the
+other. A toggle in the header asks `panels.open.includes(key)`. Two panels
+built anew together (a `key` around them that changes, a shell that loads
+late) stand in the order the app lists them: there the app gives each a `key`
+and lists them in the order of `panels.open` (found in bandkante, 2026-12-24).
+
 **An area at a section.** `useArea().showSection(key)` opens the area at one
 section, for a button outside the area that leads to it ("Constants
 changed" opening the constants): the dialog with that section selected and
