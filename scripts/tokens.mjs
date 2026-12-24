@@ -3,6 +3,7 @@ import path from "node:path";
 
 export const root = path.resolve(import.meta.dirname, "..");
 
+// Design Tokens Community Group, format 2025.10.
 const read = (name) =>
   JSON.parse(fs.readFileSync(path.join(root, "tokens", `${name}.tokens.json`), "utf8"));
 
@@ -28,6 +29,7 @@ function colors(file, mode) {
     return {
       name,
       value,
+      // This and the Tailwind name stand in `light` alone: the outputs read them there.
       description: token.$description,
       utility: token.$extensions?.["dev.ohmtools"]?.tailwind ?? name,
     };

@@ -1,78 +1,25 @@
 # OhmTools design — notes
 
-Generated from the tokens: `shadcn/src/styles/ohmtools.css` (with the template
-`shadcn/index.css`), `dist/*` and the colour table in `DESIGN.md` (between the
-`tokens:` markers). CI runs `npm run check` and `npm test`.
-
 ## Decisions
 
-- **This repo prescribes the bare minimum and nothing else** (user
-  decisions, 2026-12-13). `DESIGN.md` fixes the colour scheme, the app
-  shell's element groups, no uppercase text, no sharp corners and the logo.
-  The three type sizes, spacing, the radii and motion are what the shared components use; other
-  projects keep to them where they can. Whatever is not named belongs to each design. Designs
-  made from a long rule list came out monotone; that is why the list is
-  gone.
-  - A decision made while working on one project belongs to that project
-    (its own repo, in a `DESIGN.md` there), never to `DESIGN.md`.
-  - A rule enters `DESIGN.md` only when the user asks for it for every
-    project. "User decision" on one app is not that.
-  - Do not turn a loose rule back into a ban ("never", "no … ever") without
-    the user saying so.
-- **A change here is a change for every app.** Change a token, a fixed rule
-  or an output format only when the user asks, and list first what it
-  changes for which repo.
-- **The shared components come from zeiteisen** (its `src/components/NOTES.md`, `src/components/ui/NOTES.md`,
-  `src/index.css`; sources: the claude.ai doc "Zeiteisen-Redesign:
-  Designentscheidungen" and the "Zeiteisen Redesign" canvas), and so do the
-  token values: never take a value from another repo. zeiteisen's look
-  beyond them (`DESIGN.md` in zeiteisen) is its own and no rule for other
-  projects.
-- **Project rules live in the projects**, each in a `DESIGN.md` of its own:
-  zeiteisen, faltung, the worksheet (claude-plugins) and lernhelfer-skript.
-  They moved out of this repo on 2026-12-13 and are not to come back.
+- **The bare minimum and nothing else** (user decisions, 2026-12-13; the rules are in `CLAUDE.md`).
+  Designs made from a long rule list came out monotone; that is why the list is gone. "User decision" on
+  one app does not mean that the user asks for it for every project.
+- **The projects' own rules** moved out of this repo into a `DESIGN.md` in each project on 2026-12-13 and
+  are not to come back.
+- `DESIGN.md` says once, in its intro, what is fixed. Its sections do not label themselves "fixed" or
+  "default", and it has no section on how to design or on what is left open (user decisions, 2026-12-13).
+- The shared components and the token values come from zeiteisen's redesign: the claude.ai doc
+  "Zeiteisen-Redesign: Designentscheidungen" and the "Zeiteisen Redesign" canvas.
 
-## Details
+## Working here
 
-- `DESIGN.md` says once, in its intro, what is fixed. Its sections do not
-  label themselves "fixed" or "default", and it has no section on how to
-  design or on what is left open (user decisions, 2026-12-13).
-- The shared components' comments point to "App shell" in
-  `specs/app-shell.md`: keep that heading. Changing a shared component, even
-  a comment, makes every app copy it again.
-- `ohmtools-design check` enforces what is fixed (the theme's values, the
-  shadcn style settings, that copied components are unchanged) and one
-  style rule: no uppercase text.
-- Tokens are DTCG 2025.10 (`$type`, `$value`, `$description`). Colours are
-  what zeiteisen's `src/index.css` writes: sRGB (`hex` plus matching
-  `components`, checked on load) for the theme, OKLCH with shadcn's numbers
-  for `chart-*`. Light and dark name the same colours in the same order,
-  descriptions (and the Tailwind name where it differs, `$extensions`
-  `dev.ohmtools.tailwind`: `accent-red` -> `red`) only in `light`. shadcn's
-  colours end with `sidebar-ring`, the design's own follow. `base` holds
-  what does not change with the mode: fonts, radius, spacing, motion.
-- `shadcn/src/styles/ohmtools.css` is what `shadcn init` writes for
-  `shadcn/components.json` with the design's theme, the `compact` / `wide` /
-  `short` variants of the app shell, `popup-glass`, the view transitions
-  and the reduced-motion rule; an app's `src/index.css` imports it
-  (`shadcn/index.css`, the template) and adds its own. When shadcn
-  changes its output (new variables), change the template in `scripts/outputs.mjs` and the tokens together.
-- OKLCH hex values are computed (OKLCH → sRGB, clipped to the gamut), tested
-  against Tailwind's published hex values (`test/tokens.test.mjs`).
-- `shadcn/src/` holds the shared React components at the paths they take
-  in an app (`ohmtools-design add` copies them, `check` compares a copy by
-  its first-line marker, `scripts/components.mjs` derives names and
-  dependencies from the imports; no manifest). They come from zeiteisen;
-  `dropdown-menu` and `tooltip` (zeiteisen uses neither) are shadcn's output
-  with the design's hand-edits (`shadcn/NOTES.md`). Format them with
-  zeiteisen's `oxfmt` (defaults). No dependencies here, so check them in a
-  throwaway app: a folder with `node_modules` linked from zeiteisen,
-  `add --all`, a `src/lib/utils.ts` re-exporting `cn`, `tsc` in strict
-  mode, and a demo page in Playwright at 390 × 844, 844 × 390, 834 × 1194
-  and 1440 × 900. `steps.ts` must name the same queries as the variants of
-  the stylesheet (a test checks it). The element groups (`app-shell`,
-  `views`, `panel`, `area`, `page-editor`, `expand`, `popup`,
-  `lib/ohmtools/toast`, with `lib/ohmtools/open-state` holding the open
-  state of panels and areas) are the API apps use; the rest is what they
-  are built from.
-- `DESIGN.md`, `CONVENTIONS.md`, `specs/` and this file are in English.
+- `scripts/generated.mjs` lists what `npm run build` writes; `shadcn/index.css` is part of it.
+- Changing a shared component, even a comment, makes every app copy it again.
+- Comments in the shared components point to "App shell" and "Back" in `specs/app-shell.md`: keep these
+  headings.
+- The components cannot be run here, as there are no dependencies. Try them in a throwaway app: a folder
+  with `node_modules` linked from zeiteisen, `ohmtools-design add --all`, a `src/lib/utils.ts`
+  re-exporting `cn`, `tsc` in strict mode, and a demo page in Playwright. Format them with zeiteisen's
+  `oxfmt` (defaults).
+- Hand-edits to shadcn's components: `shadcn/NOTES.md`.

@@ -14,6 +14,8 @@ export function appCss() {
 `;
 }
 
+// What `shadcn init` writes for shadcn/components.json, plus the design's own. When shadcn's output
+// changes (new variables), change this and the tokens together.
 export function shadcnCss(t) {
   const { shadcn, own } = splitShadcn(t.light);
   // Colours reversed and `--radius` after `chart-5`, as `shadcn init` writes them.
