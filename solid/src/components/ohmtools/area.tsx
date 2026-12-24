@@ -48,7 +48,8 @@ export function Area<Key extends string>(props: {
   const step = createStep();
   const isDialog = createMemo(() => step() === "wide");
   const resolved = children(() => props.children);
-  const sections = () => resolved.toArray() as unknown as Section[];
+  // An app may leave a section out with `Show`.
+  const sections = () => resolved.toArray().filter(Boolean) as unknown as Section[];
   const shown = createMemo(
     () =>
       sections().find(({ key }) => key === props.state.section()) ??

@@ -2,6 +2,7 @@ import { createRoot, flush } from "solid-js";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { createArea, createPanels, type Panels } from "./open-state";
+import { QUERIES } from "./steps";
 
 const { innerWidth, innerHeight } = window;
 beforeEach(() => page.viewport(1600, 900));
@@ -62,8 +63,11 @@ test("a narrower window closes the one opened first, a wider one does not bring 
   expect(panels.panel("notes").order).toBe(1);
   await page.viewport(1500, 900);
   await expect.poll(panels.open).toEqual(["notes"]);
+  const wider = new Promise((resolve) =>
+    matchMedia(QUERIES.twoPanels).addEventListener("change", resolve, { once: true }),
+  );
   await page.viewport(1600, 900);
-  await expect.poll(() => matchMedia("(width >= 100rem)").matches).toBe(true);
+  await wider;
   flush();
   expect(panels.open()).toEqual(["notes"]);
   panels.show("groups", still);
