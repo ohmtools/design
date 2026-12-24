@@ -3,7 +3,7 @@ import { type ComponentProps } from "@solidjs/web";
 import * as MenuPrimitive from "@ui-sdk/solid/menu";
 import { createUniqueId, merge, omit } from "solid-js";
 
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 type DropdownMenuProps = ComponentProps<typeof MenuPrimitive.Menu>;
 const DropdownMenu = (props: DropdownMenuProps) => <MenuPrimitive.Menu {...props} />;
 type DropdownMenuTriggerProps = Omit<ComponentProps<typeof MenuPrimitive.MenuTrigger>, "class"> & {

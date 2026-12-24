@@ -1,12 +1,11 @@
 import { describe, expect, test } from "vitest";
 import {
-  areaMovement,
   type AreaPlace,
   fitting,
   inList,
   inSection,
+  movesColumns,
   closedArea,
-  panelMovement,
   reopened,
   shownWidth,
   sizedTo,
@@ -42,22 +41,12 @@ describe("which panels are open", () => {
   });
 });
 
-describe("how panels move", () => {
-  test("a page comes forward, also over another panel's, and goes back", () => {
-    expect(panelMovement("narrow", [], ["groups"])).toBe("forward");
-    expect(panelMovement("narrow", ["groups"], ["notes"])).toBe("forward");
-    expect(panelMovement("narrow", ["groups"], [])).toBe("back");
-  });
-
-  test("a sidebar moves alone, a sheet by itself", () => {
-    expect(panelMovement("wide", [], ["groups"])).toBe("panel");
-    expect(panelMovement("compact", [], ["groups"])).toBeUndefined();
-  });
-
-  test("nothing moves where nothing changes", () => {
-    for (const step of ["narrow", "wide"] as const)
-      expect(panelMovement(step, ["groups"], ["groups"])).toBeUndefined();
-  });
+test("only a change of the columns beside the content moves them", () => {
+  expect(movesColumns("wide", [], ["groups"])).toBe(true);
+  expect(movesColumns("wide", ["groups"], ["notes"])).toBe(true);
+  expect(movesColumns("wide", ["groups"], ["groups"])).toBe(false);
+  expect(movesColumns("compact", [], ["groups"])).toBe(false);
+  expect(movesColumns("narrow", [], ["groups"])).toBe(false);
 });
 
 describe("where an area opens", () => {
@@ -75,19 +64,6 @@ describe("where an area opens", () => {
   test("the pages always open with the list, also after a turn", () => {
     for (const step of ["narrow", "compact"] as const)
       expect(reopened(closedArea(inSection("about")), step).section).toBeUndefined();
-  });
-
-  test("pages move by the level they are on, the dialog does not", () => {
-    const list = inList(inSection("about"));
-    expect(areaMovement("narrow", never, list)).toBe("forward");
-    expect(areaMovement("narrow", never, inSection("about"))).toBe("forward");
-    expect(areaMovement("narrow", list, inSection("about"))).toBe("forward");
-    expect(areaMovement("narrow", inSection("general"), inSection("about"))).toBe("forward");
-    expect(areaMovement("narrow", inSection("about"), list)).toBe("back");
-    expect(areaMovement("narrow", inSection("about"), closedArea(inSection("about")))).toBe("back");
-    expect(areaMovement("narrow", list, list)).toBeUndefined();
-    expect(areaMovement("narrow", inSection("about"), inSection("about"))).toBeUndefined();
-    expect(areaMovement("wide", list, inSection("about"))).toBeUndefined();
   });
 });
 

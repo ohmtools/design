@@ -3,7 +3,7 @@ import type { ComponentProps } from "@solidjs/web";
 import * as CalendarPrimitive from "@ui-sdk/solid/calendar";
 import { For, omit, Show } from "solid-js";
 
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 export function CalendarRoot(
   props: Omit<ComponentProps<typeof CalendarPrimitive.Calendar>, "class"> & {

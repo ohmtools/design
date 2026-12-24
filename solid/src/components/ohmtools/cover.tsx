@@ -1,11 +1,11 @@
 import { type JSX, Portal } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, Show } from "solid-js";
-import type { Covering } from "@/lib/ohmtools/covers";
-import { goesBack } from "@/lib/ohmtools/escape";
-import { focusQuietly, giveFocusBack } from "@/lib/ohmtools/last-used";
-import { createLevel } from "@/lib/ohmtools/level";
-import type { Opening } from "@/lib/ohmtools/opening";
-import { cn } from "@/lib/utils";
+import type { Covering } from "~/lib/ohmtools/covers";
+import { goesBack } from "~/lib/ohmtools/escape";
+import { focusQuietly, giveFocusBack } from "~/lib/ohmtools/last-used";
+import { createLevel } from "~/lib/ohmtools/level";
+import type { Opening } from "~/lib/ohmtools/opening";
+import { cn } from "~/lib/utils";
 import { useShell } from "./shell-context";
 
 export type CoverProps = {

@@ -1,8 +1,8 @@
 import { createSignal } from "solid-js";
-import { AppShell } from "@/components/ohmtools/app-shell";
-import { ViewControls, Views } from "@/components/ohmtools/views";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { AppShell } from "~/components/ohmtools/app-shell";
+import { ViewControls, Views } from "~/components/ohmtools/views";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
 
 const VIEWS = ["Day", "Week", "Month"].map((label) => ({ value: label, label }));
 

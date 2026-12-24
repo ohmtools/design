@@ -19,7 +19,7 @@ test.use({ contextOptions: { reducedMotion: "reduce" } });
 /** One look at the page as it is; light and dark take turns, so a phone and what is wider get both */
 async function look(page: Page, turn: number, { covered = false, where = "" } = {}) {
   const colorScheme = turn % 2 ? "dark" : "light";
-  const at = `${where} at ${SIZES[turn].width}px, ${colorScheme}`;
+  const at = `${where} at ${SIZES[turn]!.width}px, ${colorScheme}`;
   await page.emulateMedia({ colorScheme });
   await settled(page);
   expect.soft(await misplaced(page, { covered }), at).toEqual([]);

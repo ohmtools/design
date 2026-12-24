@@ -2,7 +2,7 @@ import { type ComponentProps } from "@solidjs/web";
 import { cva, type VariantProps } from "class-variance-authority";
 import { merge, omit } from "solid-js";
 
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 type EmptyProps = ComponentProps<"div">;
 

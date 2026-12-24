@@ -1,7 +1,7 @@
 import { type ComponentProps } from "@solidjs/web";
 import { omit } from "solid-js";
 
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 type TextareaProps = ComponentProps<"textarea">;
 

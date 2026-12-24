@@ -3,7 +3,7 @@ import type { ComponentProps, JSX } from "@solidjs/web";
 import * as SelectPrimitive from "@ui-sdk/solid/select";
 import { omit } from "solid-js";
 
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 const Select = SelectPrimitive.Select;
 const SelectGroup = (
   props: Omit<ComponentProps<typeof SelectPrimitive.SelectGroup>, "class" | "children"> & {

@@ -2,8 +2,9 @@ import { AxeBuilder } from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { button, expect, field } from "./test";
 
+type Size = { width: number; height: number };
 /** The sizes every visible change is looked at on */
-export const SIZES = [
+export const SIZES: [Size, ...Size[]] = [
   { width: 360, height: 740 },
   { width: 400, height: 860 },
   { width: 844, height: 390 },
@@ -19,7 +20,7 @@ const opens = (name: string, shown: State["shown"]): State => ({
 const inPopup = (text: string) => (page: Page) => page.getByText(text, { exact: true });
 
 /** What can be open over the main demo's content; each closes with `leave` */
-export const OPEN: Record<string, State> = {
+export const OPEN = {
   menu: opens("Actions", inPopup("Delete all")),
   select: { shown: inPopup("Large"), open: (page) => page.getByText("Medium").first().click() },
   popover: opens("Details", inPopup("Room 101")),
@@ -33,7 +34,7 @@ export const OPEN: Record<string, State> = {
   },
   panel: opens("Notes", (page) => field(page, "Note")),
   settings: opens("Settings", (page) => page.getByRole("heading", { name: "Settings" })),
-};
+} satisfies Record<string, State>;
 
 export async function enter(page: Page, { open, shown }: State) {
   await open(page);
@@ -60,7 +61,7 @@ export const settled = (page: Page) =>
   });
 
 /** Shows the page at another size, at rest */
-export async function resize(page: Page, size: (typeof SIZES)[number]) {
+export async function resize(page: Page, size: Size) {
   await page.setViewportSize(size);
   await settled(page);
 }
@@ -95,7 +96,8 @@ export const misplaced = (
         const { overflowX, overflowY } = getComputedStyle(box);
         const goesDown = /auto|scroll/.test(overflowY) && box.scrollHeight > box.clientHeight + 1;
         const goesAcross = /auto|scroll/.test(overflowX) && box.scrollWidth > box.clientWidth + 1;
-        if (goesDown && goesAcross && shown(box)) problems.add("a region scrolls in both directions");
+        if (goesDown && goesAcross && shown(box))
+          problems.add("a region scrolls in both directions");
       }
       const escapesClipping = (element: Element) =>
         element.matches(":popover-open, dialog:modal") ||
@@ -109,8 +111,9 @@ export const misplaced = (
         const range = document.createRange();
         range.selectNodeContents(texts.currentNode);
         // What has to be visible: the text, or the region it can be scrolled into view in.
-        let { left, right, top, bottom, width } = range.getBoundingClientRect();
-        if (!width) continue;
+        const whole = range.getBoundingClientRect();
+        if (!whole.width) continue;
+        let { left, right, top, bottom } = whole;
         for (let box: Element | null = parent; box && box !== root; box = box.parentElement) {
           const { overflowX, overflowY, textOverflow } = getComputedStyle(box);
           const edge = box.getBoundingClientRect();
@@ -138,7 +141,9 @@ export const misplaced = (
         return box;
       };
       const controls = [
-        ...document.querySelectorAll("a[href], button, input, textarea, [role=tab], [role=checkbox]"),
+        ...document.querySelectorAll(
+          "a[href], button, input, textarea, [role=tab], [role=checkbox]",
+        ),
       ].filter(shown);
       const places = controls.map((control) => ({
         control,
@@ -167,7 +172,7 @@ export const offStyle = (page: Page) =>
       pixel.clearRect(0, 0, 1, 1);
       pixel.fillStyle = colour;
       pixel.fillRect(0, 0, 1, 1);
-      return pixel.getImageData(0, 0, 1, 1).data[3] > 0;
+      return pixel.getImageData(0, 0, 1, 1).data[3]! > 0;
     };
     for (const element of document.body.querySelectorAll("*")) {
       if (element.matches("script, style")) continue;
@@ -176,7 +181,9 @@ export const offStyle = (page: Page) =>
       const text = (element.getAttribute("aria-label") ?? element.textContent ?? "").trim();
       const what = `<${element.localName}> "${text.slice(0, 40)}"`;
 
-      const hasText = [...element.childNodes].some((node) => node.nodeType === 3 && node.nodeValue!.trim());
+      const hasText = [...element.childNodes].some(
+        (node) => node.nodeType === 3 && node.nodeValue!.trim(),
+      );
       if (hasText || element.matches("input, textarea")) {
         if (!["12px", "14px", "16px"].includes(style.fontSize))
           problems.add(`${what} is set in ${style.fontSize}`);

@@ -1,0 +1,130 @@
+import { createMediaQuery } from "@solid-primitives/media";
+import { type Accessor, createSignal, flush } from "solid-js";
+import { move } from "./motion";
+import {
+  type AreaPlace,
+  closedArea,
+  fitting,
+  inList,
+  inSection,
+  movesColumns,
+  reopened,
+  type Room,
+  withoutPanel,
+  withPanel,
+} from "./panel-rules";
+import { currentStep, QUERIES } from "./steps";
+
+export type Change = {
+  /** More to change in the same movement. It runs also when nothing else changes. */
+  also?: () => void;
+  /** At once and without movement: for a shortcut that focuses what it opens, or while the app starts */
+  still?: boolean;
+};
+
+export type Panels<Key extends string> = {
+  /** The open ones, oldest first */
+  open: Accessor<readonly Key[]>;
+  isOpen: (panel: Key) => boolean;
+  show: (panel: Key, change?: Change) => void;
+  hide: (panel: Key, change?: Change) => void;
+  toggle: (panel: Key, change?: Change) => void;
+  hideAll: (change?: Change) => void;
+  /** What `<Panel {...panels.panel("groups")}>` takes from here */
+  panel: (panel: Key) => { readonly open: boolean; readonly order: number; onClose: () => void };
+};
+
+/** Which panels are open. Where only one has room, another one replaces it. */
+export function createPanels<Key extends string>(
+  options: {
+    /** Open at first, oldest first. Default none */
+    open?: readonly Key[];
+    /** At once, side by side, where the window is wide enough for two. Default 1 */
+    atMost?: Room;
+  } = {},
+): Panels<Key> {
+  const wideForTwo = createMediaQuery(QUERIES.twoPanels);
+  const room = () => (options.atMost === 2 && wideForTwo() ? 2 : 1);
+  // What has no room any more is closed, not hidden: it does not come back in a wider window.
+  const [open, setOpen] = createSignal<readonly Key[]>((before) =>
+    fitting(before ?? options.open ?? [], room()),
+  );
+  let asked: readonly Key[] = [];
+  let waiting = 0;
+
+  // A view transition makes its change a moment later: until then the next one builds on what was asked for.
+  const change = (next: (now: readonly Key[]) => readonly Key[], { also, still }: Change = {}) => {
+    const before = waiting > 0 ? asked : open();
+    asked = next(before);
+    waiting++;
+    const moves = !still && movesColumns(currentStep(), before, asked);
+    move(
+      moves ? "panel" : undefined,
+      () => {
+        waiting--;
+        setOpen(fitting(asked, room()));
+        also?.();
+      },
+      flush,
+    );
+  };
+
+  const isOpen = (panel: Key) => open().includes(panel);
+  const show = (panel: Key, how?: Change) => change((now) => withPanel(now, panel, room()), how);
+  const hide = (panel: Key, how?: Change) => change((now) => withoutPanel(now, panel), how);
+  return {
+    open,
+    isOpen,
+    show,
+    hide,
+    toggle: (panel, how) =>
+      change(
+        (now) => (now.includes(panel) ? withoutPanel(now, panel) : withPanel(now, panel, room())),
+        how,
+      ),
+    hideAll: (how) => change(() => [], how),
+    panel: (panel) => ({
+      get open() {
+        return isOpen(panel);
+      },
+      get order() {
+        return open().indexOf(panel);
+      },
+      onClose: () => hide(panel),
+    }),
+  };
+}
+
+export type AreaState<Key extends string> = {
+  open: Accessor<boolean>;
+  /** The section the person went to or worked in. Without one pages show the list, the dialog its first. */
+  section: Accessor<Key | undefined>;
+  /** Opens it as it was, or leads to a section, also while it is open */
+  show: (section?: Key) => void;
+  hide: () => void;
+  toggle: () => void;
+  /** From a section to the list, for `<Area>` */
+  showList: () => void;
+  /** The person did something in this section, for `<Area>` */
+  workIn: (section: Key) => void;
+};
+
+/** Where an area (the settings) is open */
+export function createArea<Key extends string>(): AreaState<Key> {
+  const [place, setPlace] = createSignal<AreaPlace<Key>>({ open: false });
+  const show = (section?: Key) =>
+    void setPlace((now) =>
+      section === undefined ? reopened(now, currentStep()) : inSection(section),
+    );
+  const hide = () => void setPlace(closedArea);
+  return {
+    open: () => place().open,
+    section: () => place().section,
+    show,
+    hide,
+    toggle: () =>
+      void setPlace((now) => (now.open ? closedArea(now) : reopened(now, currentStep()))),
+    showList: () => void setPlace(inList),
+    workIn: (section) => void setPlace(inSection(section)),
+  };
+}

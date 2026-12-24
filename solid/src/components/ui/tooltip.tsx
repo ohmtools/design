@@ -3,7 +3,7 @@ import { type ComponentProps } from "@solidjs/web";
 import * as TooltipPrimitive from "@ui-sdk/solid/tooltip";
 import { omit } from "solid-js";
 
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 const Tooltip = (props: TooltipProps) => <TooltipPrimitive.Tooltip {...props} />;
 type TooltipTriggerProps = Omit<ComponentProps<typeof TooltipPrimitive.TooltipTrigger>, "class"> & {
   class?: string;
