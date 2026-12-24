@@ -607,7 +607,7 @@ test("an entry the app adds while a page's own is still being left stays", async
   expect(browser.gone).toBe(true);
 });
 
-test("an entry the app adds on the way forward over a closed page's stays, and the next page has one, too", async () => {
+test("an entry the app adds on the way forward over a closed page's stays, a page opened with it gets one, too", async () => {
   const browser = await FakeBrowser.at();
   const notes = cover(browser);
   await browser.tap(notes.show);
@@ -617,10 +617,11 @@ test("an entry the app adds on the way forward over a closed page's stays, and t
   browser.go(1);
   expect(browser.travelling, "to #view2, which the next line takes away").toBe(true);
   browser.history.pushState(null, "", "#other");
+  browser.tapped = true;
+  notes.show();
   await settled();
-  expect([browser.depth, browser.location.href]).toEqual([2, "https://app/#other"]);
-  await browser.tap(notes.show);
-  await browser.tap(notes.close);
+  expect([browser.depth, browser.location.href]).toEqual([3, "https://app/#other"]);
+  await browser.back();
   expect([browser.depth, browser.location.href]).toEqual([2, "https://app/#other"]);
 });
 

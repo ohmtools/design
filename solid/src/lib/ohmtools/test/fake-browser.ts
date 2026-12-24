@@ -196,7 +196,7 @@ export class FakeBrowser {
     this.travels++;
     const committed = (async () => {
       // Longer than the shell's own timers
-      for (let i = 0; i < 5; i++) await new Promise((done) => setTimeout(done));
+      await new Promise((done) => setTimeout(done, 10));
       this.travelling = false;
       const at = this.entries.findIndex((entry) => entry.key === key);
       if (at === -1 || this.reloading) throw new Error("AbortError");
@@ -274,7 +274,7 @@ export class FakeBrowser {
   /** The app reloads or a link leads out of it; it takes a while. WebKit tells of it in a timer. */
   leave(navigationType: "reload" | "push", { asWebKit = false } = {}) {
     this.reloading = true;
-    if (asWebKit) setTimeout(() => this.navigateAway(navigationType));
+    if (asWebKit) setTimeout(() => this.navigateAway(navigationType), 1);
     else this.navigateAway(navigationType);
   }
 
