@@ -52,8 +52,8 @@ globalThis.Element = class {
   getAttribute() {
     return this.trigger ?? null;
   }
-  closest() {
-    return this;
+  closest(selector) {
+    return selector === "[data-closed]" && !this.closing ? null : this;
   }
   matches(selector) {
     return this.typed && selector !== ":disabled";
@@ -124,6 +124,18 @@ test("a sheet that comes back gives the focus to the button in it that opened th
   assert.equal(focusLastIn(popup, [first, opener, field, outside]), true);
   assert.equal(document.activeElement, opener);
   assert.equal(opener.scrolledTo, false, "the sheet stays where it was scrolled to");
+  let scrolled = 0;
+  opener.getBoundingClientRect = () => ({ top: 600, bottom: 640 });
+  opener.parentElement = {
+    offsetHeight: 390,
+    getBoundingClientRect: () => ({ top: 0, bottom: 390, height: 390 }),
+    scrollBy: ({ top }) => (scrolled += top),
+  };
+  globalThis.getComputedStyle = () => ({ overflowY: "auto" });
+  focusLastIn(popup, [opener]);
+  assert.equal(scrolled, 0);
+  focusLastIn(popup, [opener], true);
+  assert.equal(scrolled, 250, "turned meanwhile it would stand out of sight");
 });
 
 test("a panel open since the page loaded has no opener: its button in the header, no longer pressed, gets the focus", () => {
@@ -135,6 +147,13 @@ test("a panel open since the page loaded has no opener: its button in the header
   release(toggle);
   assert.equal(focusAfter({ turned: false, focusBefore: [] })(), toggle);
   assert.equal(closePage([opener]), opener, "what opened it goes first");
+  document.activeElement = body;
+  release(toggle);
+  focusAfter({ turned: false, focusBefore: [] })();
+  const item = Object.assign(new Element(), { closing: true });
+  item.focus();
+  item.gone = true;
+  assert.equal(closePage([item]), toggle, "a popup in it that closes along gives it back first");
   toggle.gone = true;
   toggle.getClientRects = () => [];
 });

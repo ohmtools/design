@@ -67,7 +67,7 @@ function remember({ target }: Event) {
   const element = target instanceof Element && target.closest<HTMLElement>(FOCUSABLE);
   if (!element) return;
   left = false;
-  released = undefined;
+  if (!element.closest("[data-closed]")) released = undefined;
   trail = [...trail.filter((one) => one !== element), element].slice(-LENGTH);
 }
 
@@ -138,12 +138,18 @@ export function takeFocus(sidebar: HTMLElement) {
 const tabbable = (one: HTMLElement) =>
   one.tabIndex >= 0 && !one.matches(":disabled") && one.getClientRects().length > 0;
 
-// Not left to Base UI, which scrolls to it, away from where the popup stood.
-export function focusLastIn(popup: HTMLElement | null, before: readonly HTMLElement[]): boolean {
+// Not left to Base UI, which scrolls to it, away from where the popup stood. Turned meanwhile it
+// stands somewhere else anyway.
+export function focusLastIn(
+  popup: HTMLElement | null,
+  before: readonly HTMLElement[],
+  turned = false,
+): boolean {
   const last = lastFirst(before).find(
     (one) => popup?.contains(one) && tabbable(one) && !one.matches(TYPED_INTO),
   );
   if (last) focusInPlace(last);
+  if (last && turned) bringIntoSight(last);
   return last !== undefined;
 }
 

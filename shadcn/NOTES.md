@@ -161,7 +161,8 @@ after every regeneration:
 - `FieldSeparator` with a text: a line on each side of it instead of one
   behind it, covered by `bg-background`: on the glass that was an opaque box.
   The row grows with a text that wraps, which lay on the next field; `min-h-0`
-  lets it be lower than 20px.
+  lets it be lower than 20px. A text that renders nothing leaves no gap
+  between the lines (`empty:hidden`).
 - `Input`: date and time fields without their native appearance (and
   WebKit's `::-webkit-date-and-time-value` without margin, minimum width,
   centring). WebKit's own minimum size ignored the field's width and height,

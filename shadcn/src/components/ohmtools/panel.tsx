@@ -60,6 +60,7 @@ export function Panel({
   // A page opened later lies over the panel: the sheet comes back as that closes.
   const cover = sheet && lastPage && lastPage.order > opening.order ? lastPage : undefined;
   const covered = cover !== undefined;
+  // Covered it keeps a level of its own, under that page's.
   useBack(open && sheet, covered ? "page" : "popup", onClose, opening);
   // Not over what was opened as that page closed.
   const { order } = opening;

@@ -36,7 +36,8 @@ export function PanelSheet({
   useLayoutEffect(() => {
     if (focusBeforeCover) before.current = focusBeforeCover;
   }, [focusBeforeCover]);
-  const firstFocus = () => !focusLastIn(popup.current, before.current) && initialFocus;
+  const firstFocus = () =>
+    !focusLastIn(popup.current, before.current, opening?.turned) && initialFocus;
   return (
     <Sheet
       actionsRef={actions}
