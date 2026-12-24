@@ -9,7 +9,6 @@ import {
   flush,
   onCleanup,
 } from "solid-js";
-import { ignoreDoublePress } from "~/lib/ohmtools/double-press";
 import { focusQuietly } from "~/lib/ohmtools/last-used";
 import { createLevel } from "~/lib/ohmtools/level";
 import { createOpening, type Opening } from "~/lib/ohmtools/opening";
@@ -123,7 +122,8 @@ export function createPopup(options: PopupOptions) {
     const now = opening();
     return (
       now && {
-        layer: page() && narrow() ? "dialog" : "popup",
+        layer: "popup",
+        isPage: page() && narrow(),
         opening: now,
         back: (shownByBrowser) => {
           if (surface && shownByBrowser) surface.dataset.still = "";
@@ -136,11 +136,10 @@ export function createPopup(options: PopupOptions) {
   });
 
   createEffect(opening, (now) => {
-    if (!now) return undefined;
+    if (!now) return;
     // An editor's element stays, with the way the last opening went out.
     delete surface?.dataset.still;
     surface?.style.removeProperty("--sheet-exit");
-    return () => surface && ignoreDoublePress(surface);
   });
 
   createEffect(

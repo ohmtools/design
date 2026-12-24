@@ -1,5 +1,5 @@
 import { type Accessor, createContext, createMemo, createSignal, onCleanup } from "solid-js";
-import { type Covering, inPlaceOfSheet, isUnderPage, topmost } from "~/lib/ohmtools/covers";
+import { type Covering, inPlaceOfSheet, topmost } from "~/lib/ohmtools/covers";
 // With the shell, so that its listeners come before the app's.
 import "~/lib/ohmtools/page-history";
 import type { ColumnOptions, PanelColumn } from "~/lib/ohmtools/panel-width";
@@ -19,8 +19,6 @@ export type Shell = {
   top: Accessor<Covering | undefined>;
   /** For `Cover`, which covers the shell while `covering` returns something */
   createCover: (covering: Accessor<Covering | undefined>) => {
-    /** A page opened after it hides it. */
-    isUnderPage: Accessor<boolean>;
     /** It came as another sheet went. */
     isInPlaceOfSheet: Accessor<boolean>;
   };
@@ -48,11 +46,10 @@ export function createCovers(): Pick<Shell, "top" | "createCover"> {
       setAll((others) => [...others, covering]);
       onCleanup(() => setAll((others) => others.filter((one) => one !== covering)));
       const order = createMemo(() => covering()?.order);
-      const underPage = createMemo(() => isUnderPage(order() ?? Infinity, covers().now));
       const inPlace = createMemo(
         () => order() !== undefined && order() === covers().inPlace?.order,
       );
-      return { isUnderPage: underPage, isInPlaceOfSheet: inPlace };
+      return { isInPlaceOfSheet: inPlace };
     },
   };
 }

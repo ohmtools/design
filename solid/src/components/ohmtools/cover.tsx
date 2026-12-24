@@ -58,7 +58,8 @@ export function Cover(props: CoverProps) {
     const opening = covering();
     return (
       opening && {
-        layer: isPage() || place.isUnderPage() ? "page" : "popup",
+        layer: "cover",
+        isPage: isPage(),
         opening,
         back: (shown) => {
           shownByBrowser = shown;
@@ -74,7 +75,8 @@ export function Cover(props: CoverProps) {
     const opening = covering();
     return opening && isPage() && props.onBack
       ? {
-          layer: "sub",
+          layer: "view",
+          isPage: true,
           opening,
           back: (shown) => {
             props.onBack?.(shown);
@@ -212,6 +214,7 @@ function Region(
     <>
       <Show when={props.as === "sheet" || props.as === "dialog"}>
         <div
+          data-surface=""
           inert={covered() || !props.opening}
           data-closing={closing()}
           data-still={still()}
@@ -226,6 +229,7 @@ function Region(
       </Show>
       <div
         ref={element}
+        data-surface=""
         role={props.as === "sheet" || props.as === "dialog" ? "dialog" : "region"}
         aria-label={props.title}
         tabindex={-1}

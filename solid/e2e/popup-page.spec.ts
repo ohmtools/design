@@ -1,4 +1,5 @@
 import { button, expect, field, test } from "./test";
+import { expectDepth } from "./back-help";
 import { popup, restingBox } from "./popup-help";
 
 // Nothing here is about movement, and waiting for it would take half of the time.
@@ -53,11 +54,28 @@ test("a dialog with `page` lies over what it was opened from, a popup or a panel
     await button(page, under).click();
     await restingBox(dialog);
     await field(dialog, "Destination").fill("Rome");
-    await button(dialog, "Cancel").click();
+    // By a key: a click so soon at the same place is the second half of a double press.
+    await button(dialog, "Cancel").press("Enter");
     await expect(dialog).toBeHidden();
     await expect(button(page, under)).toBeInViewport();
     await page.keyboard.press("Escape");
     await expect(button(page, under)).toBeHidden();
   }
   await expect(page.getByText("2 cancelled")).toBeVisible();
+});
+
+test("the browser's back leaves a dialog's page before the popover it was opened from", async ({
+  open,
+  step,
+}) => {
+  test.skip(step !== "narrow", "elsewhere it is a dialog like the others");
+  const page = await open("popup-page");
+  await button(page, "Tools").click();
+  await button(page, "Plan from here").click();
+  await restingBox(popup(page, "New trip"));
+  await expectDepth(page, 2);
+  await page.goBack();
+  await expect(popup(page, "New trip")).toBeHidden();
+  await expect(page.getByText("1 cancelled")).toBeAttached();
+  await expect(popup(page, "Tools")).toBeVisible();
 });

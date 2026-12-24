@@ -5,7 +5,7 @@ import { createSignal, flush, onSettled, Show } from "solid-js";
 import { beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { createOpening } from "~/lib/ohmtools/opening";
-import { type Layer, openLevel } from "~/lib/ohmtools/page-history";
+import { type Level, openLevel } from "~/lib/ohmtools/page-history";
 import { AppShell } from "./app-shell";
 import { Cover, type CoverProps } from "./cover";
 
@@ -210,7 +210,7 @@ test("a sheet in place of another stands there at once, the other one is gone: t
 });
 
 /** What the browser's back runs for the level opened last */
-const browserBack = (layer: Layer, shownByBrowser: boolean) => {
+const browserBack = (layer: Level["layer"], shownByBrowser: boolean) => {
   const [level] = vi.mocked(openLevel).mock.calls.findLast(([one]) => one.layer === layer)!;
   return level.back(shownByBrowser);
 };
@@ -227,7 +227,7 @@ test("gone at once where the browser has shown a swipe back itself, but only tha
     return named("Notes") === null;
   };
   setOpen(true);
-  expect(browserBack("page", true), "it has closed").toBe(true);
+  expect(browserBack("cover", true), "it has closed").toBe(true);
   expect(close).toHaveBeenCalledOnce();
   expect(named("Notes")).toBeNull();
   setOpen(true);
@@ -238,7 +238,7 @@ test("gone at once where the browser has shown a swipe back itself, but only tha
   close.mockImplementationOnce(() => {});
   setOpen(true);
   arrive("Notes");
-  expect(browserBack("page", true), "refused: it stays open and gets its entry again").toBe(false);
+  expect(browserBack("cover", true), "refused: it stays open and gets its entry again").toBe(false);
   expect(leavesAtOnce(), "closed in another way after that").toBe(false);
 });
 
@@ -251,8 +251,8 @@ test("back out of a view deeper than one level leaves the level open, out of the
     </Frame>
   ));
   setOpen(true);
-  expect(browserBack("sub", false)).toBe(false);
-  expect(browserBack("sub", false)).toBe(true);
+  expect(browserBack("view", false)).toBe(false);
+  expect(browserBack("view", false)).toBe(true);
   expect(named("Notes")!.inert).toBe(false);
 });
 

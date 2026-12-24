@@ -158,6 +158,7 @@ export function Area<Key extends string>(props: {
             return (
               <div
                 data-section
+                data-surface=""
                 class="relative row-start-2 divide-y overflow-y-auto px-4 pb-[env(safe-area-inset-bottom)] [grid-column:1] compact:px-6 wide:pb-0 wide:[grid-column:2] wide:short:px-5"
                 onFocusIn={() => workIn(value)}
                 onPointerDown={() => workIn(value)}

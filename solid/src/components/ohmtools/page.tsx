@@ -111,6 +111,7 @@ export function PageContent(props: {
   return (
     <div
       ref={element}
+      data-surface={props.inSubView ? "" : undefined}
       tabindex={-1}
       class="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] outline-none compact:px-6"
     >

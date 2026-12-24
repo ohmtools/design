@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { Layer } from "./page-history";
+import type { Level } from "./page-history";
 import { FakeBrowser, settled } from "./test/fake-browser";
 
 beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }));
@@ -7,10 +7,19 @@ afterEach(() => void vi.useRealTimers());
 
 let openings = 100;
 
+const KINDS = {
+  page: { layer: "cover", isPage: true },
+  view: { layer: "view", isPage: true },
+  sheet: { layer: "cover", isPage: false },
+  popup: { layer: "popup", isPage: false },
+  dialogAsPage: { layer: "popup", isPage: true },
+} satisfies Record<string, Pick<Level, "layer" | "isPage">>;
+type Kind = keyof typeof KINDS;
+
 /** Something that covers the app: `order` is drawn as it is shown unless it is given. */
 function cover(
   browser: FakeBrowser,
-  layer: Layer = "page",
+  kind: Kind = "page",
   options: { cancel?: boolean; instead?: () => void; order?: number } = {},
 ) {
   let closeLevel = () => {};
@@ -28,7 +37,7 @@ function cover(
         else it.close();
         return true;
       };
-      closeLevel = browser.openLevel({ layer, order: options.order ?? ++openings, back });
+      closeLevel = browser.openLevel({ ...KINDS[kind], order: options.order ?? ++openings, back });
     },
     close() {
       it.open = false;
@@ -39,7 +48,7 @@ function cover(
 }
 
 const pageWithView = (browser: FakeBrowser) =>
-  [cover(browser, "page", { order: 1 }), cover(browser, "sub", { order: 1 })] as const;
+  [cover(browser, "page", { order: 1 }), cover(browser, "view", { order: 1 })] as const;
 
 test("back closes the page, the next one leaves the app", async () => {
   const browser = await FakeBrowser.at();
@@ -102,9 +111,9 @@ test("back leaves the settings opened from a panel's sub view before the panel",
   const browser = await FakeBrowser.at();
   const [panel, settings] = [1, 2];
   const levels = [
-    cover(browser, "sub", { order: settings }),
+    cover(browser, "view", { order: settings }),
     cover(browser, "page", { order: settings }),
-    cover(browser, "sub", { order: panel }),
+    cover(browser, "view", { order: panel }),
     cover(browser, "page", { order: panel }),
   ];
   // A turned phone reports them again, not in the order they were opened.
@@ -116,11 +125,15 @@ test("back leaves the settings opened from a panel's sub view before the panel",
   expect(browser.gone).toBe(false);
 });
 
-test("a popup lies over a page opened after it, a dialog shown as a page over the other pages", async () => {
+test("popups lie over a cover opened after them, among themselves the later one on top, drawer or page", async () => {
   const browser = await FakeBrowser.at();
-  const levels = (["popup", "dialog", "sub", "page"] as const).map((layer, i) =>
-    cover(browser, layer, { order: i < 2 ? i : 2 }),
-  );
+  const levels = [
+    cover(browser, "popup", { order: 3 }),
+    cover(browser, "dialogAsPage", { order: 2 }),
+    cover(browser, "popup", { order: 1 }),
+    cover(browser, "sheet", { order: 5 }),
+    cover(browser, "page", { order: 4 }),
+  ];
   await browser.tap(() => levels.forEach((one) => one.show()));
   for (const one of levels) {
     await browser.back();
@@ -130,19 +143,19 @@ test("a popup lies over a page opened after it, a dialog shown as a page over th
 
 test("back over two levels at once closes both, the upper one first", async () => {
   const browser = await FakeBrowser.at();
-  const order: Layer[] = [];
-  for (const layer of ["page", "sub"] as const) {
+  const order: Kind[] = [];
+  for (const kind of ["page", "view"] as const) {
     const back = () => {
-      order.push(layer);
+      order.push(kind);
       close();
       return true;
     };
-    const close = browser.openLevel({ layer, order: 1, back });
+    const close = browser.openLevel({ ...KINDS[kind], order: 1, back });
   }
   await browser.tap();
   expect(browser.depth).toBe(2);
   await browser.move(-2);
-  expect(order).toEqual(["sub", "page"]);
+  expect(order).toEqual(["view", "page"]);
   expect(browser.depth).toBe(0);
 });
 
@@ -194,7 +207,7 @@ test.each(["pointerup", "keydown"])(
   "a page open from the start gets its entry with the first press: %s",
   async (by) => {
     const browser = await FakeBrowser.at();
-    const dialog = cover(browser, "dialog");
+    const dialog = cover(browser, "dialogAsPage");
     dialog.show();
     await settled();
     expect(browser.depth).toBe(0);
@@ -208,7 +221,7 @@ test.each(["pointerup", "keydown"])(
 test("a page still waiting for its entry closes, too", async () => {
   const browser = await FakeBrowser.at();
   browser.history.pushState(null, "", "#there");
-  const dialog = cover(browser, "dialog");
+  const dialog = cover(browser, "dialogAsPage");
   dialog.show();
   await browser.back();
   expect([dialog.open, browser.depth, browser.gone]).toEqual([false, 0, false]);
@@ -219,7 +232,7 @@ test("a page still waiting for its entry closes, too", async () => {
 
 test("a page that stays gets a new entry, with the next tap", async () => {
   const browser = await FakeBrowser.at();
-  const dialog = cover(browser, "dialog", { instead: () => {} });
+  const dialog = cover(browser, "dialogAsPage", { instead: () => {} });
   await browser.tap(dialog.show);
   browser.tapped = true;
   await browser.back();
@@ -259,7 +272,7 @@ test("back closes a popup over a page alone, nested ones one by one", async () =
 test("a dialog the phone's turn reports again stays under the question asked over it", async () => {
   const browser = await FakeBrowser.at();
   const settings = cover(browser, "page", { order: 1 });
-  const asPage = cover(browser, "dialog", { order: 2 });
+  const asPage = cover(browser, "dialogAsPage", { order: 2 });
   const asPopup = cover(browser, "popup", { order: 2 });
   const question = cover(browser, "popup", { order: 3 });
   for (const one of [settings, asPage, question]) await browser.tap(one.show);
@@ -273,29 +286,16 @@ test("a dialog the phone's turn reports again stays under the question asked ove
   expect([asPopup.open, settings.open]).toEqual([false, true]);
 });
 
-test("a sheet a page covers keeps its level as a page's, so that back closes the page under both, too", async () => {
+test("a sheet between two pages closes after the upper and before the lower one", async () => {
   const browser = await FakeBrowser.at();
-  const lower = cover(browser, "page", { order: 1 });
-  const sheet = cover(browser, "popup", { order: 2 });
-  const covered = cover(browser, "page", { order: 2 });
-  const upper = cover(browser, "page", { order: 3 });
-  await browser.tap(lower.show);
-  await browser.tap(sheet.show);
-  await browser.tap(() => {
-    upper.show();
-    sheet.close();
-    covered.show();
-  });
-  expect(browser.depth).toBe(3);
-  await browser.back();
-  expect([upper.open, covered.open, lower.open]).toEqual([false, true, true]);
-  covered.close();
-  sheet.show();
-  await settled();
-  await browser.back();
-  expect([sheet.open, lower.open]).toEqual([false, true]);
-  await browser.back();
-  expect([lower.open, browser.gone]).toEqual([false, false]);
+  const covers = (["page", "sheet", "page"] as const).map((kind) => cover(browser, kind));
+  for (const one of covers) await browser.tap(one.show);
+  for (let left = covers.length; left > 0; left--) {
+    expect(browser.depth).toBe(left);
+    expect(covers.map((one) => one.open)).toEqual(covers.map((_, i) => i < left));
+    await browser.back();
+  }
+  expect(browser.gone).toBe(false);
 });
 
 test("a popup without a Cancel stays, and so does the page under it", async () => {
@@ -465,9 +465,9 @@ test("a link that turned out to be a download holds nothing up either", async ()
 
 test("a reload that opens the page again", async () => {
   const browser = await FakeBrowser.at();
-  await browser.tap(cover(browser, "dialog").show);
+  await browser.tap(cover(browser, "dialogAsPage").show);
   await browser.start();
-  const again = cover(browser, "dialog");
+  const again = cover(browser, "dialogAsPage");
   again.show();
   await browser.tap();
   expect(browser.depth).toBe(1);
