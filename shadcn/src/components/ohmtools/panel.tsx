@@ -288,6 +288,16 @@ function ResizeEdge({
   };
   const endDrag = useRef<(() => void) | null>(null);
   useEffect(() => () => endDrag.current?.(), []);
+  // Beside another column it may be narrower than asked for.
+  const edge = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(width);
+  useLayoutEffect(() => {
+    const column = edge.current?.parentElement;
+    if (!column) return;
+    const observer = new ResizeObserver(() => setShown(Math.round(column.offsetWidth)));
+    observer.observe(column, { box: "border-box" });
+    return () => observer.disconnect();
+  }, []);
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
     event.preventDefault();
@@ -345,10 +355,11 @@ function ResizeEdge({
   };
   return (
     <div
+      ref={edge}
       role="separator"
       aria-orientation="vertical"
       aria-label={label}
-      aria-valuenow={width}
+      aria-valuenow={shown}
       aria-valuemin={range.min}
       aria-valuemax={range.max}
       tabIndex={0}
