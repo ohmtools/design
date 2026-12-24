@@ -106,7 +106,8 @@ Rules for every OhmTools repo: `CONVENTIONS.md` in ohmtools/design. In short:
   in the same commit.
 - Code, comments, tests and script output are English. Interface texts and names already in use outside
   the repo (storage keys, link parameters, file formats) are not affected.
-- A comment only where neither code nor a test can say it, in one or two lines.
+- A remark about a piece of code is a comment at that code, not a line in `NOTES.md` or `CLAUDE.md`. Only
+  what neither the code nor a test can say, in one or two lines.
 
 ## Working with agents
 

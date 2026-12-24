@@ -1,8 +1,8 @@
 # OhmTools design — working notes
 
 What every OhmTools repo shares: `DESIGN.md` (the look), `CONVENTIONS.md` (language and code), `tokens/`
-(values), `shadcn/src/` (components), `specs/` (their detail). Usage: `README.md`. Read `NOTES.md` before
-touching tokens, components or outputs and put new knowledge there, not here.
+(values), `shadcn/src/` (components), `specs/` (their detail). Usage: `README.md`. Read `NOTES.md`
+before touching tokens, components or outputs and put what concerns more than one place there, not here.
 
 ## Rules
 
@@ -33,7 +33,8 @@ Rules for every OhmTools repo: `CONVENTIONS.md`. In short:
   in the same commit.
 - Code, comments, tests and script output are English. Interface texts and names already in use outside
   the repo (storage keys, link parameters, file formats) are not affected.
-- A comment only where neither code nor a test can say it, in one or two lines.
+- A remark about a piece of code is a comment at that code, not a line in `NOTES.md` or `CLAUDE.md`. Only
+  what neither the code nor a test can say, in one or two lines.
 
 ## Working with agents
 

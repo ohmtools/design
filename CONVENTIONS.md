@@ -33,5 +33,7 @@ Code documents itself. Comments are the exception.
   here can reach (a browser, a library, CSS, a workflow), the source of a
   formula or a value, a directive a tool reads. It gives the reason, in one
   or two lines.
-- No headings between sections, no history, no commented-out code. A decision
-  worth keeping goes into the working notes, not next to the code.
+- **It stands at its code**: a remark about a piece of code is a comment
+  there, not a line in the working notes. Those hold what concerns more than
+  one place (user decision, 2026-12-24).
+- No headings between sections, no history, no commented-out code.
