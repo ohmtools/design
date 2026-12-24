@@ -11,10 +11,7 @@ export function LanguageTabs<Locale extends string>(props: {
   onValueChange: (locale: Locale) => void;
 }) {
   return (
-    <Tabs
-      value={props.value}
-      onValueChange={(value) => value && props.onValueChange(value as Locale)}
-    >
+    <Tabs value={props.value} onValueChange={(value) => value && props.onValueChange(value)}>
       <TabsList aria-label={props.label} class="w-full">
         <For each={props.locales}>
           {(locale) => (

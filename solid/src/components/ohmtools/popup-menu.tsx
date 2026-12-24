@@ -90,14 +90,14 @@ export function PopupChoice(props: {
   /** The group's label */
   label?: string;
   value: string | undefined;
-  onChange: (value: string) => void;
+  onValueChange: (value: string) => void;
   children: JSX.Element;
 }) {
   return (
     <DropdownMenuRadioGroup
       ref={focusPicked}
       value={props.value ?? null}
-      onValueChange={(value) => props.onChange(value)}
+      onValueChange={(value) => props.onValueChange(value)}
     >
       <Show when={props.label}>{(label) => <DropdownMenuLabel>{label()}</DropdownMenuLabel>}</Show>
       {props.children}

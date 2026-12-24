@@ -293,7 +293,7 @@ test("closed, a menu, a list and a popover give the focus back to their trigger,
       <PopupSelect
         title="List"
         value={value()}
-        onChange={setValue}
+        onValueChange={setValue}
         options={[
           { value: "a", label: "One" },
           { value: "b", label: "Two" },
@@ -366,7 +366,7 @@ test("a list shows labels that are more than text in the field, too", async () =
     <PopupSelect
       title="Fold"
       value={value()}
-      onChange={setValue}
+      onValueChange={setValue}
       options={[
         { value: "a", label: code("<<<") },
         { value: "b", label: code(">>>") },
@@ -407,7 +407,7 @@ test("choosing in a menu is quiet", async () => {
   const all = Array.from({ length: 5 }, (_, i) => `Entry ${i + 1}`);
   render(() => (
     <PopupMenu title="Entry" trigger={(trigger) => <Button {...trigger}>{value()}</Button>}>
-      <PopupChoice value={value()} onChange={setValue}>
+      <PopupChoice value={value()} onValueChange={setValue}>
         <For each={all}>{(one) => <PopupOption value={one}>{one}</PopupOption>}</For>
       </PopupChoice>
     </PopupMenu>
