@@ -430,6 +430,32 @@ test("a dialog the phone's turn reports again stays under the question asked ove
   assert.deepEqual([asPopup.open, list.open], [false, true]);
 });
 
+test("a sheet a page covers keeps its level as a page's, so that back closes the page under both, too", async () => {
+  const browser = await app();
+  const [first, second, third] = [1, 2, 3].map(() => browser.pages.nextOpening());
+  const lower = page(browser, "lower", "page", { opening: first });
+  const sheet = page(browser, "sheet", "popup", { opening: second });
+  const covered = page(browser, "sheet", "page", { opening: second });
+  const upper = page(browser, "upper", "page", { opening: third });
+  await browser.tap(lower.show);
+  await browser.tap(sheet.show);
+  await browser.tap(() => {
+    upper.show();
+    sheet.close();
+    covered.show();
+  });
+  assert.equal(browser.depth, 3);
+  await browser.back();
+  assert.deepEqual([upper.open, covered.open, lower.open], [false, true, true]);
+  covered.close();
+  sheet.show();
+  await settled();
+  await browser.back();
+  assert.deepEqual([sheet.open, lower.open], [false, true]);
+  await browser.back();
+  assert.deepEqual([lower.open, browser.gone], [false, false]);
+});
+
 test("a popup without a Cancel stays, and so does the page under it", async () => {
   const browser = await app();
   const groups = page(browser, "groups");

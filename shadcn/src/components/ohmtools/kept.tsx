@@ -10,6 +10,8 @@ type Holder = {
   beforeMove: () => void;
   afterMove: () => void;
   forget: () => void;
+  // For one that cannot scroll there: it is not in the page yet.
+  comeBackAt: (scroller: HTMLElement, top: number) => void;
 };
 
 export type Keep = Holder & {
@@ -198,6 +200,10 @@ function createHolder({ entered, left }: Moves): Holder {
     forget: () => {
       scrolled.clear();
       lost = undefined;
+    },
+    comeBackAt: (scroller, top) => {
+      scrolled.set(scroller, [0, top]);
+      if (lost) lost = { ...lost, scrolled: [...scrolled] };
     },
     place: (name) => {
       const ref =

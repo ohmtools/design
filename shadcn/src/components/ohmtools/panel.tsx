@@ -10,11 +10,12 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { Kept, KeptHere, useKept } from "@/components/ohmtools/kept";
+import { Kept, KeptHere, useKept, type Keep } from "@/components/ohmtools/kept";
 import { Page } from "@/components/ohmtools/page";
 import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { PanelSheet } from "@/components/ohmtools/panel-sheet";
 import { usePage, useShell } from "@/components/ohmtools/app-shell";
+import { comeAnewAbove } from "@/lib/ohmtools/in-turn";
 import { focusTrail, focusWentAway, returnFocus, takeFocus } from "@/lib/ohmtools/page-focus";
 import { currentStep, useStep } from "@/lib/ohmtools/steps";
 import { useBack, useInTurn, useOpening } from "@/lib/ohmtools/use-back";
@@ -51,15 +52,22 @@ export function Panel({
   const step = useStep();
   const { slots, lastPage } = useShell();
   const page = open && step === "narrow";
+  const sheet = step === "compact";
   const opening = useOpening(open, storageKey);
   const inTurn = useInTurn(open, opening, step);
   usePage(page, onClose, opening);
   useBack(page && onBack !== undefined, "sub", onBack, opening);
   // A page opened later lies over the panel: the sheet comes back as that closes.
-  const cover =
-    step === "compact" && lastPage && lastPage.order > opening.order ? lastPage : undefined;
+  const cover = sheet && lastPage && lastPage.order > opening.order ? lastPage : undefined;
   const covered = cover !== undefined;
-  useBack(open && step === "compact" && !covered, "popup", onClose, opening);
+  useBack(open && sheet, covered ? "page" : "popup", onClose, opening);
+  // Not over what was opened as that page closed.
+  const { order } = opening;
+  const wasCovered = useRef(covered);
+  useLayoutEffect(() => {
+    if (open && sheet && wasCovered.current && !covered) comeAnewAbove(order);
+    wasCovered.current = covered;
+  }, [open, sheet, covered, order]);
   const range = { min: width.min, max: Math.max(width.min, width.max) };
   const initial = clamp(width.initial ?? DEFAULT_WIDTH.initial, range);
   const [stored, setStored] = useState(() => ({ key: storageKey, width: readWidth(storageKey) }));
@@ -75,7 +83,6 @@ export function Panel({
   const keep = useKept(open, covered);
   const place = <KeptHere keep={keep} />;
   const target = slots[step === "wide" ? "sidebar" : "page"];
-  const sheet = step === "compact";
   const container = sheet
     ? inTurn && (
         <PanelSheet
@@ -160,13 +167,23 @@ export function Panel({
     <>
       {container}
       <Kept keep={keep} frame={`${step} ${inTurn}`} scrim={sheet ? "dimmed" : undefined}>
-        <PanelBody sub={onBack !== undefined}>{children}</PanelBody>
+        <PanelBody sub={onBack !== undefined} comeBackAt={keep.comeBackAt}>
+          {children}
+        </PanelBody>
       </Kept>
     </>
   );
 }
 
-function PanelBody({ sub, children }: { sub: boolean; children: ReactNode }) {
+function PanelBody({
+  sub,
+  comeBackAt,
+  children,
+}: {
+  sub: boolean;
+  comeBackAt: Keep["comeBackAt"];
+  children: ReactNode;
+}) {
   const scroller = useRef<HTMLDivElement>(null);
   const mainPlace = useRef(0);
   const shown = useRef(sub);
@@ -195,7 +212,7 @@ function PanelBody({ sub, children }: { sub: boolean; children: ReactNode }) {
       className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] compact:px-6 [&[tabindex]]:outline-none"
     >
       {/* First: a view that scrolls to something as it appears does so after this. */}
-      <ViewPlace sub={sub} scroller={scroller} mainPlace={mainPlace} />
+      <ViewPlace sub={sub} scroller={scroller} mainPlace={mainPlace} comeBackAt={comeBackAt} />
       {children}
     </div>
   );
@@ -205,10 +222,12 @@ function ViewPlace({
   sub,
   scroller,
   mainPlace,
+  comeBackAt,
 }: {
   sub: boolean;
   scroller: RefObject<HTMLElement | null>;
   mainPlace: RefObject<number>;
+  comeBackAt: Keep["comeBackAt"];
 }) {
   const shown = useRef(sub);
   useLayoutEffect(() => {
@@ -216,17 +235,10 @@ function ViewPlace({
     shown.current = sub;
     const element = scroller.current;
     const top = sub ? 0 : mainPlace.current;
-    element?.scrollTo({ top, behavior: "instant" });
-    if (!element || element.isConnected) return;
-    // Covered by a page it cannot scroll, and would come back where the other view was.
-    const back = new ResizeObserver(() => {
-      if (!element.isConnected) return;
-      back.disconnect();
-      element.scrollTo({ top, behavior: "instant" });
-    });
-    back.observe(element);
-    return () => back.disconnect();
-  }, [sub, scroller, mainPlace]);
+    if (element?.isConnected) element.scrollTo({ top, behavior: "instant" });
+    // Under a page, and would come back where the other view was.
+    else if (element) comeBackAt(element, top);
+  }, [sub, scroller, mainPlace, comeBackAt]);
   return null;
 }
 

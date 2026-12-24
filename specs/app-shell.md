@@ -328,13 +328,16 @@ page, so without this, back left the app while a page filled the screen
   `CloseWatcher`. Over a page the drawer then takes its entry back like any
   other.) A panel's page that becomes a sheet because the phone is turned
   gives its entry back, and so do the popups over it, unless the settings lie
-  under it.
+  under it. A sheet that a page opened later covers has one of its own
+  meanwhile: without it back left the app with a page still open under both.
 - **Popups a turn builds anew open in the order they were opened** (`useInTurn`
   in `lib/ohmtools/use-back.ts`): Base UI hides what is there from screen
   readers when a modal opens, and all at once they hid each other. A menu
   and a select's list wait, too, or the dialog they were opened in would cover
   them. A dialog that fits the new step as it is comes anew, too, if something
-  under it does: the settings or a sheet would else cover it. So does
+  under it does: the settings or a sheet would else cover it. So does what is
+  opened as the page over a sheet closes (a button in the settings that closes
+  them and asks a question), and
   what was opened over a dialog that the app's `Suspense` hid until its content
   had loaded. The button or field a popover, a menu or a list hangs on is
   scrolled into sight: the turned phone shows less around it.
