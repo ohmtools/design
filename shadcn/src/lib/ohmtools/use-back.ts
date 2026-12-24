@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "re
 import { flushSync } from "react-dom";
 import { comeAnewAbove, showInTurn, whileOpen } from "@/lib/ohmtools/in-turn";
 import { withoutMotion } from "@/lib/ohmtools/motion";
-import { focusTrail } from "@/lib/ohmtools/page-focus";
+import { focusTrail, focusTrailSince } from "@/lib/ohmtools/page-focus";
 import { nextOpening, openLevel, type Layer } from "@/lib/ohmtools/page-history";
 import { currentStep, useStep, type Step } from "@/lib/ohmtools/steps";
 
@@ -14,17 +14,18 @@ export type Opening = {
   turned: boolean;
   // Asked as an element goes: open still, another one takes its place.
   turning?: () => boolean;
-  // The app's own `Suspense` has hidden it while open, or what lies under it: Base UI then no
-  // longer knows where the focus belongs.
+  // The app's own `Suspense` has hidden it while open, or what lies under it, or it shows another
+  // panel: Base UI then no longer knows where the focus belongs.
   hidden?: boolean;
 };
 
 type OpeningState = Omit<Opening, "turning"> & { open: boolean; step: Step; shows?: string };
 
-const openingFrom = (state: OpeningState) => ({
-  ...state,
-  turning: () => state.open && state.step !== currentStep(),
-});
+// `turning` holds these two alone: the whole state would keep every one before it.
+const openingFrom = (state: OpeningState) => {
+  const { open, step } = state;
+  return { ...state, turning: () => open && step !== currentStep() };
+};
 
 // `shows` tells the panels apart that one container shows in turn: each has its own opener.
 export function useOpening(open: boolean, shows?: string): Opening {
@@ -49,7 +50,11 @@ export function useOpening(open: boolean, shows?: string): Opening {
     );
   } else if (last.step !== step) next = openingFrom({ ...last, step, turned: open || last.turned });
   else if (last.shows !== shows)
-    next = openingFrom({ ...last, shows, focusBefore: open ? focusTrail() : last.focusBefore });
+    next = openingFrom({
+      ...last,
+      shows,
+      ...(open && { hidden: true, focusBefore: focusTrailSince(last.focusBefore) }),
+    });
   if (next !== last) setLast(next);
   const { order } = next;
   const markHidden = useEffectEvent(() => setLast(openingFrom({ ...next, hidden: true })));

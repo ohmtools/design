@@ -67,11 +67,18 @@ function remember({ target }: Event) {
   const element = target instanceof Element && target.closest<HTMLElement>(FOCUSABLE);
   if (!element) return;
   left = false;
+  released = undefined;
   trail = [...trail.filter((one) => one !== element), element].slice(-LENGTH);
 }
 
 export function focusTrail(): readonly HTMLElement[] {
   return trail;
+}
+
+// Of a panel that shows another content now: all of the trail may lie in the one that goes.
+export function focusTrailSince(before: readonly HTMLElement[]): readonly HTMLElement[] {
+  const older = before.map(builtAnew).filter((one) => one.isConnected && !trail.includes(one));
+  return [...older, ...trail];
 }
 
 const nothingFocused = () =>
@@ -96,13 +103,12 @@ export function focusWentAway(): boolean {
 }
 
 // A turn builds a menu's or a popover's trigger anew.
-const lastFirst = (before: readonly HTMLElement[]) =>
-  before
-    .map((one) => {
-      const trigger = !one.isConnected && one.getAttribute("data-trigger");
-      return (trigger && document.querySelector<HTMLElement>(`[data-trigger="${trigger}"]`)) || one;
-    })
-    .reverse();
+export function builtAnew(one: HTMLElement): HTMLElement {
+  const trigger = !one.isConnected && one.getAttribute("data-trigger");
+  return (trigger && document.querySelector<HTMLElement>(`[data-trigger="${trigger}"]`)) || one;
+}
+
+const lastFirst = (before: readonly HTMLElement[]) => before.map(builtAnew).reverse();
 
 export function returnFocus(before: readonly HTMLElement[]) {
   for (const element of [...lastFirst(before), ...releasedToggle()]) {
@@ -153,9 +159,9 @@ export function focusAfter({
   turning?: () => boolean;
   hidden?: boolean;
   focusBefore: readonly HTMLElement[];
-}): (() => HTMLElement | boolean) | undefined {
+}): ((closedBy?: string) => HTMLElement | boolean) | undefined {
   if (!turned && !hidden && focusBefore.length > 0) return undefined;
-  return () => {
+  return (closedBy) => {
     if (turning?.()) return false;
     if (!nothingFocused() && !document.activeElement?.closest("[data-closed]")) return false;
     const under = [...document.querySelectorAll<HTMLElement>(OPEN)].at(-1);
@@ -163,7 +169,11 @@ export function focusAfter({
     const usable = (one: HTMLElement) =>
       tabbable(one) && !one.matches(TYPED_INTO) && (!under || under.contains(one));
     const before = [...lastFirst(focusBefore), ...inside, ...releasedToggle()];
-    return before.find(usable) ?? under ?? true;
+    const found = before.find(usable);
+    // Base UI would show a ring after a touch.
+    if (!found || !touched || closedBy === "keyboard") return found ?? under ?? true;
+    focusInPlace(found);
+    return false;
   };
 }
 

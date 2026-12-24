@@ -1,7 +1,7 @@
 // ohmtools/design: shadcn/src/components/ohmtools/kept.tsx (copied by `ohmtools-design add`, do not edit)
 import { Component, useEffectEvent, useState, type ReactNode, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
-import { focusedOrHidden } from "@/lib/ohmtools/page-focus";
+import { builtAnew, focusedOrHidden } from "@/lib/ohmtools/page-focus";
 import { ScrimContext, type Scrim } from "@/lib/ohmtools/scrim";
 
 type Holder = {
@@ -218,8 +218,9 @@ function restore({ focused, selected, scrolled, around }: Lost, place: HTMLEleme
   const all = scroller ? [...scrolled, [scroller, around] as const] : scrolled;
   for (const [one, [left, top]] of all) one.scrollTo({ left, top, behavior: "instant" });
   const refocus = () => {
-    if (!focused || document.activeElement === focused) return;
-    focused.focus({ preventScroll: true });
+    const now = focused && builtAnew(focused);
+    if (!now || document.activeElement === now) return;
+    now.focus({ preventScroll: true });
     if (selected) document.getSelection()?.setBaseAndExtent(...selected);
   };
   refocus();

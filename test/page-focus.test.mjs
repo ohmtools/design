@@ -9,6 +9,7 @@ import {
   focusLastIn,
   focusTakenAway,
   focusTrail,
+  focusTrailSince,
   focusWentAway,
   followFocus,
   goesBack,
@@ -131,10 +132,33 @@ test("a panel open since the page loaded has no opener: its button in the header
   release(toggle);
   assert.equal(closePage([]), toggle);
   document.activeElement = body;
+  release(toggle);
   assert.equal(focusAfter({ turned: false, focusBefore: [] })(), toggle);
   assert.equal(closePage([opener]), opener, "what opened it goes first");
   toggle.gone = true;
   toggle.getClientRects = () => [];
+});
+
+test("the button of a panel closed before something else was used gets nothing: Enter would open the panel again", () => {
+  const [toggle, later] = [1, 2].map(() => new Element());
+  release(toggle);
+  assert.equal(closePage([]), toggle);
+  later.focus();
+  later.gone = true;
+  assert.equal(closePage([later]), body);
+});
+
+test("a panel that shows another content still knows what opened it, however much was focused in the one that goes", () => {
+  const [opener, before] = [1, 2].map(() => new Element());
+  for (const one of [before, opener]) one.focus();
+  const opened = focusTrail();
+  const inside = Array.from({ length: 9 }, () => new Element());
+  for (const one of inside) one.focus();
+  const since = focusTrailSince(opened);
+  for (const one of inside) Object.assign(one, { gone: true, isConnected: false });
+  assert.equal(closePage(since), opener);
+  const later = Array.from({ length: 20 }).reduce(focusTrailSince, since);
+  assert.ok(later.length <= since.length, "the list does not grow with every switch");
 });
 
 test("what the app has focused meanwhile keeps it", () => {
@@ -174,6 +198,17 @@ test("after a turn of the phone the sheet, too, gives the focus to what opened t
   assert.equal(focusAfter({ turned: true, focusBefore: [gone] })(), true);
   const turning = () => true;
   assert.equal(focusAfter({ turned: true, turning, focusBefore })(), false, "it is not closing");
+});
+
+test("after a touch the focus goes there without the ring Base UI would show, closed by a key it is left to Base UI", () => {
+  const opener = shown(new Element());
+  listeners.pointerdown({ pointerType: "touch" });
+  const closed = focusAfter({ turned: true, focusBefore: [opener] });
+  assert.equal(closed("keyboard"), opener);
+  assert.equal(document.activeElement, body);
+  assert.equal(closed("touch"), false);
+  assert.equal(document.activeElement, opener);
+  assert.equal(opener.ring, false);
 });
 
 test("after a turn a question gives the focus to the dialog under it, not to a button behind", () => {

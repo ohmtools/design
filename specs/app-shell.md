@@ -374,7 +374,8 @@ page, so without this, back left the app while a page filled the screen
   panel nothing has opened (open since the app loaded) gives it to its button
   in the header, the one that was pressed (`aria-pressed`) until then. One
   `Panel` that shows several in turn, told apart by their `storageKey`, gives
-  it to what switched it last (found in zeiteisen, 2026-12-23). The button of a
+  it to what switched it last (found in zeiteisen, 2026-12-23), or if that is
+  gone, to what opened it. The button of a
   menu or a popover keeps the focus while the phone is turned. Of several pages
   only the top one is usable, the last dialog, else the page opened last, which
   alone is shown; `AppShell` alone decides
