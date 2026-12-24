@@ -205,29 +205,37 @@ export function checkShell(css) {
   });
 }
 
-const STYLE_KEYS = [
-  "style",
-  "tailwind.baseColor",
-  "tailwind.cssVariables",
-  "iconLibrary",
-  "menuColor",
-  "menuAccent",
-];
+const REACT_STYLE = {
+  file: "shadcn/components.json",
+  keys: [
+    "style",
+    "tailwind.baseColor",
+    "tailwind.cssVariables",
+    "iconLibrary",
+    "menuColor",
+    "menuAccent",
+  ],
+};
+const SOLID_STYLE = { file: "solid/components.json", keys: ["style", "menuColor", "menuAccent"] };
 
 const at = (object, key) => key.split(".").reduce((o, k) => o?.[k], object);
 
 export function checkComponentsJson(text) {
-  const design = JSON.parse(fs.readFileSync(path.join(root, "shadcn/components.json"), "utf8"));
   let config;
   try {
     config = JSON.parse(text.replace(/^\uFEFF/, ""));
   } catch (error) {
     return [`not JSON: ${error.message}`];
   }
-  return STYLE_KEYS.filter((key) => at(config, key) !== at(design, key)).map(
-    (key) =>
-      `${key} is ${JSON.stringify(at(config, key))}, expected ${JSON.stringify(at(design, key))}`,
-  );
+  const forSolid = /^https:\/\/solid-ui\.com\//.test(config?.$schema);
+  const { file, keys } = forSolid ? SOLID_STYLE : REACT_STYLE;
+  const design = JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
+  return keys
+    .filter((key) => at(config, key) !== at(design, key))
+    .map(
+      (key) =>
+        `${key} is ${JSON.stringify(at(config, key))}, expected ${JSON.stringify(at(design, key))}`,
+    );
 }
 
 const positions = (pattern) => (text) => [...text.matchAll(pattern)].map((m) => m.index);

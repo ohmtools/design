@@ -1,3 +1,5 @@
+/* ohmtools/design: solid/src/styles/ohmtools.css (copied by `ohmtools-design add`, do not edit) */
+/* github.com/ohmtools/design, generated from tokens/ by `npm run build`. */
 @layer ui-sdk;
 @import "tailwindcss";
 @import "./solid-ui.css";
@@ -259,8 +261,7 @@
 }
 
 /* Without its own shot what stands still takes clicks while the rest moves. */
-html[data-transition="panel"],
-html[data-transition^="view-"] {
+html[data-transition="panel"] {
   view-transition-name: none;
 }
 html::view-transition {
@@ -278,47 +279,15 @@ html[data-transition="panel"]::view-transition-old(panel):only-child {
   animation-duration: 400ms;
 }
 
-html[data-transition="forward"]::view-transition-old(root) {
-  animation-name: ohm-out-left;
-  animation-duration: 400ms;
-}
-html[data-transition="forward"]::view-transition-new(root) {
-  animation-name: ohm-in-right;
-}
-html[data-transition="back"]::view-transition-old(root) {
-  animation-name: ohm-out-right;
-  animation-duration: 400ms;
-}
-html[data-transition="back"]::view-transition-new(root) {
-  animation-name: ohm-in-left;
-}
-
-html[data-transition^="view-"] [data-vt="view"] {
-  view-transition-name: view;
-}
-html[data-transition^="view-"]::view-transition-group(view) {
-  animation: none;
-}
-html[data-transition^="view-"]::view-transition-old(view) {
-  animation: none;
-  opacity: 0;
-}
-html[data-transition="view-next"]::view-transition-new(view) {
-  animation-name: ohm-in-right;
-}
-html[data-transition="view-previous"]::view-transition-new(view) {
-  animation-name: ohm-in-left;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
-  ::after {
+  ::after,
+  ::backdrop {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0ms !important;
+    transition-property: none !important;
   }
   ::view-transition-group(*),
   ::view-transition-image-pair(*),

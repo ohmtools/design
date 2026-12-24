@@ -1,3 +1,4 @@
+import { markerFor } from "./components.mjs";
 import { cssColor, cssDimension, cssEasing, cssFont, hex, splitShadcn } from "./tokens.mjs";
 
 const SOURCE = "github.com/ohmtools/design, generated from tokens/ by `npm run build`";
@@ -6,6 +7,7 @@ const decls = (list, indent = "  ") =>
   list.map(({ name, value }) => `${indent}--${name}: ${cssColor(value)};`).join("\n");
 
 export const DESIGN_CSS = "shadcn/src/styles/ohmtools.css";
+export const SOLID_CSS = "solid/src/styles/ohmtools.css";
 
 export function appCss() {
   return `/* The imported file is a copy from github.com/ohmtools/design and never edited
@@ -14,9 +16,44 @@ export function appCss() {
 `;
 }
 
+const SHORT = "(height < 600px) and (orientation: landscape)";
+
+export const shadcnCss = (t) =>
+  styleSheet(t, {
+    file: DESIGN_CSS,
+    imports: [
+      '@import "tailwindcss";',
+      '@import "tw-animate-css";',
+      '@import "shadcn/tailwind.css";',
+    ],
+    rootStays: ['html[data-transition="panel"]', 'html[data-transition^="view-"]'],
+    movements: pageAndViewMovements(t),
+    reduced: ["*", "::before", "::after"],
+    noTransition: ["transition-duration: 0.01ms !important;", "transition-delay: 0ms !important;"],
+  });
+
+/** @param beside the stylesheets in the same folder */
+export const solidCss = (t, beside) =>
+  styleSheet(t, {
+    file: SOLID_CSS,
+    imports: [
+      // The first layer named is the weakest: our classes win over UI SDK's own.
+      "@layer ui-sdk;",
+      '@import "tailwindcss";',
+      ...beside.map((file) => `@import "./${file}";`),
+    ],
+    steps: `@custom-variant narrow (@media (width < 40rem) and (not (${SHORT})));\n`,
+    rootStays: ['html[data-transition="panel"]'],
+    reduced: ["*", "::before", "::after", "::backdrop"],
+    noTransition: ["transition-property: none !important;"],
+  });
+
 // What `shadcn init` writes for shadcn/components.json, plus the design's own. When shadcn's output
 // changes (new variables), change this and the tokens together.
-export function shadcnCss(t) {
+function styleSheet(
+  t,
+  { file, imports, steps = "", rootStays, movements = "", reduced, noTransition },
+) {
   const { shadcn, own } = splitShadcn(t.light);
   // Colours reversed and `--radius` after `chart-5`, as `shadcn init` writes them.
   const themeColors = [...own, ...[...shadcn].reverse()]
@@ -28,11 +65,9 @@ export function shadcnCss(t) {
       return c.name === "chart-5" ? [line, `  --radius: ${cssDimension(t.radius)};`] : [line];
     });
   const amber = cssColor(t.light.find((c) => c.name === "warning").value);
-  return `/* ohmtools/design: ${DESIGN_CSS} (copied by \`ohmtools-design add\`, do not edit) */
+  return `${markerFor(file)}
 /* ${SOURCE}. */
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
+${imports.join("\n")}
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
@@ -41,12 +76,12 @@ export function shadcnCss(t) {
 /* The block form: in the one-line form Tailwind 4.3 drops everything after
    the comma of a media query list. */
 @custom-variant compact {
-  @media (width >= 40rem), (height < 600px) and (orientation: landscape) {
+  @media (width >= 40rem), ${SHORT} {
     @slot;
   }
 }
-@custom-variant wide (@media (width >= 64rem));
-@custom-variant short (@media (height < 600px) and (orientation: landscape));
+${steps}@custom-variant wide (@media (width >= 64rem));
+@custom-variant short (@media ${SHORT});
 
 @theme inline {
   --font-heading: var(--font-sans);
@@ -139,8 +174,7 @@ ${decls(t.dark)}
 }
 
 /* Without its own shot what stands still takes clicks while the rest moves. */
-html[data-transition="panel"],
-html[data-transition^="view-"] {
+${rootStays.join(",\n")} {
   view-transition-name: none;
 }
 html::view-transition {
@@ -158,7 +192,26 @@ html[data-transition="panel"]::view-transition-old(panel):only-child {
   animation-duration: ${cssDimension(t.durationOut)};
 }
 
-html[data-transition="forward"]::view-transition-old(root) {
+${movements}@media (prefers-reduced-motion: reduce) {
+  ${reduced.join(",\n  ")} {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    ${noTransition.join("\n    ")}
+  }
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+  }
+}
+`;
+}
+
+const pageAndViewMovements = (t) => `html[data-transition="forward"]::view-transition-old(root) {
   animation-name: ohm-out-left;
   animation-duration: ${cssDimension(t.durationOut)};
 }
@@ -190,27 +243,7 @@ html[data-transition="view-previous"]::view-transition-new(view) {
   animation-name: ohm-in-left;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    animation-delay: 0ms !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0ms !important;
-  }
-  ::view-transition-group(*),
-  ::view-transition-image-pair(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    animation-delay: 0ms !important;
-  }
-}
 `;
-}
 
 export function tokensCss(t) {
   return `/* ${SOURCE}. */

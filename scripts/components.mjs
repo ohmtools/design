@@ -2,8 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { root } from "./tokens.mjs";
 
-const SOURCE = "shadcn/src";
+const ALIAS = { shadcn: "@/", solid: "~/" };
 const MARKER = /^\uFEFF?(?:\/\/|\/\*) ohmtools\/design: (\S+)/;
+const NOT_SHARED = /\.test\.|\/test\/|^src\/lib\/utils\.ts$/;
+
+export function markerFor(file) {
+  const marker = `ohmtools/design: ${file} (copied by \`ohmtools-design add\`, do not edit)`;
+  return file.endsWith(".css") ? `/* ${marker} */` : `// ${marker}`;
+}
+
+const marked = (text, file) => (MARKER.test(text) ? text : `${markerFor(file)}\n${text}`);
 
 const walk = (dir) =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -11,40 +19,51 @@ const walk = (dir) =>
     return entry.isDirectory() ? walk(full) : [full];
   });
 
-function internal(specifier, byTarget) {
-  if (!specifier.startsWith("@/")) return null;
-  const base = "src/" + specifier.slice(2);
-  return byTarget.get(base + ".tsx") ?? byTarget.get(base + ".ts") ?? null;
-}
+const isInternal = (specifier) => /^(?:[@~]|\.\.?)\//.test(specifier);
 
-export function components() {
-  const files = walk(path.join(root, SOURCE))
+export const specifiers = (text) =>
+  [
+    ...text.matchAll(
+      /(?:^\s*(?:import|export)[^"']*?from\s|^\s*import\s|^@import\s|\bimport\()\s*["']([^"']+)["']/gm,
+    ),
+  ].map((m) => m[1]);
+
+export const treeOf = (cwd) => ("solid-js" in installed(cwd) ? "solid" : "shadcn");
+
+export function components(tree = "shadcn") {
+  const files = walk(path.join(root, tree, "src"))
     .filter((file) => /\.(tsx?|css)$/.test(file))
     .sort();
-  const list = files.map((file) => {
-    const repo = path.relative(root, file).split(path.sep).join("/");
-    return {
-      name: path.basename(file).replace(/\.(tsx?|css)$/, ""),
-      path: repo,
-      target: repo.slice("shadcn/".length),
-      text: fs.readFileSync(file, "utf8"),
-    };
-  });
+  const list = files
+    .map((file) => {
+      const repo = path.relative(root, file).split(path.sep).join("/");
+      return {
+        name: path.basename(file).replace(/\.(tsx?|css)$/, ""),
+        path: repo,
+        target: repo.slice(`${tree}/`.length),
+        text: marked(fs.readFileSync(file, "utf8"), repo),
+      };
+    })
+    .filter((c) => !NOT_SHARED.test(c.target));
   const byTarget = new Map(list.map((c) => [c.target, c]));
+  const internal = (specifier, from) => {
+    const base = specifier.startsWith(ALIAS[tree])
+      ? "src/" + specifier.slice(ALIAS[tree].length)
+      : path.posix.join(path.posix.dirname(from), specifier);
+    return ["", ".tsx", ".ts"].map((end) => byTarget.get(base + end)).find(Boolean);
+  };
   for (const c of list) {
-    const specifiers = [
-      ...c.text.matchAll(/^\s*(?:import|export)[^"']*?from\s+["']([^"']+)["']/gm),
-      ...c.text.matchAll(/^@import\s+["']([^"']+)["']/gm),
-    ].map((m) => m[1]);
-    c.uses = [...new Set(specifiers.map((s) => internal(s, byTarget)?.name).filter(Boolean))];
+    const all = specifiers(c.text);
+    const own = all.filter(isInternal);
+    c.uses = [...new Set(own.map((s) => internal(s, c.target)?.name).filter(Boolean))];
     c.packages = [
       ...new Set(
-        specifiers
-          .filter((s) => !s.startsWith("@/") && !s.startsWith("."))
+        all
+          .filter((s) => !isInternal(s))
           .map((s) => (s.startsWith("@") ? s.split("/").slice(0, 2).join("/") : s.split("/")[0])),
       ),
     ].sort();
-    c.missing = specifiers.filter((s) => s.startsWith("@/") && !internal(s, byTarget));
+    c.missing = own.filter((s) => !internal(s, c.target));
   }
   return list;
 }
@@ -75,7 +94,7 @@ function installed(cwd) {
 }
 
 export function add(names, { cwd = process.cwd(), force = false } = {}) {
-  const picked = resolve(names);
+  const picked = resolve(names, components(treeOf(cwd)));
   const have = installed(cwd);
   const results = picked.map((c) => {
     const target = path.join(cwd, c.target);
@@ -98,11 +117,11 @@ export function checkCopy(text) {
   const marker = text.match(MARKER);
   if (!marker) return [];
   const source = path.join(root, marker[1]);
-  if (!marker[1].startsWith(SOURCE + "/") || !fs.existsSync(source)) {
+  if (!/^(?:shadcn|solid)\/src\//.test(marker[1]) || !fs.existsSync(source)) {
     return [`names ${marker[1]}, which the design does not have`];
   }
   const normal = (s) => s.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
-  if (normal(text) === normal(fs.readFileSync(source, "utf8"))) return [];
+  if (normal(text) === normal(marked(fs.readFileSync(source, "utf8"), marker[1]))) return [];
   const name = path.basename(marker[1]).replace(/\.(tsx?|css)$/, "");
   return [
     `differs from the design's ${marker[1]}: do not edit a copied component, ` +

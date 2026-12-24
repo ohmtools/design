@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
 import { checkFile } from "../scripts/check.mjs";
-import { add, components } from "../scripts/components.mjs";
+import { add, components, treeOf } from "../scripts/components.mjs";
 
 const USAGE = `usage: ohmtools-design check <file>...
        ohmtools-design add [--force] <component>... | --all
@@ -20,7 +20,9 @@ check: exits 1 when a file does not follow the design
 
 add: copies shared components (and what they import) into src/, the same
   paths as in shadcn/src/; a file of the app's own stays unless --force.
-list: the shared components and what each one imports.`;
+list: the shared components and what each one imports.
+
+An app with solid-js in its package.json gets solid/ instead of shadcn/.`;
 
 function readArguments() {
   try {
@@ -38,6 +40,17 @@ function readArguments() {
     process.exit(2);
   }
 }
+
+function orExit(run) {
+  try {
+    return run();
+  } catch (error) {
+    console.error(error.message);
+    process.exit(2);
+  }
+}
+
+const shared = () => components(treeOf(process.cwd()));
 
 const { positionals, values } = readArguments();
 const [command, ...args] = positionals;
@@ -59,19 +72,15 @@ if (values.help) {
   }
   console.log(`${args.length} files follow the OhmTools design`);
 } else if (command === "add" && (args.length || values.all)) {
-  const names = values.all ? [...components().map((c) => c.name), ...args] : args;
-  let outcome;
-  try {
-    outcome = add(names, { force: values.force });
-  } catch (error) {
-    console.error(error.message);
-    process.exit(2);
-  }
+  const outcome = orExit(() => {
+    const names = values.all ? [...shared().map((c) => c.name), ...args] : args;
+    return add(names, { force: values.force });
+  });
   for (const { file, status } of outcome.results) console.log(`${status}: ${file}`);
   if (outcome.packages.length)
     console.log(`\nstill to install: npm install ${outcome.packages.join(" ")}`);
 } else if (command === "list" && !args.length) {
-  for (const c of components()) {
+  for (const c of orExit(shared)) {
     const uses = c.uses.length ? ` (uses ${c.uses.join(", ")})` : "";
     console.log(`${c.name.padEnd(24)} ${c.target}${uses}`);
   }
