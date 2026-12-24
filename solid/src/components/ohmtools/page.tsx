@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { ChevronLeft } from "@lucide/solid";
 import { Show } from "solid-js";
+import { Button } from "~/components/ui/button";
 import { createOpening } from "~/lib/ohmtools/opening";
 import { Cover } from "./cover";
 
@@ -57,14 +58,15 @@ export function PageHeader(props: {
   return (
     <header class="flex h-14 shrink-0 items-center gap-2 px-4 compact:px-6">
       <Show when={props.onBack}>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
           aria-label={props.backLabel ?? "Back"}
-          class="-ml-2 flex size-9 items-center justify-center rounded-md hover:bg-accent"
+          class="-ml-2"
           onClick={() => props.onBack?.()}
         >
           <ChevronLeft class="size-5" />
-        </button>
+        </Button>
       </Show>
       <div class="min-w-0 flex-1">
         <h2 class="truncate text-base leading-6 font-semibold">{props.title}</h2>

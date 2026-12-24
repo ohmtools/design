@@ -1,0 +1,52 @@
+import { renderHook } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
+import { beforeEach, expect, test, vi } from "vitest";
+import { createLevel, type Level } from "./level";
+import { openLevel } from "./page-history";
+
+const said: string[] = [];
+vi.mock("./page-history", () => ({
+  openLevel: vi.fn((layer: string, _: unknown, order: number) => {
+    said.push(`open ${layer} ${order}`);
+    return () => said.push(`close ${layer} ${order}`);
+  }),
+}));
+
+beforeEach(() => void said.splice(0));
+
+function createExample() {
+  const [level, setLevel] = createSignal<Level>();
+  const { cleanup } = renderHook(() => createLevel(level));
+  const opening = { order: 7, opener: () => undefined };
+  const set = (layer: Level["layer"] | undefined, back: Level["back"] = () => true) => {
+    setLevel(layer && { layer, opening, back });
+    flush();
+  };
+  return { set, cleanup };
+}
+
+test("a level is open for as long as there is one, a component that goes takes it along", () => {
+  const { set, cleanup } = createExample();
+  expect(said).toEqual([]);
+  set("popup");
+  set(undefined);
+  set("page");
+  cleanup();
+  expect(said).toEqual(["open popup 7", "close popup 7", "open page 7", "close page 7"]);
+});
+
+test("a turn that changes the layer closes and opens in the same task, so that the entry in the history stays", () => {
+  const { set } = createExample();
+  set("page");
+  set("popup");
+  expect(said.slice(1)).toEqual(["close page 7", "open popup 7"]);
+});
+
+test("back runs what the level says now, though the level itself was opened with something else", () => {
+  const { set } = createExample();
+  set("page");
+  set("page", () => false);
+  expect(said).toEqual(["open page 7"]);
+  const [, back] = vi.mocked(openLevel).mock.lastCall!;
+  expect(back(false)).toBe(false);
+});
