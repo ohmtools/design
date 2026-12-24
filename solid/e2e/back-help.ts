@@ -1,8 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect } from "./test";
 
-export const title = (page: Page, name: string) =>
-  page.getByRole("heading", { name, exact: true });
+export const title = (page: Page, name: string) => page.getByRole("heading", { name, exact: true });
 
 /**
  * How many entries of the app lie under the one shown: one for each open level. They come and go a

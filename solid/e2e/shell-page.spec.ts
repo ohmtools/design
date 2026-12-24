@@ -88,7 +88,9 @@ test("a finger cannot pull the page itself, iOS would take a swipe to the side f
   test.skip(step !== "narrow", "only fingers pull");
   const page = await open("shell-steps");
   const pull = await page.evaluate(() =>
-    [document.documentElement, document.body].map((one) => getComputedStyle(one).overscrollBehavior),
+    [document.documentElement, document.body].map(
+      (one) => getComputedStyle(one).overscrollBehavior,
+    ),
   );
   expect(pull).toEqual(["none", "none"]);
 });

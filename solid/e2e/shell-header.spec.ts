@@ -193,7 +193,8 @@ test("a view comes in from the side its tab lies on, clicks count meanwhile, and
       for (const { effect } of document.getAnimations()) {
         const movement = effect as KeyframeEffect;
         if (tabs.contains(movement.target)) continue;
-        const { transform = "none", translate = "" } = movement.getKeyframes()[0] ?? {};
+        const { transform = "none", translate = "" }: Partial<ComputedKeyframe> =
+          movement.getKeyframes()[0] ?? {};
         const x = parseFloat(String(translate)) || new DOMMatrix(String(transform)).m41;
         if (x) return x > 0 ? "right" : "left";
       }

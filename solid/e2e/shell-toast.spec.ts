@@ -135,7 +135,7 @@ test("a toast without a button to close it can be swiped away, down as well as t
   for (const [right, down] of [
     [150, 0],
     [0, 80],
-  ]) {
+  ] as const) {
     await button(page, "Fail").click();
     const toast = page.getByText(/^Failed/);
     await restingBox(toast);
