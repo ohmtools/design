@@ -1,8 +1,6 @@
-/** The one easing of everything that moves, as CSS says it */
+/** The theme's `--ease-move`, `--duration-in` and `--duration-out` (in ms) for what a script moves */
 export const EASE = "cubic-bezier(0.2, 0, 0, 1)";
-/** How long what comes in moves, in ms */
 export const DURATION_IN = 560;
-/** How long what goes out moves, in ms */
 export const DURATION_OUT = 400;
 
 export const wantsLessMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

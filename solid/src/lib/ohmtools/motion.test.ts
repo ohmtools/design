@@ -1,5 +1,14 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { cubicBezier, ease, EASE, easeInOut, move, slideIn } from "./motion";
+import {
+  cubicBezier,
+  DURATION_IN,
+  DURATION_OUT,
+  ease,
+  EASE,
+  easeInOut,
+  move,
+  slideIn,
+} from "./motion";
 
 afterEach(() => document.body.replaceChildren());
 
@@ -26,7 +35,15 @@ const letEnd = async () => {
   await expect.poll(transition, PATIENT).toBeUndefined();
 };
 
-test("the easing as a function is the one of the style sheet", () => {
+test("scripts move by the easing and the durations of the theme", () => {
+  const theme = getComputedStyle(document.documentElement);
+  const said = ["--ease-move", "--duration-in", "--duration-out"].map((name) =>
+    theme.getPropertyValue(name).trim(),
+  );
+  expect(said).toEqual([EASE, `${DURATION_IN}ms`, `${DURATION_OUT}ms`]);
+});
+
+test("the easing as a function is the same curve", () => {
   const moving = add("div").animate([{ opacity: 0 }, { opacity: 1 }], {
     duration: 1000,
     easing: EASE,

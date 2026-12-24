@@ -1,6 +1,7 @@
 import { createEventListener } from "@solid-primitives/event-listener";
 import { type JSX, Portal } from "@solidjs/web";
-import { createEffect, createMemo, createSignal, Loading, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, flush, Show } from "solid-js";
+import { controlsIn, opensKeyboard } from "~/lib/ohmtools/controls";
 import { goesBack } from "~/lib/ohmtools/escape";
 import { focusIsLost, focusQuietly, pressedButtons, takesFocus } from "~/lib/ohmtools/last-used";
 import { createLevel } from "~/lib/ohmtools/level";
@@ -36,10 +37,7 @@ export type CoverProps = {
   children: JSX.Element;
 };
 
-/**
- * A region beside the content or over the shell: one element throughout. It moves in and out by itself
- * while it covers; nobody starts a view transition for it.
- */
+/** A region beside the content or over the shell: one element, whatever it turns into */
 export function Cover(props: CoverProps) {
   const shell = useShell();
   const [gone, setGone] = createSignal<Opening>();
@@ -65,7 +63,9 @@ export function Cover(props: CoverProps) {
         back: (shown) => {
           shownByBrowser = shown;
           props.onClose(shown);
-          return true;
+          flush();
+          shownByBrowser = false;
+          return covering() === undefined;
         },
       }
     );
@@ -78,7 +78,8 @@ export function Cover(props: CoverProps) {
           opening,
           back: (shown) => {
             props.onBack?.(shown);
-            return true;
+            flush();
+            return covering() === undefined || props.onBack === undefined;
           },
         }
       : undefined;
@@ -105,8 +106,6 @@ export function Cover(props: CoverProps) {
   );
 }
 
-const CONTROL = "button, a[href], input, select, textarea, [tabindex='0']";
-
 const LOOK = {
   column: "relative",
   page: "absolute inset-0 flex flex-col bg-background pt-(--safe-top) pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] starting:[translate:48px] data-closing:[translate:48px]",
@@ -116,7 +115,7 @@ const LOOK = {
     "absolute inset-0 m-auto h-fit w-fit rounded-[10px] ring-1 ring-foreground/30 popup-glass",
 };
 const FADES =
-  "ease-[cubic-bezier(0.2,0,0,1)] duration-[560ms] data-closing:duration-[400ms] data-still:transition-none starting:opacity-0 data-closing:opacity-0";
+  "duration-(--duration-in) ease-move data-closing:duration-(--duration-out) data-still:transition-none starting:opacity-0 data-closing:opacity-0";
 const QUICKLY = "duration-200 data-closing:duration-200";
 
 /** What `Cover` shows from its opening until it has moved out */
@@ -144,8 +143,6 @@ function Region(
       order: props.opening?.order,
       as: props.as,
       covered: covered(),
-      // Another view may have taken the focused control with it.
-      view: [props.title, props.onBack !== undefined],
     }),
     ({ order, as, covered }, before) => {
       if (covered) coveredAs ??= as;
@@ -164,7 +161,7 @@ function Region(
         const first =
           as === "page" || as === "column"
             ? undefined
-            : [...element.querySelectorAll<HTMLElement>(CONTROL)].find(takesFocus);
+            : controlsIn(element).find((one) => !opensKeyboard(one));
         focusQuietly(props.firstFocus?.() ?? first ?? element);
       });
     },
@@ -244,7 +241,7 @@ function Region(
         )}
         style={{ ...stacked(), width: props.width }}
       >
-        <Loading>{props.children}</Loading>
+        {props.children}
       </div>
     </>
   );

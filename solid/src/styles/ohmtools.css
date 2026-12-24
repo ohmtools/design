@@ -20,6 +20,12 @@
 @custom-variant wide (@media (width >= 64rem));
 @custom-variant short (@media (height < 600px) and (orientation: landscape));
 
+@theme {
+  --ease-move: cubic-bezier(0.2, 0, 0, 1);
+  --duration-in: 560ms;
+  --duration-out: 400ms;
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: "Geist Variable", system-ui, sans-serif;
@@ -257,8 +263,8 @@
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {
-  animation-duration: 560ms;
-  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  animation-duration: var(--duration-in);
+  animation-timing-function: var(--ease-move);
 }
 
 /* Without its own shot what stands still takes clicks while the rest moves. */
@@ -277,7 +283,7 @@ html[data-transition="panel"]::view-transition-new(panel):only-child {
 }
 html[data-transition="panel"]::view-transition-old(panel):only-child {
   animation-name: ohm-out-right;
-  animation-duration: 400ms;
+  animation-duration: var(--duration-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
