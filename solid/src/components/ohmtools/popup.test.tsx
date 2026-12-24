@@ -1,4 +1,4 @@
-import { captureArtifact } from "@solidjs/diagnostics";
+import { captureArtifact } from "../../../test/capture";
 import { createEffect, createSignal, flush, For, Show } from "solid-js";
 import { beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";

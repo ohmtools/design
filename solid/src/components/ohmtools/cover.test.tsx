@@ -1,4 +1,4 @@
-import { captureArtifact } from "@solidjs/diagnostics";
+import { captureArtifact } from "../../../test/capture";
 import { render } from "@solidjs/testing-library";
 import type { JSX } from "@solidjs/web";
 import { createSignal, flush, onSettled, Show } from "solid-js";
