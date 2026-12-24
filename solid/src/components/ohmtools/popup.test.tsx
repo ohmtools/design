@@ -10,6 +10,7 @@ import { PopupChoice, PopupItem, PopupMenu, PopupOption } from "./popup-menu";
 import { PopupPopover } from "./popup-popover";
 import { PopupQuestion } from "./popup-question";
 import { PopupSelect } from "./popup-select";
+import { OWN_SCOPES } from "../../../test/own-scopes";
 
 const WIDE = [1280, 800] as const;
 const PHONE = [390, 844] as const;
@@ -420,5 +421,5 @@ test("choosing in a menu is quiet", async () => {
   });
   await expect.element(button("Entry 5")).toBeVisible();
   expect(artifact).toHaveNoDiagnostics();
-  expect(artifact).toStayWithinRerunBudget(55);
+  expect(artifact).toStayWithinRerunBudget(7, { scope: OWN_SCOPES });
 });

@@ -9,6 +9,7 @@ import { Expand } from "./expand";
 import { PopupDialog } from "./popup-dialog";
 import { PopupPopover } from "./popup-popover";
 import { type View, ViewControls, Views } from "./views";
+import { OWN_SCOPES } from "../../../test/own-scopes";
 
 const WIDE = [1440, 900] as const;
 const PHONE = [390, 844] as const;
@@ -221,5 +222,5 @@ test("picking a view makes nothing anew", async () => {
   const { artifact } = await captureArtifact(() => week.click(), { scenario: "views-pick" });
   expect(tab("Week").element()).toBe(week);
   expect(artifact).toHaveNoDiagnostics();
-  expect(artifact).toStayWithinRerunBudget(25);
+  expect(artifact).toStayWithinRerunBudget(3, { scope: OWN_SCOPES });
 });
