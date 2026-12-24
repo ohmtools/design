@@ -83,6 +83,7 @@ test("a toast raised in a dialog lies over it, and pressing its button leaves th
   await button(page, "New entry").click();
   await field(page, "Room").fill("101");
   await button(page, "Check entry").click();
+  await toastBox(page, "Entry checked");
   await button(page, "Understood").click();
   await expect(toast(page, "Entry checked")).toBeHidden();
   await expect(field(page, "Room")).toHaveValue("101");
@@ -136,11 +137,12 @@ test("the app hears of a toast put away, but not when its action was taken", asy
   const page = await open("shell");
   const version = toast(page, "New version");
   await button(page, "Look for updates").click();
+  await toastBox(page, "New version");
   await button(page, "Reload").click();
   await expect(version).toBeHidden();
   await expect(page.getByText("Update done")).toBeVisible();
   await button(page, "Look for updates").click();
-  await expect(version).toBeVisible();
+  await toastBox(page, "New version");
   await page.getByRole("button", { name: /^Close/ }).click();
   await expect(version).toBeHidden();
   await expect(page.getByText("Update put off")).toBeVisible();
