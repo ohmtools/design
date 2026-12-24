@@ -128,11 +128,11 @@ export function Area<Key extends string>(props: {
                   class="size-5 shrink-0 text-muted-foreground wide:size-4"
                 />
                 <span class="flex h-full min-w-0 flex-1 items-center gap-2 border-b text-left group-last:border-b-0 wide:border-b-0">
-                  <span class="flex-1 truncate">{section().label}</span>
-                  <span class="truncate text-xs font-normal text-muted-foreground empty:hidden wide:hidden">
+                  <span class="truncate">{section().label}</span>
+                  <span class="min-w-0 flex-1 truncate text-end text-xs font-normal text-muted-foreground empty:hidden wide:hidden">
                     {section().note}
                   </span>
-                  <ChevronRight class="size-4 shrink-0 text-muted-foreground wide:hidden" />
+                  <ChevronRight class="ms-auto size-4 shrink-0 text-muted-foreground wide:hidden" />
                 </span>
               </button>
             )}

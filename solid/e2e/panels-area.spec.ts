@@ -79,6 +79,15 @@ test("elsewhere they are a page that lists the sections with what is set now, ea
   await expect(section(area, /^General/), "opens with the list again").toBeVisible();
 });
 
+test("a long value leaves the whole name of its section in sight", async ({ open, step }) => {
+  test.skip(step === "wide", "the dialog shows no values");
+  const page = await open("look-long-words");
+  await button(page, "Einstellungen").click();
+  const name = page.getByText("Hochschule", { exact: true });
+  await expect(name).toBeVisible();
+  expect(await name.evaluate((one) => one.scrollWidth - one.clientWidth)).toBeLessThanOrEqual(0);
+});
+
 test("a button outside leads to one section, on pages with the list as the next level back", async ({
   area,
   step,
