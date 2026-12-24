@@ -369,7 +369,11 @@ page, so without this, back left the app while a page filled the screen
   or a dialog because the phone is turned has not closed; what opened it gets
   the focus when that closes, however often it was turned, or the
   dialog that lies under it. A sidebar gives the focus back, too, if it was
-  inside as it closed, and takes it over from the page or the sheet it was. Of several pages
+  inside as it closed, and takes it over from the page or the sheet it was. A
+  panel nothing has opened (open since the app loaded) gives it to its button
+  in the header, the one that was pressed (`aria-pressed`) until then. One
+  `Panel` that shows several in turn, told apart by their `storageKey`, gives
+  it to what switched it last (found in zeiteisen, 2026-12-23). Of several pages
   only the top one is usable, the last dialog, else the page opened last, which
   alone is shown; `AppShell` alone decides
   (dialogs covering each other left two opened at once both dead, found in

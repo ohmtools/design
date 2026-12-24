@@ -27,6 +27,7 @@ import {
   PhoneDrawer,
   triggerOf,
   useOpenState,
+  useTriggerFocus,
   useTriggerInSight,
 } from "@/components/ohmtools/phone-drawer";
 import { focusAfter } from "@/lib/ohmtools/page-focus";
@@ -70,6 +71,7 @@ export function ResponsiveMenu({
   const inTurn = useInTurn(shown, opening, narrow);
   const finalFocus = focusAfter(opening);
   useTriggerInSight(shown && !narrow && inTurn, opening, () => triggerOf(id));
+  useTriggerFocus(id, narrow, shown);
   const context = { narrow, open: shown, close: () => setShown(false), checks };
 
   if (narrow) {

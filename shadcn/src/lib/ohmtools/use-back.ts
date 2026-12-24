@@ -19,17 +19,18 @@ export type Opening = {
   hidden?: boolean;
 };
 
-type OpeningState = Omit<Opening, "turning"> & { open: boolean; step: Step };
+type OpeningState = Omit<Opening, "turning"> & { open: boolean; step: Step; shows?: string };
 
 const openingFrom = (state: OpeningState) => ({
   ...state,
   turning: () => state.open && state.step !== currentStep(),
 });
 
-export function useOpening(open: boolean): Opening {
+// `shows` tells the panels apart that one container shows in turn: each has its own opener.
+export function useOpening(open: boolean, shows?: string): Opening {
   const step = useStep();
   const [last, setLast] = useState(() =>
-    openingFrom({ open: false, step, order: 0, focusBefore: [], turned: false }),
+    openingFrom({ open: false, step, shows, order: 0, focusBefore: [], turned: false }),
   );
   let next = last;
   if (last.open !== open) {
@@ -38,6 +39,7 @@ export function useOpening(open: boolean): Opening {
         ? {
             open,
             step,
+            shows,
             order: nextOpening(),
             focusBefore: focusTrail(),
             turned: false,
@@ -46,6 +48,8 @@ export function useOpening(open: boolean): Opening {
         : { ...last, open },
     );
   } else if (last.step !== step) next = openingFrom({ ...last, step, turned: open || last.turned });
+  else if (last.shows !== shows)
+    next = openingFrom({ ...last, shows, focusBefore: open ? focusTrail() : last.focusBefore });
   if (next !== last) setLast(next);
   const { order } = next;
   const markHidden = useEffectEvent(() => setLast(openingFrom({ ...next, hidden: true })));

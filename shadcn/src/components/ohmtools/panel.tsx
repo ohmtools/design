@@ -51,7 +51,7 @@ export function Panel({
   const step = useStep();
   const { slots, lastPage } = useShell();
   const page = open && step === "narrow";
-  const opening = useOpening(open);
+  const opening = useOpening(open, storageKey);
   const inTurn = useInTurn(open, opening, step);
   usePage(page, onClose, opening);
   useBack(page && onBack !== undefined, "sub", onBack, opening);

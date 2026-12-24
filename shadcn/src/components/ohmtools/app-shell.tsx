@@ -182,7 +182,7 @@ export function AppShell({
   const lastPage = pages.toSorted((a, b) => a.order - b.order).at(-1);
   const shell = useMemo(() => ({ slots, lastPage, addPage }), [slots, lastPage, addPage]);
   useEffect(followHistory, []);
-  useEffect(followFocus, []);
+  useEffect(() => followFocus(header.current), []);
 
   const [wrap, setWrap] = useState(false);
   const viewsSlot = slots.views;

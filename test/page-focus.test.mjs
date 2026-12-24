@@ -6,6 +6,7 @@ import {
   focusAfter,
   focusedOrHidden,
   focusInSight,
+  focusTakenAway,
   focusTrail,
   focusWentAway,
   followFocus,
@@ -28,6 +29,18 @@ globalThis.document = {
     open.filter(({ role = "dialog" }) => selector.includes(`[role=${role}]`)),
   querySelector: (selector) => rebuilt[selector] ?? null,
   addEventListener: (type, listener) => (listeners[type] = listener),
+};
+let changes = [];
+globalThis.MutationObserver = class {
+  observe() {}
+  disconnect() {}
+  takeRecords() {
+    return changes.splice(0);
+  }
+};
+const release = (toggle) => {
+  toggle.getAttribute = (name) => (name === "aria-pressed" ? "false" : null);
+  changes.push({ target: toggle, oldValue: "true" });
 };
 globalThis.Element = class {
   constructor({ typed = false } = {}) {
@@ -62,7 +75,7 @@ function closePage(before) {
 }
 
 beforeEach(() => {
-  followFocus();
+  followFocus({});
   listeners.pointerdown({ pointerType: "mouse" });
   document.activeElement = body;
 });
@@ -106,6 +119,18 @@ test("a sheet that comes back gives the focus to the button in it that opened th
   const popup = { contains: (one) => inside.includes(one) };
   assert.equal(lastFocusedIn(popup, [first, opener, field, outside]), opener);
   assert.equal(lastFocusedIn(popup, [field, outside]), undefined);
+});
+
+test("a panel open since the page loaded has no opener: its button in the header, no longer pressed, gets the focus", () => {
+  const seen = { tabIndex: 0, getClientRects: () => [{}] };
+  const [toggle, opener] = [1, 2].map(() => Object.assign(new Element(), seen));
+  release(toggle);
+  assert.equal(closePage([]), toggle);
+  document.activeElement = body;
+  assert.equal(focusAfter({ turned: false, focusBefore: [] })(), toggle);
+  assert.equal(closePage([opener]), opener, "what opened it goes first");
+  toggle.gone = true;
+  toggle.getClientRects = () => [];
 });
 
 test("what the app has focused meanwhile keeps it", () => {
@@ -354,6 +379,19 @@ test("what closes under an open question gives the focus to the question, not to
   ];
   assert.equal(focusAfter({ turned: true, focusBefore: [opener] })(), cancel);
   open = [];
+});
+
+test("a trigger a turn builds anew had the focus until then, though Chromium says it was left, but not one left before", async () => {
+  const trigger = new Element();
+  trigger.getClientRects = () => [{}];
+  trigger.focus();
+  document.activeElement = body;
+  listeners.focusout({ target: trigger });
+  assert.equal(focusTakenAway(), null, "it is still there");
+  trigger.isConnected = false;
+  assert.equal(focusTakenAway(), trigger);
+  await null;
+  assert.equal(focusTakenAway(), null);
 });
 
 test("a field that focuses itself keeps the focus, whatever the popup would focus", () => {

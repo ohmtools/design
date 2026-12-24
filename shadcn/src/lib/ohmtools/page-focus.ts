@@ -12,10 +12,19 @@ let touched = false;
 let pressed: Element | null | undefined;
 // By the person or the app, not because the element was hidden or taken away.
 let left = false;
+// What was left just now, in the same commit.
+let leaving: EventTarget | null = null;
+// The header's button of the panel that closed last: pressed while that was open.
+let released: HTMLElement | undefined;
+let toggles: MutationObserver | undefined;
 
 const LISTENERS: Record<string, (event: Event) => void> = {
   focusin: remember,
-  focusout: ({ target }) => (left = (target as Element).getClientRects().length > 0),
+  focusout: ({ target }) => {
+    left = (target as Element).getClientRects().length > 0;
+    leaving = target;
+    queueMicrotask(() => (leaving = null));
+  },
   // Safari does not focus a button that is pressed.
   click: remember,
   pointerdown: (event) => {
@@ -28,12 +37,30 @@ const LISTENERS: Record<string, (event: Event) => void> = {
   },
 };
 
-export function followFocus(): () => void {
+export function followFocus(header: Element | null): () => void {
   const listeners = Object.entries(LISTENERS);
   for (const [type, listener] of listeners) document.addEventListener(type, listener, true);
+  toggles = new MutationObserver(release);
+  if (header) toggles.observe(header, PRESSED);
   return () => {
     for (const [type, listener] of listeners) document.removeEventListener(type, listener, true);
+    toggles?.disconnect();
   };
+}
+
+const PRESSED = { subtree: true, attributeFilter: ["aria-pressed"], attributeOldValue: true };
+
+function release(changes: readonly MutationRecord[]) {
+  for (const { target, oldValue } of changes) {
+    const toggle = target as HTMLElement;
+    if (oldValue === "true" && toggle.getAttribute("aria-pressed") !== "true") released = toggle;
+  }
+}
+
+function releasedToggle(): readonly HTMLElement[] {
+  // The observer itself may hear of it only after the focus is to go there.
+  release(toggles?.takeRecords() ?? []);
+  return released ? [released] : [];
 }
 
 function remember({ target }: Event) {
@@ -56,6 +83,13 @@ export function focusedOrHidden(): HTMLElement | null {
   return left ? null : (trail.at(-1) ?? null);
 }
 
+// What had the focus until the commit that runs took it away: Chromium says of it that it was left.
+export function focusTakenAway(): HTMLElement | null {
+  const last = trail.at(-1);
+  if (!last || last.isConnected || !nothingFocused()) return null;
+  return left && leaving !== last ? null : last;
+}
+
 // With the control used last, which is gone.
 export function focusWentAway(): boolean {
   return nothingFocused() && trail.at(-1)?.isConnected === false;
@@ -71,7 +105,7 @@ const lastFirst = (before: readonly HTMLElement[]) =>
     .reverse();
 
 export function returnFocus(before: readonly HTMLElement[]) {
-  for (const element of lastFirst(before)) {
+  for (const element of [...lastFirst(before), ...releasedToggle()]) {
     if (!nothingFocused()) return;
     if (element.matches(TYPED_INTO)) continue;
     element.focus({ preventScroll: true, ...(touched && { focusVisible: false }) });
@@ -100,8 +134,8 @@ export const lastFocusedIn = (popup: HTMLElement | null, before: readonly HTMLEl
     (one) => popup?.contains(one) && tabbable(one) && !one.matches(TYPED_INTO),
   );
 
-// Without a turn Base UI knows itself what had the focus, and `undefined` leaves it where
-// the app has put it meanwhile; a function has to see to that itself.
+// Without a turn Base UI knows itself what had the focus, if anything had it, and `undefined`
+// leaves it where the app has put it meanwhile; a function has to see to that itself.
 export function focusAfter({
   turned,
   turning,
@@ -113,7 +147,7 @@ export function focusAfter({
   hidden?: boolean;
   focusBefore: readonly HTMLElement[];
 }): (() => HTMLElement | boolean) | undefined {
-  if (!turned && !hidden) return undefined;
+  if (!turned && !hidden && focusBefore.length > 0) return undefined;
   return () => {
     if (turning?.()) return false;
     if (!nothingFocused() && !document.activeElement?.closest("[data-closed]")) return false;
@@ -121,7 +155,8 @@ export function focusAfter({
     const inside = [...(under?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
     const usable = (one: HTMLElement) =>
       tabbable(one) && !one.matches(TYPED_INTO) && (!under || under.contains(one));
-    return lastFirst(focusBefore).concat(inside).find(usable) ?? under ?? true;
+    const before = [...lastFirst(focusBefore), ...inside, ...releasedToggle()];
+    return before.find(usable) ?? under ?? true;
   };
 }
 
