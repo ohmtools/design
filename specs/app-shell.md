@@ -557,7 +557,9 @@ true for the newer one a moment later, so that it is built to the right of the
 other. A toggle in the header asks `panels.open.includes(key)`. Two panels
 built anew together (a `key` around them that changes, a shell that loads
 late) stand in the order the app lists them: there the app gives each a `key`
-and lists them in the order of `panels.open` (found in bandkante, 2026-12-24).
+and sorts all of them, the closed ones too, by `panels.open.indexOf(key)`
+(found in bandkante, 2026-12-24). Rendered only while open, a sheet would
+neither slide in nor out.
 
 **An area at a section.** `useArea().showSection(key)` opens the area at one
 section, for a button outside the area that leads to it ("Constants
