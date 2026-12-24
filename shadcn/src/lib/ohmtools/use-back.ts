@@ -1,7 +1,7 @@
 // ohmtools/design: shadcn/src/lib/ohmtools/use-back.ts (copied by `ohmtools-design add`, do not edit)
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { comeAnewAbove, showInTurn, whileOpen } from "@/lib/ohmtools/in-turn";
+import { comeAnewAbove, overPopup, popupOpen, showInTurn, whileOpen } from "@/lib/ohmtools/in-turn";
 import { withoutMotion } from "@/lib/ohmtools/motion";
 import { focusTrail } from "@/lib/ohmtools/page-focus";
 import { nextOpening, openLevel, type Layer } from "@/lib/ohmtools/page-history";
@@ -87,6 +87,20 @@ export function useInTurn(open: boolean, { order }: Opening, place: unknown): bo
   const comeAnew = useEffectEvent(() => setShown(null));
   useEffect(() => (open ? whileOpen(order, () => comeAnew()) : undefined), [open, order]);
   return !waits;
+}
+
+export function usePopupOpen(open: boolean, { order }: Opening) {
+  useLayoutEffect(() => (open ? popupOpen(order) : undefined), [open, order]);
+}
+
+// Known once what closes in the same moment has closed. Stays the same while it is open, whatever
+// closes under it: another element would show it.
+export function useOverPopup(open: boolean, { order }: Opening): { known: boolean; over: boolean } {
+  const [at, setAt] = useState({ order: 0, over: false });
+  useLayoutEffect(() => {
+    if (open && at.order !== order) setAt({ order, over: overPopup(order) });
+  }, [open, order, at.order]);
+  return { known: at.order === order, over: at.over };
 }
 
 export function useBack(

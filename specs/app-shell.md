@@ -298,7 +298,9 @@ and then → popup.
   a dialog longer than one screen or with several steps becomes a page of its
   own (`Popup kind="dialog" page`): over everything, a panel's page too, coming
   in from the right, its back arrow, the browser's back ("Back") and Esc run
-  Cancel, the buttons at the bottom as in a drawer. In a drawer and on a
+  Cancel, the buttons at the bottom as in a drawer. Opened over another popup
+  it is a second drawer instead, a page would lie under the first; it stays one
+  when that closes. In a drawer and on a
   dialog's page the part that scrolls has the focus first, so the arrow keys
   and Page Down scroll a text without controls; the next Tab is the first
   control, on the page Shift and Tab the back arrow. `initialFocus` and a field
