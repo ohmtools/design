@@ -14,6 +14,7 @@ import {
   followFocus,
   goesBack,
   onePopupPerEsc,
+  pressedUnfocused,
   returnFocus,
   takeFocus,
   unlessFocused,
@@ -98,6 +99,17 @@ test("a button counts that the browser does not focus on a press", () => {
   const opener = new Element();
   opener.click();
   assert.equal(closePage(focusTrail()), opener);
+});
+
+test("Base UI does not know a button Safari has pressed without focusing it, but does know a text its toolbar leaves the focus in", () => {
+  const button = new Element();
+  button.focus();
+  assert.equal(pressedUnfocused(), false);
+  document.activeElement = { contains: (one) => one === button };
+  button.click();
+  assert.equal(pressedUnfocused(), true);
+  document.activeElement = { contains: () => false };
+  assert.equal(pressedUnfocused(), false);
 });
 
 test("a menu item that is gone leaves it to the menu's button", () => {
