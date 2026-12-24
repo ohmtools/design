@@ -1,144 +1,49 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
-import type { ComponentProps } from "@solidjs/web";
+import { CircleCheck, Info, LoaderCircle, OctagonX, TriangleAlert, X } from "@lucide/solid";
+import { type ComponentProps, Dynamic } from "@solidjs/web";
 import * as ToastPrimitive from "@ui-sdk/solid/toast";
-import { Match, Switch } from "solid-js";
-
-import { cn } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
 
-export { toast, createToaster } from "@ui-sdk/solid/toast";
+const ICONS = {
+  default: undefined,
+  success: CircleCheck,
+  info: Info,
+  warning: TriangleAlert,
+  error: OctagonX,
+  loading: LoaderCircle,
+};
 
-function ToastIcon(props: { type: ToastPrimitive.ToastType }) {
-  return (
-    <Switch>
-      <Match when={props.type === "success"}>
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          data-slot="toast-icon"
-          aria-hidden="true"
-          class="size-4 shrink-0"
-        >
-          <circle cx="12" cy="12" r="10" />
-          <path d="m16 9-5.5 5.5L8 12" />
-        </svg>
-      </Match>
-      <Match when={props.type === "info"}>
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          data-slot="toast-icon"
-          aria-hidden="true"
-          class="size-4 shrink-0"
-        >
-          <circle cx="12" cy="12" r="10" />
-          <path d="M12 16v-4" />
-          <path d="M12 8h.01" />
-        </svg>
-      </Match>
-      <Match when={props.type === "warning"}>
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          data-slot="toast-icon"
-          aria-hidden="true"
-          class="size-4 shrink-0"
-        >
-          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
-          <path d="M12 9v4" />
-          <path d="M12 17h.01" />
-        </svg>
-      </Match>
-      <Match when={props.type === "error"}>
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          data-slot="toast-icon"
-          aria-hidden="true"
-          class="size-4 shrink-0"
-        >
-          <path d="m15 9-6 6" />
-          <path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z" />
-          <path d="m9 9 6 6" />
-        </svg>
-      </Match>
-      <Match when={props.type === "loading"}>
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          data-slot="toast-icon"
-          aria-hidden="true"
-          class="size-4 shrink-0 motion-safe:animate-spin"
-        >
-          <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-        </svg>
-      </Match>
-    </Switch>
-  );
-}
-
+/** Shows the toasts of one queue at one place. */
 export function Toaster(
-  props: Omit<ComponentProps<typeof ToastPrimitive.ToastRegion>, "class"> & {
-    class?: string;
+  props: Pick<ComponentProps<typeof ToastPrimitive.ToastRegion>, "toaster" | "side" | "align"> & {
+    /** What screen readers call the region. Default "Notifications" */
+    label?: string | undefined;
+    /** The button of a toast that stays until it is answered. Default "Close" */
+    closeLabel?: string | undefined;
   },
 ) {
   return (
     <ToastPrimitive.ToastRegion
+      toaster={props.toaster}
+      side={props.side}
+      align={props.align}
+      aria-label={props.label}
       expanded
-      side="top"
-      align="center"
-      {...props}
-      class={cn(
-        "group/toaster fixed z-100 m-4 h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*0.75rem)] w-[min(24rem,calc(100vw-2rem))] outline-none data-[align=center]:left-1/2 data-[align=center]:mx-0 data-[align=center]:-translate-x-1/2 data-[align=end]:end-0 data-[align=start]:start-0 data-[side=bottom]:bottom-0 data-[side=top]:top-0",
-        props.class,
-      )}
+      class="group/toaster fixed h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*0.75rem)] w-89 outline-none [--margin:1rem] data-[align=end]:right-[max(var(--margin),env(safe-area-inset-right))] data-[side=bottom]:bottom-[calc(max(var(--keyboard-inset,0px),env(safe-area-inset-bottom)-var(--margin),anchor(--bottom-bar_top,0px))+var(--margin))] data-[side=top]:top-[max(var(--margin),env(safe-area-inset-top))] narrow:w-[calc(100vw-2rem)] compact:[--margin:1.5rem]"
     >
       {(item) => (
-        <ToastPrimitive.Toast class="rounded-2xl! absolute inset-x-0 flex h-(--toast-height) [translate:var(--toast-swipe-x,0px)_calc(-1*var(--offset)+var(--toast-swipe-y,0px))] items-center gap-3 border bg-popover p-4 text-popover-foreground shadow-lg transition-[translate,opacity] duration-200 outline-none select-none [--offset:calc(var(--toast-offset)+var(--toast-index)*0.75rem)] group-data-[side=bottom]/toaster:bottom-0 group-data-[side=top]/toaster:top-0 group-data-[side=top]/toaster:[translate:var(--toast-swipe-x,0px)_calc(var(--offset)+var(--toast-swipe-y,0px))] data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:transition-none">
-          <ToastIcon type={item.type} />
+        <ToastPrimitive.Toast class="absolute inset-x-0 flex h-(--toast-height) popup-glass [translate:var(--toast-swipe-x,0px)_calc(var(--y)+var(--toast-swipe-y,0px))] items-center gap-1.5 rounded-lg border border-foreground/30 p-4 text-sm text-popover-foreground transition-[translate,opacity] duration-400 ease-[cubic-bezier(0.2,0,0,1)] outline-none select-none [--offset:calc(var(--toast-offset)+var(--toast-index)*0.75rem)] group-data-[side=bottom]/toaster:bottom-0 group-data-[side=bottom]/toaster:[--y:calc(-1*var(--offset))] group-data-[side=top]/toaster:top-0 group-data-[side=top]/toaster:[--y:var(--offset)] focus-visible:ring-3 focus-visible:ring-ring/50 data-ending-style:opacity-0 data-ending-style:duration-200 data-starting-style:opacity-0 group-data-[side=bottom]/toaster:data-starting-style:[--y:100%] group-data-[side=top]/toaster:data-starting-style:[--y:-100%] data-swiping:transition-none">
+          <Dynamic component={ICONS[item.type]} class="size-4 shrink-0" />
           <div class="min-w-0 flex-1">
-            <ToastPrimitive.ToastTitle class="text-sm font-medium" />
-            <ToastPrimitive.ToastDescription class="text-sm text-muted-foreground" />
+            <ToastPrimitive.ToastTitle class="font-medium" />
+            <ToastPrimitive.ToastDescription class="text-xs text-muted-foreground" />
           </div>
-          <ToastPrimitive.ToastAction
-            render={(part) => <Button {...part} variant="outline" size="sm" />}
-          />
-          {item.cancel && (
+          <ToastPrimitive.ToastAction render={(part) => <Button {...part} size="xs" />} />
+          {item.duration === Infinity && (
             <ToastPrimitive.ToastClose
-              action={(event, details) => item.cancel?.onCancel?.(event, details)}
-              render={(part) => <Button {...part} variant="ghost" size="sm" />}
+              aria-label={props.closeLabel ?? "Close"}
+              class="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border border-foreground/30 bg-popover outline-none after:absolute after:-inset-2.5 focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              {item.cancel.label}
+              <X class="size-3" />
             </ToastPrimitive.ToastClose>
           )}
         </ToastPrimitive.Toast>

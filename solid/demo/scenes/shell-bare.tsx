@@ -1,0 +1,14 @@
+import { AppShell } from "~/components/ohmtools/app-shell";
+import { ViewControls } from "~/components/ohmtools/views";
+import { toast } from "~/lib/ohmtools/toast";
+
+toast("Welcome back", { id: "welcome", duration: Infinity });
+
+export default function ShellBare() {
+  return (
+    <AppShell title="Reader" brand={<span class="truncate text-base font-semibold">Reader</span>}>
+      <ViewControls>{undefined}</ViewControls>
+      <div class="relative min-h-0 flex-1 overflow-y-auto p-4">Nothing to switch</div>
+    </AppShell>
+  );
+}
