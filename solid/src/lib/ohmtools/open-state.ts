@@ -18,7 +18,10 @@ import { currentStep, QUERIES } from "./steps";
 export type Change = {
   /** More to change in the same movement. It runs also when nothing else changes. */
   also?: () => void;
-  /** At once and without movement: for a shortcut that focuses what it opens, or while the app starts */
+  /**
+   * At once, and no column moves: for a shortcut that focuses what it opens, or while the app starts. A
+   * sheet or a page comes in as always, but can be focused already.
+   */
   still?: boolean;
 };
 
