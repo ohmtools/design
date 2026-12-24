@@ -68,7 +68,9 @@ festgehalten wird, im Projekt selbst.
    `src/index.css` keinen Wert des Themes ändert:
 
    ```yaml
-   - run: npx --yes github:ohmtools/design check src/index.css src/styles/ohmtools.css components.json src/components/**/*.tsx src/lib/ohmtools/*.ts
+   - run: |
+       shopt -s globstar
+       npx --yes github:ohmtools/design check src/index.css src/styles/ohmtools.css components.json src/components/**/*.tsx src/lib/ohmtools/*.ts
    ```
 
 ### Webseite ohne shadcn

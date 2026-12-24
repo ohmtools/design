@@ -56,7 +56,9 @@ export function Panel({
   usePage(page, onClose, opening);
   useBack(page && onBack !== undefined, "sub", onBack, opening);
   // A page opened later lies over the panel: the sheet comes back as that closes.
-  const covered = step === "compact" && lastPage > opening.order;
+  const cover =
+    step === "compact" && lastPage && lastPage.order > opening.order ? lastPage : undefined;
+  const covered = cover !== undefined;
   useBack(open && step === "compact" && !covered, "popup", onClose, opening);
   const range = { min: width.min, max: Math.max(width.min, width.max) };
   const initial = clamp(width.initial ?? DEFAULT_WIDTH.initial, range);
@@ -81,6 +83,7 @@ export function Panel({
           label={title}
           opening={opening}
           initialFocus={initialFocus}
+          focusBeforeCover={cover?.focusBefore}
           width={initial}
           onClose={onClose}
         >
@@ -320,6 +323,8 @@ function ResizeEdge({
     handle.addEventListener("pointercancel", end);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // The browser's own, as Alt and the left arrow for back.
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const column = event.currentTarget.parentElement;
     const measured = column && measure(column);
     if (!measured) return;

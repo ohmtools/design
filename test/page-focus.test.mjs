@@ -10,6 +10,7 @@ import {
   focusWentAway,
   followFocus,
   goesBack,
+  lastFocusedIn,
   onePopupPerEsc,
   returnFocus,
   takeFocus,
@@ -95,6 +96,16 @@ test("no text field gets it, which would open the keyboard", () => {
   button.focus();
   new Element({ typed: true }).focus();
   assert.equal(closePage(focusTrail()), button);
+});
+
+test("a sheet that comes back gives the focus to the button in it that opened the page, not to a field or to what lies outside", () => {
+  const seen = { tabIndex: 0, getClientRects: () => [{}] };
+  const [outside, first, opener] = [1, 2, 3].map(() => Object.assign(new Element(), seen));
+  const field = Object.assign(new Element({ typed: true }), seen);
+  const inside = [first, opener, field];
+  const popup = { contains: (one) => inside.includes(one) };
+  assert.equal(lastFocusedIn(popup, [first, opener, field, outside]), opener);
+  assert.equal(lastFocusedIn(popup, [field, outside]), undefined);
 });
 
 test("what the app has focused meanwhile keeps it", () => {

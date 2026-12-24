@@ -28,6 +28,9 @@ after every regeneration:
   `accent` is `foreground` at 12 %, twice its `muted`, so a pressed toggle
   differs from a hovered one there, too.
 - `AlertDialogContent`: corners 10px (`rounded-lg`).
+- `AlertDialogContent`: at most the window's height less 1.5rem, scrolling
+  inside itself. On a phone on its side the buttons of a long question lay
+  outside the window.
 - `DialogContent`: corners 10px, centred from `compact:` on, at most 28rem. Below
   `compact:` it falls back to a sheet from the bottom edge, full width,
   scrolling inside itself; apps never show it there (phones get a drawer,
@@ -40,6 +43,8 @@ after every regeneration:
   that opens somewhere else than at its trigger.
 - `SheetContent`: free corners 10px (`rounded-*-lg`). The sheet and its scrim
   560 ms in, 400 ms out, `ease-[cubic-bezier(0.2,0,0,1)]`.
+- `SheetHeader`: `pr-14` while the sheet shows its close button
+  (`data-close-button` on `SheetContent`), or a long title ran under it.
 - `Drawer`: free corners 10px, 560 ms in on its own easing (a swipe's close
   keeps its own speed), `popup-glass` with its bleed in the same colour.
   `DrawerContent` wraps its viewport in Base UI's
@@ -76,6 +81,9 @@ after every regeneration:
   trigger's own width even the chosen entry, which fits there, broke.
   `SelectTrigger`: a value of text only ends in an ellipsis; one with
   elements in it needs `truncate` on its own text.
+- `DropdownMenuContent`: as wide as its longest row
+  (`w-max max-w-(--available-width)`), never narrower than its trigger. At
+  the trigger's own width a menu on an icon button cut its shortcuts off.
 - `DropdownMenu`'s rows and label: `data-inset={inset || undefined}`, so
   `inset={false}` does not indent (`data-inset:` asks only whether the
   attribute is there).
@@ -121,6 +129,11 @@ after every regeneration:
   The day's cell keeps its rounding when today is selected (`today` and
   `range_middle` without `rounded-none`), and a range of one day has no
   `after` strip: grey corners showed behind the day.
+- `CalendarDayButton`: in dark mode a chosen day and a range keep their
+  colours under the pointer (`dark:data-[…]:hover:`); the ghost button's
+  `dark:hover:bg-muted/50` won over them.
+- `Calendar`: without a `locale` the months in the dropdown are English like
+  the rest (react-day-picker's default), not in the browser's language.
 - `Checkbox`: a minus for `indeterminate`, read from Base UI's state, which
   also knows a `CheckboxGroup`'s `parent`. The unticked box's border is
   `foreground/50` instead of `border-input` (also in the `group-has` rule for
@@ -137,11 +150,15 @@ after every regeneration:
   dimmed every later label in the same element, too.
 - `FieldError`: errors without a message do not count. Next to another one
   they made an empty alert, or a list of a single point.
+- `FieldSeparator` with a text: a line on each side of it instead of one
+  behind it, covered by `bg-background`: on the glass that was an opaque box.
 - `Input`: date and time fields without their native appearance (and
   WebKit's `::-webkit-date-and-time-value` without margin, minimum width,
   centring). WebKit's own minimum size ignored the field's width and height,
   so two time fields side by side ran into each other and out of a dialog
   on an iPad (found in zeiteisen, 2026-12-10).
+- `Input` and `Textarea`: 16px on a phone on its side, too
+  (`short:pointer-coarse:text-base`), which is wider than `md:`.
 - `sonner`: `theme="system"`, no `next-themes`; `font-sans!`, or Sonner's own
   unlayered system font would win over Geist.
 - Three type sizes, 12, 14 and 16px (`DESIGN.md`, "Type"): the titles of

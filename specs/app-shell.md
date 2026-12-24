@@ -151,7 +151,7 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
     The one under it stays open and keeps its history entry, so the next back
     closes it, not the app. On compact screens, where the panel is a sheet over
     everything, the sheet goes while a page opened later is there and comes back
-    after it. The app does not hide the panel itself (`open={… && !settings.open}`):
+    after it, the focus on the button in it that opened the page. The app does not hide the panel itself (`open={… && !settings.open}`):
     to the shell that closes it, and its entry is gone (found in bandkante,
     2026-12-22).
   - As it closes, the focus returns to what opened it ("Back").
@@ -383,7 +383,17 @@ page, so without this, back left the app while a page filled the screen
 
 The groups do it by themselves (`Panel`, `Area`, `Popup`, `PageEditor`); a
 page an app builds itself passes what its arrow does to
-`usePage(open, onBack)`. `useBack` (`lib/ohmtools/use-back.ts`) is for a level
+`usePage(open, onBack)`, stands in the shell's page slot and hands the opening
+it gets to `Page`; without that two open pages would share the screen:
+
+```tsx
+const opening = usePage(open, onBack);
+const { page } = useShell().slots;
+return open && page && createPortal(
+  <Page title={m.help} onBack={onBack} opening={opening}>…</Page>, page);
+```
+
+`useBack` (`lib/ohmtools/use-back.ts`) is for a level
 on it, `useBack(open, "sub", onBack)`, and for a drawer or sheet of the app's
 own over a page, `useBack(open, "popup", onCancel)`; given `undefined`
 instead of a function the level stays.
@@ -537,7 +547,9 @@ whose back arrow leads to the list of sections (back again closes the area,
 as always; the browser's back does the same). An area already open goes to
 that section. `show()` opens it as it was. `Area` takes the whole state
 (`state={settings}`) and tells it where the person goes, so `section` is the
-section last chosen, and a turned phone or iPad keeps it (the list has none).
+section last chosen or worked in, and a turned phone or iPad keeps it (the
+list has none, nor has the section the dialog shows first until something in
+it is focused or pressed).
 
 **What is typed stays.** When a turned phone or iPad shows a panel, a section
 of the settings, a popover, a dialog or an editor in another element, its

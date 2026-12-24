@@ -11,7 +11,7 @@ const HTML = new RegExp(String.raw`(<!--[\s\S]*?-->)|${TAGS}`, "gi");
 const TEMPLATE = new RegExp(String.raw`(<!--[\s\S]*?-->|${BRACED})|${TAGS}`, "gi");
 const FENCE = String.raw`^[ \t]*(?<fence>${"```"}+|~~~+)[\s\S]*?^[ \t]*\k<fence>`;
 const SPAN = "(?<!`)(?<ticks>`+)(?!`)(?:(?!\\n\\s*\\n)[^])*?(?<!`)\\k<ticks>(?!`)";
-const ESM = String.raw`^(?:import|export)\s(?:.*\S.*\n?)*`;
+const ESM = String.raw`^(?:import|export)\s(?:[^\n]*\S[^\n]*\n?)*`;
 const MDX = new RegExp(
   String.raw`(?<dropped>${FENCE}|${BRACED})|(?<span>${SPAN})|(?<esm>${ESM})|\\[^]|[{}]`,
   "gm",

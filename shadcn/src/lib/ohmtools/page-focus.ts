@@ -95,6 +95,11 @@ export function takeFocus(sidebar: HTMLElement) {
 const tabbable = (one: HTMLElement) =>
   one.tabIndex >= 0 && !one.matches(":disabled") && one.getClientRects().length > 0;
 
+export const lastFocusedIn = (popup: HTMLElement | null, before: readonly HTMLElement[]) =>
+  lastFirst(before).find(
+    (one) => popup?.contains(one) && tabbable(one) && !one.matches(TYPED_INTO),
+  );
+
 // Without a turn Base UI knows itself what had the focus, and `undefined` leaves it where
 // the app has put it meanwhile; a function has to see to that itself.
 export function focusAfter({

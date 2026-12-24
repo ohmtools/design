@@ -3,7 +3,7 @@ import path from "node:path";
 import { root } from "./tokens.mjs";
 
 const SOURCE = "shadcn/src";
-const MARKER = /^(?:\/\/|\/\*) ohmtools\/design: (\S+)/;
+const MARKER = /^\uFEFF?(?:\/\/|\/\*) ohmtools\/design: (\S+)/;
 
 const walk = (dir) =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -101,7 +101,7 @@ export function checkCopy(text) {
   if (!marker[1].startsWith(SOURCE + "/") || !fs.existsSync(source)) {
     return [`names ${marker[1]}, which the design does not have`];
   }
-  const normal = (s) => s.replace(/\r\n/g, "\n");
+  const normal = (s) => s.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
   if (normal(text) === normal(fs.readFileSync(source, "utf8"))) return [];
   const name = path.basename(marker[1]).replace(/\.(tsx?|css)$/, "");
   return [
