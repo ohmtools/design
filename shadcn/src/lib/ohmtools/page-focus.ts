@@ -90,9 +90,13 @@ const lastFirst = (before: readonly HTMLElement[]) =>
 export function returnFocus(before: readonly HTMLElement[]) {
   for (const element of lastFirst(before)) {
     if (!nothingFocused()) return;
-    if (element.matches(TYPED_INTO)) continue;
-    element.focus({ preventScroll: true, ...(touched && { focusVisible: false }) });
+    if (!element.matches(TYPED_INTO)) focusIfNothing(element);
   }
+}
+
+function focusIfNothing(element: HTMLElement | undefined) {
+  if (!nothingFocused()) return;
+  element?.focus({ preventScroll: true, ...(touched && { focusVisible: false }) });
 }
 
 // What a turned phone shows as a page or a sheet had the focus, the sidebar takes it over.
@@ -117,8 +121,8 @@ export const lastFocusedIn = (popup: HTMLElement | null, before: readonly HTMLEl
     (one) => popup?.contains(one) && tabbable(one) && !one.matches(TYPED_INTO),
   );
 
-// Without a turn Base UI knows itself what had the focus, and `undefined` leaves it where
-// the app has put it meanwhile; a function has to see to that itself.
+// Without a turn Base UI knows itself what had the focus, unless a field in the popup focused itself
+// before it looked. That is gone with the popup, and then nothing has the focus.
 export function focusAfter({
   turned,
   turning,
@@ -129,17 +133,22 @@ export function focusAfter({
   turning?: () => boolean;
   hidden?: boolean;
   focusBefore: readonly HTMLElement[];
-}): (() => HTMLElement | boolean) | undefined {
-  if (!turned && !hidden) return undefined;
-  return () => {
-    if (turning?.()) return false;
-    if (!nothingFocused() && !document.activeElement?.closest("[data-closed]")) return false;
+}): () => HTMLElement | boolean {
+  const opener = () => {
     const under = [...document.querySelectorAll<HTMLElement>(OPEN)].at(-1);
     letTabIn(under ?? null);
     const inside = [...(under?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
     const usable = (one: HTMLElement) =>
       tabbable(one) && !one.matches(TYPED_INTO) && (!under || under.contains(one));
-    return lastFirst(focusBefore).concat(inside).find(usable) ?? under ?? true;
+    return lastFirst(focusBefore).concat(inside).find(usable) ?? under;
+  };
+  return () => {
+    if (turning?.()) return false;
+    const known = !turned && !hidden;
+    // Base UI returns it in a microtask it queues after this.
+    if (known) queueMicrotask(() => queueMicrotask(() => focusIfNothing(opener())));
+    if (!nothingFocused() && !document.activeElement?.closest("[data-closed]")) return false;
+    return known || (opener() ?? true);
   };
 }
 

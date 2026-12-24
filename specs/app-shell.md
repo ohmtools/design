@@ -367,7 +367,8 @@ page, so without this, back left the app while a page filled the screen
   focused before it that is still there (the button of a menu, for its item):
   `lib/ohmtools/page-focus.ts`. It never goes to a text field, which would
   open a phone's keyboard, never takes the focus from where the app has put
-  it, and shows no ring after a touch. A page that becomes a sheet, a sidebar
+  it, and shows no ring after a touch. A popup whose field focuses itself gives
+  it back the same way. A page that becomes a sheet, a sidebar
   or a dialog because the phone is turned has not closed; what opened it gets
   the focus when that closes, however often it was turned, or the
   dialog that lies under it. A sidebar gives the focus back, too, if it was

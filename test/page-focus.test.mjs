@@ -146,7 +146,7 @@ test("after a turn of the phone the sheet, too, gives the focus to what opened t
   open = [];
   assert.equal(focusAfter({ turned: true, focusBefore })(), opener);
   // Base UI's own choice.
-  assert.equal(focusAfter({ turned: false, focusBefore }), undefined);
+  assert.equal(focusAfter({ turned: false, focusBefore })(), true);
   assert.equal(focusAfter({ turned: false, hidden: true, focusBefore })(), opener);
   assert.equal(focusAfter({ turned: true, focusBefore: [gone] })(), true);
   const turning = () => true;
@@ -458,4 +458,23 @@ test("Tab reaches what stands in a popover again as the focus comes back from a 
   opener.focus();
   const left = controls.map((one) => one.attributes);
   assert.deepEqual(left, [{}, { tabindex: "0" }, { tabindex: "-1", "data-tabindex": "-1" }]);
+});
+
+test("a field that focused itself is gone with the popup: what opened it gets the focus, unless Base UI or the app has given it on", async () => {
+  open = [];
+  const opener = shown(new Element());
+  const focusBefore = [opener, shown(new Element({ typed: true }))];
+  const close = async (meanwhile) => {
+    document.activeElement = body;
+    assert.equal(focusAfter({ turned: false, focusBefore })(), true);
+    // Base UI's turn, right after.
+    queueMicrotask(() => meanwhile?.focus());
+    await new Promise((done) => setTimeout(done));
+    return document.activeElement;
+  };
+  listeners.pointerdown({ pointerType: "touch" });
+  assert.equal(await close(), opener);
+  assert.equal(opener.ring, false);
+  const field = new Element({ typed: true });
+  assert.equal(await close(field), field);
 });
