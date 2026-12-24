@@ -7,12 +7,20 @@ holds for more than one file of `solid/`; a remark on one place is the comment t
 
 The specification names things as in React. In Solid:
 
-| React                                          | Solid                                                                      |
-| ---------------------------------------------- | -------------------------------------------------------------------------- |
-| `<Popup kind="menu">` and the other kinds      | `PopupMenu`, `PopupSelect`, `PopupPopover`, `PopupDialog`, `PopupQuestion` |
-| `usePanels()`, `useArea()`                     | `createPanels()`, `createArea()`                                           |
-| `ThemeProvider`                                | `followColorScheme()`, once at the start                                   |
-| `keepFieldsAboveKeyboard()`, called by the app | in `AppShell`                                                              |
+| React                                                      | Solid                                                                                                        |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `<Popup kind="menu">` and the other kinds                  | `PopupMenu`, `PopupSelect`, `PopupPopover`, `PopupDialog`, `PopupQuestion`                                   |
+| `<PopupItem checked>`                                      | `PopupChoice` with a `PopupOption` for each                                                                  |
+| `trigger={<Button>…</Button>}`                             | `trigger={(trigger) => <Button {...trigger}>…</Button>}`                                                     |
+| `usePanels({ initial, max })`                              | `createPanels({ open, atMost })`; `panel(key)` and `button(key)` give the props of a panel and of its button |
+| `useArea()`, `showSection(key)`                            | `createArea()`, `show(key)`; `area` gives the props of the `Area`                                            |
+| `motion: false`                                            | `still: true`                                                                                                |
+| `usePage()`, `useOpening()` and `Page` in the shell's slot | `<Page open={…}>` alone                                                                                      |
+| `useBack()`                                                | `createLevel()` with `createOpening()`                                                                       |
+| `useStep()`                                                | `createStep()`, in event handlers `currentStep()`                                                            |
+| `closeLabel`, `backLabel`, `toasterLabel` …                | `locale` of `AppShell` (`words.ts`)                                                                          |
+| `ThemeProvider`                                            | `followColorScheme()`, once at the start                                                                     |
+| `keepFieldsAboveKeyboard()`, called by the app             | in `AppShell`                                                                                                |
 
 ## The one idea
 
@@ -30,22 +38,30 @@ scroll position is a sign that the layout is wrong.
    shell, stacked in the order of opening. The shell knows which is on top (`shell-context.ts`), and
    everything below it is `inert`.
 3. **Popups** (`popup-*.tsx`), in the browser's top layer. Their elements stand in `document.body`: `inert`
-   on a covered part of the shell goes through to a `popover`, which would be seen but dead.
-4. **Toasts**, beside the shell for the same reason, usable over a modal popup.
+   on a covered part of the shell goes through to a `popover`, which would be seen but dead. Only an editor's
+   (`page-editor.tsx`) stays in the page, whose part it is where it fits. Every kind puts a `PopupPlace` and a
+   `PopupFrame` (`popup-frame.tsx`) around what it shows.
+4. **Toasts**, beside the shell for the same reason, usable over a modal popup: on phones they stand above the
+   drawer, and F6 leads to them and back.
 
-Going back (Esc, the browser, a swipe) closes the top one: each open thing is a level (`level.ts`) of
-`page-history.ts`.
+Going back (Esc, the browser, a swipe) closes what was opened last, popups before covers. For the browser's back
+each is a level (`level.ts`) of `page-history.ts`, which says only what kind it is and whether it fills the screen.
 
-The top one holds the focus: wherever that is lost to nothing, `last-used.ts` gives it to what was used last
-in there. A component says only what has it first and what it goes back to.
+The top one holds the focus: wherever that is lost to nothing, `followFocus` in `last-used.ts` gives it to what
+was used last in there. That is the one rule; a component says only what has the focus first and what it goes
+back to.
+
+What comes and goes as a whole in the shell carries `data-surface`: the second half of a double press counts only
+on the surface the first one was on (`double-press.ts`).
 
 ## Libraries
 
 - [Solid UI](https://solid-ui.com) in the style Vega on [UI SDK](https://ui-sdk.dev), both young: `@ui-sdk/*` is pinned
   exactly. Raise it on purpose and run all tests; Solid UI's CLI turns the pin into a range and may bring
   an older beta along.
-- Solid Primitives for media queries, listeners, measuring and storage. `@solidjs/router` does not fit:
-  the address belongs to the app, and a popup or a panel over a page is no route.
+- Solid Primitives for media queries, listeners and measuring, UI SDK's `createLocalStorage` for what the
+  device remembers. `@solidjs/router` does not fit: the address belongs to the app, and a popup or a panel
+  over a page is no route.
 - UI SDK's `presentation` (drawer or popover) and Solid UI's `Drawer` are not used: the choice is made at
   opening and does not follow a turned phone. `styles/popup.css` holds both looks instead, `swipe.ts` the
   swipe.
@@ -59,15 +75,18 @@ is a hand-edit. In several of them:
 - No uppercase text, the three type sizes, corners of surfaces 10px, the design's durations and easing.
 - Popups are frosted glass (`popup-glass`), the scrim only darkens. Where a popup is and how it moves says
   `styles/popup.css`, not the component.
+- Long words break, and no control is squashed where its column scrolls (`height.test.tsx`).
 - Props that nobody uses are left out.
 
 ## Tests
 
-- `npm test`: units and components, in Chromium and WebKit. Any console output fails a test, so Solid's
-  diagnostics are errors; `toStayWithinRerunBudget` holds how often a component may run again.
+- `npm test`: units and components, in Chromium and WebKit. Any warning on the console fails a test, so
+  Solid's diagnostics are errors; `toStayWithinRerunBudget` holds how often a component may run again. Take
+  `captureArtifact` from `test/capture.ts`: it counts runs, not milliseconds, which a busy machine changes.
 - `npm run test:e2e`: the whole demo and the scenes in `demo/scenes/` (`?scene=<name>`) in both browsers on
   a phone, a tablet and a desktop. A new rule gets a test here first.
-- `look-pictures.spec.ts` compares pictures, on the machine that made them only. After a wanted change:
+- `look-pictures.spec.ts` compares pictures, on the machine that made them only: they are not in the
+  repository. To make them, and after a wanted change:
   `npm run test:e2e -- look-pictures --update-snapshots`, then look at each file.
 
 Only a real device shows: the swipe and the on-screen keyboard on an iPhone, frosted glass in Safari
