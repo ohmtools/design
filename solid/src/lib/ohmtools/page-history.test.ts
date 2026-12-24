@@ -52,6 +52,16 @@ test("back closes the page, the next one leaves the app", async () => {
   expect(browser.gone).toBe(true);
 });
 
+test("a back that comes before any timer has run closes the page, too", async () => {
+  const browser = await FakeBrowser.at();
+  const notes = cover(browser);
+  await browser.tap(() => {
+    notes.show();
+    queueMicrotask(() => browser.go(-1));
+  });
+  expect([notes.open, notes.asked, browser.depth, browser.gone]).toEqual([false, 1, 0, false]);
+});
+
 test("closed another way, the page takes its entry along", async () => {
   const browser = await FakeBrowser.at();
   const notes = cover(browser);
@@ -149,7 +159,15 @@ test("another page in its place, and closing and opening at once, keep the entry
     notes.close();
     notes.show();
   });
-  expect(browser.now.key).toBe(key);
+  await browser.tap(() => {
+    groups.show();
+    notes.close();
+  });
+  await browser.tap(() => {
+    notes.show();
+    groups.close();
+  });
+  expect([browser.now.key, browser.travels]).toEqual([key, 0]);
   notes.close();
   // While the browser is still on its way back.
   await browser.untilTravelling();
@@ -407,6 +425,16 @@ test("so does what closes as the app reloads and writes its address", async () =
     browser.history.replaceState(null, "", "#general");
   });
   expect(browser.reloading).toBe(true);
+});
+
+test("what opens while the app is being left gets no entry there", async () => {
+  const browser = await FakeBrowser.at();
+  const notes = cover(browser);
+  await browser.tap(() => {
+    browser.leave("push");
+    notes.show();
+  });
+  expect(browser.depth).toBe(0);
 });
 
 test("a reload the browser called off holds nothing up", async () => {

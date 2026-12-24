@@ -86,10 +86,13 @@ export function followBack(browser: Window | undefined): OpenLevel {
     if (doing.kind === "travelling" || doing.kind === "leavingDocument") return;
     // WebKit loses it in a tab that has been to another site.
     if (!navigation.currentEntry) return;
-    const levels = levelsWithEntry(open);
-    held = heldBelow().slice(0, levels.length);
-    if (travelOn(here())) return;
-    if (doing.kind === "resting") levels.slice(held.length).every(addEntry);
+    held = heldBelow().slice(0, levelsWithEntry(open).length);
+    if (!travelOn(here())) addEntries();
+  }
+
+  function addEntries() {
+    if (doing.kind !== "resting" || !navigation.currentEntry) return;
+    levelsWithEntry(open).slice(held.length).every(addEntry);
   }
 
   function heldBelow() {
@@ -222,6 +225,8 @@ export function followBack(browser: Window | undefined): OpenLevel {
 
   return (level) => {
     open = [...open, level];
+    // Not with `settle`: the page is already seen by then, and back would leave the app.
+    queueMicrotask(addEntries);
     settleSoon();
     return () => {
       open = open.filter((one) => one !== level);
