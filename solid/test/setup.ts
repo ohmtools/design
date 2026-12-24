@@ -1,4 +1,5 @@
 import "../demo/demo.css";
+import { cleanup } from "@solidjs/testing-library";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 
 // Solid reports reactivity mistakes on the console: they fail the test.
@@ -11,6 +12,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  cleanup();
   vi.restoreAllMocks();
   expect(said, "console.warn and console.error").toEqual([]);
 });
