@@ -1,93 +1,40 @@
-import { type ComponentProps, type JSX } from "@solidjs/web";
+import { type ComponentProps } from "@solidjs/web";
 import * as TogglePrimitive from "@ui-sdk/solid/toggle";
-import type { VariantProps } from "class-variance-authority";
-import { createContext, merge, omit, useContext } from "solid-js";
 
 import { cn } from "~/lib/utils";
-import { toggleVariants } from "~/components/ui/toggle";
-type ToggleGroupContextValue = VariantProps<typeof toggleVariants> & {
-  spacing?: number | undefined;
-  orientation?: "horizontal" | "vertical" | undefined;
-};
-const ToggleGroupContext = createContext<ToggleGroupContextValue>({
-  size: "default",
-  variant: "default",
-  spacing: 0,
-  orientation: "horizontal",
-});
-type ToggleGroupProps = (Omit<
-  ComponentProps<typeof TogglePrimitive.ToggleGroup>,
-  "class" | "children"
-> & {
-  children?: JSX.Element;
-  class?: string;
-}) &
-  VariantProps<typeof toggleVariants> & {
-    spacing?: number;
-    orientation?: "horizontal" | "vertical";
-  };
-const ToggleGroup = (rawProps: ToggleGroupProps) => {
-  const local = merge(
-    {
-      spacing: 0,
-      orientation: "horizontal",
-    } as const,
-    rawProps,
-  ) as ToggleGroupProps;
-  const others = omit(rawProps, "class", "children", "variant", "size", "spacing", "orientation");
-  return (
-    <TogglePrimitive.ToggleGroup
-      class={cn(
-        "group/toggle-group rounded-md data-[spacing=0]:data-[variant=outline]:shadow-xs flex w-fit flex-row items-center gap-[--spacing(var(--gap))] data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
-        local.class,
-      )}
-      data-orientation={local.orientation}
-      data-size={local.size}
 
-      data-spacing={local.spacing}
-      data-variant={local.variant}
-      orientation={local.orientation ?? "horizontal"}
-      style={{ "--gap": local.spacing } as JSX.CSSProperties}
-      {...others}
-    >
-      <ToggleGroupContext value={local}>{local.children}</ToggleGroupContext>
-    </TogglePrimitive.ToggleGroup>
-  );
-};
-type ToggleGroupItemComponentProps = (Omit<
-  ComponentProps<typeof TogglePrimitive.Toggle> & {
-    value: string;
-  },
-  "class"
+type ToggleGroupProps<Value extends string> = Omit<
+  ComponentProps<typeof TogglePrimitive.ToggleGroup<Value>>,
+  "class" | "multiple"
 > & {
   class?: string;
-}) &
-  VariantProps<typeof toggleVariants>;
-const ToggleGroupItem = (rawProps: ToggleGroupItemComponentProps) => {
-  const local = merge(
-    { variant: "default" as const, size: "default" as const },
-    rawProps,
-  ) as ToggleGroupItemComponentProps;
-  const others = omit(rawProps, "class", "children", "variant", "size");
-  const context = useContext(ToggleGroupContext);
-  return (
-    <TogglePrimitive.Toggle
-      class={cn(
-        "group-data-[spacing=0]/toggle-group:rounded-none group-data-[spacing=0]/toggle-group:px-2 group-data-[spacing=0]/toggle-group:shadow-none group-data-[spacing=0]/toggle-group:has-data-[icon=inline-end]:pe-1.5 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-start]:ps-1.5 group-data-horizontal/toggle-group:data-[spacing=0]:first:rounded-s-md group-data-vertical/toggle-group:data-[spacing=0]:first:rounded-t-md group-data-horizontal/toggle-group:data-[spacing=0]:last:rounded-e-md group-data-vertical/toggle-group:data-[spacing=0]:last:rounded-b-md data-[state=on]:bg-muted shrink-0 focus:z-10 focus-visible:z-10 group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=outline]:border-s-0 group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-s group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t",
-        toggleVariants({
-          variant: context.variant || local.variant,
-          size: context.size || local.size,
-        }),
-        local.class,
-      )}
-      data-size={context.size || local.size}
-
-      data-spacing={context.spacing}
-      data-variant={context.variant || local.variant}
-      {...others}
-    >
-      {local.children}
-    </TogglePrimitive.Toggle>
-  );
 };
-export { ToggleGroup, ToggleGroupItem, type ToggleGroupProps };
+
+/** Small buttons of which any number is pressed; they wrap onto more lines */
+const ToggleGroup = <Value extends string>(props: ToggleGroupProps<Value>) => (
+  <TogglePrimitive.ToggleGroup<Value>
+    {...props}
+    multiple
+    class={cn("rounded-md flex w-fit flex-row flex-wrap items-center gap-2", props.class)}
+  />
+);
+
+type ToggleGroupItemProps = Omit<ComponentProps<typeof TogglePrimitive.Toggle>, "class"> & {
+  value: string;
+  class?: string;
+};
+
+const ToggleGroupItem = (props: ToggleGroupItemProps) => (
+  <TogglePrimitive.Toggle
+    {...props}
+    class={cn(
+      "gap-1 rounded-md text-sm font-medium transition-[color,box-shadow] hover:text-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-pressed:bg-accent aria-pressed:hover:bg-accent [&_svg:not([class*='size-'])]:size-4 inline-flex items-center justify-center whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+      "border border-input bg-transparent shadow-xs",
+      "h-8 min-w-8 px-2.5 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
+      "shrink-0 focus:z-10 focus-visible:z-10",
+      props.class,
+    )}
+  />
+);
+
+export { ToggleGroup, ToggleGroupItem, type ToggleGroupItemProps, type ToggleGroupProps };

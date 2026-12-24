@@ -1,72 +1,102 @@
-import { type ComponentProps } from "@solidjs/web";
+import { type ComponentProps, type JSX } from "@solidjs/web";
 import * as TabsPrimitive from "@ui-sdk/solid/tabs";
-import { cva, type VariantProps } from "class-variance-authority";
-import { omit } from "solid-js";
+import { createContext, createEffect, useContext } from "solid-js";
 
+import { DURATION_IN, EASE, wantsLessMotion } from "~/lib/ohmtools/motion";
 import { cn } from "~/lib/utils";
-type TabsProps = Omit<ComponentProps<typeof TabsPrimitive.Tabs>, "class"> & {
-  class?: string;
-};
-const Tabs = (props: TabsProps) => {
-  const others = omit(props, "class", "orientation");
-  return (
-    <TabsPrimitive.Tabs
-      data-orientation={props.orientation ?? "horizontal"}
-      orientation={props.orientation ?? "horizontal"}
-      class={cn("group/tabs gap-2 flex data-[orientation=horizontal]:flex-col", props.class)}
-      {...others}
-    />
-  );
-};
-const tabsListVariants = cva(
-  "group/tabs-list rounded-lg p-[3px] group-data-horizontal/tabs:h-9 data-[variant=line]:rounded-none inline-flex w-fit items-center justify-center text-muted-foreground group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col",
-  {
-    variants: {
-      variant: {
-        default: "bg-muted",
-        line: "gap-1 bg-transparent",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  },
-);
-type TabsListProps = (Omit<ComponentProps<typeof TabsPrimitive.TabsList>, "class"> & {
-  class?: string;
-}) &
-  VariantProps<typeof tabsListVariants>;
-const TabsList = (props: TabsListProps) => {
-  const others = omit(props, "variant", "class");
-  const variant = () => props.variant ?? "default";
-  return (
-    <TabsPrimitive.TabsList
-      class={cn(tabsListVariants({ variant: variant() }), props.class)}
 
-      data-variant={variant()}
-      {...others}
-    />
-  );
-};
-type TabTriggerProps = Omit<ComponentProps<typeof TabsPrimitive.TabsTab>, "class"> & {
+type TabsProps<Value extends string> = Omit<
+  ComponentProps<typeof TabsPrimitive.Tabs<Value>>,
+  "class"
+> & {
   class?: string;
 };
-const TabsTrigger = (props: TabTriggerProps) => (
+
+const Tabs = <Value extends string>(props: TabsProps<Value>) => (
+  <TabsPrimitive.Tabs<Value> {...props} class={cn("gap-2 flex flex-col", props.class)} />
+);
+
+const MarkContext = createContext<(mark: HTMLElement) => void>();
+
+type TabsListProps = Omit<ComponentProps<typeof TabsPrimitive.TabsList>, "class"> & {
+  class?: string;
+};
+
+const TabsList = (props: TabsListProps) => {
+  let last: HTMLElement | undefined;
+  const glideTo = (mark: HTMLElement) => {
+    if (last?.isConnected && !wantsLessMotion()) glide(last, mark);
+    last = mark;
+  };
+  return (
+    <MarkContext value={glideTo}>
+      <TabsPrimitive.TabsList
+        {...props}
+        class={cn(
+          "isolate rounded-lg p-[3px] h-9 inline-flex w-fit items-center justify-center bg-muted text-muted-foreground",
+          props.class,
+        )}
+      />
+    </MarkContext>
+  );
+};
+
+type TabsTriggerProps = Omit<ComponentProps<typeof TabsPrimitive.TabsTab>, "class" | "children"> & {
+  class?: string;
+  children?: JSX.Element;
+};
+
+const TabsTrigger = (props: TabsTriggerProps) => (
   <TabsPrimitive.TabsTab
     {...props}
     class={cn(
-      "gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm group-data-[variant=line]/tabs-list:data-[selected]:shadow-none [&_svg:not([class*='size-'])]:size-4 relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
-      "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[selected]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent",
-      "data-[selected]:bg-background data-[selected]:text-foreground dark:data-[selected]:border-input dark:data-[selected]:bg-input/30 dark:data-[selected]:text-foreground",
-      "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:-bottom-1.25 group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[selected]:after:opacity-100",
+      "gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-4 relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center whitespace-nowrap text-foreground/60 transition-[color,box-shadow] hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
+      "data-[selected]:text-foreground dark:data-[selected]:text-foreground",
       props.class,
     )}
-  />
+  >
+    {(tab) => (
+      <>
+        <Mark picked={tab.selected} />
+        {props.children}
+      </>
+    )}
+  </TabsPrimitive.TabsTab>
 );
-type TabsContentProps = Omit<ComponentProps<typeof TabsPrimitive.TabsPanel>, "class"> & {
-  class?: string;
+
+/**
+ * The ground of a picked tab. It is a part of its tab, so the layout alone holds it in place, and only
+ * a pick moves it. (UI SDK's `TabsIndicator` is measured and glides as well when a label changes.)
+ */
+const Mark = (props: { picked: boolean }) => {
+  let mark!: HTMLSpanElement;
+  const glideTo = useContext(MarkContext);
+  createEffect(
+    () => props.picked,
+    (picked) => {
+      if (picked) glideTo(mark);
+    },
+  );
+  return (
+    <span
+      ref={mark}
+      aria-hidden="true"
+      class={cn(
+        "absolute -inset-px -z-10 rounded-md border border-transparent",
+        props.picked && "bg-background shadow-sm dark:border-input dark:bg-input/30",
+      )}
+    />
+  );
 };
-const TabsContent = (props: TabsContentProps) => (
-  <TabsPrimitive.TabsPanel {...props} class={cn("text-sm flex-1 outline-none", props.class)} />
-);
-export { Tabs, TabsContent, TabsList, tabsListVariants, TabsTrigger };
+
+function glide(from: HTMLElement, to: HTMLElement) {
+  const start = from.getBoundingClientRect();
+  for (const animation of to.getAnimations()) animation.cancel();
+  const end = to.getBoundingClientRect();
+  to.animate([{ translate: `${start.x - end.x}px`, width: `${start.width}px` }, {}], {
+    duration: DURATION_IN,
+    easing: EASE,
+  });
+}
+
+export { Tabs, TabsList, TabsTrigger, type TabsListProps, type TabsProps, type TabsTriggerProps };

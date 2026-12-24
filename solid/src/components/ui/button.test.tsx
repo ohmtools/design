@@ -1,10 +1,8 @@
-import { cleanup, render, screen } from "@solidjs/testing-library";
+import { render, screen } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
-import { afterEach, expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { Button } from "./button";
-
-afterEach(cleanup);
 
 test("a button with aria-disabled is reached by Tab and does nothing until it is enabled", async () => {
   const [locked, setLocked] = createSignal(true);

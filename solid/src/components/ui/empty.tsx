@@ -1,6 +1,4 @@
 import { type ComponentProps } from "@solidjs/web";
-import { cva, type VariantProps } from "class-variance-authority";
-import { merge, omit } from "solid-js";
 
 import { cn } from "~/lib/utils";
 
@@ -27,43 +25,13 @@ const EmptyHeader = (props: EmptyHeaderProps) => (
   />
 );
 
-const emptyMediaVariants = cva(
-  "mb-2 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
-  {
-    variants: {
-      variant: {
-        default: "bg-transparent",
-        icon: "flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground [&_svg:not([class*='size-'])]:size-6",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  },
-);
-
-type EmptyMediaProps = ComponentProps<"div"> & VariantProps<typeof emptyMediaVariants>;
-
-const EmptyMedia = (rawProps: EmptyMediaProps) => {
-  const local = merge({ variant: "default" } as const, rawProps);
-  const others = omit(rawProps, "class", "variant");
-  return (
-    <div
-      class={cn(emptyMediaVariants({ variant: local.variant }), local.class)}
-      data-slot="empty-media"
-      data-variant={local.variant}
-      {...others}
-    />
-  );
-};
-
 type EmptyTitleProps = ComponentProps<"div">;
 
 const EmptyTitle = (props: EmptyTitleProps) => (
   <div
     data-slot="empty-title"
     {...props}
-    class={cn("text-lg font-medium tracking-tight", props.class)}
+    class={cn("text-base font-medium tracking-tight", props.class)}
   />
 );
 
@@ -98,13 +66,10 @@ export {
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
-  EmptyMedia,
-  emptyMediaVariants,
   EmptyTitle,
   type EmptyContentProps,
   type EmptyDescriptionProps,
   type EmptyHeaderProps,
-  type EmptyMediaProps,
   type EmptyProps,
   type EmptyTitleProps,
 };

@@ -9,7 +9,7 @@ const Label = (props: LabelProps) => (
     data-slot="label"
     {...props}
     class={cn(
-      "gap-2 text-sm leading-none font-medium group-data-[disabled=true]:opacity-50 peer-disabled:opacity-50 flex items-center select-none group-data-[disabled=true]:pointer-events-none peer-disabled:cursor-not-allowed",
+      "gap-2 text-sm leading-none font-medium group-data-[disabled=true]:opacity-50 flex items-center select-none group-data-[disabled=true]:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-disabled:*:opacity-100",
       props.class,
     )}
   />
