@@ -159,6 +159,7 @@ test("after a turn a question gives the focus to the dialog under it, not to a b
   const dialog = {
     contains: (one) => controls.includes(one),
     querySelectorAll: queried(controls),
+    focus: () => {},
   };
   open = [dialog];
   assert.equal(focusAfter({ turned: true, focusBefore: [behind] })(), controls[1]);
@@ -477,4 +478,46 @@ test("a field that focused itself is gone with the popup: what opened it gets th
   assert.equal(opener.ring, false);
   const field = new Element({ typed: true });
   assert.equal(await close(field), field);
+});
+
+test("an entry deleted by its own menu gives the focus to the control used last in the dialog, else to the dialog, not to what lies behind", async () => {
+  const behind = shown(new Element());
+  const field = shown(new Element({ typed: true }));
+  const [used, first] = [shown(new Element()), shown(new Element())];
+  const deleted = Object.assign(shown(new Element(), []), { isConnected: false, gone: true });
+  const dialog = Object.assign(new Element(), {
+    inside: [first, used, field],
+    contains: (one) => dialog.inside.includes(one),
+    querySelectorAll: queried([first, used, field]),
+  });
+  open = [dialog];
+  const close = async (focusBefore, meanwhile) => {
+    document.activeElement = body;
+    // Base UI, left to itself, would choose what lies behind.
+    assert.equal(focusAfter({ turned: false, focusBefore })(), false);
+    meanwhile?.focus();
+    await new Promise((done) => setTimeout(done));
+    return document.activeElement;
+  };
+  assert.equal(await close([behind, used, field, deleted]), used);
+  assert.equal(await close([behind, field, deleted]), dialog);
+  assert.equal(await close([behind, used, deleted], first), first, "the app's choice");
+  open = [];
+  assert.equal(await close([behind, field, deleted]), behind);
+});
+
+test("after a turn, too, a list that goes with its field in the same moment leaves the focus to the dialog under it", async () => {
+  const used = shown(new Element());
+  const popup = (controls) => ({
+    contains: (one) => controls.includes(one),
+    querySelectorAll: queried(controls),
+  });
+  // Not marked as closed yet.
+  const own = Object.assign(shown(new Element()), { gone: true });
+  open = [popup([used]), popup([own])];
+  focusAfter({ turned: true, focusBefore: [used] })();
+  open.pop();
+  await new Promise((done) => setTimeout(done));
+  assert.equal(document.activeElement, used);
+  open = [];
 });

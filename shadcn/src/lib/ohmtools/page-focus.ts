@@ -121,8 +121,8 @@ export const lastFocusedIn = (popup: HTMLElement | null, before: readonly HTMLEl
     (one) => popup?.contains(one) && tabbable(one) && !one.matches(TYPED_INTO),
   );
 
-// Without a turn Base UI knows itself what had the focus, unless a field in the popup focused itself
-// before it looked. That is gone with the popup, and then nothing has the focus.
+// Without a turn Base UI knows itself what had the focus, unless that is gone by now: a field in the
+// popup that focused itself, or a button whose own menu has deleted what it belongs to.
 export function focusAfter({
   turned,
   turning,
@@ -134,21 +134,22 @@ export function focusAfter({
   hidden?: boolean;
   focusBefore: readonly HTMLElement[];
 }): () => HTMLElement | boolean {
+  const known = !turned && !hidden;
   const opener = () => {
     const under = [...document.querySelectorAll<HTMLElement>(OPEN)].at(-1);
     letTabIn(under ?? null);
-    const inside = [...(under?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
+    const inside = known ? [] : [...(under?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
     const usable = (one: HTMLElement) =>
       tabbable(one) && !one.matches(TYPED_INTO) && (!under || under.contains(one));
     return lastFirst(focusBefore).concat(inside).find(usable) ?? under;
   };
   return () => {
     if (turning?.()) return false;
-    const known = !turned && !hidden;
     // Base UI returns it in a microtask it queues after this.
-    if (known) queueMicrotask(() => queueMicrotask(() => focusIfNothing(opener())));
+    queueMicrotask(() => queueMicrotask(() => focusIfNothing(opener())));
     if (!nothingFocused() && !document.activeElement?.closest("[data-closed]")) return false;
-    return known || (opener() ?? true);
+    if (known) return focusBefore.at(-1)?.isConnected !== false;
+    return opener() ?? true;
   };
 }
 
