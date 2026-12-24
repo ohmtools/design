@@ -28,7 +28,7 @@ design and, if it is written down, is written down in the project itself.
 | [`CONVENTIONS.md`](CONVENTIONS.md) | Language of documents and code, how to use comments |
 | [`tokens/`](tokens/) | Source of all values ([DTCG](https://www.designtokens.org) JSON) |
 | [`shadcn/`](shadcn/) | For shadcn apps: `components.json`, the template `index.css` and, under `src/`, the shared components including `styles/ohmtools.css`, all of the design's CSS (generated). Hand-edits to shadcn's components: [`NOTES.md`](shadcn/NOTES.md) |
-| [`solid/`](solid/) | The same for Solid apps, built on [Solid UI](https://solid-ui.com), with a demo and the browser tests. How it is built and the hand-edits: [`NOTES.md`](solid/NOTES.md) |
+| [`solid/`](solid/) | The same for Solid apps, built on [Solid UI](https://solid-ui.com), with a demo and the browser tests. How Solid apps are set up: [`APPS.md`](solid/APPS.md), how the components are built and their hand-edits: [`NOTES.md`](solid/NOTES.md) |
 | [`dist/`](dist/) | Generated: `tokens.css` (CSS variables for pages without shadcn) and `ohmtools-colors.sty` (the colours for LaTeX) |
 | [`specs/`](specs/) | What is too long for DESIGN.md: the app shell in detail, measurements and files for icons |
 | [`assets/`](assets/) | The logo (icon, favicon, mark, wordmark, avatar, social preview, banner) and the template for app icons |
@@ -77,8 +77,11 @@ design and, if it is written down, is written down in the project itself.
 
 ### Solid app (SolidJS 2, Tailwind v4)
 
-1. Set the project up from Solid's [templates](https://github.com/solidjs/templates)
-   (`solid-v2`), with the alias `~/` for `src/`. Then take over
+1. Set the project up from the one of Solid's
+   [templates](https://github.com/solidjs/templates) (`solid-v2`) that fits the
+   app, and keep its layout. What all apps share beyond that is in
+   [`solid/APPS.md`](solid/APPS.md). Add Tailwind and the alias `~/` for `src/`
+   where they are missing. Then take over
    [`solid/components.json`](solid/components.json) and
    [`solid/index.css`](solid/index.css) (as `src/index.css`) and fetch the
    stylesheet: `npx --yes github:ohmtools/design add ohmtools`. The app brings

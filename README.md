@@ -27,7 +27,7 @@ festgehalten wird, im Projekt selbst.
 | [`CONVENTIONS.md`](CONVENTIONS.md) | Sprache der Dokumente und des Codes, Umgang mit Kommentaren |
 | [`tokens/`](tokens/) | Quelle aller Werte ([DTCG](https://www.designtokens.org)-JSON) |
 | [`shadcn/`](shadcn/) | Für shadcn-Apps: `components.json`, die Vorlage `index.css` und unter `src/` die geteilten Komponenten samt `styles/ohmtools.css`, dem ganzen CSS des Designs (erzeugt). Handanpassungen an shadcns Komponenten: [`NOTES.md`](shadcn/NOTES.md) |
-| [`solid/`](solid/) | Dasselbe für Solid-Apps, auf [Solid UI](https://solid-ui.com), dazu eine Demo und die Tests im Browser. Aufbau und Handanpassungen: [`NOTES.md`](solid/NOTES.md) |
+| [`solid/`](solid/) | Dasselbe für Solid-Apps, auf [Solid UI](https://solid-ui.com), dazu eine Demo und die Tests im Browser. Wie Solid-Apps aufgebaut sind: [`APPS.md`](solid/APPS.md), Aufbau und Handanpassungen der Komponenten: [`NOTES.md`](solid/NOTES.md) |
 | [`dist/`](dist/) | Erzeugt: `tokens.css` (CSS-Variablen für Seiten ohne shadcn) und `ohmtools-colors.sty` (die Farben für LaTeX) |
 | [`specs/`](specs/) | Was für DESIGN.md zu lang ist: die App-Shell im Detail, Maße und Dateien für Icons |
 | [`assets/`](assets/) | Das Logo (Icon, Favicon, Zeichen, Wortmarke, Avatar, Vorschaubild, Banner) und die Vorlage für App-Icons |
@@ -76,8 +76,11 @@ festgehalten wird, im Projekt selbst.
 
 ### Solid-App (SolidJS 2, Tailwind v4)
 
-1. Das Projekt nach Solids [Vorlagen](https://github.com/solidjs/templates)
-   (`solid-v2`) aufsetzen, mit dem Alias `~/` für `src/`. Dann
+1. Das Projekt mit der passenden von Solids
+   [Vorlagen](https://github.com/solidjs/templates) (`solid-v2`) aufsetzen und
+   bei deren Aufbau bleiben. Was alle Apps darüber hinaus gemeinsam haben,
+   steht in [`solid/APPS.md`](solid/APPS.md) (Englisch). Tailwind und den Alias
+   `~/` für `src/` ergänzen, wo sie fehlen. Dann
    [`solid/components.json`](solid/components.json) und
    [`solid/index.css`](solid/index.css) (als `src/index.css`) übernehmen und
    das Stylesheet holen: `npx --yes github:ohmtools/design add ohmtools`.

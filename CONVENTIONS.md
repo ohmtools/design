@@ -22,17 +22,17 @@ in [`DESIGN.md`](DESIGN.md).
 
 ## Logic and interface
 
-Logic stays out of React: it is then tested without a browser and survives a
-change of the framework (user decision, 2026-12-24).
+Logic stays out of React and Solid: it is then tested without a browser and
+survives a change of the framework (user decision, 2026-12-24).
 
 - **`src/lib/` is plain TypeScript**: computing, parsing, validating, state
-  transitions, storage. It imports no React, no library built on it, no
-  component and no hook; each app's linter enforces that.
-- **Components and hooks connect**: they hold state, call `src/lib/` and show
-  the result. A function in a component file that needs neither JSX nor an
-  element on the screen belongs in `src/lib/`, with a test.
-- Not affected: the shared components' own hooks, copied to
-  `src/lib/ohmtools/`, and code that measures or moves elements.
+  transitions, storage. It imports neither React nor Solid, no library built on
+  them, no component, no hook and no signal; each app's linter enforces that.
+- **Components, hooks and signals connect**: they hold state, call `src/lib/`
+  and show the result. A function in a component file that needs neither JSX
+  nor an element on the screen belongs in `src/lib/`, with a test.
+- Not affected: what the shared components bring along in `src/lib/ohmtools/`,
+  and code that measures or moves elements.
 
 ## Comments
 
