@@ -133,6 +133,7 @@ for (const mode of ["light", "dark"]) {
     readable(red, over(red, glassOver(page, 0), MENU_FOCUS[mode]), "a row in a menu");
   });
 
+  // Over a scrim with black or a strong colour behind it, light mode's falls to 3.1 to 4.2:1.
   test(`${mode}: amber text on the glass is readable over the app's own ground`, () => {
     for (const scrim of [0, SCRIM[mode]]) {
       readable(amber, glassOver(token("background"), scrim), `scrim ${scrim}`);
