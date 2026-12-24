@@ -31,7 +31,7 @@ test("the keyboard's focus is seen on every control, on the page and on the glas
         });
       // A red field shows its caret, WebKit marks the part of a date or time that is typed in.
       const marksItself = "[aria-invalid=true], [type=date], [type=time]";
-      const others = `:disabled, [aria-hidden=true], [role=grid] *, ${marksItself}`;
+      const others = `:disabled, [type=hidden], [aria-hidden=true], [role=grid] *, ${marksItself}`;
       const controls = [
         ...document.querySelectorAll<HTMLElement>("button, input, textarea, [tabindex]"),
       ].filter((one) => one.tabIndex >= 0 && !one.matches(others));
