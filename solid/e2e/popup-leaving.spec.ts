@@ -184,3 +184,25 @@ test("an entry acts once however often it is pressed, a disabled one never", asy
   await expect(menu).toBeHidden();
   await expect(page.getByText("Last: Rename, 1 in all")).toBeVisible();
 });
+
+test("a press on the edge of a field beside a list closes the list", async ({
+  open,
+  step,
+  browserName,
+}) => {
+  test.skip(step === "narrow", "a phone's drawer covers the field");
+  test.fail(
+    browserName === "chromium",
+    "Chromium counts a field's padding as its border, and UI SDK takes that for a scrollbar",
+  );
+  const page = await open("popup-dialogs");
+  await button(page, "Edit item").click();
+  const dialog = popup(page, "Edit item");
+  await restingBox(dialog);
+  await select(dialog, "Size").click();
+  await restingBox(popup(page, "Size"));
+  const { x, y, height } = (await field(dialog, "Name").boundingBox())!;
+  await page.mouse.click(x + 5, y + height / 2);
+  await expect(popup(page, "Size")).toBeHidden({ timeout: 2000 });
+  await expect(dialog).toBeVisible();
+});

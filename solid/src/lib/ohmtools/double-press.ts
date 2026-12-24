@@ -11,7 +11,7 @@ type Press = {
   popups: readonly Element[];
   x: number;
   y: number;
-  /** When the app was done with it: who waits for a busy one presses again. */
+  /** When the app was done with it, `Infinity` until it is: who waits for a busy one presses again. */
   time: number;
 };
 
@@ -51,6 +51,7 @@ export function watchPresses() {
       event.stopImmediatePropagation();
     } else if (event.type === "click" && first) {
       const press = first;
+      press.time = Infinity;
       setTimeout(() => (press.time = performance.now()));
     }
   };

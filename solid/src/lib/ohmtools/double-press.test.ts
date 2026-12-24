@@ -87,6 +87,14 @@ test("the time between the two begins as the app is done with the first", async 
   expect(clicks).toEqual({ Settings: 1, Delete: 1 });
 });
 
+test("a press the app gets before it is done with the first is the second half, however late", async () => {
+  const { popup, clicks, Settings, Delete } = createApp();
+  Settings!.addEventListener("click", () => (popup.dataset.open = ""));
+  void press(Settings);
+  await press(Delete, { after: 700 });
+  expect(clicks).toEqual({ Settings: 1 });
+});
+
 test("it counts on what stood there all along, somewhere else, later or by a key", async () => {
   const { popup, clicks, Next, Close } = createApp();
   popup.dataset.open = "";

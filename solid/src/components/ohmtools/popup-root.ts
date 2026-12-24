@@ -104,6 +104,8 @@ export function createPopup(options: PopupOptions) {
   };
 
   const onOpenChange = (open: boolean, { reason, event, cancel }: Change) => {
+    // The dialog it is declared in closes: it goes along, and nobody has left it.
+    if (reason === "parent-close") return;
     if (reason === "focus-out") {
       // An effect may have moved the focus, and there is no `flush` in one: `open` follows later.
       cancel();

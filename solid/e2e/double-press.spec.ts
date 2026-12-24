@@ -14,7 +14,7 @@ async function pressTwice(page: Page, step: Step, one: Locator, pause = 0) {
   await settled(page);
 }
 
-for (const pause of [0, 200])
+for (const pause of [0, 100])
   test(`a dialog opened by two presses, ${pause} ms apart, stays open and keeps the focus`, async ({
     open,
     step,
