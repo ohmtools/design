@@ -6,6 +6,8 @@ import "~/lib/ohmtools/page-history";
 export type Shell = {
   /** Holds the views and their controls */
   views: Accessor<HTMLElement | undefined>;
+  /** Scrolls them where the header is narrower */
+  viewsScroller: Accessor<HTMLElement | undefined>;
   /** The content: what moves as another view comes in */
   main: Accessor<HTMLElement | undefined>;
   /** Holds the panels, right of the content */

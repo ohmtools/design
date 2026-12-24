@@ -3,10 +3,13 @@ import { createResizeObserver } from "@solid-primitives/resize-observer";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import { Toaster } from "~/components/ui/toast";
+import { BOTTOM_BAR } from "~/lib/ohmtools/bottom-bar";
+import { watchPresses } from "~/lib/ohmtools/double-press";
 import { fitsOneRow } from "~/lib/ohmtools/header-row";
 import { keepFieldsAboveKeyboard } from "~/lib/ohmtools/keyboard";
+import { rememberUse } from "~/lib/ohmtools/last-used";
 import { QUERIES } from "~/lib/ohmtools/steps";
-import { BOTTOM_BAR, centeredToast, toast } from "~/lib/ohmtools/toasts";
+import { centeredToast, toast } from "~/lib/ohmtools/toasts";
 import { type Locale, WORDS } from "~/lib/ohmtools/words";
 import { WordsContext } from "~/lib/ohmtools/words-context";
 import { createCovers, ShellContext } from "./shell-context";
@@ -32,6 +35,7 @@ export function AppShell(props: {
   const [root, setRoot] = createSignal<HTMLElement>();
   const [brand, setBrand] = createSignal<HTMLElement>();
   const [views, setViews] = createSignal<HTMLElement>();
+  const [viewsScroller, setViewsScroller] = createSignal<HTMLElement>();
   const [actions, setActions] = createSignal<HTMLElement>();
   const [main, setMain] = createSignal<HTMLElement>();
   const [aside, setAside] = createSignal<HTMLElement>();
@@ -54,11 +58,14 @@ export function AppShell(props: {
   const short = createMediaQuery(QUERIES.short);
   const oneRow = createMemo(() => fitsOneRow({ ...widths(), short: short() }));
 
-  onSettled(keepFieldsAboveKeyboard);
+  onSettled(() => {
+    const stop = [keepFieldsAboveKeyboard(), rememberUse(), watchPresses()];
+    return () => stop.forEach((one) => one());
+  });
 
   return (
     <WordsContext value={() => WORDS[props.locale]}>
-      <ShellContext value={{ views, main, aside, covers, top, createCover }}>
+      <ShellContext value={{ views, viewsScroller, main, aside, covers, top, createCover }}>
         <div
           ref={setRoot}
           class={[
@@ -90,7 +97,10 @@ export function AppShell(props: {
               <Show when={oneRow() && widths().views}>
                 <div class="mx-4 hidden h-6 w-px shrink-0 bg-border compact:block" />
               </Show>
-              <div class="flex min-w-0 flex-1 items-center self-stretch compact:-mx-1 compact:overflow-x-auto compact:px-1 compact:[scrollbar-width:none]">
+              <div
+                ref={setViewsScroller}
+                class="flex min-w-0 flex-1 items-center self-stretch compact:-mx-1 compact:overflow-x-auto compact:px-1 compact:[scrollbar-width:none]"
+              >
                 <div
                   ref={setViews}
                   class="flex w-full flex-col gap-3 compact:w-max compact:shrink-0 compact:flex-row compact:items-center compact:gap-4"

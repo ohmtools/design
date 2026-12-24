@@ -3,6 +3,7 @@ import { render } from "@solidjs/testing-library";
 import { createSignal, flush, Show } from "solid-js";
 import { beforeEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { lastUsed } from "~/lib/ohmtools/last-used";
 import type { Locale } from "~/lib/ohmtools/words";
 import { centeredToast, toast } from "~/lib/ohmtools/toasts";
 import { AppShell } from "./app-shell";
@@ -166,6 +167,43 @@ test("tabs that fit a phone's bar fill it, all grown alike", async () => {
   expect(list.right - last.right).toBeCloseTo(3, 1);
   const beside = (name: string) => box(tab(name)).width - box(tab(name).getByText(name)).width;
   expect(beside("Day")).toBeCloseTo(beside("All the weeks"), 1);
+});
+
+test("a label that is an element is made once, not again with each pick", async () => {
+  const [view, setView] = createSignal("all");
+  const [german, setGerman] = createSignal(false);
+  let made = 0;
+  const Label = () => <span>{(made++, german() ? "Alle" : "All")}</span>;
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <Views
+        label="Views"
+        views={[
+          { value: "all", label: () => <Label /> },
+          { value: "one", label: view() === "one" ? "This" : "One" },
+        ]}
+        value={view()}
+        onValueChange={setView}
+      />
+    </AppShell>
+  ));
+  await userEvent.click(tab("One"));
+  await expect.element(tab("This")).toBeVisible();
+  expect(made).toBe(1);
+  change(() => setGerman(true));
+  await expect.element(tab("Alle")).toBeVisible();
+});
+
+test("a closed app listens to nothing any more", async () => {
+  const outside = document.body.appendChild(document.createElement("button"));
+  const app = render(() => <AppShell locale="en" title="App" brand="App" children={<p>App</p>} />);
+  outside.focus();
+  expect(lastUsed()).toEqual([outside]);
+  app.unmount();
+  outside.blur();
+  outside.focus();
+  expect(lastUsed()).toEqual([]);
+  outside.remove();
 });
 
 test("controls of a view join its tabs and leave with it, on a phone below them", async () => {

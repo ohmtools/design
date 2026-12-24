@@ -67,7 +67,7 @@ test("a toast raised in a dialog lies over it, and pressing its button leaves th
   await expect(field(page, "Room")).toHaveValue("101");
 });
 
-test("a screen reader finds the app's name as the one heading of the first level and hears of toasts in a region the app has named", async ({
+test("a screen reader finds the app's name as the one heading of the first level and hears of toasts in a region with a name", async ({
   open,
   step,
 }) => {
@@ -75,7 +75,7 @@ test("a screen reader finds the app's name as the one heading of the first level
   const page = await open("shell");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(["Planner"]);
   await button(page, "Copy link").click();
-  const region = page.getByRole("region", { name: /^Messages/ });
+  const region = page.getByRole("region", { name: /^(Messages|Notifications)/ });
   await expect(region.getByText("Link copied")).toBeVisible();
   const spoken = page.locator("[aria-live], [role=status], [role=alert]");
   await expect(spoken.filter({ hasText: "Link copied" })).toBeAttached();

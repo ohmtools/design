@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
-import { BOTTOM_BAR } from "~/lib/ohmtools/toasts";
+import { BOTTOM_BAR } from "~/lib/ohmtools/bottom-bar";
 import { WordsContext } from "~/lib/ohmtools/words-context";
 import { cn } from "~/lib/utils";
 import { PopupFrame } from "./popup-frame";

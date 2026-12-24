@@ -29,9 +29,13 @@ function follow(event: Event) {
   event.stopImmediatePropagation();
 }
 
-if (typeof window !== "undefined")
+/** `AppShell` starts it; the returned function ends it. */
+export function watchPresses() {
+  const stop = new AbortController();
   for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"])
-    window.addEventListener(type, follow, true);
+    window.addEventListener(type, follow, { capture: true, signal: stop.signal });
+  return () => stop.abort();
+}
 
 /**
  * To be called as `popup` closes: the second half of a double press on something in it does not count

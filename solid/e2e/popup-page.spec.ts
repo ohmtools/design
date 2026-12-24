@@ -11,13 +11,14 @@ test("a dialog with `page` fills a phone's screen, its buttons in sight, and sta
   test.skip(step === "compact", "the same as on wide screens");
   const page = await open("popup-page");
   const dialog = popup(page, "New trip");
+  const back = dialog.getByRole("button", { name: /^Back/ });
   await button(page, "Plan a trip").click();
   const box = await restingBox(dialog);
   const { width, height } = page.viewportSize()!;
   if (step === "wide") {
     expect(box.width).toBeLessThan(500);
     await expect(button(dialog, "Close")).toBeVisible();
-    await expect(button(dialog, "Back to the trips")).toHaveCount(0);
+    await expect(back).toHaveCount(0);
     return;
   }
   expect(box).toEqual({ x: 0, y: 0, width, height });
@@ -27,7 +28,7 @@ test("a dialog with `page` fills a phone's screen, its buttons in sight, and sta
   await expect(page.getByText("Thing 1", { exact: true })).not.toBeInViewport();
   await expect(page.getByText("New trip", { exact: true })).toBeInViewport();
   await expect(button(dialog, "Create")).toBeInViewport({ ratio: 1 });
-  await button(dialog, "Back to the trips").click();
+  await back.click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText("1 cancelled")).toBeVisible();
   await button(page, "Plan a trip").click();

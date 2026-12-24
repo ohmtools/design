@@ -1,11 +1,12 @@
+import { opensKeyboard } from "./controls";
+
 type Span = { top: number; bottom: number };
 
 const GAP = 12;
 const height = ({ top, bottom }: Span) => bottom - top;
 
 /**
- * How far what holds a field has to go up, in px, for the field to stand above the on-screen keyboard.
- * What describes the field comes into sight with it if both fit.
+ * How far up, in px, what holds a field has to go.
  * @param seen what the browser leaves of the window
  * @param covered how much of the window lies below that, under the keyboard
  */
@@ -17,14 +18,6 @@ export function liftAbove(seen: Span, covered: number, field: Span, description?
   const shown = [both, field].find((one) => one && height(one) + GAP <= height(seen));
   return shown ? Math.max(0, Math.min(covered, shown.bottom + GAP - seen.bottom)) : 0;
 }
-
-const NO_KEYBOARD =
-  "[readonly], [inputmode=none], [type=button], [type=checkbox], [type=color], [type=file], [type=image], [type=radio], [type=range], [type=reset], [type=submit]";
-
-const typedIn = (element: Element | null): element is HTMLElement =>
-  element instanceof HTMLElement &&
-  (element.isContentEditable || element.matches("input, textarea")) &&
-  !element.matches(NO_KEYBOARD);
 
 /**
  * Lifts the page, or the popup that holds the field, while the on-screen keyboard covers what is typed
@@ -46,7 +39,7 @@ export function keepFieldsAboveKeyboard(): () => void {
   const place = () => {
     const field = document.activeElement;
     const zoomed = viewport.scale > 1;
-    if (zoomed || !typedIn(field)) {
+    if (zoomed || !field || !opensKeyboard(field)) {
       if (lifted) lift(lifted.element, 0);
       return;
     }

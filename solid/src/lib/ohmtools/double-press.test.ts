@@ -1,7 +1,12 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { ignoreDoublePress } from "./double-press";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { ignoreDoublePress, watchPresses } from "./double-press";
 
+let stop: () => void;
+beforeEach(() => {
+  stop = watchPresses();
+});
 afterEach(() => {
+  stop();
   vi.useRealTimers();
   document.body.replaceChildren();
 });
