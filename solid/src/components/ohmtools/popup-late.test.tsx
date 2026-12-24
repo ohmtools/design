@@ -7,7 +7,7 @@ import { PopupDialog } from "./popup-dialog";
 import { PopupItem, PopupMenu } from "./popup-menu";
 import { PopupPopover } from "./popup-popover";
 import { PopupQuestion } from "./popup-question";
-import { renderInEnglish } from "../../../test/render-in-english";
+import { renderInApp } from "../../../test/render-in-app";
 
 function later<T>() {
   let resolve!: (value: T) => void;
@@ -116,7 +116,7 @@ test.each(CASES)("a %s that waits for %s is open at once", async (kind, way, wid
   const { promise, resolve } = later<string>();
   const opener = button(kind === "page editor" ? "Edit" : "Open");
   const Late = WAYS[way]!(kind, promise);
-  renderInEnglish(() => (
+  renderInApp(() => (
     <Loading>
       <Kind Late={Late} />
     </Loading>
@@ -145,7 +145,7 @@ test("a popover whose content turns out higher than the room under its trigger m
     const height = createMemo(() => promise);
     return <div data-late="" style={{ height: `${height()}px` }} />;
   };
-  renderInEnglish(() => (
+  renderInApp(() => (
     <div style={{ position: "fixed", bottom: "150px", left: "40px" }}>
       <PopupPopover title="Late" trigger={(trigger) => <Button {...trigger}>Open</Button>}>
         <Late />

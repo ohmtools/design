@@ -7,13 +7,13 @@ import { type Locale, WORDS } from "~/lib/ohmtools/words";
 import { WordsContext } from "~/lib/ohmtools/words-context";
 import { Calendar } from "./calendar";
 import { OWN_SCOPES } from "../../../test/own-scopes";
-import { renderInEnglish } from "../../../test/render-in-english";
+import { renderInApp } from "../../../test/render-in-app";
 
 const day = (name: string) => screen.getByRole("gridcell", { name });
 
 test("several days are picked and given back in their order", async () => {
   const [days, setDays] = createSignal(["2026-12-24"]);
-  renderInEnglish(() => <Calendar mode="multiple" value={days()} onValueChange={setDays} />);
+  renderInApp(() => <Calendar mode="multiple" value={days()} onValueChange={setDays} />);
   const picked = () =>
     screen.getAllByRole("gridcell", { selected: true }).map((day) => day.textContent);
   expect(picked()).toEqual(["24"]);
@@ -26,7 +26,7 @@ test("several days are picked and given back in their order", async () => {
 test("an app marks a week by its days, and the mark stays under the pointer", async () => {
   const [marked, setMarked] = createSignal("2026-12-07");
   const pressed: string[] = [];
-  renderInEnglish(() => (
+  renderInApp(() => (
     <Calendar
       value={null}
       onValueChange={(day) => pressed.push(day)}
@@ -65,7 +65,7 @@ test("its names are in the app's language", async () => {
 
 test("a pick makes nothing anew", async () => {
   const [picked, setPicked] = createSignal("2026-12-10");
-  renderInEnglish(() => <Calendar value={picked()} onValueChange={setPicked} />);
+  renderInApp(() => <Calendar value={picked()} onValueChange={setPicked} />);
   const { artifact } = await captureArtifact(() => day("Thursday, December 17, 2026").click(), {
     scenario: "calendar-pick",
   });

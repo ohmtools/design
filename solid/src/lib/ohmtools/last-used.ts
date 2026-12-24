@@ -10,10 +10,13 @@ function use({ target }: Event) {
   if (control) used = [control, ...used.filter((one) => one !== control)].slice(0, REMEMBERED);
 }
 
-if (typeof document !== "undefined") {
-  document.addEventListener("focusin", use, true);
+/** `AppShell` starts it; the returned function ends it. */
+export function rememberUse() {
+  const stop = new AbortController();
+  const how = { capture: true, signal: stop.signal };
+  document.addEventListener("focusin", use, how);
   // Safari does not focus a button that is pressed.
-  document.addEventListener("click", use, true);
+  document.addEventListener("click", use, how);
   document.addEventListener(
     "pointerdown",
     (event) => {
@@ -21,9 +24,13 @@ if (typeof document !== "undefined") {
       // Menus open on it. A finger may only begin to scroll, and they wait for its click.
       if (event.pointerType !== "touch") use(event);
     },
-    true,
+    how,
   );
-  document.addEventListener("keydown", (event) => (touched &&= event.key !== "Tab"), true);
+  document.addEventListener("keydown", (event) => (touched &&= event.key !== "Tab"), how);
+  return () => {
+    stop.abort();
+    used = [];
+  };
 }
 
 /** The controls focused or pressed last, newest first */

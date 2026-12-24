@@ -1,17 +1,23 @@
 import { renderHook } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { rememberUse } from "./last-used";
 import { createOpening } from "./opening";
 
 const button = (name: string) =>
   [...document.querySelectorAll("button")].find((one) => one.textContent === name)!;
 
+let stop: () => void;
 beforeEach(() => {
+  stop = rememberUse();
   document.body.innerHTML = ["More", "Open", "Switch", "Close", "Later"]
     .map((name) => `<button>${name}</button>`)
     .join("");
 });
-afterEach(() => document.body.replaceChildren());
+afterEach(() => {
+  stop();
+  document.body.replaceChildren();
+});
 
 function createExample() {
   const [open, setOpen] = createSignal<boolean | string>(false);

@@ -1,14 +1,14 @@
 import { createResizeObserver } from "@solid-primitives/resize-observer";
 import { type JSX, Portal } from "@solidjs/web";
-import { createEffect, createSignal, For, Show, useContext } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show, untrack, useContext } from "solid-js";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { slideIn } from "~/lib/ohmtools/motion";
 import { ShellContext } from "./shell-context";
 
 export type View = {
   value: string;
-  /** A text, or an element that says itself which part of it may be cut (`truncate`) */
-  label: JSX.Element;
+  /** A function for more than text. It is called once and says itself which part may be cut (`truncate`). */
+  label: string | (() => JSX.Element);
 };
 
 const showPicked = (list: HTMLElement | undefined) =>
@@ -16,10 +16,7 @@ const showPicked = (list: HTMLElement | undefined) =>
     ?.querySelector("[aria-selected=true]")
     ?.scrollIntoView({ block: "nearest", inline: "nearest" });
 
-/**
- * The views of an app as tabs: in the header, on phones in the bar at the bottom. As another one is
- * picked the content comes in from the side its tab lies on.
- */
+/** The views of an app as tabs: in the header, on phones in the bar at the bottom */
 export function Views(props: {
   /** What the tabs switch, for screen readers */
   label: string;
@@ -27,20 +24,16 @@ export function Views(props: {
   value: string;
   onValueChange: (value: string) => void;
 }) {
-  const { main, views } = useContext(ShellContext);
+  const { main, viewsScroller } = useContext(ShellContext);
   const [list, setList] = createSignal<HTMLElement>();
+  const order = createMemo(() => props.views.map(({ value }) => value));
 
   createResizeObserver(
-    () => [list(), views()?.parentElement],
+    () => [list(), viewsScroller()],
     () => showPicked(list()),
   );
   createEffect(
-    () => ({
-      picked: props.value,
-      order: props.views.map(({ value }) => value),
-      list: list(),
-      main: main(),
-    }),
+    () => ({ picked: props.value, order: order(), list: list(), main: main() }),
     ({ picked, order, list, main }, before) => {
       if (!before || before.picked === picked) return;
       showPicked(list);
@@ -58,13 +51,18 @@ export function Views(props: {
           class="narrow:grid narrow:h-10 narrow:w-full narrow:auto-cols-[minmax(0,auto)] narrow:grid-flow-col narrow:justify-stretch"
         >
           <For each={props.views} keyed={(view) => view.value}>
-            {(view) => (
-              <TabsTrigger value={view().value} class="scroll-mx-4 narrow:min-w-0">
-                <Show when={typeof view().label === "string"} fallback={view().label}>
-                  <span class="truncate">{view().label}</span>
-                </Show>
-              </TabsTrigger>
-            )}
+            {(view) => {
+              const label = untrack(() => view().label);
+              return (
+                <TabsTrigger value={view().value} class="scroll-mx-4 narrow:min-w-0">
+                  {typeof label === "string" ? (
+                    <span class="truncate">{view().label as string}</span>
+                  ) : (
+                    label()
+                  )}
+                </TabsTrigger>
+              );
+            }}
           </For>
         </TabsList>
       </Tabs>
@@ -72,10 +70,7 @@ export function Views(props: {
   );
 }
 
-/**
- * Controls that belong to the view, beside its tabs, on phones below them. Any part of the app may add
- * some; `compact:hidden` keeps one to phones, `order` puts one before the tabs.
- */
+/** Controls of the view, beside its tabs, on phones below them. `order` puts one before the tabs. */
 export function ViewControls(props: { children: JSX.Element }) {
   return <InShell>{props.children}</InShell>;
 }

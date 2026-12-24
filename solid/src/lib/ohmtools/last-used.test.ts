@@ -1,10 +1,19 @@
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { focusIsLost, focusQuietly, lastUsed, pressedButtons, takesFocus } from "./last-used";
+import {
+  focusIsLost,
+  focusQuietly,
+  lastUsed,
+  pressedButtons,
+  rememberUse,
+  takesFocus,
+} from "./last-used";
 
 const byId = (id: string) => document.getElementById(id)!;
 
+let stop: () => void;
 beforeEach(() => {
+  stop = rememberUse();
   document.body.innerHTML = `
     <button id="open"><span id="icon">x</span> Open</button>
     <button id="other">Other</button>
@@ -14,7 +23,10 @@ beforeEach(() => {
     <div id="container" tabindex="-1"><p id="text">Text</p></div>
   `;
 });
-afterEach(() => document.body.replaceChildren());
+afterEach(() => {
+  stop();
+  document.body.replaceChildren();
+});
 
 test("used is what was focused or pressed, the newest first and each once", () => {
   byId("open").focus();
