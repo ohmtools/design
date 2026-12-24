@@ -14,6 +14,11 @@
     "scripts",
     "tokens",
     "shadcn",
+    "solid/src",
+    "!solid/src/**/*.test.*",
+    "!solid/src/**/test",
+    "solid/components.json",
+    "solid/index.css",
     "dist"
   ],
   "engines": {

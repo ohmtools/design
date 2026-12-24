@@ -57,6 +57,21 @@ test("neither tests nor their helpers nor the app's own utils are shared", () =>
   }
 });
 
+test("the package npx fetches holds what Solid apps get, neither tests nor the demo", () => {
+  const args = ["pack", "--dry-run", "--json", "--offline"];
+  const { stdout } = spawnSync("npm", args, { cwd: root, encoding: "utf8" });
+  const packed = Object.values(JSON.parse(stdout))[0].files.map((file) => file.path);
+  assert.deepEqual(
+    packed.filter((file) => file.startsWith("solid/")).sort(),
+    [
+      ...components("solid").map((c) => c.path),
+      "solid/components.json",
+      "solid/index.css",
+      "solid/src/lib/utils.ts",
+    ].sort(),
+  );
+});
+
 test("an app with solid-js gets Solid's button, any other React's", (t) => {
   const button = (manifest) => {
     const dir = app(t, manifest);
