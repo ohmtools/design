@@ -218,6 +218,7 @@ export async function violations(
   page: Page,
   { only, without }: { only?: string; without?: string } = {},
 ) {
+  const menu = page.locator("[role=menu], [role=listbox]").filter({ visible: true });
   const axe = new AxeBuilder({ page })
     // In the page itself, not in a second one: that takes half as long.
     .setLegacyMode()
@@ -227,6 +228,8 @@ export async function violations(
         "target-size": { enabled: true },
         // Has a test of its own.
         region: { enabled: false },
+        // The page's heading lies behind a menu open as a drawer; axe grants that to dialogs alone.
+        "page-has-heading-one": { enabled: (await menu.count()) === 0 },
       },
     });
   if (only) axe.include(only);
