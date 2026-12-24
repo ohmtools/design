@@ -17,6 +17,8 @@ export class FakeBrowser {
   index = 0;
   tapped = false;
   hasNavigation = true;
+  /** WebKit in a tab that has been to another site */
+  hasLostItsPlace = false;
   keepsLeftDocuments = false;
   /** While it is, a `hashchange` waits for `idle()`. */
   busy = false;
@@ -96,6 +98,7 @@ export class FakeBrowser {
     const now = () => this.now;
     const shown = (entry: Entry) => this.shown(entry);
     const isTapped = () => this.tapped;
+    const isLost = () => this.hasLostItsPlace;
     this.window = {
       ...target,
       history: {
@@ -121,7 +124,7 @@ export class FakeBrowser {
       navigation: this.hasNavigation && {
         ...target,
         get currentEntry() {
-          return shown(now());
+          return isLost() ? null : shown(now());
         },
         entries: () => this.entries.slice(1).map(shown),
         updateCurrentEntry: ({ state }: { state: unknown }) => {

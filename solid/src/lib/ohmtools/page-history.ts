@@ -94,6 +94,8 @@ export function followBack(browser: Window | undefined): OpenLevel {
 
   function settle() {
     if (doing.kind === "travelling" || doing.kind === "leavingDocument") return;
+    // WebKit loses it in a tab that has been to another site.
+    if (!navigation.currentEntry) return;
     const levels = levelsOf(open);
     held = heldBelow().slice(0, levels.length);
     if (travelOn(here())) return;

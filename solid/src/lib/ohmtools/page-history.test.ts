@@ -734,3 +734,10 @@ test("without the Navigation API nothing happens", async () => {
   await browser.tap(cover(browser).show);
   expect(browser.depth).toBe(0);
 });
+
+test("nor where WebKit no longer knows its place, after another site", async () => {
+  const browser = await FakeBrowser.at();
+  browser.hasLostItsPlace = true;
+  await browser.tap(cover(browser).show);
+  expect(browser.depth).toBe(0);
+});
