@@ -4,10 +4,9 @@ import { dialog } from "@ui-sdk/core/dialog";
 import { usePrimitive } from "@ui-sdk/solid/primitive";
 import { createEffect, createMemo, createSignal, onSettled, Show, untrack } from "solid-js";
 import { Button } from "~/components/ui/button";
-import { focusIsLost, focusQuietly, takesFocus } from "~/lib/ohmtools/last-used";
 import { createStep } from "~/lib/ohmtools/steps";
 import { swipeAway } from "~/lib/ohmtools/swipe";
-import { cn } from "~/lib/utils";
+import { DrawerHandle } from "./popup-frame";
 import { createPopup } from "./popup-root";
 
 /**
@@ -34,19 +33,14 @@ export function PageEditor(props: {
     fits() ? undefined : untrack(() => createSheet(() => closeButton)),
   );
 
-  createEffect(
-    () => ({ fits: fits(), hadFocus: surface?.contains(document.activeElement) }),
-    ({ fits, hadFocus }) => {
-      if (!fits) return;
-      // UI SDK writes both past its attributes.
-      surface.removeAttribute("popover");
-      surface.removeAttribute("hidden");
-      if (!hadFocus) return;
-      if (focusIsLost())
-        focusQuietly([...surface.querySelectorAll<HTMLElement>(CONTROL)].find(takesFocus)!);
-      document.activeElement?.scrollIntoView({ block: "nearest" });
-    },
-  );
+  createEffect(fits, (fits) => {
+    if (!fits) return;
+    // UI SDK writes both past its attributes.
+    surface.removeAttribute("popover");
+    surface.removeAttribute("hidden");
+    const focused = document.activeElement;
+    if (surface.contains(focused)) focused?.scrollIntoView({ block: "nearest" });
+  });
   onSettled(() =>
     swipeAway(surface, {
       may: () => sheet()?.isDrawer() ?? false,
@@ -67,13 +61,11 @@ export function PageEditor(props: {
           </div>
         )}
       </Show>
-      <div ref={surface} {...sheet()?.content} class={fits() ? "contents" : SHEET}>
+      <div ref={surface} {...sheet()?.content} class={fits() ? "contents" : undefined}>
         <Show when={sheet()}>
           {(sheet) => (
             <>
-              <div class="flex h-3 shrink-0 items-end justify-center compact:hidden">
-                <div class="h-1.5 w-25 rounded-full bg-muted" />
-              </div>
+              <DrawerHandle />
               <header class="flex shrink-0 items-center gap-2 px-4 pt-4 compact:h-14 compact:px-6 compact:pt-0">
                 <h2 {...sheet().title} class="min-w-0 flex-1 truncate text-base font-semibold">
                   {props.title}
@@ -108,17 +100,10 @@ export function PageEditor(props: {
   );
 }
 
-const CONTROL = "button, a[href], input, select, textarea, [tabindex='0']";
-
-const SHEET = cn(
-  "compact:right-0 compact:left-auto compact:m-0 compact:h-full compact:max-h-none compact:w-95 compact:max-w-[calc(100vw-2rem)]",
-  "compact:rounded-r-none compact:pt-[env(safe-area-inset-top)] compact:pr-[env(safe-area-inset-right)]",
-);
-
 /** The drawer or the sheet for as long as the content does not fit: attributes for elements that stay */
 function createSheet(closeButton: () => HTMLElement | undefined) {
   const [isOpen, setOpen] = createSignal(false);
-  const popup = createPopup({ place: "centred", open: isOpen, onOpenChange: setOpen });
+  const popup = createPopup({ place: "side", open: isOpen, onOpenChange: setOpen });
   const { finalFocus, ...attributes } = popup.content;
   const root = usePrimitive(dialog, () => ({
     open: isOpen(),

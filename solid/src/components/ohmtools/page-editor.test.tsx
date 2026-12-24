@@ -1,0 +1,109 @@
+import { captureArtifact } from "@solidjs/diagnostics";
+import { render } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
+import { beforeEach, expect, test } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { AppShell } from "./app-shell";
+import { PageEditor } from "./page-editor";
+import { PopupItem, PopupMenu } from "./popup-menu";
+
+const PHONE = [390, 844] as const;
+const COMPACT = [834, 1194] as const;
+beforeEach(() => page.viewport(...PHONE));
+
+const button = (name: string) => page.getByRole("button", { name, exact: true });
+const popup = (name: string) => page.getByRole("dialog", { name, exact: true });
+const formula = page.getByRole("textbox", { name: "Formula" });
+
+function show() {
+  const [fits, setFits] = createSignal(false);
+  const [title, setTitle] = createSignal("Functions");
+  const [count, setCount] = createSignal(1);
+  render(() => (
+    <AppShell title="App" brand="App">
+      <PageEditor title={title()} summary="f(t) = 1" editLabel="Edit" fits={fits()}>
+        <input aria-label="Formula" />
+        <p>{count()} functions</p>
+        <PopupMenu
+          title="More"
+          trigger={(trigger) => (
+            <button type="button" {...trigger}>
+              More
+            </button>
+          )}
+        >
+          <PopupItem onSelect={() => setCount(2)}>Another function</PopupItem>
+        </PopupMenu>
+      </PageEditor>
+      <button type="button">Beside it</button>
+    </AppShell>
+  ));
+  const change = (how: () => void) => {
+    how();
+    flush();
+  };
+  return { setTitle, fit: (now: boolean) => change(() => setFits(now)), change };
+}
+
+test("content that comes to fit is an ordinary part of the page: no dialog, nothing out of reach", async () => {
+  const { fit } = show();
+  await button("Edit").click();
+  await formula.fill("sin(t)");
+  const before = formula.element();
+  fit(true);
+  expect(formula.element()).toBe(before);
+  await expect.element(formula).toHaveFocus();
+  await expect.element(formula).toHaveValue("sin(t)");
+  await expect.element(popup("Functions")).not.toBeInTheDocument();
+  expect(before.closest("[inert], [popover], [hidden], [role]")).toBeNull();
+  await button("Beside it").click();
+  await expect.element(button("Beside it")).toHaveFocus();
+});
+
+test("what does not fit any more is out of sight until its button shows it, as often as that happens", async () => {
+  const { fit } = show();
+  for (const text of ["sin(t)", "cos(t)"]) {
+    fit(true);
+    await formula.fill(text);
+    fit(false);
+    await expect.element(page.getByText("f(t) = 1")).toBeVisible();
+    await expect.element(formula).not.toBeInTheDocument();
+    await button("Edit").click();
+    await expect.element(popup("Functions")).toBeVisible();
+    await expect.element(formula).toHaveValue(text);
+  }
+});
+
+test("closed it gives the focus back to its button and keeps what was typed", async () => {
+  show();
+  await button("Edit").click();
+  await formula.fill("sin(t)");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(popup("Functions")).not.toBeInTheDocument();
+  await expect.element(button("Edit")).toHaveFocus();
+  await button("Edit").click();
+  await expect.element(formula).toHaveValue("sin(t)");
+});
+
+test("a menu in the open editor works and leaves it open", async () => {
+  await page.viewport(...COMPACT);
+  show();
+  await button("Edit").click();
+  await button("More").click();
+  await page.getByRole("menuitem", { name: "Another function" }).click();
+  await expect.element(page.getByText("2 functions")).toBeVisible();
+  await expect.element(popup("Functions")).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(popup("Functions")).not.toBeInTheDocument();
+});
+
+test("a new title names the open editor, and only what shows it runs again", async () => {
+  const { setTitle, change } = show();
+  await button("Edit").click();
+  const { artifact } = await captureArtifact(() => change(() => setTitle("Formulas")), {
+    scenario: "rename",
+  });
+  await expect.element(popup("Formulas")).toBeVisible();
+  expect(artifact).toHaveNoDiagnostics();
+  expect(artifact).toStayWithinRerunBudget(5);
+});
