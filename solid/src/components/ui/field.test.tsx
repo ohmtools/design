@@ -92,11 +92,11 @@ test("a label dims with the disabled control inside it, once and nothing beside 
   ]);
   screen.getByText("Exam").click();
   flush();
-  expect(checked()).toBe(false);
+  expect(box.ariaChecked).toBe("false");
 
   flush(() => void setDisabled(false));
   expect(opacity(box.parentElement!)).toBe("1");
   screen.getByText("Exam").click();
   flush();
-  expect(checked()).toBe(true);
+  expect(box.ariaChecked).toBe("true");
 });

@@ -1,0 +1,67 @@
+import { captureArtifact } from "@solidjs/diagnostics";
+import { render, screen } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
+import { expect, test } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { Calendar } from "./calendar";
+
+const day = (name: string) => screen.getByRole("gridcell", { name });
+
+test("several days are picked and given back in their order", async () => {
+  const [days, setDays] = createSignal(["2026-12-24"]);
+  render(() => <Calendar mode="multiple" value={days()} onValueChange={setDays} />);
+  const picked = () =>
+    screen.getAllByRole("gridcell", { selected: true }).map((day) => day.textContent);
+  expect(picked()).toEqual(["24"]);
+  await userEvent.click(day("Thursday, December 10, 2026"));
+  expect(picked()).toEqual(["10", "24"]);
+  await userEvent.click(day("Thursday, December 24, 2026"));
+  expect(picked()).toEqual(["10"]);
+});
+
+test("an app marks a week by its days, and the mark stays under the pointer", async () => {
+  const [marked, setMarked] = createSignal("2026-12-07");
+  const pressed: string[] = [];
+  render(() => (
+    <Calendar
+      value={null}
+      onValueChange={(day) => pressed.push(day)}
+      defaultMonth="2026-12"
+      dayClass={(day) => (day === marked() ? "bg-red text-red-foreground" : undefined)}
+    />
+  ));
+  const ground = (name: string) => getComputedStyle(day(name)).backgroundColor;
+  const red = ground("Monday, December 7, 2026");
+  await userEvent.hover(day("Monday, December 7, 2026"));
+  expect(ground("Monday, December 7, 2026")).toBe(red);
+  flush(() => void setMarked("2026-12-08"));
+  expect(ground("Tuesday, December 8, 2026")).toBe(red);
+
+  await userEvent.click(day("Wednesday, December 9, 2026"));
+  expect(pressed).toEqual(["2026-12-09"]);
+  expect(screen.queryByRole("gridcell", { selected: true })).toBeNull();
+});
+
+test("its names are in the app's language, English without one", async () => {
+  const [locale, setLocale] = createSignal<"de">();
+  render(() => <Calendar value="2027-01-01" onValueChange={() => {}} locale={locale()} />);
+  await expect.element(page.getByRole("rowheader", { name: "Week 53" })).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "Next month" }));
+  await expect.element(page.getByText("February 2027")).toBeVisible();
+  flush(() => void setLocale("de"));
+  await userEvent.click(page.getByRole("button", { name: "Vorheriger Monat" }));
+  await expect.element(page.getByText("Januar 2027")).toBeVisible();
+  await expect.element(page.getByRole("rowheader", { name: "Woche 53" })).toBeVisible();
+  await expect.element(page.getByRole("columnheader", { name: "Montag" })).toHaveTextContent("Mo");
+});
+
+test("a pick makes nothing anew, each day only asks whether it is the one", async () => {
+  const [picked, setPicked] = createSignal("2026-12-10");
+  render(() => <Calendar value={picked()} onValueChange={setPicked} />);
+  const { artifact } = await captureArtifact(() => day("Thursday, December 17, 2026").click(), {
+    scenario: "calendar-pick",
+  });
+  expect(day("Thursday, December 17, 2026").ariaSelected).toBe("true");
+  expect(artifact).toHaveNoDiagnostics();
+  expect(artifact).toStayWithinRerunBudget(113);
+});

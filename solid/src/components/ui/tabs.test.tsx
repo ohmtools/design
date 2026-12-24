@@ -1,3 +1,4 @@
+import { captureArtifact } from "@solidjs/diagnostics";
 import { render, screen } from "@solidjs/testing-library";
 import { createSignal, flush, For } from "solid-js";
 import { expect, test } from "vitest";
@@ -69,4 +70,12 @@ test("as labels change, come and go the mark is on its tab at once", () => {
   tabs.setLabels("A", "B", "C", "D");
   expect(tabs.glides()).toEqual([]);
   expect(tabs.mark()).toEqual(tabs.tab(1));
+});
+
+test("a pick makes nothing anew", async () => {
+  const tabs = show("Linear", "Logarithmic", "Root", "Square");
+  const { artifact } = await captureArtifact(() => tabs.pick(2), { scenario: "tabs-pick" });
+  expect(tabs.glides()).toHaveLength(1);
+  expect(artifact).toHaveNoDiagnostics();
+  expect(artifact).toStayWithinRerunBudget(26);
 });
