@@ -9,7 +9,22 @@ app's content area: that is the app's own design.
 
 Names and code are React's. The components for Solid in
 [`solid/src/`](../solid/src/) behave the same, under the names in
-[`solid/NOTES.md`](../solid/NOTES.md); how they do it is not described here.
+[`solid/NOTES.md`](../solid/NOTES.md), except for this:
+
+- A turned device builds nothing anew: every element stays and changes its look. What
+  is said here about `Kept`, `useInTurn`, sorting panels by `key` and
+  handlers of the capture phase holds for React only.
+- What the design says itself ("Close", "Back") is no prop: it follows the
+  `locale` of `AppShell`.
+- Wherever the focus is lost to nothing, what lies on top takes it: what was
+  used last in there, else what scrolls in it.
+- The second half of a double press (within 500 ms and 16px) counts only on
+  the surface the first was on, not on what that has opened or uncovered.
+- On phones a dialog with `page` is a page over another popup, too, not a
+  second drawer.
+- Toasts stand above a phone's open drawer. F6 leads from a dialog to them and
+  back.
+- View Transitions move only the sidebars; pages and sheets move by CSS.
 
 Section names in quotes that are not found here refer to zeiteisen's own
 rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.md)).
