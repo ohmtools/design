@@ -24,7 +24,7 @@ const change = (how: () => void) => {
 };
 
 /** One panel that shows two things in turn, as an app has it that knows only one place for them */
-function showInTurn(list: string, details: string) {
+function showInTurn() {
   const [shown, setShown] = createSignal<"list" | "details">();
   render(() => (
     <AppShell title="App" brand="App">
@@ -32,7 +32,7 @@ function showInTurn(list: string, details: string) {
         open={shown() !== undefined}
         onClose={() => setShown(undefined)}
         title={shown() === "details" ? "Details" : "List"}
-        storageKey={shown() === "details" ? details : list}
+        storageKey={shown() === "details" ? "test.details" : "test.list"}
         width={
           shown() === "details"
             ? { min: 300, max: 600, initial: 500 }
@@ -49,7 +49,7 @@ function showInTurn(list: string, details: string) {
 }
 
 test("a column that shows something else in turn has that one's width and remembers both", async () => {
-  const show = showInTurn("test.list", "test.details");
+  const show = showInTurn();
   change(() => show("list"));
   await expect.element(panel("List")).toBeVisible();
   const column = panel("List").element();
@@ -69,7 +69,7 @@ test("a column that shows something else in turn has that one's width and rememb
 
 test("a sheet that shows something else in turn stays where it is: no two pass each other", async () => {
   await page.viewport(...COMPACT);
-  const show = showInTurn("test.list", "test.details");
+  const show = showInTurn();
   change(() => show("list"));
   await expect.element(sheet("List")).toBeVisible();
   const before = sheet("List").element();
@@ -136,7 +136,7 @@ test("a sub view that focuses or scrolls to something of its own keeps that", as
 });
 
 test("a step of the edge runs again only what shows the width", async () => {
-  const show = showInTurn("test.edge", "test.details");
+  const show = showInTurn();
   change(() => show("list"));
   const edge = page.getByRole("separator", { name: "Width" });
   await expect.element(edge).toHaveAttribute("aria-valuenow", "300");
