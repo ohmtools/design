@@ -55,6 +55,27 @@ test("on a page over the bar a toast stands on that page's own bar, not above th
     .toBeLessThan((await tabs.boundingBox())!.y);
 });
 
+test("a toast stands above a phone's drawer, and the buttons of both can be pressed", async ({
+  open,
+  step,
+}) => {
+  test.skip(step !== "narrow", "elsewhere no popup is at the edge");
+  const page = await open("shell");
+  await page.setViewportSize({ width: 320, height: 568 });
+  await button(page, "New entry").click();
+  await button(page, "Check entry").click();
+  await toastBox(page, "Entry checked");
+  for (const name of ["Check entry", "Understood", "Close"]) {
+    const box = await restingBox(button(page, name));
+    const hit = await button(page, name).evaluate(
+      (one, [x, y]) => one.contains(document.elementFromPoint(x!, y!)),
+      [box.x + box.width / 2, box.y + box.height / 2],
+    );
+    expect.soft(hit, name).toBe(true);
+  }
+  expect((await toastBox(page, "Entry checked")).top).toBeGreaterThanOrEqual(0);
+});
+
 test("a toast raised in a dialog lies over it, and pressing its button leaves the dialog open", async ({
   open,
 }) => {
@@ -165,6 +186,31 @@ test("a toast's button works with the keyboard, which goes on where it was", asy
   await expect(page.getByText("Update done")).toBeVisible();
   await expect(reload).toBeHidden();
   expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
+});
+
+test("over a dialog, where Tab goes round, F6 leads to a toast and back, and a screen reader hears so with the toast", async ({
+  open,
+  step,
+}) => {
+  const page = await open("shell");
+  await button(page, "New entry").click();
+  await button(page, "Check entry").click();
+  const heard = page.locator("[data-ui-sdk-announcer]").filter({ hasText: "Entry checked" });
+  await expect(heard).toContainText(step === "wide" ? "F6" : "Entry checked");
+  if (step === "narrow") await expect(heard, "a phone has no F6").not.toContainText("F6");
+  if (step !== "wide") return;
+  const check = button(page, "Check entry");
+  await check.focus();
+  await page.keyboard.press("F6");
+  await page.keyboard.press("Tab");
+  await expect(button(page, "Understood")).toBeFocused();
+  await page.keyboard.press("F6");
+  await expect(check).toBeFocused();
+  await page.keyboard.press("F6");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(toast(page, "Entry checked")).toBeHidden();
+  await expect(check).toBeFocused();
 });
 
 test("a toast is set in the app's type, not in the system's", async ({ open, step }) => {
