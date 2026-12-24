@@ -423,7 +423,9 @@ test("a brace in a string, a url or an escaped class opens and closes no rule", 
     `.a::before { content: "{"; }`,
     `.a::before { content: "}"; }`,
     `.a { background: url(data:image/svg+xml,{); }`,
+    `.a { background: url(data:image/svg+xml,a\\){); }`,
     `.\\{a { color: red; }`,
+    `.a::before { content: "one \\\r\n two"; }`,
   ]) {
     const changed = `${rule} :root { --mark: "}"; --background: #123456; }`;
     assert.deepEqual(
