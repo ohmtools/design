@@ -80,7 +80,13 @@ export function ResponsiveSelect<Value extends string>({
         </SelectTrigger>
         {!narrow && inTurn && (
           // Its list stays in the page once open, under a dialog that a turn has built anew.
-          <SelectContent key={opening.order} aria-label={title} finalFocus={finalFocus}>
+          <SelectContent
+            key={opening.order}
+            aria-label={title}
+            // Over its field it is placed once only, while the dialog built anew still grows.
+            alignItemWithTrigger={!opening.turned}
+            finalFocus={finalFocus}
+          >
             {items.map((item) => (
               <SelectItem key={item.value} value={item.value}>
                 {item.label}
