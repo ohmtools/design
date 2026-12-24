@@ -1,5 +1,14 @@
 import { bindViewport } from "@ui-sdk/core";
-import { type Accessor, createEffect, createMemo, createSignal, flush } from "solid-js";
+import type { ComponentProps, JSX } from "@solidjs/web";
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createRoot,
+  createSignal,
+  flush,
+  onCleanup,
+} from "solid-js";
 import { ignoreDoublePress } from "~/lib/ohmtools/double-press";
 import { focusQuietly } from "~/lib/ohmtools/last-used";
 import { createLevel } from "~/lib/ohmtools/level";
@@ -7,6 +16,9 @@ import { createOpening, type Opening } from "~/lib/ohmtools/opening";
 import { createStep } from "~/lib/ohmtools/steps";
 import { swipeAway } from "~/lib/ohmtools/swipe";
 import { type FirstFocus, firstFocus } from "./popup-focus";
+
+/** Gets what makes a control the trigger, to spread on it: `(trigger) => <Button {...trigger}>…</Button>` */
+export type PopupTrigger = (trigger: ComponentProps<"button">) => JSX.Element;
 
 export type PopupOptions = {
   /** Where it is from compact on: at its trigger, in the middle of the window or at its right edge */
@@ -47,10 +59,27 @@ let spent: Event | undefined;
 const isSpent = (event: Event | undefined) =>
   event !== undefined && (event === spent || (event instanceof KeyboardEvent && event.repeat));
 
-/**
- * What every popup does, whatever UI SDK's part it is made of: spread `root` on that part's root and
- * `content` on its content, and put a `PopupFrame` in it.
- */
+type Shown = { order: number; place: PopupOptions["place"] };
+/** One for all, as the browser's top layer is */
+const [popups, setPopups] = createRoot(() =>
+  createSignal<readonly Accessor<Shown | undefined>[]>([], { ownedWrite: true }),
+);
+
+/** What lies under an open popup, also while that moves out: something dark or only what hangs at a trigger */
+function createUnder(popup: Accessor<Shown | undefined>) {
+  setPopups((others) => [...others, popup]);
+  onCleanup(() => setPopups((others) => others.filter((one) => one !== popup)));
+  return createMemo<"dark" | "anchored" | undefined>((before) => {
+    const own = popup();
+    if (!own) return before;
+    const under = popups().flatMap((other) => other() ?? []);
+    const places = under.filter(({ order }) => order < own.order).map(({ place }) => place);
+    if (places.length === 0) return undefined;
+    return places.every((place) => place === "anchored") ? "anchored" : "dark";
+  });
+}
+
+/** What every popup does: spread `root` and `content` on UI SDK's parts and put a `PopupFrame` in. */
 export function createPopup(options: PopupOptions) {
   const step = createStep();
   const narrow = createMemo(() => step() === "narrow");
@@ -58,6 +87,12 @@ export function createPopup(options: PopupOptions) {
   const page = () => options.page?.() ?? false;
   const opening = createOpening(options.open);
   const lastOpening = createMemo<Opening | undefined>((before) => opening() ?? before);
+  const under = createUnder(
+    createMemo(() => {
+      const now = opening();
+      return now && { order: now.order, place: options.place };
+    }),
+  );
 
   /** Asks to close; `true` if it is closed then */
   const leave = (event?: Event) => {
@@ -100,7 +135,13 @@ export function createPopup(options: PopupOptions) {
     );
   });
 
-  createEffect(opening, (now) => now && (() => surface && ignoreDoublePress(surface)));
+  createEffect(opening, (now) => {
+    if (!now) return undefined;
+    // An editor's element stays, with the way the last opening went out.
+    delete surface?.dataset.still;
+    surface?.style.removeProperty("--sheet-exit");
+    return () => surface && ignoreDoublePress(surface);
+  });
 
   createEffect(
     () => ({ narrow: narrow(), anchor: options.open() ? options.anchor?.() : undefined }),
@@ -110,6 +151,7 @@ export function createPopup(options: PopupOptions) {
   );
 
   return {
+    opening,
     narrow,
     page,
     leavable,
@@ -135,6 +177,9 @@ export function createPopup(options: PopupOptions) {
       get "data-page"() {
         return page() ? "" : undefined;
       },
+      get "data-over"() {
+        return under();
+      },
       finalFocus: () => {
         const opener = lastOpening()?.opener();
         if (opener) focusQuietly(opener);
@@ -142,17 +187,11 @@ export function createPopup(options: PopupOptions) {
       },
     },
     /** For the time the content is there */
-    attach(element: HTMLElement) {
-      // Under a popup over another one it is dark already.
-      const open = document.querySelectorAll<HTMLElement>("[data-popup][data-open]");
-      const under = [...open].filter((one) => one !== element && !("endingStyle" in one.dataset));
-      if (under.length > 0)
-        element.dataset.over = under.every((one) => one.dataset.popup === "anchored")
-          ? "anchored"
-          : "dark";
-      swipeAway(element, { may: () => narrow() && !page() && leavable(), leave });
+    attach() {
+      if (!surface) return undefined;
+      swipeAway(surface, { may: () => narrow() && !page() && leavable(), leave });
       // A dialog's part does this itself.
-      return options.place === "anchored" ? bindViewport(element) : undefined;
+      return options.place === "anchored" ? bindViewport(surface) : undefined;
     },
   };
 }

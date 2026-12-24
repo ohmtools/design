@@ -1,4 +1,4 @@
-import type { ComponentProps, JSX } from "@solidjs/web";
+import type { JSX } from "@solidjs/web";
 import { createSignal, Loading, Show } from "solid-js";
 import {
   DropdownMenu,
@@ -11,13 +11,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
+import type { Opening } from "~/lib/ohmtools/opening";
 import { cn } from "~/lib/utils";
-import { focusPicked } from "./popup-focus";
+import { scrollToPicked } from "./popup-focus";
 import { DrawerTitle, LIST, PopupFrame } from "./popup-frame";
-import { createOpenState, createPopup, type OpenState } from "./popup-root";
-
-/** Gets what makes a control the trigger, to spread on it: `(trigger) => <Button {...trigger}>…</Button>` */
-export type PopupTrigger = (trigger: ComponentProps<"button">) => JSX.Element;
+import { createOpenState, createPopup, type OpenState, type PopupTrigger } from "./popup-root";
 
 /** What can be done with something. Choosing an entry runs it and closes the menu. */
 export function PopupMenu(
@@ -36,11 +34,20 @@ export function PopupMenu(
 ) {
   const [trigger, setTrigger] = createSignal<HTMLElement>();
   const popup = createPopup({ place: "anchored", ...createOpenState(props), anchor: trigger });
+  let focusedFor: Opening | undefined;
+  // UI SDK gives the first focus to the menu or its first entry; the picked one gets it right after.
+  const focusPickedOnce = (event: { currentTarget: HTMLElement }) => {
+    if (focusedFor === popup.opening()) return;
+    focusedFor = popup.opening();
+    const menu = event.currentTarget;
+    queueMicrotask(() => scrollToPicked(menu)?.focus({ preventScroll: true }));
+  };
   return (
     <DropdownMenu {...popup.root} modal={popup.narrow() || "pointer"}>
       <DropdownMenuTrigger ref={setTrigger} render={props.trigger} />
       <DropdownMenuContent
         {...popup.content}
+        onFocusIn={focusPickedOnce}
         aria-label={props.title}
         align={props.align ?? "start"}
         class="compact:min-w-[max(8rem,var(--anchor-width))]"
@@ -97,7 +104,6 @@ export function PopupChoice(props: {
 }) {
   return (
     <DropdownMenuRadioGroup
-      ref={focusPicked}
       value={props.value ?? null}
       onValueChange={(value) => props.onValueChange(value)}
     >

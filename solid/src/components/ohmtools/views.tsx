@@ -1,9 +1,9 @@
 import { createResizeObserver } from "@solid-primitives/resize-observer";
 import { type JSX, Portal } from "@solidjs/web";
-import { createEffect, createSignal, For, Show } from "solid-js";
+import { createEffect, createSignal, For, Show, useContext } from "solid-js";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { slideIn } from "~/lib/ohmtools/motion";
-import { useShell } from "./shell-context";
+import { ShellContext } from "./shell-context";
 
 export type View = {
   value: string;
@@ -27,7 +27,7 @@ export function Views(props: {
   value: string;
   onValueChange: (value: string) => void;
 }) {
-  const { main, views } = useShell();
+  const { main, views } = useContext(ShellContext);
   const [list, setList] = createSignal<HTMLElement>();
 
   createResizeObserver(
@@ -81,6 +81,6 @@ export function ViewControls(props: { children: JSX.Element }) {
 }
 
 function InShell(props: { children: JSX.Element }) {
-  const { views } = useShell();
+  const { views } = useContext(ShellContext);
   return <Show when={views()}>{(host) => <Portal mount={host()}>{props.children}</Portal>}</Show>;
 }

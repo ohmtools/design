@@ -1,28 +1,23 @@
 import { Dynamic, type JSX } from "@solidjs/web";
 import { ChevronRight, X } from "@lucide/solid";
-import { children, type Component, createEffect, createMemo, For, Show } from "solid-js";
+import { type Component, createEffect, createMemo, For, Loading, Show, untrack } from "solid-js";
 import { Button } from "~/components/ui/button";
 import { focusQuietly } from "~/lib/ohmtools/last-used";
 import { slideIn } from "~/lib/ohmtools/motion";
-import type { AreaState } from "~/lib/ohmtools/open-state";
 import { createOpening } from "~/lib/ohmtools/opening";
 import { createStep } from "~/lib/ohmtools/steps";
 import { Cover } from "./cover";
 import { PageHeader } from "./page";
 
-type Section = {
-  /** Where `show` of the state leads */
-  key: string;
+export type AreaSection<Key extends string = string> = {
+  value: Key;
   icon: Component<{ class?: string }>;
   label: string;
   /** What is set now, shown in the list of the pages */
-  value?: JSX.Element;
-  /** There only while the section is open */
-  children: JSX.Element;
+  note?: JSX.Element;
+  /** Runs as the section opens. Each direct child is a group with a line above it. */
+  content: () => JSX.Element;
 };
-
-/** One section of an `Area`. Each direct child is a group with a line above it. */
-export const AreaSection = (props: Section) => props as unknown as JSX.Element;
 
 // Without `wide:`: as a device turns, the style sheet knows before the cover does. A moment without a
 // height of its own would lose the scroll position.
@@ -34,39 +29,41 @@ const DIALOG =
  * each a page one level deeper.
  */
 export function Area<Key extends string>(props: {
-  /** From `createArea` */
-  state: AreaState<Key>;
+  open: boolean;
+  onClose: () => void;
+  /** Where the person is. Without one pages show the list, the dialog its first section. */
+  section: Key | undefined;
+  /** The person goes to a section or works in the one that is shown; `undefined`: to the list */
+  onSectionChange: (section: Key | undefined) => void;
   title: string;
   /** Default "Close" */
   closeLabel?: string | undefined;
   /** Default "Back" */
   backLabel?: string | undefined;
-  /** One `AreaSection` each, "General" first, "About" last */
-  children: JSX.Element;
+  /** "General" first, "About" last */
+  sections: readonly AreaSection<NoInfer<Key>>[];
 }) {
-  const opening = createOpening(() => props.state.open());
+  const opening = createOpening(() => props.open);
   const step = createStep();
   const isDialog = createMemo(() => step() === "wide");
-  const resolved = children(() => props.children);
-  // An app may leave a section out with `Show`.
-  const sections = () => resolved.toArray().filter(Boolean) as unknown as Section[];
   const shown = createMemo(
     () =>
-      sections().find(({ key }) => key === props.state.section()) ??
-      (isDialog() ? sections()[0] : undefined),
+      props.sections.find(({ value }) => value === props.section) ??
+      (isDialog() ? props.sections[0] : undefined),
   );
+  const shownValue = createMemo(() => shown()?.value);
   const pageTitle = () => (isDialog() ? undefined : shown()?.label) ?? props.title;
-  const goBack = () => (shown() ? props.state.showList() : props.state.hide());
+  const goBack = () => (shown() ? props.onSectionChange(undefined) : props.onClose());
 
   let frame: HTMLElement | undefined;
-  const rows = new Map<string, HTMLElement>();
+  const rows = new Map<string | undefined, HTMLElement>();
   let swipedByBrowser = false;
   createEffect(
-    () => ({ opening: opening(), section: shown()?.key, isDialog: isDialog() }),
+    () => ({ opening: opening(), section: shownValue(), isDialog: isDialog() }),
     (now, before) => {
       const sameWindow = now.opening === before?.opening && now.isDialog === before?.isDialog;
       if (!frame || !now.opening || !sameWindow || now.section === before?.section) return;
-      const row = rows.get((now.isDialog ? now.section : (now.section ?? before?.section)) ?? "");
+      const row = rows.get(now.section ?? before?.section);
       if (!now.isDialog && !swipedByBrowser)
         slideIn(frame, now.section === undefined ? -1 : 1, { distance: 48 });
       swipedByBrowser = false;
@@ -81,15 +78,15 @@ export function Area<Key extends string>(props: {
       opening={opening()}
       as={isDialog() ? "dialog" : "page"}
       title={pageTitle()}
-      onClose={() => props.state.hide()}
+      onClose={() => props.onClose()}
       onBack={
         shown() &&
         ((shownByBrowser) => {
           swipedByBrowser = shownByBrowser;
-          props.state.showList();
+          props.onSectionChange(undefined);
         })
       }
-      firstFocus={() => (isDialog() ? rows.get(shown()?.key ?? "") : undefined)}
+      firstFocus={() => (isDialog() ? rows.get(shownValue()) : undefined)}
       class={isDialog() ? DIALOG : undefined}
     >
       <div
@@ -110,23 +107,23 @@ export function Area<Key extends string>(props: {
           <Show when={isDialog()}>
             <h2 class="mb-3.5 px-2.5 pt-1.5 text-base font-semibold">{props.title}</h2>
           </Show>
-          <For each={sections()}>
+          <For each={props.sections} keyed={(section) => section.value}>
             {(section) => (
               <button
                 type="button"
-                ref={(element) => rows.set(section.key, element)}
-                aria-current={isDialog() && shown() === section ? "page" : undefined}
+                ref={(element) => rows.set(section().value, element)}
+                aria-current={isDialog() && shownValue() === section().value ? "page" : undefined}
                 class="group flex h-14 w-full shrink-0 items-center gap-3 px-4 text-sm font-medium outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-semibold compact:px-6 wide:h-9 wide:gap-2 wide:rounded-md wide:px-2.5 wide:focus-visible:ring-[3px] wide:focus-visible:ring-ring/50"
-                onClick={() => props.state.show(section.key as Key)}
+                onClick={() => props.onSectionChange(section().value)}
               >
                 <Dynamic
-                  component={section.icon}
+                  component={section().icon}
                   class="size-5 shrink-0 text-muted-foreground wide:size-4"
                 />
                 <span class="flex h-full min-w-0 flex-1 items-center gap-2 border-b text-left group-last:border-b-0 wide:border-b-0">
-                  <span class="flex-1 truncate">{section.label}</span>
+                  <span class="flex-1 truncate">{section().label}</span>
                   <span class="truncate text-xs font-normal text-muted-foreground empty:hidden wide:hidden">
-                    {section.value}
+                    {section().note}
                   </span>
                   <ChevronRight class="size-4 shrink-0 text-muted-foreground wide:hidden" />
                 </span>
@@ -135,36 +132,40 @@ export function Area<Key extends string>(props: {
           </For>
         </nav>
         <Show when={isDialog()}>
-          <header class="row-start-1 flex items-center justify-between gap-2 pt-5 pr-4 pl-6 [grid-column:2]">
+          <div class="row-start-1 flex items-center justify-between gap-2 pt-5 pr-4 pl-6 [grid-column:2]">
             <h3 class="truncate text-base font-semibold">{shown()?.label}</h3>
             <Button
               variant="ghost"
               size="icon"
               aria-label={props.closeLabel ?? "Close"}
-              onClick={() => props.state.hide()}
+              onClick={() => props.onClose()}
             >
               <X />
             </Button>
-          </header>
+          </div>
         </Show>
-        <Show when={shown()} keyed>
-          {(section) => (
-            <div
-              data-section
-              class="relative row-start-2 divide-y overflow-y-auto px-4 pb-[env(safe-area-inset-bottom)] [grid-column:1] compact:px-6 wide:pb-0 wide:[grid-column:2] wide:short:px-5"
-              onFocusIn={() => workIn(section)}
-              onPointerDown={() => workIn(section)}
-            >
-              {section.children}
-            </div>
-          )}
+        <Show when={shownValue()} keyed>
+          {(value) => {
+            // Once per opening: sections written in place are new ones with each new note.
+            const content = untrack(() => shown()?.content);
+            return (
+              <div
+                data-section
+                class="relative row-start-2 divide-y overflow-y-auto px-4 pb-[env(safe-area-inset-bottom)] [grid-column:1] compact:px-6 wide:pb-0 wide:[grid-column:2] wide:short:px-5"
+                onFocusIn={() => workIn(value)}
+                onPointerDown={() => workIn(value)}
+              >
+                <Loading>{content?.()}</Loading>
+              </div>
+            );
+          }}
         </Show>
       </div>
     </Cover>
   );
 
   /** What the dialog merely shows becomes where the person is, for the turned device. */
-  function workIn(section: Section) {
-    if (isDialog() && props.state.section() === undefined) props.state.workIn(section.key as Key);
+  function workIn(section: Key) {
+    if (isDialog() && props.section === undefined) props.onSectionChange(section);
   }
 }

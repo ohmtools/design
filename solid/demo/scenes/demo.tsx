@@ -9,7 +9,7 @@ import {
 } from "@lucide/solid";
 import { createSignal, Match, omit, Repeat, Switch } from "solid-js";
 import { AppShell } from "~/components/ohmtools/app-shell";
-import { Area, AreaSection } from "~/components/ohmtools/area";
+import { Area } from "~/components/ohmtools/area";
 import { Expand } from "~/components/ohmtools/expand";
 import { LanguageTabs } from "~/components/ohmtools/language-tabs";
 import { PageEditor } from "~/components/ohmtools/page-editor";
@@ -85,28 +85,43 @@ export default function Demo() {
           <Input />
         </Field>
       </Panel>
-      <Area state={settings} title="Settings">
-        <AreaSection key="general" icon={Languages} label="General" value={languageName(locale())}>
-          <div class="py-6">
-            <LanguageTabs
-              label="Language"
-              locales={["de", "en"]}
-              value={locale()}
-              onValueChange={setLocale}
-            />
-          </div>
-        </AreaSection>
-        <AreaSection key="about" icon={Info} label="About">
-          <div class="py-6">
-            <a
-              href="https://github.com/ohmtools/design"
-              class="text-sm font-medium underline underline-offset-4"
-            >
-              Source code
-            </a>
-          </div>
-        </AreaSection>
-      </Area>
+      <Area
+        {...settings.area}
+        title="Settings"
+        sections={[
+          {
+            value: "general",
+            icon: Languages,
+            label: "General",
+            note: languageName(locale()),
+            content: () => (
+              <div class="py-6">
+                <LanguageTabs
+                  label="Language"
+                  locales={["de", "en"]}
+                  value={locale()}
+                  onValueChange={setLocale}
+                />
+              </div>
+            ),
+          },
+          {
+            value: "about",
+            icon: Info,
+            label: "About",
+            content: () => (
+              <div class="py-6">
+                <a
+                  href="https://github.com/ohmtools/design"
+                  class="text-sm font-medium underline underline-offset-4"
+                >
+                  Source code
+                </a>
+              </div>
+            ),
+          },
+        ]}
+      />
     </AppShell>
   );
 }

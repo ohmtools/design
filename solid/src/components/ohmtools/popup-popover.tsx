@@ -4,8 +4,7 @@ import { createSignal, Loading, Show } from "solid-js";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "~/components/ui/popover";
 import { cn } from "~/lib/utils";
 import { PopupFrame } from "./popup-frame";
-import type { PopupTrigger } from "./popup-menu";
-import { createOpenState, createPopup, type OpenState } from "./popup-root";
+import { createOpenState, createPopup, type OpenState, type PopupTrigger } from "./popup-root";
 
 type Point = { x: number; y: number; width?: number; height?: number };
 

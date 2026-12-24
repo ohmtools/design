@@ -1,11 +1,14 @@
 import { captureArtifact } from "@solidjs/diagnostics";
 import { render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { openLevel } from "~/lib/ohmtools/page-history";
 import { AppShell } from "./app-shell";
 import { PageEditor } from "./page-editor";
 import { PopupItem, PopupMenu } from "./popup-menu";
+
+vi.mock("~/lib/ohmtools/page-history", { spy: true });
 
 const PHONE = [390, 844] as const;
 const COMPACT = [834, 1194] as const;
@@ -106,4 +109,50 @@ test("a new title names the open editor, and only what shows it runs again", asy
   await expect.element(popup("Formulas")).toBeVisible();
   expect(artifact).toHaveNoDiagnostics();
   expect(artifact).toStayWithinRerunBudget(5);
+});
+
+test("its button says that it opens a dialog, and whether that is open", async () => {
+  show();
+  await expect.element(button("Edit")).toHaveAttribute("aria-haspopup", "dialog");
+  await expect.element(button("Edit")).toHaveAttribute("aria-expanded", "false");
+  const edit = button("Edit").element();
+  await button("Edit").click();
+  await expect.element(popup("Functions")).toBeVisible();
+  expect(edit.ariaExpanded).toBe("true");
+});
+
+/** A finger pulls it down by 60px within some 30ms. WebKit has no `TouchEvent` here. */
+async function pullQuickly(drawer: Element) {
+  const touch = (type: string, y?: number) => {
+    const touches = y === undefined ? [] : [{ clientX: 195, clientY: y }];
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    drawer.dispatchEvent(Object.assign(event, { touches }));
+    return new Promise((done) => setTimeout(done, 10));
+  };
+  await touch("touchstart", 500);
+  for (const y of [520, 540, 560]) await touch("touchmove", y);
+  await touch("touchend");
+}
+
+test("each opening moves as the first one, however the last one was left", async () => {
+  show();
+  const surface = () => popup("Functions").element();
+  const reopen = async () => {
+    await expect.element(popup("Functions")).not.toBeInTheDocument();
+    await button("Edit").click();
+    await expect.element(popup("Functions")).toBeVisible();
+    await expect.poll(() => getComputedStyle(surface()).translate).toBe("none");
+  };
+  await button("Edit").click();
+  await expect.element(popup("Functions")).toBeVisible();
+  const [{ back }] = vi.mocked(openLevel).mock.lastCall!;
+  expect(back(true)).toBe(true);
+  await reopen();
+  expect(getComputedStyle(surface()).transitionProperty).toBe("translate");
+
+  await pullQuickly(surface());
+  await reopen();
+  const drawer = surface();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => getComputedStyle(drawer).transitionDuration).toBe("0.4s");
 });

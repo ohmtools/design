@@ -1,13 +1,13 @@
 import { createEventListener } from "@solid-primitives/event-listener";
 import { type JSX, Portal } from "@solidjs/web";
-import { createEffect, createMemo, createSignal, flush, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, flush, Show, useContext } from "solid-js";
 import { controlsIn, opensKeyboard } from "~/lib/ohmtools/controls";
 import { goesBack } from "~/lib/ohmtools/escape";
 import { focusIsLost, focusQuietly, pressedButtons, takesFocus } from "~/lib/ohmtools/last-used";
 import { createLevel } from "~/lib/ohmtools/level";
 import type { Opening } from "~/lib/ohmtools/opening";
 import { cn } from "~/lib/utils";
-import { useShell } from "./shell-context";
+import { ShellContext } from "./shell-context";
 
 export type CoverProps = {
   /** From `createOpening`: shown as long as there is one, and while it moves out */
@@ -39,7 +39,7 @@ export type CoverProps = {
 
 /** A region beside the content or over the shell: one element, whatever it turns into */
 export function Cover(props: CoverProps) {
-  const shell = useShell();
+  const shell = useContext(ShellContext);
   const [gone, setGone] = createSignal<Opening>();
   const shown = createMemo<Opening | undefined>(
     (before) => props.opening ?? (before === gone() ? undefined : before),
@@ -128,7 +128,7 @@ function Region(
     onGone: (opening: Opening) => void;
   },
 ) {
-  const shell = useShell();
+  const shell = useContext(ShellContext);
   let element!: HTMLDivElement;
   const covered = createMemo(() => {
     const top = shell.top();

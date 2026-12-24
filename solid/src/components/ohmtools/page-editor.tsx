@@ -7,6 +7,7 @@ import {
   createMemo,
   createSignal,
   Loading,
+  omit,
   onSettled,
   Show,
   untrack,
@@ -62,7 +63,7 @@ export function PageEditor(props: {
         {(sheet) => (
           <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">{props.summary}</div>
-            <Button variant="outline" class="narrow:h-10" onClick={() => sheet().open()}>
+            <Button {...sheet().trigger} variant="outline" class="narrow:h-10">
               <Pencil />
               {props.editLabel}
             </Button>
@@ -112,13 +113,16 @@ export function PageEditor(props: {
 function createSheet(closeButton: () => HTMLElement | undefined) {
   const [isOpen, setOpen] = createSignal(false);
   const popup = createPopup({ place: "side", open: isOpen, onOpenChange: setOpen });
-  const { finalFocus, ...attributes } = popup.content;
   const root = usePrimitive(dialog, () => ({
     open: isOpen(),
     onOpenChange: popup.root.onOpenChange,
   }));
   return {
-    open: () => setOpen(true),
+    trigger: root.slot("trigger", undefined, {
+      get "aria-expanded"() {
+        return isOpen() ? "true" : "false";
+      },
+    }),
     leave: popup.leave,
     isDrawer: () => isOpen() && popup.narrow(),
     content: root.slot(
@@ -126,9 +130,9 @@ function createSheet(closeButton: () => HTMLElement | undefined) {
       () => ({
         keepMounted: true,
         initialFocus: () => popup.firstFocus({ preferred: closeButton }),
-        finalFocus,
+        finalFocus: popup.content.finalFocus,
       }),
-      attributes,
+      omit(popup.content, "finalFocus"),
     ),
     title: root.slot("title"),
   };

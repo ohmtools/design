@@ -1,11 +1,4 @@
-import {
-  type Accessor,
-  createContext,
-  createMemo,
-  createSignal,
-  onCleanup,
-  useContext,
-} from "solid-js";
+import { type Accessor, createContext, createMemo, createSignal, onCleanup } from "solid-js";
 import { type Covering, inPlaceOfSheet, isUnderPage, topmost } from "~/lib/ohmtools/covers";
 // With the shell, so that its listeners come before the app's.
 import "~/lib/ohmtools/page-history";
@@ -31,7 +24,6 @@ export type Shell = {
 };
 
 export const ShellContext = createContext<Shell>();
-export const useShell = () => useContext(ShellContext);
 
 type Covers = { now: readonly Covering[]; inPlace: Covering | undefined };
 

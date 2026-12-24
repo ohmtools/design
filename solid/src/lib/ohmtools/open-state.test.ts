@@ -75,18 +75,18 @@ test("a narrower window closes the one opened first, a wider one does not bring 
 });
 
 test("an area opens as it was on wide screens, with its list elsewhere", async () => {
-  const area = createArea<"general" | "about">();
-  area.show("about");
+  const settings = createArea<"general" | "about">();
+  settings.show("about");
   flush();
-  area.toggle();
+  settings.toggle();
   flush();
-  expect(area.open()).toBe(false);
-  area.toggle();
+  expect(settings.open()).toBe(false);
+  settings.toggle();
   flush();
-  expect(area.section()).toBe("about");
-  area.hide();
+  expect(settings.area.section).toBe("about");
+  settings.hide();
   await page.viewport(800, 900);
-  area.show();
+  settings.show();
   flush();
-  expect([area.open(), area.section()]).toEqual([true, undefined]);
+  expect([settings.open(), settings.area.section]).toEqual([true, undefined]);
 });

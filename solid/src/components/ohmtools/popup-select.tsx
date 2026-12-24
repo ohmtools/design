@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { showPicked } from "./popup-focus";
+import { scrollToPicked } from "./popup-focus";
 import { DrawerTitle, LIST, PopupFrame } from "./popup-frame";
 import { createOpenState, createPopup } from "./popup-root";
 
@@ -69,7 +69,7 @@ export function PopupSelect(props: {
         {...popup.content}
         align="start"
         sideOffset={4}
-        initialFocus={() => list && showPicked(list)}
+        initialFocus={() => list && scrollToPicked(list)}
         class="compact:min-w-[max(9rem,var(--anchor-width))]"
       >
         <PopupFrame popup={popup} list class={LIST}>
@@ -79,8 +79,8 @@ export function PopupSelect(props: {
             aria-label={props.title}
             class="flex flex-col narrow:-mx-2"
           >
-            <For each={props.options}>
-              {(option) => <SelectItem value={option.value}>{labelOf(option)}</SelectItem>}
+            <For each={props.options} keyed={(option) => option.value}>
+              {(option) => <SelectItem value={option().value}>{labelOf(option())}</SelectItem>}
             </For>
           </SelectList>
         </PopupFrame>
