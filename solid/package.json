@@ -3,13 +3,49 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "lint": "eslint . --max-warnings 0 && oxfmt --check .",
+    "format": "oxfmt .",
+    "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:react": "DEMO=react playwright test"
   },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@lucide/solid": "^1.96.0",
+    "@solid-primitives/active-element": "^3.0.2",
+    "@solid-primitives/event-listener": "^3.0.1",
+    "@solid-primitives/media": "^4.0.1",
+    "@solid-primitives/refs": "^3.0.1",
+    "@solid-primitives/resize-observer": "^4.1.2",
+    "@solid-primitives/storage": "^5.0.2",
+    "@solidjs/web": "2.0.6",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/solid": "0.1.0-beta.26",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "solid-js": "2.0.6",
+    "tailwind-merge": "^3.7.3",
+    "tw-animate-css": "^1.5.0"
+  },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.1",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.66.1",
-    "@types/node": "^24.13.3",
-    "typescript": "~6.0.2"
+    "@solidjs/testing-library": "1.0.0-rc.2",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@vitest/browser-playwright": "5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-solid": "^0.20.1",
+    "oxfmt": "^0.84.0",
+    "playwright": "1.66.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
+    "vitest": "5.1.2"
   }
 }
