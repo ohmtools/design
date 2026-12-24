@@ -25,11 +25,10 @@ export function Page(props: {
   return (
     <Cover
       opening={opening()}
-      covers
       as="page"
       title={props.title}
-      onBack={() => props.onClose()}
-      onSubBack={props.onBack && (() => props.onBack?.())}
+      onClose={() => props.onClose()}
+      onBack={props.onBack && (() => props.onBack?.())}
     >
       <PageHeader
         title={props.title}

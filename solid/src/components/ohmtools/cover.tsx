@@ -1,7 +1,6 @@
 import { createEventListener } from "@solid-primitives/event-listener";
 import { type JSX, Portal } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, Loading, Show } from "solid-js";
-import type { Covering } from "~/lib/ohmtools/covers";
 import { goesBack } from "~/lib/ohmtools/escape";
 import { focusIsLost, focusQuietly, pressedButtons, takesFocus } from "~/lib/ohmtools/last-used";
 import { createLevel } from "~/lib/ohmtools/level";
@@ -12,16 +11,17 @@ import { useShell } from "./shell-context";
 export type CoverProps = {
   /** From `createOpening`: shown as long as there is one, and while it moves out */
   opening: Opening | undefined;
-  /** `false`: an ordinary part of the shell beside the content, a sidebar. It may change while open. */
-  covers: boolean;
-  /** What it is while it covers: role, look, movement and how it is left. It may change while open. */
-  as: Covering["as"];
+  /**
+   * Role, look, movement and how it is left. A `column` is an ordinary part of the shell beside the
+   * content, all others cover the shell. It may change while open.
+   */
+  as: "column" | "sheet" | "page" | "dialog";
   /** The accessible name. The heading is the content's. */
   title: string;
-  /** Leaves the cover: the browser's back, Esc, a press beside a sheet or a dialog */
-  onBack: (shownByBrowser: boolean) => void;
+  /** The browser's back, Esc, a press beside a sheet or a dialog */
+  onClose: (shownByBrowser: boolean) => void;
   /** Given while a view one level deeper is shown: on a page back and Esc run this instead */
-  onSubBack?: ((shownByBrowser: boolean) => void) | undefined;
+  onBack?: ((shownByBrowser: boolean) => void) | undefined;
   /** What takes the focus, asked when it does. Default: a page itself, else the first control */
   firstFocus?: (() => HTMLElement | undefined) | undefined;
   /** Where in the shell it stands. Panels say `aside`. */
@@ -37,8 +37,8 @@ export type CoverProps = {
 };
 
 /**
- * A region that covers the shell while `covers` is true and is an ordinary part of it otherwise: one
- * element throughout. It moves in and out by itself while it covers; nobody starts a view transition for it.
+ * A region beside the content or over the shell: one element throughout. It moves in and out by itself
+ * while it covers; nobody starts a view transition for it.
  */
 export function Cover(props: CoverProps) {
   const shell = useShell();
@@ -46,14 +46,15 @@ export function Cover(props: CoverProps) {
   const shown = createMemo<Opening | undefined>(
     (before) => props.opening ?? (before === gone() ? undefined : before),
   );
-  const covering = createMemo(() => (props.covers ? props.opening : undefined));
+  const covering = createMemo(() => (props.as === "column" ? undefined : props.opening));
   const isPage = () => props.as === "page";
   let shownByBrowser = false;
 
-  const place = shell.createCover(() => {
-    const opening = covering();
-    return opening && { order: opening.order, as: props.as };
-  });
+  const place = shell.createCover(() =>
+    props.opening && props.as !== "column"
+      ? { order: props.opening.order, as: props.as }
+      : undefined,
+  );
 
   createLevel(() => {
     const opening = covering();
@@ -63,7 +64,7 @@ export function Cover(props: CoverProps) {
         opening,
         back: (shown) => {
           shownByBrowser = shown;
-          props.onBack(shown);
+          props.onClose(shown);
           return true;
         },
       }
@@ -71,12 +72,12 @@ export function Cover(props: CoverProps) {
   });
   createLevel(() => {
     const opening = covering();
-    return opening && isPage() && props.onSubBack
+    return opening && isPage() && props.onBack
       ? {
           layer: "sub",
           opening,
           back: (shown) => {
-            props.onSubBack?.(shown);
+            props.onBack?.(shown);
             return true;
           },
         }
@@ -92,7 +93,6 @@ export function Cover(props: CoverProps) {
               <Region
                 {...props}
                 shown={opening()}
-                form={props.covers ? props.as : "column"}
                 isInPlace={place.isInPlaceOfSheet()}
                 leavesAtOnce={() => shownByBrowser}
                 onGone={setGone}
@@ -123,7 +123,6 @@ const QUICKLY = "duration-200 data-closing:duration-200";
 function Region(
   props: CoverProps & {
     shown: Opening;
-    form: keyof typeof LOOK;
     /** It stands where another sheet stood, without movement. */
     isInPlace: boolean;
     leavesAtOnce: () => boolean;
@@ -136,26 +135,26 @@ function Region(
     const top = shell.top();
     return top !== undefined && top.order !== props.shown.order;
   });
-  const look = () => (props.form === "column" ? undefined : props.form);
+  const look = () => (props.as === "column" ? undefined : props.as);
 
   let focusedFor: number | undefined;
-  let coveredAs: keyof typeof LOOK | undefined;
+  let coveredAs: CoverProps["as"] | undefined;
   createEffect(
     () => ({
       order: props.opening?.order,
-      form: props.form,
+      as: props.as,
       covered: covered(),
       // Another view may have taken the focused control with it.
-      view: [props.title, props.onSubBack !== undefined],
+      view: [props.title, props.onBack !== undefined],
     }),
-    ({ order, form, covered }, before) => {
-      if (covered) coveredAs ??= form;
+    ({ order, as, covered }, before) => {
+      if (covered) coveredAs ??= as;
       if (order === undefined || covered) return;
-      const turned = coveredAs !== undefined && coveredAs !== form;
+      const turned = coveredAs !== undefined && coveredAs !== as;
       coveredAs = undefined;
       const isNew = focusedFor !== order;
       focusedFor = order;
-      const staysBeside = form === "column" && (isNew || before?.form === "column");
+      const staysBeside = as === "column" && (isNew || before?.as === "column");
       // Later than what gives the focus back and what focuses itself.
       queueMicrotask(() => {
         const isInside = element.contains(document.activeElement);
@@ -163,7 +162,7 @@ function Region(
         if (turned && isInside) document.activeElement?.scrollIntoView({ block: "nearest" });
         if (staysBeside || !element.isConnected || (!focusIsLost() && (isInside || !isNew))) return;
         const first =
-          form === "page" || form === "column"
+          as === "page" || as === "column"
             ? undefined
             : [...element.querySelectorAll<HTMLElement>(CONTROL)].find(takesFocus);
         focusQuietly(props.firstFocus?.() ?? first ?? element);
@@ -178,7 +177,7 @@ function Region(
     (event) => {
       if (!goesBack(event, element)) return;
       event.preventDefault();
-      const leave = (props.form === "page" && props.onSubBack) || props.onBack;
+      const leave = (props.as === "page" && props.onBack) || props.onClose;
       leave(false);
     },
   );
@@ -214,7 +213,7 @@ function Region(
 
   return (
     <>
-      <Show when={props.form === "sheet" || props.form === "dialog"}>
+      <Show when={props.as === "sheet" || props.as === "dialog"}>
         <div
           inert={covered() || !props.opening}
           data-closing={closing()}
@@ -222,15 +221,15 @@ function Region(
           class={cn(
             "absolute inset-0 bg-black/40 transition-opacity dark:bg-black/70",
             FADES,
-            props.form === "dialog" && QUICKLY,
+            props.as === "dialog" && QUICKLY,
           )}
           style={stacked()}
-          onClick={() => props.onBack(false)}
+          onClick={() => props.onClose(false)}
         />
       </Show>
       <div
         ref={element}
-        role={props.form === "sheet" || props.form === "dialog" ? "dialog" : "region"}
+        role={props.as === "sheet" || props.as === "dialog" ? "dialog" : "region"}
         aria-label={props.title}
         tabindex={-1}
         inert={covered() || !props.opening}
@@ -239,8 +238,8 @@ function Region(
         class={cn(
           "outline-none",
           look() && ["transition-[translate,opacity,scale]", FADES],
-          props.form === "dialog" && [QUICKLY, "starting:scale-95 data-closing:scale-95"],
-          LOOK[props.form],
+          props.as === "dialog" && [QUICKLY, "starting:scale-95 data-closing:scale-95"],
+          LOOK[props.as],
           props.class,
         )}
         style={{ ...stacked(), width: props.width }}

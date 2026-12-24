@@ -4,10 +4,9 @@ import type { JSX } from "@solidjs/web";
 import { createSignal, flush, onSettled, Show } from "solid-js";
 import { beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import type { Covering } from "~/lib/ohmtools/covers";
 import { createOpening } from "~/lib/ohmtools/opening";
 import { openLevel } from "~/lib/ohmtools/page-history";
-import { Cover } from "./cover";
+import { Cover, type CoverProps } from "./cover";
 import { createCovers, ShellContext } from "./shell-context";
 
 vi.mock("~/lib/ohmtools/page-history", { spy: true });
@@ -34,14 +33,14 @@ function Frame(props: { children: JSX.Element }) {
   );
 }
 
-type Form = Covering["as"] | "column";
+type Form = CoverProps["as"];
 
 /** A button "Open <title>" in the content and the cover it opens */
 function createExample(title: string, initial: Form = "page") {
   const [open, setOpen] = createSignal(false);
   const [form, setForm] = createSignal<Form>(initial);
   const close = vi.fn(() => void setOpen(false));
-  function Example(props: { children?: JSX.Element; onSubBack?: (() => void) | undefined }) {
+  function Example(props: { children?: JSX.Element; onBack?: (() => void) | undefined }) {
     const opening = createOpening(open);
     return (
       <>
@@ -51,11 +50,10 @@ function createExample(title: string, initial: Form = "page") {
         <Cover
           host="aside"
           opening={opening()}
-          covers={form() !== "column"}
-          as={form() === "column" ? "sheet" : (form() as Covering["as"])}
+          as={form()}
           title={title}
-          onBack={close}
-          onSubBack={props.onSubBack}
+          onClose={close}
+          onBack={props.onBack}
           class="data-closing:pointer-events-none"
         >
           {props.children ?? <button type="button">In {title}</button>}
@@ -282,7 +280,7 @@ test("a view that takes the focused control with it leaves the focus on the page
   const [sub, setSub] = createSignal(false);
   render(() => (
     <Frame>
-      <Example onSubBack={sub() ? () => setSub(false) : undefined}>
+      <Example onBack={sub() ? () => setSub(false) : undefined}>
         <Show when={!sub()} fallback={<p>Sub view</p>}>
           <button type="button" onClick={() => setSub(true)}>
             Further

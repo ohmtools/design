@@ -79,11 +79,10 @@ export function Area<Key extends string>(props: {
   return (
     <Cover
       opening={opening()}
-      covers
       as={isDialog() ? "dialog" : "page"}
       title={pageTitle()}
-      onBack={() => props.state.hide()}
-      onSubBack={
+      onClose={() => props.state.hide()}
+      onBack={
         shown() &&
         ((shownByBrowser) => {
           swipedByBrowser = shownByBrowser;

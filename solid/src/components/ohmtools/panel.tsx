@@ -50,11 +50,10 @@ export function Panel(props: {
     <Cover
       opening={opening()}
       host="aside"
-      covers={!isColumn()}
-      as={step() === "narrow" ? "page" : "sheet"}
+      as={({ narrow: "page", compact: "sheet", wide: "column" } as const)[step()]}
       title={props.title}
-      onBack={() => props.onClose()}
-      onSubBack={props.onBack && (() => props.onBack?.())}
+      onClose={() => props.onClose()}
+      onBack={props.onBack && (() => props.onBack?.())}
       width={
         {
           narrow: undefined,
