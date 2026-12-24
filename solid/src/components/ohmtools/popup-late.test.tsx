@@ -1,4 +1,3 @@
-import { render } from "@solidjs/testing-library";
 import { type Component, createMemo, createSignal, lazy, Loading, Show } from "solid-js";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -8,6 +7,7 @@ import { PopupDialog } from "./popup-dialog";
 import { PopupItem, PopupMenu } from "./popup-menu";
 import { PopupPopover } from "./popup-popover";
 import { PopupQuestion } from "./popup-question";
+import { renderInEnglish } from "../../../test/render-in-english";
 
 function later<T>() {
   let resolve!: (value: T) => void;
@@ -80,7 +80,7 @@ const KINDS: Record<
   "page editor": {
     role: "dialog",
     show: (props) => (
-      <PageEditor title="Late" summary="" editLabel="Open" fits={false}>
+      <PageEditor title="Late" summary="" fits={false}>
         <props.Late />
       </PageEditor>
     ),
@@ -114,13 +114,14 @@ test.each(CASES)("a %s that waits for %s is open at once", async (kind, way, wid
   await page.viewport(width, height);
   const { role, show: Kind } = KINDS[kind]!;
   const { promise, resolve } = later<string>();
+  const opener = button(kind === "page editor" ? "Edit" : "Open");
   const Late = WAYS[way]!(kind, promise);
-  render(() => (
+  renderInEnglish(() => (
     <Loading>
       <Kind Late={Late} />
     </Loading>
   ));
-  await button("Open").click();
+  await opener.click();
   const popup = page.getByRole(role, { name: "Late", exact: true });
   await expect.element(popup).toBeVisible();
   await expect.poll(() => popup.element().contains(document.activeElement)).toBe(true);
@@ -134,7 +135,7 @@ test.each(CASES)("a %s that waits for %s is open at once", async (kind, way, wid
   expect(popup.element().contains(document.activeElement)).toBe(true);
   await userEvent.keyboard("{Escape}");
   await expect.element(popup).not.toBeInTheDocument();
-  await expect.element(button("Open")).toHaveFocus();
+  await expect.element(opener).toHaveFocus();
 });
 
 test("a popover whose content turns out higher than the room under its trigger moves above it", async () => {
@@ -144,7 +145,7 @@ test("a popover whose content turns out higher than the room under its trigger m
     const height = createMemo(() => promise);
     return <div data-late="" style={{ height: `${height()}px` }} />;
   };
-  render(() => (
+  renderInEnglish(() => (
     <div style={{ position: "fixed", bottom: "150px", left: "40px" }}>
       <PopupPopover title="Late" trigger={(trigger) => <Button {...trigger}>Open</Button>}>
         <Late />

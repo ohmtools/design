@@ -1,7 +1,9 @@
 import { CircleCheck, Info, LoaderCircle, OctagonX, TriangleAlert, X } from "@lucide/solid";
 import { type ComponentProps, Dynamic } from "@solidjs/web";
 import * as ToastPrimitive from "@ui-sdk/solid/toast";
+import { useContext } from "solid-js";
 import { Button } from "~/components/ui/button";
+import { WordsContext } from "~/lib/ohmtools/words-context";
 
 const ICONS = {
   default: undefined,
@@ -14,19 +16,15 @@ const ICONS = {
 
 /** Shows the toasts of one queue at one place. */
 export function Toaster(
-  props: Pick<ComponentProps<typeof ToastPrimitive.ToastRegion>, "toaster" | "side" | "align"> & {
-    /** What screen readers call the region. Default "Notifications" */
-    label?: string | undefined;
-    /** The button of a toast that stays until it is answered. Default "Close" */
-    closeLabel?: string | undefined;
-  },
+  props: Pick<ComponentProps<typeof ToastPrimitive.ToastRegion>, "toaster" | "side" | "align">,
 ) {
+  const words = useContext(WordsContext);
   return (
     <ToastPrimitive.ToastRegion
       toaster={props.toaster}
       side={props.side}
       align={props.align}
-      aria-label={props.label}
+      aria-label={words().notifications}
       expanded
       class="group/toaster fixed h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*0.75rem)] w-89 outline-none [--margin:1rem] data-[align=end]:right-[max(var(--margin),env(safe-area-inset-right))] data-[side=bottom]:bottom-[calc(max(var(--keyboard-inset,0px),env(safe-area-inset-bottom)-var(--margin),anchor(--bottom-bar_top,0px))+var(--margin))] data-[side=top]:top-[max(var(--margin),env(safe-area-inset-top))] narrow:w-[calc(100vw-2rem)] compact:[--margin:1.5rem]"
     >
@@ -40,7 +38,7 @@ export function Toaster(
           <ToastPrimitive.ToastAction render={(part) => <Button {...part} size="xs" />} />
           {item.duration === Infinity && (
             <ToastPrimitive.ToastClose
-              aria-label={props.closeLabel ?? "Close"}
+              aria-label={words().close}
               class="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border border-foreground/30 bg-popover outline-none after:absolute after:-inset-2.5 focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <X class="size-3" />

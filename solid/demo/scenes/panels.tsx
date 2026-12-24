@@ -35,6 +35,7 @@ export default function Panels() {
 
   return (
     <AppShell
+      locale="en"
       title="Panels"
       brand="Panels"
       actions={

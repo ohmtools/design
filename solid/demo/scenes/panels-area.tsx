@@ -18,6 +18,7 @@ export default function PanelsArea() {
   );
   return (
     <AppShell
+      locale={locale()}
       title="Area"
       brand="Area"
       actions={

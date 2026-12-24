@@ -53,9 +53,9 @@ export default function Shell() {
     });
   return (
     <AppShell
+      locale="en"
       title="Planner"
       brand={<span class="truncate text-base font-semibold">Planner</span>}
-      toastsLabel="Messages"
       actions={
         <>
           <Tooltip>

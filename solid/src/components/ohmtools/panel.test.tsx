@@ -28,7 +28,7 @@ const change = (how: () => void) => {
 function showInTurn() {
   const [shown, setShown] = createSignal<"list" | "details">();
   render(() => (
-    <AppShell title="App" brand="App">
+    <AppShell locale="en" title="App" brand="App">
       <Panel
         open={shown() !== undefined}
         onClose={() => setShown(undefined)}
@@ -86,7 +86,7 @@ test("two panels open from the start stand in the order the app names them", asy
   function App() {
     const panels = createPanels<"a" | "b">({ open: ["b", "a"], atMost: 2 });
     return (
-      <AppShell title="App" brand="App">
+      <AppShell locale="en" title="App" brand="App">
         <Panel {...panels.panel("a")} title="A" storageKey="test.a">
           Text
         </Panel>
@@ -109,6 +109,7 @@ test("the header's button of a panel shows whether it is open and gets the focus
     const panels = createPanels<"notes">({ open: ["notes"] });
     return (
       <AppShell
+        locale="en"
         title="App"
         brand="App"
         actions={
@@ -148,7 +149,7 @@ test("a sub view that focuses or scrolls to something of its own keeps that", as
     );
   }
   render(() => (
-    <AppShell title="App" brand="App">
+    <AppShell locale="en" title="App" brand="App">
       <Panel
         open
         onClose={() => {}}

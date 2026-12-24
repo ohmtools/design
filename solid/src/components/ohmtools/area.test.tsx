@@ -30,7 +30,7 @@ function show() {
     return <p>{text()}</p>;
   }
   render(() => (
-    <AppShell title="App" brand="App">
+    <AppShell locale="en" title="App" brand="App">
       <Area
         {...settings.area}
         title="Settings"

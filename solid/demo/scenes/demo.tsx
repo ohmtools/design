@@ -38,6 +38,7 @@ export default function Demo() {
 
   return (
     <AppShell
+      locale={locale()}
       title="Demo"
       brand={<span class="font-heading text-base font-semibold">Demo</span>}
       actions={
@@ -154,7 +155,7 @@ function Popups() {
 
   return (
     <div class="flex min-h-0 flex-1 flex-col items-start gap-4 overflow-y-auto p-4">
-      <PageEditor title="Edit the name" editLabel="Edit" summary={`Hello ${name()}`}>
+      <PageEditor title="Edit the name" summary={`Hello ${name()}`}>
         <Field>
           <FieldLabel>Name</FieldLabel>
           <Input value={name()} onValueChange={setName} />

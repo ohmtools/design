@@ -28,6 +28,8 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
+import { WORDS } from "~/lib/ohmtools/words";
+import { WordsContext } from "~/lib/ohmtools/words-context";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/utils";
 
@@ -157,27 +159,29 @@ export default function LookKit() {
   const [day, setDay] = createSignal("2026-12-10");
   const texts = () => (locale() === "de" ? GERMAN : ENGLISH);
   return (
-    <main lang={locale()} class="flex h-dvh flex-col text-sm">
-      <h1 class="sr-only">Kit</h1>
-      <div class="border-b p-4">
-        <div class="w-60">
-          <LanguageTabs
-            label={texts().language}
-            locales={LOCALES}
-            value={locale()}
-            onValueChange={setLocale}
-          />
+    <WordsContext value={() => WORDS[locale()]}>
+      <main lang={locale()} class="flex h-dvh flex-col text-sm">
+        <h1 class="sr-only">Kit</h1>
+        <div class="border-b p-4">
+          <div class="w-60">
+            <LanguageTabs
+              label={texts().language}
+              locales={LOCALES}
+              value={locale()}
+              onValueChange={setLocale}
+            />
+          </div>
         </div>
-      </div>
-      <div class="relative min-h-0 flex-1 overflow-y-auto">
-        <div class="grid grid-cols-1 items-start gap-6 p-4 compact:grid-cols-2">
-          <Kit title={texts().page} texts={texts()} />
-          <Kit title={texts().glass} texts={texts()} class="popup-glass rounded-lg">
-            <Calendar value={day()} onValueChange={setDay} locale={locale()} class="w-full p-0" />
-          </Kit>
+        <div class="relative min-h-0 flex-1 overflow-y-auto">
+          <div class="grid grid-cols-1 items-start gap-6 p-4 compact:grid-cols-2">
+            <Kit title={texts().page} texts={texts()} />
+            <Kit title={texts().glass} texts={texts()} class="popup-glass rounded-lg">
+              <Calendar value={day()} onValueChange={setDay} class="w-full p-0" />
+            </Kit>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </WordsContext>
   );
 }
 

@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { ChevronLeft, X } from "@lucide/solid";
-import { Loading, Show } from "solid-js";
+import { Loading, Show, useContext } from "solid-js";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog";
 import { BOTTOM_BAR } from "~/lib/ohmtools/toasts";
+import { WordsContext } from "~/lib/ohmtools/words-context";
 import { cn } from "~/lib/utils";
 import { PopupFrame } from "./popup-frame";
 import { createPopup } from "./popup-root";
@@ -32,14 +33,11 @@ export function PopupDialog(props: {
   page?: boolean;
   /** What has the focus first, on every step */
   initialFocus?: () => HTMLElement | undefined;
-  /** Default "Close" */
-  closeLabel?: string;
-  /** For the page's arrow; default "Back" */
-  backLabel?: string;
   /** Another width by `w-…` */
   class?: string;
   children?: JSX.Element;
 }) {
+  const words = useContext(WordsContext);
   const popup = createPopup({
     place: "centred",
     open: () => props.open,
@@ -75,7 +73,7 @@ export function PopupDialog(props: {
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label={props.backLabel ?? "Back"}
+                  aria-label={words().back}
                   class="-ml-2 compact:hidden"
                   onClick={(event) => popup.leave(event)}
                 >
@@ -106,7 +104,7 @@ export function PopupDialog(props: {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={props.closeLabel ?? "Close"}
+            aria-label={words().close}
             class="absolute top-4 right-4 narrow:hidden"
             onClick={(event) => popup.leave(event)}
           >

@@ -8,15 +8,15 @@ import { Input } from "~/components/ui/input";
 export default function PanelsEditor() {
   const [count, setCount] = createSignal(0);
   return (
-    <AppShell title="Editor" brand="Editor">
+    <AppShell locale="en" title="Editor" brand="Editor">
       <div class="flex flex-col gap-4 p-4">
-        <PageEditor title="Functions" editLabel="Edit" summary="f(t) = 1">
+        <PageEditor title="Functions" summary="f(t) = 1">
           <Field>
             <FieldLabel>Formula</FieldLabel>
             <Input />
           </Field>
         </PageEditor>
-        <PageEditor title="Names" editLabel="Edit the names" summary="Ada" fits>
+        <PageEditor title="Names" summary="Ada" fits>
           <Field>
             <FieldLabel>Name</FieldLabel>
             <Input />

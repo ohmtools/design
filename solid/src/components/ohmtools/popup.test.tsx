@@ -1,5 +1,4 @@
 import { captureArtifact } from "@solidjs/diagnostics";
-import { render } from "@solidjs/testing-library";
 import { createEffect, createSignal, flush, For, Show } from "solid-js";
 import { beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -11,6 +10,7 @@ import { PopupPopover } from "./popup-popover";
 import { PopupQuestion } from "./popup-question";
 import { PopupSelect } from "./popup-select";
 import { OWN_SCOPES } from "../../../test/own-scopes";
+import { renderInEnglish } from "../../../test/render-in-english";
 
 const WIDE = [1280, 800] as const;
 const PHONE = [390, 844] as const;
@@ -36,7 +36,7 @@ test.each(["light", "dark"])(
   async (mode) => {
     document.documentElement.classList.toggle("dark", mode === "dark");
     const [open, setOpen] = createSignal(false);
-    render(() => (
+    renderInEnglish(() => (
       <>
         <PopupMenu title="Actions" trigger={(trigger) => <Button {...trigger}>Act</Button>}>
           <PopupItem onSelect={() => setOpen(true)}>Rename</PopupItem>
@@ -57,9 +57,9 @@ test.each(["light", "dark"])(
 test("what is dark already is not darkened again, what a closed editor leaves is not dark", async () => {
   const [asks, setAsks] = createSignal(false);
   const [edits, setEdits] = createSignal(false);
-  render(() => (
+  renderInEnglish(() => (
     <>
-      <PageEditor fits={false} title="Lamp" editLabel="Open" summary="A lamp">
+      <PageEditor fits={false} title="Lamp" summary="A lamp">
         <Button onClick={() => setAsks(true)}>Clear</Button>
       </PageEditor>
       <Button onClick={() => setEdits(true)}>Rename</Button>
@@ -90,7 +90,7 @@ test("what is dark already is not darkened again, what a closed editor leaves is
     await userEvent.keyboard("{Escape}");
     await expect.element(popup("Name")).not.toBeInTheDocument();
 
-    await button("Open").click();
+    await button("Edit").click();
     await expect.element(popup("Lamp")).toBeVisible();
     await button("Clear").click();
     await expect.element(question).toBeVisible();
@@ -104,7 +104,7 @@ test("what is dark already is not darkened again, what a closed editor leaves is
 
 test("a question left open as the dialog under it closes darkens the page itself", async () => {
   const [open, setOpen] = createSignal(true);
-  render(() => (
+  renderInEnglish(() => (
     <>
       <PopupDialog open={open()} title="Name" onCancel={() => {}} />
       <PopupQuestion
@@ -126,7 +126,7 @@ test("a question left open as the dialog under it closes darkens the page itself
 
 test("options written in place keep their entries as one of them changes in the open list", async () => {
   const [name, setName] = createSignal("Two");
-  render(() => (
+  renderInEnglish(() => (
     <PopupSelect
       title="Number"
       value="a"
@@ -148,7 +148,7 @@ test("options written in place keep their entries as one of them changes in the 
 test("a popup can be used although what it was built in is inert", async () => {
   const [inert, setInert] = createSignal(false);
   const act = vi.fn();
-  render(() => (
+  renderInEnglish(() => (
     <main inert={inert()}>
       <PopupQuestion
         open
@@ -170,7 +170,7 @@ test("the app's own handler on the trigger runs, too, and the state may be the a
   const [open, setOpen] = createSignal(false);
   const [follows, setFollows] = createSignal(false);
   const pressed = vi.fn();
-  render(() => (
+  renderInEnglish(() => (
     <PopupMenu
       title="Actions"
       open={open()}
@@ -197,7 +197,7 @@ test("the app's own handler on the trigger runs, too, and the state may be the a
 
 test("what a popup shows and is called follows the app while it is open", async () => {
   const [name, setName] = createSignal("Lamp");
-  render(() => (
+  renderInEnglish(() => (
     <PopupDialog
       open
       title={`Edit ${name()}`}
@@ -217,7 +217,7 @@ test("a dialog stays open if the app does not follow Cancel, and closes with the
   const [open, setOpen] = createSignal(true);
   let refuses = true;
   const cancel = vi.fn(() => void (refuses || setOpen(false)));
-  render(() => <PopupDialog open={open()} title="Edit" onCancel={cancel} />);
+  renderInEnglish(() => <PopupDialog open={open()} title="Edit" onCancel={cancel} />);
   await expect.element(popup("Edit")).toBeVisible();
   await userEvent.keyboard("{Escape}");
   expect(cancel).toHaveBeenCalledTimes(1);
@@ -232,7 +232,7 @@ test("a popover may hang beside any element, leaves the focus outside and goes o
   const [shown, setShown] = createSignal<HTMLElement>();
   const lessons = ["Maths", "Physics"];
   const pressed = (event: { currentTarget: HTMLElement }) => setShown(event.currentTarget);
-  render(() => (
+  renderInEnglish(() => (
     <div style={{ display: "flex", "flex-direction": "column", gap: "200px", padding: "40px" }}>
       <For each={lessons}>
         {(lesson) => (
@@ -277,7 +277,7 @@ test("a popover may hang beside any element, leaves the focus outside and goes o
 test("a popover that becomes a drawer stays under the question opened from it", async () => {
   await page.viewport(844, 390);
   const [asks, setAsks] = createSignal(false);
-  render(() => (
+  renderInEnglish(() => (
     <PopupPopover title="Settings" trigger={(trigger) => <Button {...trigger}>Set</Button>}>
       <Button onClick={() => setAsks(true)}>Reset</Button>
       <PopupQuestion
@@ -307,7 +307,7 @@ test("a popover that becomes a drawer stays under the question opened from it", 
 test("a popover stays open while something in it goes away with the focus or the app moves the focus within it", async () => {
   const [rows, setRows] = createSignal(1);
   let field!: HTMLInputElement;
-  render(() => {
+  renderInEnglish(() => {
     createEffect(rows, (now) => {
       if (now === 0) field.focus();
     });
@@ -328,7 +328,7 @@ test("a popover stays open while something in it goes away with the focus or the
 
 test("closed, a menu, a list and a popover give the focus back to their trigger, not to what was used before", async () => {
   const [value, setValue] = createSignal("a");
-  render(() => (
+  renderInEnglish(() => (
     <>
       <Button>First</Button>
       <PopupMenu title="Actions" trigger={(trigger) => <Button {...trigger}>Menu</Button>}>
@@ -367,7 +367,7 @@ test("closed, a menu, a list and a popover give the focus back to their trigger,
 test("a popover closes without a word when an effect of the app moves the focus out of it", async () => {
   const [moves, setMoves] = createSignal(false);
   let outside!: HTMLInputElement;
-  render(() => {
+  renderInEnglish(() => {
     createEffect(moves, (now) => {
       if (now) outside.focus();
     });
@@ -388,7 +388,7 @@ test("a popover closes without a word when an effect of the app moves the focus 
 });
 
 test("a question starts on Cancel, also with a field in its content", async () => {
-  render(() => (
+  renderInEnglish(() => (
     <PopupQuestion
       open
       title="Delete?"
@@ -406,7 +406,7 @@ test("a question starts on Cancel, also with a field in its content", async () =
 test("a list shows labels that are more than text in the field, too", async () => {
   const [value, setValue] = createSignal("a");
   const code = (text: string) => () => <code>{text}</code>;
-  render(() => (
+  renderInEnglish(() => (
     <PopupSelect
       title="Fold"
       value={value()}
@@ -429,7 +429,7 @@ test("a popup that goes with what it was built in leaves nothing behind", async 
   await page.viewport(...PHONE);
   const [shown, setShown] = createSignal(true);
   const pressed = vi.fn();
-  render(() => (
+  renderInEnglish(() => (
     <>
       <button type="button" onClick={pressed}>
         Page
@@ -449,7 +449,7 @@ test("a popup that goes with what it was built in leaves nothing behind", async 
 test("choosing in a menu is quiet", async () => {
   const [value, setValue] = createSignal("Entry 4");
   const all = Array.from({ length: 5 }, (_, i) => `Entry ${i + 1}`);
-  render(() => (
+  renderInEnglish(() => (
     <PopupMenu title="Entry" trigger={(trigger) => <Button {...trigger}>{value()}</Button>}>
       <PopupChoice value={value()} onValueChange={setValue}>
         <For each={all}>{(one) => <PopupOption value={one}>{one}</PopupOption>}</For>

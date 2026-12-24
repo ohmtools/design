@@ -80,7 +80,7 @@ export default function PopupDialogs() {
   );
 
   return (
-    <AppShell title="Dialogs" brand="Dialogs">
+    <AppShell locale="en" title="Dialogs" brand="Dialogs">
       <div class="flex flex-col items-start gap-4 p-4">
         <p>
           {cancelled()} cancelled, {saved()} saved, {deleted()} deleted
@@ -178,12 +178,7 @@ export default function PopupDialogs() {
         <Button variant="outline" onClick={() => setNested("Delete")}>
           Delete item
         </Button>
-        <PopupDialog
-          open={nested() === "Explanation"}
-          title="Explanation"
-          closeLabel="Close the explanation"
-          onCancel={cancelNested}
-        >
+        <PopupDialog open={nested() === "Explanation"} title="Explanation" onCancel={cancelNested}>
           <p>An item is a thing.</p>
         </PopupDialog>
         <PopupQuestion

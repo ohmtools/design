@@ -1,16 +1,12 @@
 import { ChevronLeft, ChevronRight } from "@lucide/solid";
 import * as CalendarPrimitive from "@ui-sdk/solid/calendar";
 import { weekday } from "@ui-sdk/solid/date";
-import { Show } from "solid-js";
+import { Show, useContext } from "solid-js";
 
 import { buttonVariants } from "~/components/ui/button";
 import { isoWeek } from "~/lib/ohmtools/iso-week";
+import { WordsContext } from "~/lib/ohmtools/words-context";
 import { cn } from "~/lib/utils";
-
-const NAMES = {
-  en: { previous: "Previous month", next: "Next month", week: "Week" },
-  de: { previous: "Vorheriger Monat", next: "Nächster Monat", week: "Woche" },
-};
 
 /** Days are written like `2026-12-10`, months like `2026-12` */
 type CalendarProps = (
@@ -19,23 +15,20 @@ type CalendarProps = (
 ) & {
   /** The month shown first; without it that of the picked day, or today's */
   defaultMonth?: string;
-  /** English without one, whatever the browser speaks */
-  locale?: keyof typeof NAMES;
   /** A look of its own for a day, with a ground */
   dayClass?: (day: string) => string | undefined;
   class?: string;
 };
 
 const Calendar = (props: CalendarProps) => {
-  const locale = () => props.locale ?? "en";
-  const names = () => NAMES[locale()];
+  const words = useContext(WordsContext);
   return (
     <CalendarPrimitive.Calendar
       mode={props.mode}
       value={props.value}
       onValueChange={(value) => (props.onValueChange as (value: unknown) => void)(value)}
       defaultMonth={props.defaultMonth}
-      locale={locale()}
+      locale={words().locale}
       weekStartsOn={1}
       weekdayFormat="two-letter"
       class={cn(
@@ -45,7 +38,7 @@ const Calendar = (props: CalendarProps) => {
     >
       <div class="flex items-center">
         <CalendarPrimitive.CalendarPrevious
-          aria-label={names().previous}
+          aria-label={words().previousMonth}
           class={buttonVariants({ variant: "ghost", size: "icon-sm" })}
         >
           <ChevronLeft />
@@ -55,7 +48,7 @@ const Calendar = (props: CalendarProps) => {
           class="flex-1 text-center text-sm font-medium"
         />
         <CalendarPrimitive.CalendarNext
-          aria-label={names().next}
+          aria-label={words().nextMonth}
           class={buttonVariants({ variant: "ghost", size: "icon-sm" })}
         >
           <ChevronRight />
@@ -81,7 +74,7 @@ const Calendar = (props: CalendarProps) => {
               <Show when={weekday(cell.date) === 1}>
                 <th
                   scope="row"
-                  aria-label={`${names().week} ${isoWeek(cell.date)}`}
+                  aria-label={`${words().week} ${isoWeek(cell.date)}`}
                   class="text-xs font-normal text-muted-foreground"
                 >
                   {isoWeek(cell.date)}
