@@ -1,4 +1,5 @@
 import "../demo/demo.css";
+import "@solidjs/diagnostics/vitest";
 import { cleanup } from "@solidjs/testing-library";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 

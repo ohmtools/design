@@ -274,7 +274,11 @@ const colours = (one: Locator) =>
     const lay = (colour: string) => {
       pixel.fillStyle = colour;
       pixel.fillRect(0, 0, 1, 1);
-      return [...pixel.getImageData(0, 0, 1, 1).data.slice(0, 3)] as [number, number, number];
+      return Array.from(pixel.getImageData(0, 0, 1, 1).data.slice(0, 3)) as [
+        number,
+        number,
+        number,
+      ];
     };
     const layers: Element[] = [];
     for (let one = element.parentElement; one; one = one.parentElement) layers.unshift(one);

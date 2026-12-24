@@ -19,7 +19,7 @@ export const test = base.extend<{ step: Step; open: Open; demo: Page }>({
     });
     await use(async (scene) => {
       await page.goto(scene ? `/?scene=${scene}` : "/");
-      await expect(page.locator("#root > *").first()).toBeAttached();
+      await expect(page.locator("#root > *, body:not(:has(#root)) > *").first()).toBeAttached();
       return page;
     });
     expect(problems).toEqual([]);
