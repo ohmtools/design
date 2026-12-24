@@ -5,9 +5,9 @@ import { createSignal, flush, onSettled, Show } from "solid-js";
 import { beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { createOpening } from "~/lib/ohmtools/opening";
-import { openLevel } from "~/lib/ohmtools/page-history";
+import { type Layer, openLevel } from "~/lib/ohmtools/page-history";
+import { AppShell } from "./app-shell";
 import { Cover, type CoverProps } from "./cover";
-import { createCovers, ShellContext } from "./shell-context";
 
 vi.mock("~/lib/ohmtools/page-history", { spy: true });
 
@@ -15,23 +15,11 @@ beforeEach(async () => {
   await page.viewport(800, 600);
 });
 
-function Frame(props: { children: JSX.Element }) {
-  const [aside, setAside] = createSignal<HTMLElement>();
-  const [covers, setCovers] = createSignal<HTMLElement>();
-  const { top, createCover } = createCovers();
-  const none = () => undefined;
-  return (
-    <ShellContext value={{ views: none, main: none, aside, covers, top, createCover }}>
-      <div class="relative isolate flex h-dvh">
-        <main class="flex-1" inert={top() !== undefined}>
-          {props.children}
-        </main>
-        <div ref={setAside} class="flex" />
-        <div ref={setCovers} />
-      </div>
-    </ShellContext>
-  );
-}
+const Frame = (props: { children: JSX.Element }) => (
+  <AppShell title="App" brand="App">
+    {props.children}
+  </AppShell>
+);
 
 type Form = CoverProps["as"];
 
@@ -221,20 +209,51 @@ test("a sheet in place of another stands there at once, the other one is gone: t
   expect(named("Two"), "nor while it is still on its way").toBeNull();
 });
 
-test("gone at once where the browser has shown a swipe back itself", () => {
+/** What the browser's back runs for the level opened last */
+const browserBack = (layer: Layer, shownByBrowser: boolean) => {
+  const [, back] = vi.mocked(openLevel).mock.calls.findLast(([one]) => one === layer)!;
+  return back(shownByBrowser);
+};
+
+test("gone at once where the browser has shown a swipe back itself, but only that once", async () => {
   const { Example, setOpen, close } = createExample("Notes");
   render(() => (
     <Frame>
       <Example />
     </Frame>
   ));
+  const leavesAtOnce = () => {
+    setOpen(false);
+    return named("Notes") === null;
+  };
   setOpen(true);
-  const [layer, back] = vi.mocked(openLevel).mock.lastCall!;
-  expect(layer).toBe("page");
-  expect(back(true)).toBe(true);
-  flush();
+  expect(browserBack("page", true), "it has closed").toBe(true);
   expect(close).toHaveBeenCalledOnce();
   expect(named("Notes")).toBeNull();
+  setOpen(true);
+  arrive("Notes");
+  expect(leavesAtOnce(), "closed in another way later").toBe(false);
+  await isGone("Notes");
+
+  close.mockImplementationOnce(() => {});
+  setOpen(true);
+  arrive("Notes");
+  expect(browserBack("page", true), "refused: it stays open and gets its entry again").toBe(false);
+  expect(leavesAtOnce(), "closed in another way after that").toBe(false);
+});
+
+test("back out of a view deeper than one level leaves the level open, out of the last one it is gone", () => {
+  const { Example, setOpen } = createExample("Notes");
+  const [depth, setDepth] = createSignal(2);
+  render(() => (
+    <Frame>
+      <Example onBack={depth() > 0 ? () => setDepth(depth() - 1) : undefined} />
+    </Frame>
+  ));
+  setOpen(true);
+  expect(browserBack("sub", false)).toBe(false);
+  expect(browserBack("sub", false)).toBe(true);
+  expect(named("Notes")!.inert).toBe(false);
 });
 
 test("a page has the focus itself, a sheet its first control that opens no keyboard", async () => {
@@ -275,8 +294,8 @@ test("what focuses itself in it keeps the focus", async () => {
   expect(document.activeElement).toBe(named("Search"));
 });
 
-test("a view that takes the focused control with it leaves the focus on the page", async () => {
-  const { Example, setOpen } = createExample("Notes");
+test("Esc leaves a view one level deeper first, though that took the focused control along", async () => {
+  const { Example, setOpen, close } = createExample("Notes");
   const [sub, setSub] = createSignal(false);
   render(() => (
     <Frame>
@@ -291,10 +310,9 @@ test("a view that takes the focused control with it leaves the focus on the page
   ));
   setOpen(true);
   await userEvent.click(button("Further"));
-  await expect.poll(() => document.activeElement).toBe(named("Notes"));
   await userEvent.keyboard("{Escape}");
-  expect(button("Further"), "Esc leaves the view first").toBeDefined();
-  expect(named("Notes")!.inert).toBe(false);
+  expect(button("Further")).toBeDefined();
+  expect(close).not.toHaveBeenCalled();
   await userEvent.keyboard("{Escape}");
   await isGone("Notes");
 });
