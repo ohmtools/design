@@ -97,7 +97,7 @@ ${decls(t.dark)}
   --accent: color-mix(in oklab, var(--foreground) 12%, transparent);
   --muted-foreground: color-mix(in oklab, var(--foreground) 70%, transparent);
   --destructive: color-mix(in oklab, var(--accent-red) 68%, var(--foreground));
-  @variant not-dark {
+  &:where(:not(.dark *)) {
     --warning: color-mix(in oklab, ${amber} 85%, var(--foreground));
   }
   @apply shadow-xl shadow-black/15 dark:shadow-black/60;

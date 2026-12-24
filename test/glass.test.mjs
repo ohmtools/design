@@ -13,7 +13,7 @@ const ACCENT = percent(/--accent: .*?(\d+)%/);
 const MUTED_TEXT = percent(/--muted-foreground: .*var\(--foreground\) (\d+)%, transparent/);
 const RED_TEXT = percent(/--destructive: .*var\(--accent-red\) (\d+)%, var\(--foreground\)/);
 const [, AMBER, amberShare] = glass.match(
-  /@variant not-dark \{\s*--warning: color-mix\(in oklab, (#[0-9a-f]{6}) (\d+)%, var\(--foreground\)\);\s*\}/,
+  /--warning: color-mix\(in oklab, (#[0-9a-f]{6}) (\d+)%, var\(--foreground\)\)/,
 );
 const AMBER_TEXT = Number(amberShare) / 100;
 const SECONDARY = percent(/--secondary: .*?(\d+)%/);
@@ -82,8 +82,9 @@ test("no colour of the glass is mixed from itself, which CSS would drop", () => 
   }
 });
 
-test("the glass darkens amber in light mode only", () => {
+test("the glass darkens amber in light mode only, no more specific than its other colours: an app's class replaces it", () => {
   assert.equal(glass.match(/--warning:/g).length, 1);
+  assert.match(glass, /&:where\(:not\(\.dark \*\)\) \{\s*--warning:/);
 });
 
 for (const mode of ["light", "dark"]) {

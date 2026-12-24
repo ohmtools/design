@@ -83,7 +83,10 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("gap-1.5 p-4 pr-[var(--sheet-header-end,1rem)] flex flex-col", className)}
+      className={cn(
+        "gap-1.5 p-[1rem_var(--sheet-header-end,1rem)_1rem_1rem] flex flex-col",
+        className,
+      )}
       {...props}
     />
   );
