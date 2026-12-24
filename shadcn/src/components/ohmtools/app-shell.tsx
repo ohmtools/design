@@ -85,6 +85,7 @@ export function usePageSlot(
 
 function cover(slot: HTMLElement | undefined) {
   const top = coverPages(slot);
+  publishBarHeight();
   // Of two pages a turn builds anew the lower one may have taken the focus.
   if (document.activeElement?.closest("[data-covered]")) top?.focus();
   return top;
@@ -180,7 +181,6 @@ export function AppShell({
   // After the render without the page: until then the rest is inert.
   useLayoutEffect(() => {
     const top = cover(pageSlot);
-    publishBarHeight();
     if (focusBefore.current) returnFocus([...(top ? [top] : []), ...focusBefore.current]);
     focusBefore.current = null;
   }, [pages, pageSlot]);
