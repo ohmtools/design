@@ -108,9 +108,12 @@ export function returnFocus(before: readonly HTMLElement[]) {
   for (const element of [...lastFirst(before), ...releasedToggle()]) {
     if (!nothingFocused()) return;
     if (element.matches(TYPED_INTO)) continue;
-    element.focus({ preventScroll: true, ...(touched && { focusVisible: false }) });
+    focusInPlace(element);
   }
 }
+
+const focusInPlace = (element: HTMLElement) =>
+  element.focus({ preventScroll: true, ...(touched && { focusVisible: false }) });
 
 // What a turned phone shows as a page or a sheet had the focus, the sidebar takes it over.
 export function takeFocus(sidebar: HTMLElement) {
@@ -129,10 +132,14 @@ export function takeFocus(sidebar: HTMLElement) {
 const tabbable = (one: HTMLElement) =>
   one.tabIndex >= 0 && !one.matches(":disabled") && one.getClientRects().length > 0;
 
-export const lastFocusedIn = (popup: HTMLElement | null, before: readonly HTMLElement[]) =>
-  lastFirst(before).find(
+// Not left to Base UI, which scrolls to it, away from where the popup stood.
+export function focusLastIn(popup: HTMLElement | null, before: readonly HTMLElement[]): boolean {
+  const last = lastFirst(before).find(
     (one) => popup?.contains(one) && tabbable(one) && !one.matches(TYPED_INTO),
   );
+  if (last) focusInPlace(last);
+  return last !== undefined;
+}
 
 // Without a turn Base UI knows itself what had the focus, if anything had it, and `undefined`
 // leaves it where the app has put it meanwhile; a function has to see to that itself.

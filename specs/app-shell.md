@@ -151,7 +151,8 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
     The one under it stays open and keeps its history entry, so the next back
     closes it, not the app. On compact screens, where the panel is a sheet over
     everything, the sheet goes while a page opened later is there and comes back
-    after it, the focus on the button in it that opened the page. The app does not hide the panel itself (`open={… && !settings.open}`):
+    after it, scrolled to where it was, the focus on the button in its content
+    that opened the page. The app does not hide the panel itself (`open={… && !settings.open}`):
     to the shell that closes it, and its entry is gone (found in bandkante,
     2026-12-22).
   - As it closes, the focus returns to what opened it ("Back").
@@ -373,7 +374,8 @@ page, so without this, back left the app while a page filled the screen
   panel nothing has opened (open since the app loaded) gives it to its button
   in the header, the one that was pressed (`aria-pressed`) until then. One
   `Panel` that shows several in turn, told apart by their `storageKey`, gives
-  it to what switched it last (found in zeiteisen, 2026-12-23). Of several pages
+  it to what switched it last (found in zeiteisen, 2026-12-23). The button of a
+  menu or a popover keeps the focus while the phone is turned. Of several pages
   only the top one is usable, the last dialog, else the page opened last, which
   alone is shown; `AppShell` alone decides
   (dialogs covering each other left two opened at once both dead, found in

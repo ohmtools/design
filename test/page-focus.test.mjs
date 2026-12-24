@@ -6,12 +6,12 @@ import {
   focusAfter,
   focusedOrHidden,
   focusInSight,
+  focusLastIn,
   focusTakenAway,
   focusTrail,
   focusWentAway,
   followFocus,
   goesBack,
-  lastFocusedIn,
   onePopupPerEsc,
   returnFocus,
   takeFocus,
@@ -60,6 +60,7 @@ globalThis.Element = class {
   focus(options) {
     if (this.gone) return;
     this.ring = options?.focusVisible ?? true;
+    this.scrolledTo = !options?.preventScroll;
     document.activeElement = this;
     listeners.focusin({ target: this });
   }
@@ -117,8 +118,11 @@ test("a sheet that comes back gives the focus to the button in it that opened th
   const field = Object.assign(new Element({ typed: true }), seen);
   const inside = [first, opener, field];
   const popup = { contains: (one) => inside.includes(one) };
-  assert.equal(lastFocusedIn(popup, [first, opener, field, outside]), opener);
-  assert.equal(lastFocusedIn(popup, [field, outside]), undefined);
+  assert.equal(focusLastIn(popup, [field, outside]), false);
+  assert.equal(document.activeElement, body);
+  assert.equal(focusLastIn(popup, [first, opener, field, outside]), true);
+  assert.equal(document.activeElement, opener);
+  assert.equal(opener.scrolledTo, false, "the sheet stays where it was scrolled to");
 });
 
 test("a panel open since the page loaded has no opener: its button in the header, no longer pressed, gets the focus", () => {

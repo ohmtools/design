@@ -214,7 +214,18 @@ function ViewPlace({
   useLayoutEffect(() => {
     if (shown.current === sub) return;
     shown.current = sub;
-    scroller.current?.scrollTo({ top: sub ? 0 : mainPlace.current, behavior: "instant" });
+    const element = scroller.current;
+    const top = sub ? 0 : mainPlace.current;
+    element?.scrollTo({ top, behavior: "instant" });
+    if (!element || element.isConnected) return;
+    // Covered by a page it cannot scroll, and would come back where the other view was.
+    const back = new ResizeObserver(() => {
+      if (!element.isConnected) return;
+      back.disconnect();
+      element.scrollTo({ top, behavior: "instant" });
+    });
+    back.observe(element);
+    return () => back.disconnect();
   }, [sub, scroller, mainPlace]);
   return null;
 }
