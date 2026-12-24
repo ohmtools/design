@@ -6,7 +6,7 @@ import { openLevel } from "./page-history";
 
 const said: string[] = [];
 vi.mock("./page-history", () => ({
-  openLevel: vi.fn((layer: string, _: unknown, order: number) => {
+  openLevel: vi.fn(({ layer, order }: { layer: string; order: number }) => {
     said.push(`open ${layer} ${order}`);
     return () => said.push(`close ${layer} ${order}`);
   }),
@@ -47,6 +47,6 @@ test("back runs what the level says now, though the level itself was opened with
   set("page");
   set("page", () => false);
   expect(said).toEqual(["open page 7"]);
-  const [, back] = vi.mocked(openLevel).mock.lastCall!;
+  const [{ back }] = vi.mocked(openLevel).mock.lastCall!;
   expect(back(false)).toBe(false);
 });

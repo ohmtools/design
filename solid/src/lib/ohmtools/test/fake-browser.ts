@@ -25,6 +25,8 @@ export class FakeBrowser {
   late: (() => void)[] = [];
   reloading = false;
   travelling = false;
+  /** How often it was sent somewhere by script */
+  travels = 0;
   /** What the app hears of */
   loaded: string[] = [];
   heard: unknown[] = [];
@@ -167,7 +169,6 @@ export class FakeBrowser {
     if (this.reloading) this.fire("navigateerror");
     this.fire("navigate", {
       destination: { sameDocument: true },
-      downloadRequest: null,
       navigationType,
     });
     const { now } = this;
@@ -192,11 +193,13 @@ export class FakeBrowser {
   private traverseTo(key: string) {
     this.reloading = false;
     this.travelling = true;
+    this.travels++;
     const committed = (async () => {
-      await new Promise((done) => setTimeout(done));
+      // Longer than the shell's own timers
+      for (let i = 0; i < 5; i++) await new Promise((done) => setTimeout(done));
       this.travelling = false;
       const at = this.entries.findIndex((entry) => entry.key === key);
-      if (at === -1) throw new Error("AbortError");
+      if (at === -1 || this.reloading) throw new Error("AbortError");
       this.go(at - this.index);
     })();
     return { committed, finished: committed };
@@ -255,9 +258,12 @@ export class FakeBrowser {
   }
 
   /** The browser follows a link after the handlers and their microtasks. */
-  async tap(action: () => void = () => {}, { link }: { link?: string } = {}) {
+  async tap(
+    action: () => void = () => {},
+    { by = "pointerup", link }: { by?: string; link?: string } = {},
+  ) {
     this.tapped = true;
-    this.fire("pointerup");
+    this.fire(by);
     action();
     for (let i = 0; i < 9; i++) await Promise.resolve();
     if (link) this.follow(link);
@@ -274,7 +280,7 @@ export class FakeBrowser {
 
   private navigateAway(navigationType: "reload" | "push" | "traverse") {
     const destination = { sameDocument: false };
-    this.fire("navigate", { destination, downloadRequest: null, navigationType });
+    this.fire("navigate", { destination, navigationType });
   }
 
   stopReload() {

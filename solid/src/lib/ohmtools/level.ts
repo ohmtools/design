@@ -20,7 +20,8 @@ export function createLevel(level: Accessor<Level | undefined>): void {
     () => ({ layer: layer(), order: order() }),
     ({ layer, order }) => {
       if (!layer || !order) return undefined;
-      return openLevel(layer, (shownByBrowser) => level()?.back(shownByBrowser) ?? false, order);
+      const back = (shownByBrowser: boolean) => level()?.back(shownByBrowser) ?? false;
+      return openLevel({ layer, order, back });
     },
   );
 }

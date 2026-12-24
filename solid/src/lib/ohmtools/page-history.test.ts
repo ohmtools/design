@@ -20,7 +20,7 @@ function cover(
     shownByBrowser: undefined as boolean | undefined,
     show() {
       it.open = true;
-      const leave = (shownByBrowser: boolean) => {
+      const back = (shownByBrowser: boolean) => {
         if (options.cancel === false) return false;
         it.asked++;
         it.shownByBrowser = shownByBrowser;
@@ -28,7 +28,7 @@ function cover(
         else it.close();
         return true;
       };
-      closeLevel = browser.openLevel(layer, leave, options.order ?? ++openings);
+      closeLevel = browser.openLevel({ layer, order: options.order ?? ++openings, back });
     },
     close() {
       it.open = false;
@@ -55,6 +55,7 @@ test("back closes the page, the next one leaves the app", async () => {
 test("closed another way, the page takes its entry along", async () => {
   const browser = await FakeBrowser.at();
   const notes = cover(browser);
+  const replaceState = vi.spyOn(browser.history, "replaceState");
   for (let i = 0; i < 5; i++) {
     await browser.tap(notes.show);
     await browser.tap(notes.close);
@@ -62,6 +63,7 @@ test("closed another way, the page takes its entry along", async () => {
   }
   expect(notes.asked).toBe(0);
   expect(browser.entries, "one ahead, not five").toHaveLength(3);
+  expect(replaceState, "with the same address").not.toHaveBeenCalled();
   await browser.back();
   expect(browser.gone).toBe(true);
 });
@@ -83,7 +85,7 @@ test("a page and its sub view are two levels, whatever order they report in", as
     settings.close();
   });
   expect(browser.depth).toBe(0);
-  expect(settings.asked).toBe(0);
+  expect([settings.asked, browser.travels]).toEqual([0, 1]);
 });
 
 test("back leaves the settings opened from a panel's sub view before the panel", async () => {
@@ -104,16 +106,28 @@ test("back leaves the settings opened from a panel's sub view before the panel",
   expect(browser.gone).toBe(false);
 });
 
+test("a popup lies over a page opened after it, a dialog shown as a page over the other pages", async () => {
+  const browser = await FakeBrowser.at();
+  const levels = (["popup", "dialog", "sub", "page"] as const).map((layer, i) =>
+    cover(browser, layer, { order: i < 2 ? i : 2 }),
+  );
+  await browser.tap(() => levels.forEach((one) => one.show()));
+  for (const one of levels) {
+    await browser.back();
+    expect([one.asked, levels.filter(({ open }) => open).length]).toEqual([1, browser.depth]);
+  }
+});
+
 test("back over two levels at once closes both, the upper one first", async () => {
   const browser = await FakeBrowser.at();
   const order: Layer[] = [];
   for (const layer of ["page", "sub"] as const) {
-    const leave = () => {
+    const back = () => {
       order.push(layer);
       close();
       return true;
     };
-    const close = browser.openLevel(layer, leave, 1);
+    const close = browser.openLevel({ layer, order: 1, back });
   }
   await browser.tap();
   expect(browser.depth).toBe(2);
@@ -158,17 +172,20 @@ test("what is taken away and built anew in one task, the shell too, is one level
   expect([notes.asked, browser.depth]).toEqual([1, 0]);
 });
 
-test("a page open from the start gets its entry with the first tap", async () => {
-  const browser = await FakeBrowser.at();
-  const dialog = cover(browser, "dialog");
-  dialog.show();
-  await settled();
-  expect(browser.depth).toBe(0);
-  await browser.tap();
-  expect(browser.depth).toBe(1);
-  await browser.back();
-  expect([dialog.open, browser.gone]).toEqual([false, false]);
-});
+test.each(["pointerup", "keydown"])(
+  "a page open from the start gets its entry with the first press: %s",
+  async (by) => {
+    const browser = await FakeBrowser.at();
+    const dialog = cover(browser, "dialog");
+    dialog.show();
+    await settled();
+    expect(browser.depth).toBe(0);
+    await browser.tap(undefined, { by });
+    expect(browser.depth).toBe(1);
+    await browser.back();
+    expect([dialog.open, browser.gone]).toEqual([false, false]);
+  },
+);
 
 test("a page still waiting for its entry closes, too", async () => {
   const browser = await FakeBrowser.at();
@@ -177,6 +194,9 @@ test("a page still waiting for its entry closes, too", async () => {
   dialog.show();
   await browser.back();
   expect([dialog.open, browser.depth, browser.gone]).toEqual([false, 0, false]);
+  dialog.show();
+  await browser.forward();
+  expect([dialog.open, browser.depth], "forward is no back").toEqual([true, 1]);
 });
 
 test("a page that stays gets a new entry, with the next tap", async () => {
@@ -354,6 +374,29 @@ test("so does what closes just before the app reloads, though WebKit tells of th
   expect(browser.reloading).toBe(true);
 });
 
+test("nor does it matter that the click comes in a task after the press's own", async () => {
+  const browser = await FakeBrowser.at();
+  const settings = cover(browser);
+  await browser.tap(settings.show);
+  browser.fire("pointerup");
+  await vi.advanceTimersToNextTimerAsync();
+  settings.close();
+  browser.leave("reload", { asWebKit: true });
+  await settled();
+  expect(browser.reloading).toBe(true);
+});
+
+test("nor that the browser was still on its way from a page's entry", async () => {
+  const browser = await FakeBrowser.at();
+  const settings = cover(browser);
+  await browser.tap(settings.show);
+  settings.close();
+  await browser.untilTravelling();
+  browser.leave("reload");
+  await settled();
+  expect(browser.reloading).toBe(true);
+});
+
 test("so does what closes as the app reloads and writes its address", async () => {
   const browser = await FakeBrowser.at();
   const settings = cover(browser);
@@ -489,6 +532,7 @@ test("a link that closes its page or its popup is followed", async () => {
   await browser.tap(links.show);
   await browser.tap(links.close, { link: "#two" });
   expect([browser.depth, browser.location.href]).toEqual([3, "https://app/#two"]);
+  expect(browser.heard).toEqual([null]);
   expect([browser.loaded, notes.open]).toEqual([["https://app/#two"], true]);
   await browser.back();
   expect([browser.depth, browser.location.href]).toEqual([1, "https://app/#one"]);
@@ -561,6 +605,23 @@ test("an entry the app adds while a page's own is still being left stays", async
   expect([browser.location.href, browser.gone]).toEqual(["https://app/#one", false]);
   await browser.back();
   expect(browser.gone).toBe(true);
+});
+
+test("an entry the app adds on the way forward over a closed page's stays, and the next page has one, too", async () => {
+  const browser = await FakeBrowser.at();
+  const notes = cover(browser);
+  await browser.tap(notes.show);
+  browser.history.pushState(null, "", "#view2");
+  await browser.tap(notes.close);
+  await browser.back();
+  browser.go(1);
+  expect(browser.travelling, "to #view2, which the next line takes away").toBe(true);
+  browser.history.pushState(null, "", "#other");
+  await settled();
+  expect([browser.depth, browser.location.href]).toEqual([2, "https://app/#other"]);
+  await browser.tap(notes.show);
+  await browser.tap(notes.close);
+  expect([browser.depth, browser.location.href]).toEqual([2, "https://app/#other"]);
 });
 
 test("one with another query leaves no later hashchange unheard either", async () => {
@@ -684,25 +745,49 @@ test("nor does one an earlier document in the tab left", async () => {
   expect([browser.depth, browser.location.href]).toEqual([2, "https://app/s/"]);
 });
 
+/** Forward to another document, while the browser keeps this one */
+const goToAnother = async (browser: FakeBrowser) => {
+  const other = { key: "other", url: "https://app/other", state: null, mark: undefined, doc: -1 };
+  browser.entries.push(other);
+  browser.keepsLeftDocuments = true;
+  await browser.forward();
+  expect(browser.now).toBe(other);
+};
+
 test("a document the browser kept goes on where it was", async () => {
   const browser = await FakeBrowser.at();
   const groups = cover(browser);
   await browser.tap(groups.show);
-  browser.entries.push({
-    key: "other",
-    url: "https://app/other",
-    state: null,
-    mark: undefined,
-    doc: -1,
-  });
   await browser.tap(groups.close);
-  browser.keepsLeftDocuments = true;
-  await browser.forward();
-  expect(browser.now.key).toBe("other");
+  await goToAnother(browser);
   await browser.back();
   expect(browser.depth).toBe(0);
   await browser.tap(groups.show);
   expect(browser.depth).toBe(1);
+});
+
+test("nor does it matter where in it one comes back to: a page still open gets a new entry", async () => {
+  const browser = await FakeBrowser.at();
+  const groups = cover(browser);
+  await browser.tap(groups.show);
+  await goToAnother(browser);
+  await browser.move(-2);
+  expect([groups.open, browser.depth]).toEqual([true, 0]);
+  await browser.tap();
+  expect(browser.depth).toBe(1);
+  await browser.back();
+  expect([groups.open, browser.depth]).toEqual([false, 0]);
+});
+
+test("and the address there is the one that was there", async () => {
+  const browser = await FakeBrowser.at("https://app/#one");
+  const groups = cover(browser);
+  await browser.tap(groups.show);
+  browser.history.pushState(null, "", "#two");
+  await browser.tap(groups.close);
+  await goToAnother(browser);
+  await browser.move(-2);
+  expect([browser.depth, browser.location.href]).toEqual([0, "https://app/#one"]);
 });
 
 test("a document in place of an open page's entry is the app's", async () => {

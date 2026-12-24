@@ -231,7 +231,7 @@ test("gone at once where the browser has shown a swipe back itself", () => {
     </Frame>
   ));
   setOpen(true);
-  const [layer, back] = vi.mocked(openLevel).mock.lastCall!;
+  const [{ layer, back }] = vi.mocked(openLevel).mock.lastCall!;
   expect(layer).toBe("page");
   expect(back(true)).toBe(true);
   flush();
