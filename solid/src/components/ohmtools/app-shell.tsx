@@ -7,7 +7,7 @@ import { BOTTOM_BAR } from "~/lib/ohmtools/bottom-bar";
 import { watchPresses } from "~/lib/ohmtools/double-press";
 import { fitsOneRow } from "~/lib/ohmtools/header-row";
 import { keepFieldsAboveKeyboard } from "~/lib/ohmtools/keyboard";
-import { rememberUse } from "~/lib/ohmtools/last-used";
+import { followFocus } from "~/lib/ohmtools/last-used";
 import { createColumns } from "~/lib/ohmtools/panel-width";
 import { QUERIES } from "~/lib/ohmtools/steps";
 import { centeredToast, toast } from "~/lib/ohmtools/toasts";
@@ -60,8 +60,9 @@ export function AppShell(props: {
   const short = createMediaQuery(QUERIES.short);
   const oneRow = createMemo(() => fitsOneRow({ ...widths(), short: short() }));
 
+  followFocus();
   onSettled(() => {
-    const stop = [keepFieldsAboveKeyboard(), rememberUse(), watchPresses()];
+    const stop = [keepFieldsAboveKeyboard(), watchPresses()];
     return () => stop.forEach((one) => one());
   });
 

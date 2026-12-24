@@ -89,7 +89,7 @@ export function Panel(props: {
           </>
         }
       />
-      <PageContent of={props.storageKey} title={props.title} inSubView={props.onBack !== undefined}>
+      <PageContent of={props.storageKey} inSubView={props.onBack !== undefined}>
         {props.children}
       </PageContent>
     </Cover>

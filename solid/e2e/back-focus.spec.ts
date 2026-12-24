@@ -1,5 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expectDepth, title } from "./back-help";
+import { settled } from "./look-checks";
+import { popup } from "./popup-help";
 import { button, expect, field, test } from "./test";
 
 const region = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
@@ -298,5 +300,66 @@ test.describe("without motion", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(button(page, "Subjects")).toBeFocused();
+    // UI SDK warns a second later.
+    await page.waitForTimeout(1200);
+  });
+
+  test("a panel the app takes away gives the focus back as one that is closed", async ({
+    open,
+  }) => {
+    const page = await open("vanishing");
+    await button(page, "Notes").click();
+    await expect(title(page, "Notes")).toBeVisible();
+    await button(page, "Remove the panel").click();
+    await expect(title(page, "Notes")).toBeHidden();
+    await expect(button(page, "Notes")).toBeFocused();
+  });
+
+  test("a question that closes over a sheet leaves the focus in the sheet, though it was a sidebar as the question came", async ({
+    demo,
+    step,
+  }) => {
+    test.skip(step !== "wide", "only a sidebar becomes a sheet");
+    await button(demo, "Notes").click();
+    await button(demo, "Actions").click();
+    await demo.getByText("Delete all", { exact: true }).click();
+    const question = popup(demo, "Delete all items?");
+    await expect(question).toBeVisible();
+    await demo.setViewportSize({ width: 834, height: 1194 });
+    const sheet = demo.getByRole("dialog", { name: "Notes" });
+    await expect(sheet).toBeVisible();
+    await settled(demo);
+    await button(demo, "Keep").click();
+    await expect(question).toBeHidden();
+    await expectFocusWithin(sheet);
   });
 });
+
+for (const reducedMotion of ["reduce", "no-preference"] as const)
+  test(`a section picked in the settings' dialog has the focus as that becomes a page, motion ${reducedMotion}`, async ({
+    open,
+    step,
+  }) => {
+    test.skip(step !== "wide", "the settings are a dialog only there");
+    const page = await open("panels-area");
+    await page.emulateMedia({ reducedMotion });
+    for (const size of [
+      { width: 834, height: 1194 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await button(page, "Show the constants").click();
+      await expect(
+        page.getByRole("navigation").getByRole("button", { name: "Constants" }),
+      ).toBeFocused();
+      await settled(page);
+      await page.setViewportSize(size);
+      await expect(region(page, "Constants")).toBeVisible();
+      await settled(page);
+      await expectFocusWithin(region(page, "Constants"));
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Escape");
+      await expect(button(page, "Show the constants")).toBeVisible();
+      await settled(page);
+    }
+  });

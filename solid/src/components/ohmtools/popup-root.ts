@@ -9,7 +9,7 @@ import {
   flush,
   onCleanup,
 } from "solid-js";
-import { focusQuietly } from "~/lib/ohmtools/last-used";
+import { focusQuietly, homeIn, topmost } from "~/lib/ohmtools/last-used";
 import { createLevel } from "~/lib/ohmtools/level";
 import { createOpening, type Opening } from "~/lib/ohmtools/opening";
 import { createStep } from "~/lib/ohmtools/steps";
@@ -93,6 +93,10 @@ export function createPopup(options: PopupOptions) {
     }),
   );
 
+  /** What the app does as it closes may take the popup away, too. */
+  let isGone = false;
+  onCleanup(() => (isGone = true));
+
   /** Asks to close; `true` if it is closed then */
   const leave = (event?: Event) => {
     if (options.open() && leavable() && !isSpent(event)) {
@@ -116,7 +120,7 @@ export function createPopup(options: PopupOptions) {
       options.onOpenChange(true, event);
       flush();
     } else leave(event);
-    if (options.open() !== open) cancel();
+    if (isGone || options.open() !== open) cancel();
   };
 
   let surface: HTMLElement | undefined;
@@ -182,9 +186,9 @@ export function createPopup(options: PopupOptions) {
         return under();
       },
       finalFocus: () => {
-        const opener = lastOpening()?.opener();
-        if (opener) focusQuietly(opener);
-        return opener;
+        const next = homeIn(topmost(), lastOpening()?.opener());
+        if (next) focusQuietly(next);
+        return next;
       },
     },
     /** For the time the content is there */

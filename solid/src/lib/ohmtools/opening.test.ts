@@ -1,7 +1,7 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal, flush } from "solid-js";
+import { createRoot, createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { rememberUse } from "./last-used";
+import { followFocus } from "./last-used";
 import { createOpening } from "./opening";
 
 const button = (name: string) =>
@@ -9,7 +9,10 @@ const button = (name: string) =>
 
 let stop: () => void;
 beforeEach(() => {
-  stop = rememberUse();
+  stop = createRoot((dispose) => {
+    followFocus();
+    return dispose;
+  });
   document.body.innerHTML = ["More", "Open", "Switch", "Close", "Later"]
     .map((name) => `<button>${name}</button>`)
     .join("");

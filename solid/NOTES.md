@@ -36,6 +36,9 @@ scroll position is a sign that the layout is wrong.
 Going back (Esc, the browser, a swipe) closes the top one: each open thing is a level (`level.ts`) of
 `page-history.ts`.
 
+The top one holds the focus: wherever that is lost to nothing, `last-used.ts` gives it to what was used last
+in there. A component says only what has it first and what it goes back to.
+
 ## Libraries
 
 - [Solid UI](https://solid-ui.com) in the style Vega on [UI SDK](https://ui-sdk.dev), both young: `@ui-sdk/*` is pinned

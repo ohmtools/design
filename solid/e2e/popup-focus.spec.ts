@@ -1,8 +1,12 @@
+import type { Locator } from "@playwright/test";
+import { settled } from "./look-checks";
 import { button, expect, field, test } from "./test";
 import { entry, popup, restingBox, select } from "./popup-help";
 
 // Nothing here is about movement, and waiting for it would take half of the time.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+const hasFocus = (one: Locator) => one.evaluate((it) => it.contains(document.activeElement));
 
 test("a long popup opens at its beginning, and the keyboard scrolls it from there", async ({
   open,
@@ -96,4 +100,44 @@ test("a select and a menu with ticks open at the picked entry, and the keys go o
     await expect(list).toBeHidden();
     await expect(opener).toContainText(`${name} 41`);
   }
+});
+
+for (const beside of ["a text", "a button", "a field"])
+  test(`a menu in a dialog closed by a press on ${beside} beside it leaves the focus in the dialog`, async ({
+    open,
+  }) => {
+    const page = await open("popup-dialogs");
+    await button(page, "Edit item").click();
+    const dialog = popup(page, "Edit item");
+    await restingBox(dialog);
+    await button(dialog, "More").click();
+    await restingBox(popup(page, "More"));
+    const there = {
+      "a text": dialog.getByText("What it is called and how big it is."),
+      "a button": button(dialog, "Delete item"),
+      "a field": field(dialog, "Name"),
+    }[beside]!;
+    const { x, y, width, height } = (await there.boundingBox())!;
+    await page.mouse.click(x + Math.min(width / 2, 60), y + height / 2);
+    await expect(popup(page, "More")).toBeHidden();
+    await settled(page);
+    await expect(dialog).toBeVisible();
+    expect(await hasFocus(dialog)).toBe(true);
+  });
+
+test("an entry deleted by its own menu in a popover leaves the focus in the popover", async ({
+  open,
+}) => {
+  const page = await open("vanishing");
+  await button(page, "Items").click();
+  const items = popup(page, "Items");
+  await restingBox(items);
+  await button(items, "Lamp").click();
+  await restingBox(popup(page, "Lamp"));
+  // Sooner a press at the same place is the second half of a double press.
+  await page.waitForTimeout(500);
+  await page.getByText("Delete it").click();
+  await expect(page.getByText("Nothing left")).toBeVisible();
+  await settled(page);
+  expect(await hasFocus(items)).toBe(true);
 });

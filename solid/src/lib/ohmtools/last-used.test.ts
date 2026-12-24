@@ -1,11 +1,12 @@
+import { createRoot } from "solid-js";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import {
   focusIsLost,
   focusQuietly,
+  followFocus,
   lastUsed,
   pressedButtons,
-  rememberUse,
   takesFocus,
 } from "./last-used";
 
@@ -13,7 +14,10 @@ const byId = (id: string) => document.getElementById(id)!;
 
 let stop: () => void;
 beforeEach(() => {
-  stop = rememberUse();
+  stop = createRoot((dispose) => {
+    followFocus();
+    return dispose;
+  });
   document.body.innerHTML = `
     <button id="open"><span id="icon">x</span> Open</button>
     <button id="other">Other</button>
@@ -74,13 +78,107 @@ test("the focus goes to no field that opens a phone's keyboard and to nothing th
   expect(takesFocus(editable)).toBe(false);
 });
 
-test("the focus is lost on nothing and on what has just become inert", () => {
+test("the focus is lost on nothing and on what has just become inert or hidden", () => {
   expect(focusIsLost()).toBe(true);
-  byId("container").tabIndex = 0;
-  byId("container").focus();
-  expect(focusIsLost()).toBe(false);
-  byId("container").inert = true;
-  expect(focusIsLost()).toBe(true);
+  for (const lose of [
+    (one: HTMLElement) => (one.inert = true),
+    (one: HTMLElement) => (one.style.visibility = "hidden"),
+  ]) {
+    byId("open").focus();
+    expect(focusIsLost()).toBe(false);
+    lose(byId("open"));
+    expect(focusIsLost()).toBe(true);
+    byId("open").inert = false;
+  }
+});
+
+const show = (html: string) => document.body.insertAdjacentHTML("beforeend", html);
+const hasFocus = (id: string) => expect.poll(() => document.activeElement?.id).toBe(id);
+const staysOnNothing = async () => {
+  await new Promise((done) => setTimeout(done, 200));
+  expect(document.activeElement).toBe(document.body);
+};
+/** Every way in which a control can lose the focus without anyone moving it */
+const LOSSES: Record<string, (one: HTMLElement) => void> = {
+  "is taken away": (one) => one.remove(),
+  "is hidden": (one) => (one.style.visibility = "hidden"),
+  "becomes inert": (one) => (one.inert = true),
+};
+
+test.each(Object.keys(LOSSES))(
+  "a control that %s leaves the focus in the place it was in: on what was used last there, else on what scrolls",
+  async (way) => {
+    show(`
+      <div id="column" data-cover="column" tabindex="-1">
+        <button id="close">Close</button>
+        <div id="scroller" data-cover-scroller tabindex="-1">
+          <input id="note"><button id="one">One</button><button id="two">Two</button>
+        </div>
+      </div>
+    `);
+    for (const id of ["close", "one", "note", "two"]) byId(id).focus();
+    LOSSES[way]!(byId("two"));
+    await hasFocus("one");
+    LOSSES[way]!(byId("one"));
+    await hasFocus("scroller");
+    byId("close").focus();
+    LOSSES[way]!(byId("close"));
+    await hasFocus("scroller");
+  },
+);
+
+test.each(Object.keys(LOSSES))(
+  "a place that %s leaves the focus on what was used last in what lies on top, else on that, else on what was used last anywhere",
+  async (way) => {
+    show(`
+      <div id="sheet" data-cover="sheet" tabindex="-1"><button id="more">More</button></div>
+      <div id="menu" data-popup tabindex="-1"></div>
+      <div id="list" data-popup tabindex="-1"></div>
+    `);
+    for (const id of ["open", "more", "menu"]) byId(id).focus();
+    LOSSES[way]!(byId("menu"));
+    LOSSES[way]!(byId("list"));
+    await hasFocus("more");
+    LOSSES[way]!(byId("more"));
+    await hasFocus("sheet");
+    LOSSES[way]!(byId("sheet"));
+    await hasFocus("open");
+  },
+);
+
+test("what covers the rest keeps the focus though a press beside it takes that away, and gives it to no field", async () => {
+  show(`
+    <div id="dialog" data-popup tabindex="-1"><button id="one">One</button><input id="name"></div>
+  `);
+  byId("one").focus();
+  byId("one").blur();
+  await hasFocus("one");
+  byId("one").remove();
+  await hasFocus("dialog");
+  byId("name").focus();
+  byId("name").blur();
+  await hasFocus("dialog");
+});
+
+test("in the plain content and in a column a press on plain text leaves the focus on nothing, and there a control may go with it", async () => {
+  show(`<div id="column" data-cover="column" tabindex="-1"><button id="one">One</button></div>`);
+  for (const id of ["one", "open"]) {
+    byId(id).focus();
+    byId(id).blur();
+    await staysOnNothing();
+  }
+  byId("other").focus();
+  byId("other").remove();
+  await staysOnNothing();
+});
+
+test("where the app puts the focus meanwhile, it stays", async () => {
+  show(`<div id="dialog" data-popup tabindex="-1"><button id="one">One</button></div>`);
+  byId("one").focus();
+  byId("one").remove();
+  byId("search").focus();
+  await new Promise((done) => setTimeout(done, 200));
+  expect(document.activeElement).toBe(byId("search"));
 });
 
 test("after a touch a focus set by script shows no ring, though something was typed since; after Tab it does", async () => {
