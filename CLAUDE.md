@@ -58,6 +58,27 @@ Rules for every OhmTools repo, this one included: [`CONVENTIONS.md`](CONVENTIONS
   whose name says why. A comment stays only where neither works (a browser
   workaround, the source of a formula, a directive), in one or two lines.
 
+## Working with agents
+
+User decisions (2026-12-24), for every OhmTools repo. They hold in modes that ask
+for more thoroughness (Ultracode), too.
+
+- **Nothing is checked twice.** An agent gets a task, solves it, makes sure
+  itself that it is solved, and is done. No second agent checks its work.
+  Once everything is together, one check of the whole follows; what it finds
+  goes out as new tasks in the same way.
+- **No work is given out twice.** Sort the tasks by cause and by file before
+  starting agents, so that no two of them work on the same thing.
+- **Only as many agents as the machine carries.** Look at its cores and memory
+  first (`nproc`, `free -g`). With a browser or a build each, that is about one
+  agent per core; more only slow each other down.
+- **Fix first, ask later.** Small findings count, too: the result is to be robust.
+  Fix them, one commit each, so that the user can take one out again. "Braucht
+  eine Entscheidung" is only for larger things, for real doubt and for what goes
+  against a rule the user has set.
+- Known and left as it is: checks in the browser take most of the time, because
+  every agent writes its own scripts for them.
+
 ## Details
 
 - `DESIGN.md` says once, in its intro, what is fixed. Its sections do not
