@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { Show } from "solid-js";
+import { Loading, Show } from "solid-js";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -58,7 +58,7 @@ export function PopupQuestion(props: {
               <AlertDialogDescription>{props.description}</AlertDialogDescription>
             </Show>
           </AlertDialogHeader>
-          {props.children}
+          <Loading>{props.children}</Loading>
           <AlertDialogFooter>
             <Button
               ref={(button) => (cancel = button)}

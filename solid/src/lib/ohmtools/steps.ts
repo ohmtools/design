@@ -1,5 +1,6 @@
-import { createMediaQuery } from "@solid-primitives/media";
-import type { Accessor } from "solid-js";
+import { makeMediaQueryListener } from "@solid-primitives/media";
+import { createSingletonRoot } from "@solid-primitives/rootless";
+import { type Accessor, createSignal } from "solid-js";
 
 export type Step = "narrow" | "compact" | "wide";
 
@@ -13,16 +14,19 @@ export const QUERIES = {
   coarse: "(pointer: coarse)",
 } as const;
 
-const stepOf = (wide: boolean, compact: boolean): Step =>
-  wide ? "wide" : compact ? "compact" : "narrow";
-
-/** The step of the window, following changes */
-export function createStep(): Accessor<Step> {
-  const wide = createMediaQuery(QUERIES.wide);
-  const compact = createMediaQuery(QUERIES.compact);
-  return () => stepOf(wide(), compact());
-}
-
 /** The step just now, for event handlers and before the first render */
 export const currentStep = (): Step =>
-  stepOf(matchMedia(QUERIES.wide).matches, matchMedia(QUERIES.compact).matches);
+  matchMedia(QUERIES.wide).matches
+    ? "wide"
+    : matchMedia(QUERIES.compact).matches
+      ? "compact"
+      : "narrow";
+
+/** The step of the window, following changes: one signal for all, so that nobody lags behind */
+export const createStep: () => Accessor<Step> = createSingletonRoot(() => {
+  const [step, setStep] = createSignal(currentStep());
+  // Of two queries that change at once the first event says all.
+  for (const query of [QUERIES.wide, QUERIES.compact])
+    makeMediaQueryListener(query, () => setStep(currentStep()));
+  return step;
+});

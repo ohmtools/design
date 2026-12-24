@@ -94,7 +94,8 @@ function installed(cwd) {
 }
 
 export function add(names, { cwd = process.cwd(), force = false } = {}) {
-  const picked = resolve(names, components(treeOf(cwd)));
+  const tree = treeOf(cwd);
+  const picked = resolve(names, components(tree));
   const have = installed(cwd);
   const results = picked.map((c) => {
     const target = path.join(cwd, c.target);
@@ -107,9 +108,11 @@ export function add(names, { cwd = process.cwd(), force = false } = {}) {
     fs.writeFileSync(target, c.text);
     return { file: c.target, status: current === null ? "added" : "updated" };
   });
+  const wanted = tree === "solid" ? installed(path.join(root, tree)) : {};
   const packages = [...new Set(picked.flatMap((c) => c.packages))]
     .filter((p) => !(p in have))
-    .sort();
+    .sort()
+    .map((p) => (p in wanted ? `${p}@${wanted[p]}` : p));
   return { results, packages };
 }
 

@@ -4,6 +4,7 @@ import { createSignal, flush, onSettled, Show } from "solid-js";
 import { beforeEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { createPanels } from "~/lib/ohmtools/open-state";
+import { Button } from "~/components/ui/button";
 import { AppShell } from "./app-shell";
 import { Panel } from "./panel";
 
@@ -24,7 +25,7 @@ const change = (how: () => void) => {
 };
 
 /** One panel that shows two things in turn, as an app has it that knows only one place for them */
-function showInTurn(list: string, details: string) {
+function showInTurn() {
   const [shown, setShown] = createSignal<"list" | "details">();
   render(() => (
     <AppShell title="App" brand="App">
@@ -32,7 +33,7 @@ function showInTurn(list: string, details: string) {
         open={shown() !== undefined}
         onClose={() => setShown(undefined)}
         title={shown() === "details" ? "Details" : "List"}
-        storageKey={shown() === "details" ? details : list}
+        storageKey={shown() === "details" ? "test.details" : "test.list"}
         width={
           shown() === "details"
             ? { min: 300, max: 600, initial: 500 }
@@ -49,7 +50,7 @@ function showInTurn(list: string, details: string) {
 }
 
 test("a column that shows something else in turn has that one's width and remembers both", async () => {
-  const show = showInTurn("test.list", "test.details");
+  const show = showInTurn();
   change(() => show("list"));
   await expect.element(panel("List")).toBeVisible();
   const column = panel("List").element();
@@ -69,7 +70,7 @@ test("a column that shows something else in turn has that one's width and rememb
 
 test("a sheet that shows something else in turn stays where it is: no two pass each other", async () => {
   await page.viewport(...COMPACT);
-  const show = showInTurn("test.list", "test.details");
+  const show = showInTurn();
   change(() => show("list"));
   await expect.element(sheet("List")).toBeVisible();
   const before = sheet("List").element();
@@ -100,6 +101,37 @@ test("two panels open from the start stand in the order the app names them", asy
   await expect.element(panel("A")).toBeVisible();
   const left = (name: string) => panel(name).element().getBoundingClientRect().left;
   expect(left("B")).toBeLessThan(left("A"));
+});
+
+test("the header's button of a panel shows whether it is open and gets the focus as it closes, also of one open from the start", async () => {
+  await page.viewport(...PHONE);
+  function App() {
+    const panels = createPanels<"notes">({ open: ["notes"] });
+    return (
+      <AppShell
+        title="App"
+        brand="App"
+        actions={
+          <Button {...panels.button("notes")} aria-label="Notes">
+            N
+          </Button>
+        }
+      >
+        <Panel {...panels.panel("notes")} title="Notes" storageKey="test.notes">
+          Text
+        </Panel>
+      </AppShell>
+    );
+  }
+  render(() => <App />);
+  const button = page.getByRole("button", { name: "Notes" });
+  await expect.element(panel("Notes")).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect.element(button).toHaveFocus();
+  await expect.element(button).toHaveAttribute("aria-pressed", "false");
+  await button.click();
+  await expect.element(panel("Notes")).toBeVisible();
+  expect(document.querySelector("[aria-pressed]")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("a sub view that focuses or scrolls to something of its own keeps that", async () => {
@@ -136,7 +168,7 @@ test("a sub view that focuses or scrolls to something of its own keeps that", as
 });
 
 test("a step of the edge runs again only what shows the width", async () => {
-  const show = showInTurn("test.edge", "test.details");
+  const show = showInTurn();
   change(() => show("list"));
   const edge = page.getByRole("separator", { name: "Width" });
   await expect.element(edge).toHaveAttribute("aria-valuenow", "300");

@@ -305,7 +305,7 @@ function Kit(props: ParentProps<{ title: string; texts: Texts; class?: string }>
         </For>
       </ToggleGroup>
 
-      <Tabs value={scale()} onValueChange={(scale) => scale && setScale(scale)}>
+      <Tabs value={scale()} onValueChange={setScale}>
         <TabsList aria-label={props.texts.scale}>
           <TabsTrigger value="linear">{props.texts.linear}</TabsTrigger>
           <TabsTrigger value="logarithmic">{props.texts.logarithmic}</TabsTrigger>
@@ -318,7 +318,7 @@ function Kit(props: ParentProps<{ title: string; texts: Texts; class?: string }>
           id={`${id}-subject`}
           title={props.texts.subject}
           value={subject()}
-          onChange={setSubject}
+          onValueChange={setSubject}
           options={[
             { value: "fields", label: props.texts.fields },
             { value: "maths", label: props.texts.maths },
@@ -331,7 +331,7 @@ function Kit(props: ParentProps<{ title: string; texts: Texts; class?: string }>
           id={`${id}-room`}
           title={props.texts.room}
           value={room()}
-          onChange={setRoom}
+          onValueChange={setRoom}
           placeholder={props.texts.pickRoom}
           options={[
             { value: "a101", label: "A 101" },

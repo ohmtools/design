@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { flush } from "solid-js";
+import { createEffect, flush } from "solid-js";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { createStep, currentStep, QUERIES } from "./steps";
@@ -31,4 +31,20 @@ test("at every width script and style sheet say the same step", async () => {
     expect(rotate === "90deg").toBe(matchMedia(QUERIES.short).matches);
   }
   said.remove();
+});
+
+test("a window made narrow at once goes from wide to narrow without a step between, for all callers at the same moment", async () => {
+  await page.viewport(1440, 900);
+  const seen: string[] = [];
+  const { result } = renderHook(() => {
+    const [one, other] = [createStep(), createStep()];
+    createEffect(
+      () => `${one()}/${other()}`,
+      (steps) => void seen.push(steps),
+    );
+    return one;
+  });
+  await page.viewport(390, 844);
+  await expect.poll(result).toBe("narrow");
+  expect(seen).toEqual(["wide/wide", "narrow/narrow"]);
 });

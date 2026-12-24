@@ -67,6 +67,7 @@ test("the package npx fetches holds what Solid apps get, neither tests nor the d
       ...components("solid").map((c) => c.path),
       "solid/components.json",
       "solid/index.css",
+      "solid/package.json",
       "solid/src/lib/utils.ts",
     ].sort(),
   );
@@ -93,7 +94,7 @@ test("list and add --all show and copy the app's own tree", (t) => {
   const { status, output } = cli(solid, "add", "--all");
   assert.equal(status, 0, output);
   assert.match(output, /^added: src\/styles\/solid-ui\.css$/m);
-  assert.match(output, /^still to install: .*@ui-sdk\/solid/m);
+  assert.match(output, /^still to install: .*@ui-sdk\/solid@0\.1\.0-beta\.\d+ /m);
   assert.doesNotMatch(output, /install: .*[ ]solid-js/);
 });
 

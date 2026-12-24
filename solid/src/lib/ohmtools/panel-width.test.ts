@@ -61,19 +61,45 @@ test("a remembered width counts within today's range, what cannot be read counts
   expect(column(undefined, other).width()).toBe(340);
 });
 
-test("without storage a width lasts until the page closes", () => {
+test("without storage a width lasts until the page closes, also of a panel that shows another one in turn", () => {
   const refuse = () => {
     throw new DOMException("no", "SecurityError");
   };
-  vi.spyOn(Storage.prototype, "getItem").mockImplementation(refuse);
-  vi.spyOn(Storage.prototype, "setItem").mockImplementation(refuse);
-  const first = column();
+  const blocked = vi.spyOn(window, "localStorage", "get").mockImplementation(refuse);
+  const { width, resize, reset, setStorageKey, key } = column();
+  resize(400);
+  flush();
+  expect(width()).toBe(400);
+  setStorageKey(freshKey());
+  flush();
+  expect(width()).toBe(340);
+  setStorageKey(key);
+  flush();
+  expect(width()).toBe(400);
+  reset();
+  flush();
+  expect(width()).toBe(340);
+  blocked.mockRestore();
+});
+
+test("a column has the width this device keeps, not one from before in this page", () => {
+  const key = freshKey();
+  const first = column(undefined, key);
   first.resize(400);
-  flush();
-  expect(first.width()).toBe(400);
   first.setShown(false);
-  flush();
-  expect(column(undefined, first.key).width()).toBe(400);
+  localStorage.clear();
+  expect(column(undefined, key).width()).toBe(340);
+});
+
+test("a width given in another tab counts here, too", async () => {
+  const { width, key } = column();
+  const frame = document.createElement("iframe");
+  document.body.append(frame);
+  frame.contentWindow!.localStorage.setItem(key, "400");
+  await expect.poll(width).toBe(400);
+  frame.contentWindow!.localStorage.removeItem(key);
+  await expect.poll(width).toBe(340);
+  frame.remove();
 });
 
 test("a panel that shows another one in turn takes that one's range and width", () => {

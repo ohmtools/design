@@ -19,9 +19,9 @@ export function Expand(props: {
       >
         {props.icon}
         {props.title}
-        <ChevronDown class="transition-transform duration-400 ease-[cubic-bezier(0.2,0,0,1)] group-aria-expanded:rotate-180" />
+        <ChevronDown class="transition-transform duration-(--duration-out) ease-move group-aria-expanded:rotate-180" />
       </CollapsibleTrigger>
-      <CollapsiblePanel class="w-full pt-2 transition-[opacity,translate] duration-560 ease-[cubic-bezier(0.2,0,0,1)] data-ending-style:hidden data-starting-style:-translate-y-2 data-starting-style:opacity-0">
+      <CollapsiblePanel class="w-full pt-2 transition-[opacity,translate] duration-(--duration-in) ease-move data-ending-style:hidden data-starting-style:-translate-y-2 data-starting-style:opacity-0">
         {props.children}
       </CollapsiblePanel>
     </Collapsible>

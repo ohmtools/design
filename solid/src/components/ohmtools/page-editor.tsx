@@ -2,7 +2,15 @@ import type { JSX } from "@solidjs/web";
 import { Pencil, X } from "@lucide/solid";
 import { dialog } from "@ui-sdk/core/dialog";
 import { usePrimitive } from "@ui-sdk/solid/primitive";
-import { createEffect, createMemo, createSignal, onSettled, Show, untrack } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Loading,
+  onSettled,
+  Show,
+  untrack,
+} from "solid-js";
 import { Button } from "~/components/ui/button";
 import { createStep } from "~/lib/ohmtools/steps";
 import { swipeAway } from "~/lib/ohmtools/swipe";
@@ -93,7 +101,7 @@ export function PageEditor(props: {
               : "flex flex-1 flex-col gap-4 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] compact:px-6 compact:pt-0 compact:pb-[max(1.5rem,env(safe-area-inset-bottom))]"
           }
         >
-          {props.children}
+          <Loading>{props.children}</Loading>
         </div>
       </div>
     </>

@@ -5,19 +5,11 @@ let openings = 0;
 
 /** One time something is open, from the press to its closing, through every turn of the device */
 export type Opening = {
-  /** What was opened later lies over what was opened before. */
   readonly order: number;
-  /** What gets the focus as this closes: what opened it or, if that is gone, what was used before */
   readonly opener: () => HTMLElement | undefined;
 };
 
-/**
- * Draws an opening each time `open` turns true. Who shows it gives the focus back: `Cover` does,
- * a popup says `finalFocus={() => opening.opener()}`.
- *
- * What shows several things in turn returns the name of the one shown instead of `true`: a switch is
- * no closing, but from then on what switched gets the focus.
- */
+/** What shows several things in turn returns the name of the one shown instead of `true`. */
 export function createOpening(
   open: Accessor<boolean | string | undefined>,
 ): Accessor<Opening | undefined> {

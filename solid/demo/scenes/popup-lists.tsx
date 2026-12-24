@@ -72,20 +72,20 @@ export default function PopupLists() {
             </Button>
           )}
         >
-          <PopupChoice value={country()} onChange={setCountry}>
+          <PopupChoice value={country()} onValueChange={setCountry}>
             <For each={COUNTRIES}>{(one) => <PopupOption value={one}>{one}</PopupOption>}</For>
           </PopupChoice>
         </PopupMenu>
         <div class="flex w-40 flex-col gap-2">
           <Label for="day">Day</Label>
-          <PopupSelect id="day" title="Day" value={day()} onChange={setDay} options={DAYS} />
+          <PopupSelect id="day" title="Day" value={day()} onValueChange={setDay} options={DAYS} />
         </div>
         <PopupSelect
           title="Subject"
           placeholder="Pick a subject"
           class="w-40"
           value={subject()}
-          onChange={setSubject}
+          onValueChange={setSubject}
           options={SUBJECTS}
         />
         <PopupSelect
@@ -93,7 +93,7 @@ export default function PopupLists() {
           placeholder="No rooms"
           disabled
           value={undefined}
-          onChange={() => {}}
+          onValueChange={() => {}}
           options={[]}
         />
         <div class="mt-48 self-end">

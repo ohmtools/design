@@ -18,6 +18,12 @@ export function appCss() {
 
 const SHORT = "(height < 600px) and (orientation: landscape)";
 
+const motionValues = (t) => ({
+  easing: cssEasing(t.easing),
+  durationIn: cssDimension(t.durationIn),
+  durationOut: cssDimension(t.durationOut),
+});
+
 export const shadcnCss = (t) =>
   styleSheet(t, {
     file: DESIGN_CSS,
@@ -28,13 +34,15 @@ export const shadcnCss = (t) =>
     ],
     rootStays: ['html[data-transition="panel"]', 'html[data-transition^="view-"]'],
     movements: pageAndViewMovements(t),
+    motion: motionValues(t),
     reduced: ["*", "::before", "::after"],
     noTransition: ["transition-duration: 0.01ms !important;", "transition-delay: 0ms !important;"],
   });
 
 /** @param beside the stylesheets in the same folder */
-export const solidCss = (t, beside) =>
-  styleSheet(t, {
+export function solidCss(t, beside) {
+  const { easing, durationIn, durationOut } = motionValues(t);
+  return styleSheet(t, {
     file: SOLID_CSS,
     imports: [
       // The first layer named is the weakest: our classes win over UI SDK's own.
@@ -43,16 +51,39 @@ export const solidCss = (t, beside) =>
       ...beside.map((file) => `@import "./${file}";`),
     ],
     steps: `@custom-variant narrow (@media (width < 40rem) and (not (${SHORT})));\n`,
+    motionTheme: `@theme {
+  --ease-move: ${easing};
+  --duration-in: ${durationIn};
+  --duration-out: ${durationOut};
+}
+
+`,
+    motion: {
+      easing: "var(--ease-move)",
+      durationIn: "var(--duration-in)",
+      durationOut: "var(--duration-out)",
+    },
     rootStays: ['html[data-transition="panel"]'],
     reduced: ["*", "::before", "::after", "::backdrop"],
     noTransition: ["transition-property: none !important;"],
   });
+}
 
 // What `shadcn init` writes for shadcn/components.json, plus the design's own. When shadcn's output
 // changes (new variables), change this and the tokens together.
 function styleSheet(
   t,
-  { file, imports, steps = "", rootStays, movements = "", reduced, noTransition },
+  {
+    file,
+    imports,
+    steps = "",
+    motionTheme = "",
+    motion,
+    rootStays,
+    movements = "",
+    reduced,
+    noTransition,
+  },
 ) {
   const { shadcn, own } = splitShadcn(t.light);
   // Colours reversed and `--radius` after `chart-5`, as `shadcn init` writes them.
@@ -83,7 +114,7 @@ ${imports.join("\n")}
 ${steps}@custom-variant wide (@media (width >= 64rem));
 @custom-variant short (@media ${SHORT});
 
-@theme inline {
+${motionTheme}@theme inline {
   --font-heading: var(--font-sans);
   --font-sans: ${cssFont(t.font)};
   --font-mono: ${cssFont(t.mono)};
@@ -169,8 +200,8 @@ ${decls(t.dark)}
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {
-  animation-duration: ${cssDimension(t.durationIn)};
-  animation-timing-function: ${cssEasing(t.easing)};
+  animation-duration: ${motion.durationIn};
+  animation-timing-function: ${motion.easing};
 }
 
 /* Without its own shot what stands still takes clicks while the rest moves. */
@@ -189,7 +220,7 @@ html[data-transition="panel"]::view-transition-new(panel):only-child {
 }
 html[data-transition="panel"]::view-transition-old(panel):only-child {
   animation-name: ohm-out-right;
-  animation-duration: ${cssDimension(t.durationOut)};
+  animation-duration: ${motion.durationOut};
 }
 
 ${movements}@media (prefers-reduced-motion: reduce) {

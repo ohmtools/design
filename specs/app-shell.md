@@ -7,6 +7,10 @@ lessons learned while building them. It holds for every app that uses the
 shared components, because it describes them. It says nothing about an
 app's content area: that is the app's own design.
 
+Names and code are React's. The components for Solid in
+[`solid/src/`](../solid/src/) behave the same, under the names in
+[`solid/NOTES.md`](../solid/NOTES.md); how they do it is not described here.
+
 Section names in quotes that are not found here refer to zeiteisen's own
 rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.md)).
 

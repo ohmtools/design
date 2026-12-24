@@ -28,7 +28,7 @@ design and, if it is written down, is written down in the project itself.
 | [`CONVENTIONS.md`](CONVENTIONS.md) | Language of documents and code, how to use comments |
 | [`tokens/`](tokens/) | Source of all values ([DTCG](https://www.designtokens.org) JSON) |
 | [`shadcn/`](shadcn/) | For shadcn apps: `components.json`, the template `index.css` and, under `src/`, the shared components including `styles/ohmtools.css`, all of the design's CSS (generated). Hand-edits to shadcn's components: [`NOTES.md`](shadcn/NOTES.md) |
-| [`solid/`](solid/) | The same for Solid apps, built on [Solid UI](https://solid-ui.com) |
+| [`solid/`](solid/) | The same for Solid apps, built on [Solid UI](https://solid-ui.com), with a demo and the browser tests. How it is built and the hand-edits: [`NOTES.md`](solid/NOTES.md) |
 | [`dist/`](dist/) | Generated: `tokens.css` (CSS variables for pages without shadcn) and `ohmtools-colors.sty` (the colours for LaTeX) |
 | [`specs/`](specs/) | What is too long for DESIGN.md: the app shell in detail, measurements and files for icons |
 | [`assets/`](assets/) | The logo (icon, favicon, mark, wordmark, avatar, social preview, banner) and the template for app icons |
@@ -77,11 +77,37 @@ design and, if it is written down, is written down in the project itself.
 
 ### Solid app (SolidJS 2, Tailwind v4)
 
-As for the shadcn app, except that `components.json` and `index.css` come from
-[`solid/`](solid/). `list` and `add` recognise the app by `solid-js` in its
-`package.json`. The components import with `~/`; the app brings `~/lib/utils`
-(`cn`). To check in CI (step 4):
-`src/index.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts`
+1. Set the project up from Solid's [templates](https://github.com/solidjs/templates)
+   (`solid-v2`), with the alias `~/` for `src/`. Then take over
+   [`solid/components.json`](solid/components.json) and
+   [`solid/index.css`](solid/index.css) (as `src/index.css`) and fetch the
+   stylesheet: `npx --yes github:ohmtools/design add ohmtools`. The app brings
+   `~/lib/utils` (`cn`).
+2. Build the interface from the same groups of elements, all of them shown in
+   [`solid/demo/scenes/demo.tsx`](solid/demo/scenes/demo.tsx): `AppShell`, in
+   it `Views`, `PageEditor`, `Panel`, `Area`, `Expand`, `toast()` and one
+   component per kind of popup (`PopupMenu`, `PopupSelect`, `PopupPopover`,
+   `PopupDialog`, `PopupQuestion`). `createPanels()` and `createArea()` from
+   `~/lib/ohmtools/open-state` hold the state.
+
+   ```sh
+   npx --yes github:ohmtools/design list   # what there is; knows the app by solid-js in package.json
+   npx --yes github:ohmtools/design add app-shell views panel area open-state popup-menu toasts
+   ```
+
+   Install the npm packages `add` names at the end in exactly the versions
+   named: UI SDK is still a beta.
+3. Dark mode: load [`public/dark.js`](solid/public/dark.js) in the `<head>` as
+   [`solid/demo/Document.tsx`](solid/demo/Document.tsx) does, and call
+   `followColorScheme()` from `~/lib/ohmtools/color-scheme` once at the start.
+   Take the `<meta>` tags from `Document.tsx`, too.
+4. Check in CI:
+
+   ```yaml
+   - run: |
+       shopt -s globstar
+       npx --yes github:ohmtools/design check src/index.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts
+   ```
 
 ### Web page without shadcn
 
@@ -158,8 +184,8 @@ It checks no other style rules. For reproducible CI, pin a commit
 
 Only what all projects share belongs here; what concerns one project belongs
 in that project. A change to tokens, rules or shared components is a change
-for every app. Edit `tokens/`, `DESIGN.md` or a component in `shadcn/src/` (in
-zeiteisen's style: `oxfmt` with its default settings), then:
+for every app. Edit `tokens/`, `DESIGN.md` or a component in `shadcn/src/` and
+`solid/src/` (in zeiteisen's style: `oxfmt` with its default settings), then:
 
 ```sh
 npm run build   # rewrite the generated files and the table in DESIGN.md
@@ -169,10 +195,16 @@ npm run check   # fails if a generated file is out of date (runs in CI)
 cd demo && npm ci
 npm run dev                        # look at the components in a small app
 npm run build && npm run test:e2e  # Playwright, checks them in the browser
+
+cd solid && npm ci
+npm run dev                        # the same for Solid
+npm run lint && npm run build
+npx playwright install --only-shell chromium && npx playwright install webkit
+npm test && npm run test:e2e       # components (Vitest) and the whole demo (Playwright)
 ```
 
 Node 22 or later, for `npm test` 22.18 or later (from there on Node runs `.ts`
-without a flag), dependencies only in `demo/`. Commit the generated files together with
+without a flag), dependencies only in `demo/` and `solid/`. Commit the generated files together with
 the change.
 
 ## License

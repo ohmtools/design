@@ -33,13 +33,7 @@ export default function Back() {
       brand="Back"
       actions={
         <>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Groups"
-            aria-pressed={panels.isOpen("groups") ? "true" : "false"}
-            onClick={() => panels.toggle("groups")}
-          >
+          <Button {...panels.button("groups")} variant="ghost" size="icon" aria-label="Groups">
             <Users />
           </Button>
           <Button variant="ghost" size="icon" aria-label="Settings" onClick={settings.toggle}>

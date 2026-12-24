@@ -10,6 +10,7 @@ import { PopupChoice, PopupItem, PopupMenu, PopupOption } from "./popup-menu";
 import { PopupPopover } from "./popup-popover";
 import { PopupQuestion } from "./popup-question";
 import { PopupSelect } from "./popup-select";
+import { OWN_SCOPES } from "../../../test/own-scopes";
 
 const WIDE = [1280, 800] as const;
 const PHONE = [390, 844] as const;
@@ -293,7 +294,7 @@ test("closed, a menu, a list and a popover give the focus back to their trigger,
       <PopupSelect
         title="List"
         value={value()}
-        onChange={setValue}
+        onValueChange={setValue}
         options={[
           { value: "a", label: "One" },
           { value: "b", label: "Two" },
@@ -366,7 +367,7 @@ test("a list shows labels that are more than text in the field, too", async () =
     <PopupSelect
       title="Fold"
       value={value()}
-      onChange={setValue}
+      onValueChange={setValue}
       options={[
         { value: "a", label: code("<<<") },
         { value: "b", label: code(">>>") },
@@ -407,7 +408,7 @@ test("choosing in a menu is quiet", async () => {
   const all = Array.from({ length: 5 }, (_, i) => `Entry ${i + 1}`);
   render(() => (
     <PopupMenu title="Entry" trigger={(trigger) => <Button {...trigger}>{value()}</Button>}>
-      <PopupChoice value={value()} onChange={setValue}>
+      <PopupChoice value={value()} onValueChange={setValue}>
         <For each={all}>{(one) => <PopupOption value={one}>{one}</PopupOption>}</For>
       </PopupChoice>
     </PopupMenu>
@@ -420,5 +421,5 @@ test("choosing in a menu is quiet", async () => {
   });
   await expect.element(button("Entry 5")).toBeVisible();
   expect(artifact).toHaveNoDiagnostics();
-  expect(artifact).toStayWithinRerunBudget(55);
+  expect(artifact).toStayWithinRerunBudget(7, { scope: OWN_SCOPES });
 });

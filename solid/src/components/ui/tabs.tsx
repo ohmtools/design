@@ -7,13 +7,19 @@ import { cn } from "~/lib/utils";
 
 type TabsProps<Value extends string> = Omit<
   ComponentProps<typeof TabsPrimitive.Tabs<Value>>,
-  "class"
+  "class" | "value" | "defaultValue" | "onValueChange"
 > & {
   class?: string;
+  value: Value;
+  onValueChange: (value: Value) => void;
 };
 
 const Tabs = <Value extends string>(props: TabsProps<Value>) => (
-  <TabsPrimitive.Tabs<Value> {...props} class={cn("gap-2 flex flex-col", props.class)} />
+  <TabsPrimitive.Tabs<Value>
+    {...props}
+    onValueChange={(value) => value !== null && props.onValueChange(value)}
+    class={cn("gap-2 flex flex-col", props.class)}
+  />
 );
 
 const MarkContext = createContext<(mark: HTMLElement) => void>();
@@ -64,10 +70,7 @@ const TabsTrigger = (props: TabsTriggerProps) => (
   </TabsPrimitive.TabsTab>
 );
 
-/**
- * The ground of a picked tab. It is a part of its tab, so the layout alone holds it in place, and only
- * a pick moves it. (UI SDK's `TabsIndicator` is measured and glides as well when a label changes.)
- */
+/** The ground of a picked tab, a part of it: UI SDK's `TabsIndicator` glides as well when a label changes */
 const Mark = (props: { picked: boolean }) => {
   let mark!: HTMLSpanElement;
   const glideTo = useContext(MarkContext);

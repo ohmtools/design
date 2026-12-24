@@ -151,7 +151,7 @@ export default function PopupDialogs() {
         footer={<CancelAndSave />}
       >
         <Field id="name" label="Name" value="Lamp" />
-        <PopupSelect title="Size" value={size()} onChange={setSize} options={SIZES} />
+        <PopupSelect title="Size" value={size()} onValueChange={setSize} options={SIZES} />
         <PopupMenu
           title="More"
           trigger={(trigger) => (

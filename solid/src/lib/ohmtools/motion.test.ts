@@ -1,5 +1,14 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { cubicBezier, ease, EASE, easeInOut, move, slideIn } from "./motion";
+import {
+  cubicBezier,
+  DURATION_IN,
+  DURATION_OUT,
+  ease,
+  EASE,
+  easeInOut,
+  moveColumns,
+  slideIn,
+} from "./motion";
 
 afterEach(() => document.body.replaceChildren());
 
@@ -26,7 +35,15 @@ const letEnd = async () => {
   await expect.poll(transition, PATIENT).toBeUndefined();
 };
 
-test("the easing as a function is the one of the style sheet", () => {
+test("scripts move by the easing and the durations of the theme", () => {
+  const theme = getComputedStyle(document.documentElement);
+  const said = ["--ease-move", "--duration-in", "--duration-out"].map((name) =>
+    theme.getPropertyValue(name).trim(),
+  );
+  expect(said).toEqual([EASE, `${DURATION_IN}ms`, `${DURATION_OUT}ms`]);
+});
+
+test("the easing as a function is the same curve", () => {
   const moving = add("div").animate([{ opacity: 0 }, { opacity: 1 }], {
     duration: 1000,
     easing: EASE,
@@ -61,24 +78,25 @@ test("what slides in waits out its delay at the side it comes from", () => {
   expect(at(100 + 559.99)[0]).toBeCloseTo(0);
 });
 
-test("without movement the change is there as the call returns, with it a moment later", async () => {
+test("the change comes a moment later, for a person who wants less motion as the call returns", async () => {
   const change = vi.fn(addPanel);
-  const applyNow = vi.fn();
-  move(undefined, change, applyNow);
-  expect([change, applyNow].map(({ mock }) => mock.calls.length)).toEqual([1, 1]);
-  move("panel", change, applyNow);
-  expect(change).toHaveBeenCalledOnce();
+  moveColumns(change);
+  expect(change).not.toHaveBeenCalled();
   expect(transition()).toBe("panel");
   await hold();
-  expect([change, applyNow].map(({ mock }) => mock.calls.length)).toEqual([2, 2]);
+  expect(change).toHaveBeenCalledOnce();
   await letEnd();
+  vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
+  moveColumns(change);
+  expect(change).toHaveBeenCalledTimes(2);
+  expect(transition()).toBeUndefined();
 });
 
 test("a second movement ends the first and keeps its own look", async () => {
-  move("panel", addPanel, vi.fn());
+  moveColumns(addPanel);
   await hold();
   const second = vi.fn(addPanel);
-  move("panel", second, vi.fn());
+  moveColumns(second);
   await expect.poll(() => second.mock.calls.length, PATIENT).toBe(1);
   await hold();
   expect(transition()).toBe("panel");
@@ -86,7 +104,7 @@ test("a second movement ends the first and keeps its own look", async () => {
 });
 
 test("a popup that opens ends the movement, which would lie over it; a tooltip does not", async () => {
-  move("panel", addPanel, vi.fn());
+  moveColumns(addPanel);
   await hold();
   const [tooltip, popup] = [add("div"), add("div")];
   for (const one of [tooltip, popup]) one.popover = "manual";

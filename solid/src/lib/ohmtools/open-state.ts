@@ -1,6 +1,6 @@
 import { createMediaQuery } from "@solid-primitives/media";
 import { type Accessor, createSignal, flush } from "solid-js";
-import { move } from "./motion";
+import { moveColumns } from "./motion";
 import {
   type AreaPlace,
   closedArea,
@@ -35,6 +35,8 @@ export type Panels<Key extends string> = {
   hideAll: (change?: Change) => void;
   /** What `<Panel {...panels.panel("groups")}>` takes from here */
   panel: (panel: Key) => { readonly open: boolean; readonly order: number; onClose: () => void };
+  /** What the button that toggles a panel takes from here: `<Button {...panels.button("groups")}>` */
+  button: (panel: Key) => { readonly "aria-pressed": "true" | "false"; onClick: () => void };
 };
 
 /** Which panels are open. Where only one has room, another one replaces it. */
@@ -60,31 +62,30 @@ export function createPanels<Key extends string>(
     const before = waiting > 0 ? asked : open();
     asked = next(before);
     waiting++;
-    const moves = !still && movesColumns(currentStep(), before, asked);
-    move(
-      moves ? "panel" : undefined,
-      () => {
-        waiting--;
-        setOpen(fitting(asked, room()));
-        also?.();
-      },
-      flush,
-    );
+    const apply = () => {
+      waiting--;
+      setOpen(fitting(asked, room()));
+      also?.();
+      flush();
+    };
+    if (!still && movesColumns(currentStep(), before, asked)) moveColumns(apply);
+    else apply();
   };
 
   const isOpen = (panel: Key) => open().includes(panel);
   const show = (panel: Key, how?: Change) => change((now) => withPanel(now, panel, room()), how);
   const hide = (panel: Key, how?: Change) => change((now) => withoutPanel(now, panel), how);
+  const toggle = (panel: Key, how?: Change) =>
+    change(
+      (now) => (now.includes(panel) ? withoutPanel(now, panel) : withPanel(now, panel, room())),
+      how,
+    );
   return {
     open,
     isOpen,
     show,
     hide,
-    toggle: (panel, how) =>
-      change(
-        (now) => (now.includes(panel) ? withoutPanel(now, panel) : withPanel(now, panel, room())),
-        how,
-      ),
+    toggle,
     hideAll: (how) => change(() => [], how),
     panel: (panel) => ({
       get open() {
@@ -94,6 +95,12 @@ export function createPanels<Key extends string>(
         return open().indexOf(panel);
       },
       onClose: () => hide(panel),
+    }),
+    button: (panel) => ({
+      get "aria-pressed"() {
+        return isOpen(panel) ? "true" : "false";
+      },
+      onClick: () => toggle(panel),
     }),
   };
 }

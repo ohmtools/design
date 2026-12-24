@@ -3,6 +3,7 @@ import { button, expect, test } from "./test";
 import { enter, leave, OPEN, resize, settled } from "./look-checks";
 
 test.skip(process.env.DEMO === "react", "the pictures show the Solid version");
+test.skip(!!process.env.CI, "another machine draws the fonts differently");
 test.skip(
   ({ step, browserName }) => step !== "wide" || browserName !== "chromium",
   "a picture per browser would say nothing new, and each is a file to look at",
@@ -39,9 +40,10 @@ test("what opens over the page looks as it did, on phones and on desktops", asyn
     ["question", PHONE, "dark"],
     ["settings", PHONE, "light"],
     ["select", DESKTOP, "light"],
-    ["dialog", DESKTOP, "dark"],
     ["panel", DESKTOP, "light"],
     ["settings", DESKTOP, "dark"],
+    // Last: leaving it brings a toast.
+    ["dialog", DESKTOP, "dark"],
   ] as const) {
     await show(demo, size, colorScheme);
     await enter(demo, OPEN[name]);

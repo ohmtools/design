@@ -3,12 +3,13 @@ import { render, screen } from "@solidjs/testing-library";
 import { createSignal, flush, For } from "solid-js";
 import { expect, test } from "vitest";
 import { Tabs, TabsList, TabsTrigger } from "./tabs";
+import { OWN_SCOPES } from "../../../test/own-scopes";
 
 function show(...first: string[]) {
   const [labels, setLabels] = createSignal(first);
   const [picked, setPicked] = createSignal("0");
   render(() => (
-    <Tabs value={picked()} onValueChange={(value) => value && setPicked(value)}>
+    <Tabs value={picked()} onValueChange={setPicked}>
       <TabsList aria-label="Scale">
         <For each={labels()} keyed={false}>
           {(label, index) => <TabsTrigger value={String(index)}>{label()}</TabsTrigger>}
@@ -77,5 +78,5 @@ test("a pick makes nothing anew", async () => {
   const { artifact } = await captureArtifact(() => tabs.pick(2), { scenario: "tabs-pick" });
   expect(tabs.glides()).toHaveLength(1);
   expect(artifact).toHaveNoDiagnostics();
-  expect(artifact).toStayWithinRerunBudget(26);
+  expect(artifact).toStayWithinRerunBudget(2, { scope: OWN_SCOPES });
 });

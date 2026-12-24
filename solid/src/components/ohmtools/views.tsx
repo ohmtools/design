@@ -51,11 +51,11 @@ export function Views(props: {
 
   return (
     <InShell>
-      <Tabs value={props.value} onValueChange={(value) => value && props.onValueChange(value)}>
+      <Tabs value={props.value} onValueChange={props.onValueChange}>
         <TabsList
           ref={setList}
           aria-label={props.label}
-          class="narrow:grid narrow:h-10 narrow:w-full narrow:auto-cols-[minmax(0,auto)] narrow:grid-flow-col"
+          class="narrow:grid narrow:h-10 narrow:w-full narrow:auto-cols-[minmax(0,auto)] narrow:grid-flow-col narrow:justify-stretch"
         >
           <For each={props.views} keyed={(view) => view.value}>
             {(view) => (

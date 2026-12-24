@@ -27,7 +27,7 @@ export function PopupSelect(props: {
   /** For a `<label>` that names the field */
   id?: string;
   value: string | undefined;
-  onChange: (value: string) => void;
+  onValueChange: (value: string) => void;
   options: readonly SelectOption[];
   /** Shown while nothing is picked */
   placeholder?: string;
@@ -52,7 +52,7 @@ export function PopupSelect(props: {
       modal={popup.narrow() || "pointer"}
       items={items()}
       value={props.value ?? null}
-      onValueChange={(value) => value !== null && props.onChange(value)}
+      onValueChange={(value) => value !== null && props.onValueChange(value)}
       disabled={props.disabled}
     >
       <SelectTrigger

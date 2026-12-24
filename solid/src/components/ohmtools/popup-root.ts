@@ -100,12 +100,7 @@ export function createPopup(options: PopupOptions) {
     );
   });
 
-  createEffect(opening, (now) => {
-    if (!now) return undefined;
-    // Its shots would lie over the popup.
-    document.activeViewTransition?.skipTransition();
-    return () => surface && ignoreDoublePress(surface);
-  });
+  createEffect(opening, (now) => now && (() => surface && ignoreDoublePress(surface)));
 
   createEffect(
     () => ({ narrow: narrow(), anchor: options.open() ? options.anchor?.() : undefined }),

@@ -4,6 +4,7 @@ import { createSignal, flush } from "solid-js";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Calendar } from "./calendar";
+import { OWN_SCOPES } from "../../../test/own-scopes";
 
 const day = (name: string) => screen.getByRole("gridcell", { name });
 
@@ -55,7 +56,7 @@ test("its names are in the app's language, English without one", async () => {
   await expect.element(page.getByRole("columnheader", { name: "Montag" })).toHaveTextContent("Mo");
 });
 
-test("a pick makes nothing anew, each day only asks whether it is the one", async () => {
+test("a pick makes nothing anew", async () => {
   const [picked, setPicked] = createSignal("2026-12-10");
   render(() => <Calendar value={picked()} onValueChange={setPicked} />);
   const { artifact } = await captureArtifact(() => day("Thursday, December 17, 2026").click(), {
@@ -63,5 +64,5 @@ test("a pick makes nothing anew, each day only asks whether it is the one", asyn
   });
   expect(day("Thursday, December 17, 2026").ariaSelected).toBe("true");
   expect(artifact).toHaveNoDiagnostics();
-  expect(artifact).toStayWithinRerunBudget(113);
+  expect(artifact).toStayWithinRerunBudget(0, { scope: OWN_SCOPES });
 });

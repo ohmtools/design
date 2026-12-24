@@ -1,4 +1,5 @@
 import { useWindowSize } from "@solid-primitives/resize-observer";
+import { createLocalStorage } from "@ui-sdk/core";
 import { type Accessor, createEffect, createMemo, createRoot, createSignal } from "solid-js";
 import { type Column, shownWidth, sizedTo, storedWidth } from "./panel-rules";
 
@@ -17,38 +18,26 @@ export function widthBounds({ min = 280, max = 480, initial = 340 }: WidthRange 
   return { min, max, initial: within(initial, min, max) };
 }
 
-/** Storage throws where the browser keeps nothing: blocked cookies, a full disk. */
-function attempt<T>(access: () => T): T | undefined {
-  try {
-    return access();
-  } catch {
-    return undefined;
-  }
-}
-
-type Remembered = {
-  width: Accessor<number | undefined>;
-  remember: (width: number | undefined) => void;
-};
-
-// One per key for as long as the page is open: without storage the width lasts that long.
-const allRemembered = new Map<string, Remembered>();
-
-function rememberedWidth(key: string): Remembered {
-  const known = allRemembered.get(key);
-  if (known) return known;
-  const [width, setWidth] = createSignal(
-    storedWidth(attempt(() => localStorage.getItem(key)) ?? ""),
-  );
-  const remember = (next: number | undefined) => {
-    setWidth(next);
-    attempt(() =>
-      next === undefined ? localStorage.removeItem(key) : localStorage.setItem(key, String(next)),
-    );
+/** The width the person gave the column with this key, as this device keeps it */
+function createKeptWidth(key: Accessor<string>) {
+  const storage = createMemo(() => createLocalStorage(key()));
+  // Where the browser keeps nothing (blocked, full) a width lasts until the page closes.
+  const refused = new Map<string, string | null>();
+  const [text, setText] = createSignal(() => {
+    const { id, get } = storage();
+    return refused.has(id) ? (refused.get(id) ?? null) : get();
+  });
+  createEffect(storage, ({ subscribe }) => subscribe((text) => setText(text)));
+  const width = createMemo(() => storedWidth(text() ?? ""));
+  const keep = (width: number | undefined) => {
+    const { id, set, remove } = storage();
+    const next = width === undefined ? null : String(width);
+    refused.delete(id);
+    if (next === null ? remove() : set(next)) return;
+    refused.set(id, next);
+    setText(next);
   };
-  const made: Remembered = { width, remember };
-  allRemembered.set(key, made);
-  return made;
+  return { width, keep };
 }
 
 // One window, one half of it for all columns.
@@ -80,14 +69,14 @@ export function createColumn(options: {
   const windowSize = useWindowSize();
   const room = () => windowSize.width / 2;
   const bounds = createMemo(() => widthBounds(options.range()));
-  const own = createMemo(() => rememberedWidth(options.storageKey()));
+  const kept = createKeptWidth(options.storageKey);
   const column: Column = {
     get min() {
       return bounds().min;
     },
     get asks() {
       const { min, max, initial } = bounds();
-      return within(own().width() ?? initial, min, max);
+      return within(kept.width() ?? initial, min, max);
     },
   };
   createEffect(options.shown, (shown) => {
@@ -109,8 +98,8 @@ export function createColumn(options: {
     resize: (width) => {
       const next = sizedTo(width, bounds(), { other: other(), room: room() });
       setSized(() => column);
-      own().remember(next === bounds().initial ? undefined : next);
+      kept.keep(next === bounds().initial ? undefined : next);
     },
-    reset: () => own().remember(undefined),
+    reset: () => kept.keep(undefined),
   };
 }

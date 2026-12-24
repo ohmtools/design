@@ -6,7 +6,10 @@ import { page, userEvent } from "vitest/browser";
 import { centeredToast, toast } from "~/lib/ohmtools/toasts";
 import { AppShell } from "./app-shell";
 import { Expand } from "./expand";
+import { PopupDialog } from "./popup-dialog";
+import { PopupPopover } from "./popup-popover";
 import { type View, ViewControls, Views } from "./views";
+import { OWN_SCOPES } from "../../../test/own-scopes";
 
 const WIDE = [1440, 900] as const;
 const PHONE = [390, 844] as const;
@@ -57,6 +60,35 @@ test("a message about the whole app stands in the middle of its edge", async () 
     expect(left + width / 2).toBe(WIDE[0] / 2);
   centeredToast.top.dismiss(above);
   centeredToast.bottom.dismiss(below);
+});
+
+test("what an app writes is set in 14px, in the page and in a popup", async () => {
+  const [open, setOpen] = createSignal<"popover" | "dialog">();
+  render(() => (
+    <AppShell title="App" brand="App">
+      <p>In the page</p>
+      <PopupPopover
+        title="Details"
+        trigger={(trigger) => <button {...trigger}>Details</button>}
+        open={open() === "popover"}
+        onOpenChange={() => {}}
+      >
+        <p>In the popover</p>
+      </PopupPopover>
+      <PopupDialog title="New" open={open() === "dialog"}>
+        <p>In the dialog</p>
+      </PopupDialog>
+    </AppShell>
+  ));
+  const size = async (text: string) => {
+    await expect.element(page.getByText(text)).toBeVisible();
+    return getComputedStyle(page.getByText(text).element()).fontSize;
+  };
+  expect(await size("In the page")).toBe("14px");
+  change(() => setOpen("popover"));
+  expect(await size("In the popover")).toBe("14px");
+  change(() => setOpen("dialog"));
+  expect(await size("In the dialog")).toBe("14px");
 });
 
 function showViews(first: View[]) {
@@ -122,6 +154,18 @@ test("a view the app refuses is not picked", async () => {
   await expect.element(page.getByText("Day view")).toBeVisible();
 });
 
+test("tabs that fit a phone's bar fill it, all grown alike", async () => {
+  await page.viewport(...PHONE);
+  showViews(named("Day", "All the weeks"));
+  const list = box(page.getByRole("tablist"));
+  expect(list.width).toBe(PHONE[0] - 32);
+  const [first, last] = [box(tab("Day")), box(tab("All the weeks"))];
+  expect(first.left - list.left).toBeCloseTo(3, 1);
+  expect(list.right - last.right).toBeCloseTo(3, 1);
+  const beside = (name: string) => box(tab(name)).width - box(tab(name).getByText(name)).width;
+  expect(beside("Day")).toBeCloseTo(beside("All the weeks"), 1);
+});
+
 test("controls of a view join its tabs and leave with it, on a phone below them", async () => {
   await page.viewport(...PHONE);
   const app = showViews(named("Day", "Week"));
@@ -178,5 +222,5 @@ test("picking a view makes nothing anew", async () => {
   const { artifact } = await captureArtifact(() => week.click(), { scenario: "views-pick" });
   expect(tab("Week").element()).toBe(week);
   expect(artifact).toHaveNoDiagnostics();
-  expect(artifact).toStayWithinRerunBudget(25);
+  expect(artifact).toStayWithinRerunBudget(3, { scope: OWN_SCOPES });
 });

@@ -1,5 +1,5 @@
 import type { ComponentProps, JSX } from "@solidjs/web";
-import { createSignal, Show } from "solid-js";
+import { createSignal, Loading, Show } from "solid-js";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,7 +47,9 @@ export function PopupMenu(
       >
         <PopupFrame popup={popup} list class={cn(LIST, props.class)}>
           <DrawerTitle hidden={props.titleHidden}>{props.title}</DrawerTitle>
-          <div class="flex flex-col narrow:-mx-2">{props.children}</div>
+          <div class="flex flex-col narrow:-mx-2">
+            <Loading>{props.children}</Loading>
+          </div>
         </PopupFrame>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -90,14 +92,14 @@ export function PopupChoice(props: {
   /** The group's label */
   label?: string;
   value: string | undefined;
-  onChange: (value: string) => void;
+  onValueChange: (value: string) => void;
   children: JSX.Element;
 }) {
   return (
     <DropdownMenuRadioGroup
       ref={focusPicked}
       value={props.value ?? null}
-      onValueChange={(value) => props.onChange(value)}
+      onValueChange={(value) => props.onValueChange(value)}
     >
       <Show when={props.label}>{(label) => <DropdownMenuLabel>{label()}</DropdownMenuLabel>}</Show>
       {props.children}
