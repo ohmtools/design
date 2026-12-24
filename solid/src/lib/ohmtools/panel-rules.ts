@@ -3,9 +3,6 @@ import type { Step } from "./steps";
 /** How many panels stand side by side at most */
 export type Room = 1 | 2;
 
-/** How the screen moves to its next state: the names the style sheet knows */
-export type PanelMovement = "panel" | "forward" | "back";
-
 /** What there is room for of the open panels (oldest first): the ones opened last */
 export const fitting = <Key>(open: readonly Key[], room: Room) =>
   open.length > room ? open.slice(-room) : open;
@@ -16,17 +13,10 @@ export const withPanel = <Key>(open: readonly Key[], panel: Key, room: Room) =>
 export const withoutPanel = <Key>(open: readonly Key[], panel: Key) =>
   open.includes(panel) ? open.filter((one) => one !== panel) : open;
 
-/** None for a sheet: it slides by itself. */
-export function panelMovement<Key>(
-  step: Step,
-  before: readonly Key[],
-  after: readonly Key[],
-): PanelMovement | undefined {
-  const same = before.length === after.length && before.every((one, i) => one === after[i]);
-  if (same || step === "compact") return undefined;
-  if (step === "wide") return "panel";
-  return after.length > 0 ? "forward" : "back";
-}
+/** Only columns move together, by a view transition: a page or a sheet comes and goes by itself. */
+export const movesColumns = <Key>(step: Step, before: readonly Key[], after: readonly Key[]) =>
+  step === "wide" &&
+  (before.length !== after.length || before.some((panel, i) => panel !== after[i]));
 
 export type AreaPlace<Section> = {
   readonly open: boolean;
@@ -56,19 +46,6 @@ export const closedArea = <Section>(place: AreaPlace<Section>): AreaPlace<Sectio
   ...place,
   open: false,
 });
-
-/** Only the pages: the dialog comes and goes as every dialog. */
-export function areaMovement<Section>(
-  step: Step,
-  before: AreaPlace<Section>,
-  after: AreaPlace<Section>,
-): PanelMovement | undefined {
-  if (step === "wide" || (!before.open && !after.open)) return undefined;
-  const depth = ({ open, section }: AreaPlace<Section>) =>
-    open ? (section === undefined ? 1 : 2) : 0;
-  if (depth(after) < depth(before)) return "back";
-  return before.open && before.section === after.section ? undefined : "forward";
-}
 
 /** A column beside the content, in px. `asks` is the width the person gave it, within its bounds. */
 export type Column = { readonly min: number; readonly asks: number };
