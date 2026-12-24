@@ -27,7 +27,8 @@ function createKeptWidth(key: Accessor<string>) {
     const { id, get } = storage();
     return refused.has(id) ? (refused.get(id) ?? null) : get();
   });
-  createEffect(storage, ({ subscribe }) => subscribe(setText));
+  createEffect(storage, ({ subscribe }) => subscribe((text) => setText(text)));
+  const width = createMemo(() => storedWidth(text() ?? ""));
   const keep = (width: number | undefined) => {
     const { id, set, remove } = storage();
     const next = width === undefined ? null : String(width);
@@ -36,7 +37,7 @@ function createKeptWidth(key: Accessor<string>) {
     refused.set(id, next);
     setText(next);
   };
-  return [createMemo(() => storedWidth(text() ?? "")), keep] as const;
+  return { width, keep };
 }
 
 // One window, one half of it for all columns.
@@ -68,14 +69,14 @@ export function createColumn(options: {
   const windowSize = useWindowSize();
   const room = () => windowSize.width / 2;
   const bounds = createMemo(() => widthBounds(options.range()));
-  const [kept, keep] = createKeptWidth(options.storageKey);
+  const kept = createKeptWidth(options.storageKey);
   const column: Column = {
     get min() {
       return bounds().min;
     },
     get asks() {
       const { min, max, initial } = bounds();
-      return within(kept() ?? initial, min, max);
+      return within(kept.width() ?? initial, min, max);
     },
   };
   createEffect(options.shown, (shown) => {
@@ -97,8 +98,8 @@ export function createColumn(options: {
     resize: (width) => {
       const next = sizedTo(width, bounds(), { other: other(), room: room() });
       setSized(() => column);
-      keep(next === bounds().initial ? undefined : next);
+      kept.keep(next === bounds().initial ? undefined : next);
     },
-    reset: () => keep(undefined),
+    reset: () => kept.keep(undefined),
   };
 }
