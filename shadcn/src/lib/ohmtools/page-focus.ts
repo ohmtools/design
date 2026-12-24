@@ -14,7 +14,10 @@ let pressed: Element | null | undefined;
 let left = false;
 
 const LISTENERS: Record<string, (event: Event) => void> = {
-  focusin: remember,
+  focusin: (event) => {
+    remember(event);
+    letTabIn(popupAround(event));
+  },
   focusout: ({ target }) => (left = (target as Element).getClientRects().length > 0),
   // Safari does not focus a button that is pressed.
   click: remember,
@@ -45,6 +48,20 @@ function remember({ target }: Event) {
 
 export function focusTrail(): readonly HTMLElement[] {
   return trail;
+}
+
+// Base UI takes a popover's controls from Tab as the focus leaves for a question or a list opened in
+// it, and does not give them back if the focus returns from an element that is gone.
+function letTabIn(popup: Element | null) {
+  const taken = popup?.querySelectorAll<HTMLElement>('[data-tabindex][tabindex="-1"]') ?? [];
+  for (const one of taken) {
+    const before = one.getAttribute("data-tabindex") ?? "";
+    // The popup itself, whose own value this is.
+    if (before.startsWith("-")) continue;
+    one.removeAttribute("data-tabindex");
+    if (before) one.setAttribute("tabindex", before);
+    else one.removeAttribute("tabindex");
+  }
 }
 
 const nothingFocused = () =>
@@ -118,6 +135,7 @@ export function focusAfter({
     if (turning?.()) return false;
     if (!nothingFocused() && !document.activeElement?.closest("[data-closed]")) return false;
     const under = [...document.querySelectorAll<HTMLElement>(OPEN)].at(-1);
+    letTabIn(under ?? null);
     const inside = [...(under?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
     const usable = (one: HTMLElement) =>
       tabbable(one) && !one.matches(TYPED_INTO) && (!under || under.contains(one));

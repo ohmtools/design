@@ -44,6 +44,9 @@ globalThis.Element = class {
   matches(selector) {
     return this.typed && selector !== ":disabled";
   }
+  querySelectorAll() {
+    return this.inside ?? [];
+  }
   focus(options) {
     if (this.gone) return;
     this.ring = options?.focusVisible ?? true;
@@ -203,16 +206,22 @@ const numbered = (opening) => {
 test("the settings opened from a panel cover it, in whatever order a turned phone has put them", () => {
   const [settings, panel, dialog] = [numbered(2), numbered(1), page("dialog")];
   assert.equal(coverPages({ children: [settings, panel] }), settings);
-  assert.deepEqual([settings, panel].map((one) => [one.inert, one.covered]), [
-    [false, false],
-    [true, true],
-  ]);
+  assert.deepEqual(
+    [settings, panel].map((one) => [one.inert, one.covered]),
+    [
+      [false, false],
+      [true, true],
+    ],
+  );
   // The dialog slides in over the settings, not over nothing.
   coverPages({ children: [settings, panel, dialog] });
-  assert.deepEqual([settings, panel].map((one) => [one.inert, one.covered]), [
-    [true, false],
-    [true, true],
-  ]);
+  assert.deepEqual(
+    [settings, panel].map((one) => [one.inert, one.covered]),
+    [
+      [true, false],
+      [true, true],
+    ],
+  );
   assert.equal(coverPages({ children: [panel] }), panel);
   assert.deepEqual([panel.inert, panel.covered], [false, false]);
 });
@@ -433,4 +442,23 @@ test("a trigger out of sight after a turn is scrolled to in its own scroller, th
   const comingIn = around(shell, "auto", box(0, 95), 100);
   bringIntoSight(trigger(box(180, 190), comingIn));
   assert.equal(Math.round(comingIn.by), 100, "of a dialog that is still a little smaller");
+});
+
+test("Tab reaches what stands in a popover again as the focus comes back from a question that is gone", () => {
+  // As Base UI marks them: `data-tabindex` is what they had, the popup's own is its last.
+  const taken = (before) => {
+    const attributes = { tabindex: "-1", "data-tabindex": before };
+    return {
+      attributes,
+      getAttribute: (name) => attributes[name] ?? null,
+      setAttribute: (name, value) => (attributes[name] = value),
+      removeAttribute: (name) => delete attributes[name],
+    };
+  };
+  const controls = [taken(""), taken("0"), taken("-1")];
+  const popup = Object.assign(new Element(), { inside: controls });
+  const opener = Object.assign(new Element(), { closest: () => popup });
+  opener.focus();
+  const left = controls.map((one) => one.attributes);
+  assert.deepEqual(left, [{}, { tabindex: "0" }, { tabindex: "-1", "data-tabindex": "-1" }]);
 });
