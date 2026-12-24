@@ -20,7 +20,6 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["test/setup.ts"],
-    maxWorkers: 2,
     browser: {
       enabled: true,
       headless: true,

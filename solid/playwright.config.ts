@@ -27,7 +27,6 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: Number(process.env.WORKERS ?? 2),
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL: url, trace: process.env.CI ? "on-first-retry" : "off" },
   webServer: {
