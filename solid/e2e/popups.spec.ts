@@ -72,3 +72,32 @@ test("a select shows what was picked", async ({ demo }) => {
   await expect(demo.getByText("Medium").filter({ visible: true })).toHaveCount(0);
   await expect(demo.getByText("Large").filter({ visible: true })).toHaveCount(1);
 });
+
+for (const [name, opener, isOpenAgain] of [
+  ["dialog", "Open the dialog", true],
+  ["popover", "Open the popover", true],
+  ["question", "Open the question", false],
+  ["page editor", "Edit", false],
+] as const)
+  test(`an error leaves the app's view for errors usable though a ${name} is open, which the next try has ${isOpenAgain ? "" : "not "}open`, async ({
+    open,
+  }) => {
+    const page = await open("failing");
+    const popup = page.getByRole(name === "question" ? "alertdialog" : "dialog");
+    await button(page, opener).click();
+    await restingBox(popup);
+    await button(popup, "Break").click();
+    await expect(page.getByText("Something went wrong")).toBeVisible();
+    await expect(popup).toHaveCount(0);
+    await button(page, "Reported 0").click();
+    await expect(button(page, "Reported 1")).toBeVisible();
+    await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
+    await button(page, "Try again").click();
+    if (isOpenAgain) {
+      await expect(button(popup, "Break")).toBeVisible();
+      await page.keyboard.press("Escape");
+    }
+    await expect(popup).toHaveCount(0);
+    await button(page, opener).click();
+    await expect(popup).toBeVisible();
+  });

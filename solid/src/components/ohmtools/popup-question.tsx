@@ -10,7 +10,7 @@ import {
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
-import { PopupFrame } from "./popup-frame";
+import { PopupFrame, PopupPlace } from "./popup-frame";
 import { createPopup } from "./popup-root";
 
 /** Asks before something that cannot be undone. */
@@ -41,41 +41,43 @@ export function PopupQuestion(props: {
   return (
     // A press beside it cancels, which UI SDK refuses an alert dialog.
     <AlertDialog {...popup.root} onDismissAttempt={({ event }) => popup.leave(event)}>
-      <AlertDialogContent
-        {...popup.content}
-        initialFocus={() => popup.firstFocus({ preferred: () => cancel })}
-      >
-        <PopupFrame
-          popup={popup}
-          class={cn(
-            "flex flex-col gap-4 compact:grid compact:w-xs compact:grid-cols-[minmax(0,1fr)] compact:gap-6 compact:p-6 sm:compact:w-lg",
-            props.class,
-          )}
+      <PopupPlace popup={popup}>
+        <AlertDialogContent
+          {...popup.content}
+          initialFocus={() => popup.firstFocus({ preferred: () => cancel })}
         >
-          <AlertDialogHeader>
-            <AlertDialogTitle>{props.title}</AlertDialogTitle>
-            <Show when={props.description}>
-              <AlertDialogDescription>{props.description}</AlertDialogDescription>
-            </Show>
-          </AlertDialogHeader>
-          <Loading>{props.children}</Loading>
-          <AlertDialogFooter>
-            <Button
-              ref={(button) => (cancel = button)}
-              variant="outline"
-              onClick={(event) => popup.leave(event)}
-            >
-              {props.cancel}
-            </Button>
-            <Button
-              variant={props.destructive ? "destructive" : "default"}
-              onClick={() => props.onAction()}
-            >
-              {props.action}
-            </Button>
-          </AlertDialogFooter>
-        </PopupFrame>
-      </AlertDialogContent>
+          <PopupFrame
+            popup={popup}
+            class={cn(
+              "flex flex-col gap-4 compact:grid compact:w-xs compact:grid-cols-[minmax(0,1fr)] compact:gap-6 compact:p-6 sm:compact:w-lg",
+              props.class,
+            )}
+          >
+            <AlertDialogHeader>
+              <AlertDialogTitle>{props.title}</AlertDialogTitle>
+              <Show when={props.description}>
+                <AlertDialogDescription>{props.description}</AlertDialogDescription>
+              </Show>
+            </AlertDialogHeader>
+            <Loading>{props.children}</Loading>
+            <AlertDialogFooter>
+              <Button
+                ref={(button) => (cancel = button)}
+                variant="outline"
+                onClick={(event) => popup.leave(event)}
+              >
+                {props.cancel}
+              </Button>
+              <Button
+                variant={props.destructive ? "destructive" : "default"}
+                onClick={() => props.onAction()}
+              >
+                {props.action}
+              </Button>
+            </AlertDialogFooter>
+          </PopupFrame>
+        </AlertDialogContent>
+      </PopupPlace>
     </AlertDialog>
   );
 }
