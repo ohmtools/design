@@ -16,15 +16,9 @@ export type Level = {
 export function createLevel(level: Accessor<Level | undefined>): void {
   const layer = createMemo(() => level()?.layer);
   const order = createMemo(() => level()?.opening.order);
-  let back: Level["back"] | undefined;
-  createEffect(level, (now) => {
-    back = now?.back;
-  });
   createEffect(
     () => ({ layer: layer(), order: order() }),
     ({ layer, order }) =>
-      layer && order !== undefined
-        ? openLevel(layer, (shown) => back?.(shown) ?? false, order)
-        : undefined,
+      layer && openLevel(layer, (shownByBrowser) => level()?.back(shownByBrowser) ?? false, order),
   );
 }

@@ -1,8 +1,8 @@
 import { type JSX, Portal } from "@solidjs/web";
-import { createEffect, createMemo, createSignal, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, Loading, Show } from "solid-js";
 import type { Covering } from "~/lib/ohmtools/covers";
 import { goesBack } from "~/lib/ohmtools/escape";
-import { focusQuietly, giveFocusBack } from "~/lib/ohmtools/last-used";
+import { focusIsLost, focusQuietly, pressedButtons, takesFocus } from "~/lib/ohmtools/last-used";
 import { createLevel } from "~/lib/ohmtools/level";
 import type { Opening } from "~/lib/ohmtools/opening";
 import { cn } from "~/lib/utils";
@@ -19,17 +19,17 @@ export type CoverProps = {
   title: string;
   /** Leaves the cover: the browser's back, Esc, a press beside a sheet or a dialog */
   onBack: (shownByBrowser: boolean) => void;
-  /** Given while a view one level deeper is shown: back and, on a page, Esc run this instead */
+  /** Given while a view one level deeper is shown: on a page back and Esc run this instead */
   onSubBack?: ((shownByBrowser: boolean) => void) | undefined;
-  /** What has the focus first. Default: a page itself, else the first control */
+  /** What takes the focus, asked when it does. Default: a page itself, else the first control */
   firstFocus?: (() => HTMLElement | undefined) | undefined;
   /** Where in the shell it stands. Panels say `aside`. */
   host?: "aside" | "covers";
+  /** With its borders, in CSS */
+  width?: string | undefined;
   class?: string | undefined;
   children: JSX.Element;
 };
-
-const FIRST = "button:not(:disabled), a[href], input, select, textarea, [tabindex='0']";
 
 /**
  * A region that covers the shell while `covers` is true and is an ordinary part of it otherwise: one
@@ -37,111 +37,209 @@ const FIRST = "button:not(:disabled), a[href], input, select, textarea, [tabinde
  */
 export function Cover(props: CoverProps) {
   const shell = useShell();
-  const [element, setElement] = createSignal<HTMLElement>();
   const [gone, setGone] = createSignal<Opening>();
   const shown = createMemo<Opening | undefined>(
     (before) => props.opening ?? (before === gone() ? undefined : before),
   );
-  const covering = createMemo(() => props.opening !== undefined && props.covers);
-  const form = createMemo(() => (props.covers ? props.as : "column"));
-  const covered = createMemo(() => {
-    const top = shell.top();
-    return !props.opening || (top !== undefined && top.order !== props.opening.order);
+  const covering = createMemo(() => (props.covers ? props.opening : undefined));
+  const isPage = () => props.as === "page";
+  let shownByBrowser = false;
+
+  const place = shell.createCover(() => {
+    const opening = covering();
+    return opening && { order: opening.order, as: props.as };
   });
-  const host = () => (props.host === "aside" ? shell.aside() : shell.covers());
 
-  createEffect(
-    () => (covering() ? { order: props.opening!.order, as: props.as } : undefined),
-    (one) => (one ? shell.cover(one) : undefined),
-  );
-
-  createLevel(() =>
-    covering() && form() === "page"
-      ? {
-          layer: "page",
-          opening: props.opening!,
-          back: (shown) => (props.onBack(shown), true),
-        }
-      : undefined,
-  );
-  createLevel(() =>
-    covering() && form() === "page" && props.onSubBack
+  createLevel(() => {
+    const opening = covering();
+    return (
+      opening && {
+        layer: isPage() || place.isUnderPage() ? "page" : "popup",
+        opening,
+        back: (shown) => {
+          shownByBrowser = shown;
+          props.onBack(shown);
+          return true;
+        },
+      }
+    );
+  });
+  createLevel(() => {
+    const opening = covering();
+    return opening && isPage() && props.onSubBack
       ? {
           layer: "sub",
-          opening: props.opening!,
-          back: (shown) => (props.onSubBack?.(shown), true),
+          opening,
+          back: (shown) => {
+            props.onSubBack?.(shown);
+            return true;
+          },
         }
-      : undefined,
+      : undefined;
+  });
+
+  return (
+    <Show when={props.host === "aside" ? shell.aside() : shell.covers()}>
+      {(host) => (
+        <Portal mount={host()}>
+          <Show when={shown()}>
+            {(opening) => (
+              <Region
+                {...props}
+                shown={opening()}
+                form={props.covers ? props.as : "column"}
+                isInPlace={place.isInPlaceOfSheet()}
+                leavesAtOnce={() => shownByBrowser}
+                onGone={setGone}
+              />
+            )}
+          </Show>
+        </Portal>
+      )}
+    </Show>
+  );
+}
+
+const CONTROL = "button, a[href], input, select, textarea, [tabindex='0']";
+
+const LOOK = {
+  column: "relative",
+  page: "absolute inset-0 flex flex-col bg-background pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] starting:[translate:48px] data-closing:[translate:48px]",
+  sheet:
+    "absolute inset-y-0 right-0 flex flex-col rounded-l-[10px] border-l border-foreground/30 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] popup-glass starting:[translate:40px] data-closing:[translate:40px]",
+  dialog:
+    "absolute inset-0 m-auto h-fit w-fit rounded-[10px] ring-1 ring-foreground/30 popup-glass",
+};
+const FADES =
+  "ease-[cubic-bezier(0.2,0,0,1)] duration-[560ms] data-closing:duration-[400ms] data-still:transition-none starting:opacity-0 data-closing:opacity-0";
+const QUICKLY = "duration-200 data-closing:duration-200";
+
+/** What `Cover` shows from its opening until it has moved out */
+function Region(
+  props: CoverProps & {
+    shown: Opening;
+    form: keyof typeof LOOK;
+    /** It stands where another sheet stood, without movement. */
+    isInPlace: boolean;
+    leavesAtOnce: () => boolean;
+    onGone: (opening: Opening) => void;
+  },
+) {
+  const shell = useShell();
+  let element!: HTMLDivElement;
+  const covered = createMemo(() => {
+    const top = shell.top();
+    return top !== undefined && top.order !== props.shown.order;
+  });
+  const look = () => (props.form === "column" ? undefined : props.form);
+
+  let focusedFor: number | undefined;
+  createEffect(
+    () => ({
+      order: props.opening?.order,
+      form: props.form,
+      covered: covered(),
+      // Another view may have taken the focused control with it.
+      view: [props.title, props.onSubBack !== undefined],
+    }),
+    ({ order, form, covered }, before) => {
+      if (order === undefined || covered) return;
+      const isNew = focusedFor !== order;
+      focusedFor = order;
+      if (form === "column" && (isNew || before?.form === "column")) return;
+      // Later than what gives the focus back and what focuses itself.
+      queueMicrotask(() => {
+        const isInside = element.contains(document.activeElement);
+        if (!element.isConnected || (!focusIsLost() && (isInside || !isNew))) return;
+        const first =
+          form === "page" || form === "column"
+            ? undefined
+            : [...element.querySelectorAll<HTMLElement>(CONTROL)].find(takesFocus);
+        focusQuietly(props.firstFocus?.() ?? first ?? element);
+      });
+    },
   );
 
   createEffect(
-    () => ({ element: element(), covering: covering() }),
-    ({ element, covering }) => {
-      if (!element || !covering) return undefined;
+    () => props.opening !== undefined && look() !== undefined,
+    (covers) => {
+      if (!covers) return undefined;
       const onKeyDown = (event: KeyboardEvent) => {
         if (!goesBack(event, element)) return;
         event.preventDefault();
-        if (props.as === "page" && props.onSubBack) props.onSubBack(false);
-        else props.onBack(false);
+        const leave = (props.form === "page" && props.onSubBack) || props.onBack;
+        leave(false);
       };
-      document.addEventListener("keydown", onKeyDown);
-      return () => document.removeEventListener("keydown", onKeyDown);
+      // After a popup's own listener, which is the document's.
+      window.addEventListener("keydown", onKeyDown);
+      return () => window.removeEventListener("keydown", onKeyDown);
     },
   );
 
   createEffect(
-    () => ({ element: element(), covering: covering() }),
-    ({ element, covering }) => {
-      if (!element || !covering || element.contains(document.activeElement)) return;
-      const first =
-        props.firstFocus?.() ??
-        (props.as === "page" ? undefined : element.querySelector<HTMLElement>(FIRST));
-      focusQuietly(first ?? element);
+    () => ({
+      left: props.opening ? undefined : props.shown,
+      covers: look() !== undefined,
+      covered: covered(),
+      // Read before the change reaches the document.
+      pressed: props.opening ? [] : pressedButtons(),
+    }),
+    ({ left, covers, covered, pressed }, before) => {
+      if (!left) return;
+      const isNew = left !== before?.left;
+      if (isNew && (element.contains(document.activeElement) || (covers && focusIsLost()))) {
+        const wasPressed = (one: HTMLElement) => one.ariaPressed === "false" && takesFocus(one);
+        const next = left.opener() ?? pressed.find(wasPressed);
+        if (next) focusQuietly(next);
+      }
+      const moving = covers && !covered && !props.leavesAtOnce() ? element.getAnimations() : [];
+      if (moving.length === 0) props.onGone(left);
+      else
+        void Promise.allSettled(moving.map(({ finished }) => finished)).then(() =>
+          props.onGone(left),
+        );
     },
   );
 
-  createEffect(
-    () => ({ element: element(), shown: shown(), closed: !props.opening }),
-    ({ element, shown, closed }) => {
-      if (!element || !shown || !closed) return;
-      giveFocusBack(shown.opener(), element);
-      void Promise.allSettled(element.getAnimations().map((one) => one.finished)).then(() =>
-        setGone(shown),
-      );
-    },
-  );
+  const closing = () => (props.opening ? undefined : "");
+  const still = () => (props.isInPlace ? "" : undefined);
+  const stacked = () => ({ "z-index": look() && String(props.shown.order) });
 
   return (
-    <Show when={shown() && host()}>
-      <Portal mount={host()!}>
-        <Show when={covering() && form() !== "page"}>
-          <div
-            class="absolute inset-0 bg-black/40 dark:bg-black/70"
-            style={{ "z-index": shown()?.order }}
-            onClick={() => props.onBack(false)}
-          />
-        </Show>
+    <>
+      <Show when={props.form === "sheet" || props.form === "dialog"}>
         <div
-          ref={setElement}
-          role={form() === "page" || form() === "column" ? "region" : "dialog"}
-          aria-label={props.title}
-          tabindex={-1}
-          inert={covered()}
-          data-form={form()}
-          data-closing={props.opening ? undefined : ""}
+          inert={covered() || !props.opening}
+          data-closing={closing()}
+          data-still={still()}
           class={cn(
-            "outline-none",
-            props.covers && "absolute",
-            form() === "page" && "inset-0 flex flex-col bg-background",
-            form() === "sheet" && "inset-y-0 right-0 popup-glass",
-            form() === "dialog" && "inset-0 m-auto popup-glass",
-            props.class,
+            "absolute inset-0 bg-black/40 transition-opacity dark:bg-black/70",
+            FADES,
+            props.form === "dialog" && QUICKLY,
           )}
-          style={{ "z-index": props.covers ? shown()?.order : undefined }}
-        >
-          {props.children}
-        </div>
-      </Portal>
-    </Show>
+          style={stacked()}
+          onClick={() => props.onBack(false)}
+        />
+      </Show>
+      <div
+        ref={element}
+        role={props.form === "sheet" || props.form === "dialog" ? "dialog" : "region"}
+        aria-label={props.title}
+        tabindex={-1}
+        inert={covered() || !props.opening}
+        data-closing={closing()}
+        data-still={still()}
+        class={cn(
+          "outline-none",
+          look() && ["transition-[translate,opacity,scale]", FADES],
+          props.form === "dialog" && [QUICKLY, "starting:scale-95 data-closing:scale-95"],
+          LOOK[props.form],
+          props.class,
+        )}
+        style={{ ...stacked(), width: props.width }}
+      >
+        <Loading>{props.children}</Loading>
+      </div>
+    </>
   );
 }

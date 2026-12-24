@@ -7,8 +7,15 @@ export const DURATION_OUT = 400;
 
 export const wantsLessMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** What moves by a view transition; `ohmtools.css` says how. What covers the shell moves by itself (`cover.tsx`). */
-export type Movement = "panel" | "view-next" | "view-previous";
+/**
+ * What moves by a view transition: the sidebars of a wide window; `ohmtools.css` says how. What covers
+ * the shell moves by itself (`cover.tsx`), a view with `slideIn`.
+ */
+export type Movement = "panel";
+
+const POPUP = "[role=dialog], [role=alertdialog], [role=menu], [role=listbox]";
+
+let running: ViewTransition | undefined;
 
 /**
  * Makes a change that the browser moves from the old to the new picture. The change is made a moment
@@ -25,13 +32,21 @@ export function move(movement: Movement | undefined, change: () => void, applyNo
     return;
   }
   const { dataset } = document.documentElement;
-  dataset.transition = movement;
   const transition = document.startViewTransition(now);
+  running = transition;
+  dataset.transition = movement;
+  // The pictures lie over everything, a popup in the top layer too.
+  const onPopup = (event: Event) => {
+    if ((event as ToggleEvent).newState === "open" && (event.target as Element).matches(POPUP))
+      transition.skipTransition();
+  };
+  document.addEventListener("beforetoggle", onPopup, true);
   transition.ready.catch(() => {});
-  void transition.finished.finally(() => {
-    if (document.activeViewTransition) return;
-    delete dataset.transition;
-  });
+  const end = () => {
+    document.removeEventListener("beforetoggle", onPopup, true);
+    if (running === transition) delete dataset.transition;
+  };
+  transition.finished.then(end, end);
 }
 
 type SlideOptions = { distance?: number; delay?: number; duration?: number };
