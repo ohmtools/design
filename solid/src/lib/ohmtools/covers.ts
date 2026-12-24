@@ -1,6 +1,6 @@
 /** Something that covers the shell */
 export type Covering = {
-  /** The number of its opening, from `nextOpening()` */
+  /** The number of its opening */
   order: number;
   as: "page" | "sheet" | "dialog";
 };

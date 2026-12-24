@@ -4,11 +4,11 @@ import {
   createMemo,
   createSignal,
   onCleanup,
-  onSettled,
   useContext,
 } from "solid-js";
 import { type Covering, inPlaceOfSheet, isUnderPage, topmost } from "~/lib/ohmtools/covers";
-import { followHistory } from "~/lib/ohmtools/page-history";
+// With the shell, so that its listeners come before the app's.
+import "~/lib/ohmtools/page-history";
 
 export type Shell = {
   /** Holds the views and their controls */
@@ -45,7 +45,6 @@ export function createCovers(): Pick<Shell, "top" | "createCover"> {
     return { now, inPlace: inPlaceOfSheet(before.now, now) };
   });
   const top = createMemo(() => topmost(covers().now));
-  onSettled(followHistory);
   return {
     top,
     createCover: (covering) => {

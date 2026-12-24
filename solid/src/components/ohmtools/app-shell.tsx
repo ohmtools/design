@@ -5,7 +5,6 @@ import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import { Toaster } from "~/components/ui/toast";
 import { fitsOneRow } from "~/lib/ohmtools/header-row";
 import { keepFieldsAboveKeyboard } from "~/lib/ohmtools/keyboard";
-import { followHistory } from "~/lib/ohmtools/page-history";
 import { QUERIES } from "~/lib/ohmtools/steps";
 import { BOTTOM_BAR, centeredToast, toast } from "~/lib/ohmtools/toasts";
 import { createCovers, ShellContext } from "./shell-context";
@@ -55,10 +54,7 @@ export function AppShell(props: {
   const short = createMediaQuery(QUERIES.short);
   const oneRow = createMemo(() => fitsOneRow({ ...widths(), short: short() }));
 
-  onSettled(() => {
-    const stop = [followHistory(), keepFieldsAboveKeyboard()];
-    return () => stop.forEach((one) => one());
-  });
+  onSettled(keepFieldsAboveKeyboard);
 
   return (
     <ShellContext value={{ views, main, aside, covers, top, createCover }}>
