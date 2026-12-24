@@ -2,14 +2,13 @@ import type { JSX } from "@solidjs/web";
 import { X } from "@lucide/solid";
 import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import { Button } from "~/components/ui/button";
-import { focusIsLost, focusQuietly, lastUsed, takesFocus } from "~/lib/ohmtools/last-used";
 import { createOpening } from "~/lib/ohmtools/opening";
 import { widthByKey } from "~/lib/ohmtools/panel-rules";
 import { createColumn, type PanelColumn, type WidthRange } from "~/lib/ohmtools/panel-width";
 import { createStep } from "~/lib/ohmtools/steps";
 import { cn } from "~/lib/utils";
 import { Cover } from "./cover";
-import { PageHeader } from "./page";
+import { PageContent, PageHeader } from "./page";
 
 /**
  * Something beside the content that stays open: a column on wide screens, a sheet from the right on
@@ -95,42 +94,8 @@ export function Panel(props: {
           </>
         }
       />
-      <Content inSubView={props.onBack !== undefined}>{props.children}</Content>
+      <PageContent inSubView={props.onBack !== undefined}>{props.children}</PageContent>
     </Cover>
-  );
-}
-
-/**
- * What scrolls. A sub view opens at its beginning, the main view is back where it was. If the view took
- * the focused control away the content has the focus, going back the control that led into the sub view.
- */
-function Content(props: { inSubView: boolean; children: JSX.Element }) {
-  let element: HTMLDivElement | undefined;
-  const isSub = createMemo(() => props.inSubView);
-  // A memo runs before the document changes: the view that goes is still there to be asked.
-  const main = createMemo<{ top: number; ledIn?: HTMLElement | undefined }>((before) =>
-    isSub() ? { top: element?.scrollTop ?? 0, ledIn: lastUsed()[0] } : (before ?? { top: 0 }),
-  );
-  createEffect(
-    () => ({ isSub: isSub(), main: main() }),
-    ({ isSub, main }) => {
-      if (!element) return;
-      element.scrollTop = isSub ? 0 : main.top;
-      if (!focusIsLost()) return;
-      const { ledIn } = main;
-      const comesBack = !isSub && ledIn && element.contains(ledIn) && takesFocus(ledIn);
-      focusQuietly(comesBack ? ledIn : element);
-    },
-    { defer: true },
-  );
-  return (
-    <div
-      ref={element}
-      tabindex={-1}
-      class="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] outline-none compact:px-6"
-    >
-      {props.children}
-    </div>
   );
 }
 

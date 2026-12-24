@@ -1,3 +1,4 @@
+import { createEventListener } from "@solid-primitives/event-listener";
 import { type JSX, Portal } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, Loading, Show } from "solid-js";
 import type { Covering } from "~/lib/ohmtools/covers";
@@ -27,6 +28,10 @@ export type CoverProps = {
   host?: "aside" | "covers";
   /** With its borders, in CSS */
   width?: string | undefined;
+  /**
+   * No size by `wide:` or `compact:`: as a device turns they apply before `as` changes, and what scrolls
+   * in it loses its position.
+   */
   class?: string | undefined;
   children: JSX.Element;
 };
@@ -104,9 +109,9 @@ const CONTROL = "button, a[href], input, select, textarea, [tabindex='0']";
 
 const LOOK = {
   column: "relative",
-  page: "absolute inset-0 flex flex-col bg-background pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] starting:[translate:48px] data-closing:[translate:48px]",
+  page: "absolute inset-0 flex flex-col bg-background pt-(--safe-top) pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] starting:[translate:48px] data-closing:[translate:48px]",
   sheet:
-    "absolute inset-y-0 right-0 flex flex-col rounded-l-[10px] border-l border-foreground/30 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] popup-glass starting:[translate:40px] data-closing:[translate:40px]",
+    "absolute inset-y-0 right-0 flex flex-col rounded-l-[10px] border-l border-foreground/30 pt-(--safe-top) pr-[env(safe-area-inset-right)] popup-glass starting:[translate:40px] data-closing:[translate:40px]",
   dialog:
     "absolute inset-0 m-auto h-fit w-fit rounded-[10px] ring-1 ring-foreground/30 popup-glass",
 };
@@ -134,6 +139,7 @@ function Region(
   const look = () => (props.form === "column" ? undefined : props.form);
 
   let focusedFor: number | undefined;
+  let coveredAs: keyof typeof LOOK | undefined;
   createEffect(
     () => ({
       order: props.opening?.order,
@@ -143,14 +149,19 @@ function Region(
       view: [props.title, props.onSubBack !== undefined],
     }),
     ({ order, form, covered }, before) => {
+      if (covered) coveredAs ??= form;
       if (order === undefined || covered) return;
+      const turned = coveredAs !== undefined && coveredAs !== form;
+      coveredAs = undefined;
       const isNew = focusedFor !== order;
       focusedFor = order;
-      if (form === "column" && (isNew || before?.form === "column")) return;
+      const staysBeside = form === "column" && (isNew || before?.form === "column");
       // Later than what gives the focus back and what focuses itself.
       queueMicrotask(() => {
         const isInside = element.contains(document.activeElement);
-        if (!element.isConnected || (!focusIsLost() && (isInside || !isNew))) return;
+        // In its new form the control that is focused again may be out of sight.
+        if (turned && isInside) document.activeElement?.scrollIntoView({ block: "nearest" });
+        if (staysBeside || !element.isConnected || (!focusIsLost() && (isInside || !isNew))) return;
         const first =
           form === "page" || form === "column"
             ? undefined
@@ -160,19 +171,15 @@ function Region(
     },
   );
 
-  createEffect(
-    () => props.opening !== undefined && look() !== undefined,
-    (covers) => {
-      if (!covers) return undefined;
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (!goesBack(event, element)) return;
-        event.preventDefault();
-        const leave = (props.form === "page" && props.onSubBack) || props.onBack;
-        leave(false);
-      };
-      // After a popup's own listener, which is the document's.
-      window.addEventListener("keydown", onKeyDown);
-      return () => window.removeEventListener("keydown", onKeyDown);
+  // After a popup's own listener, which is the document's.
+  createEventListener(
+    () => (props.opening && look() ? window : undefined),
+    "keydown",
+    (event) => {
+      if (!goesBack(event, element)) return;
+      event.preventDefault();
+      const leave = (props.form === "page" && props.onSubBack) || props.onBack;
+      leave(false);
     },
   );
 

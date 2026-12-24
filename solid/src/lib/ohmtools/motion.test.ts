@@ -4,12 +4,27 @@ import { cubicBezier, ease, EASE, easeInOut, move, slideIn } from "./motion";
 afterEach(() => document.body.replaceChildren());
 
 const add = (tag: string) => document.body.appendChild(document.createElement(tag));
+/** The panel anew: two with one name cannot move. */
 const addPanel = () => {
+  document.querySelector("aside")?.remove();
   const panel = add("aside");
   panel.dataset.vt = "panel";
   panel.textContent = "Panel";
 };
 const transition = () => document.documentElement.dataset.transition;
+const PATIENT = { timeout: 10_000 };
+
+const pictures = () =>
+  document.getAnimations().filter(({ effect }) => (effect as KeyframeEffect).pseudoElement);
+/** Stops the movement on its way, so that it does not end by itself however long the test takes */
+async function hold() {
+  await expect.poll(() => pictures().length, PATIENT).toBeGreaterThan(0);
+  pictures().forEach((one) => one.pause());
+}
+const letEnd = async () => {
+  pictures().forEach((one) => one.finish());
+  await expect.poll(transition, PATIENT).toBeUndefined();
+};
 
 test("the easing as a function is the one of the style sheet", () => {
   const moving = add("div").animate([{ opacity: 0 }, { opacity: 1 }], {
@@ -47,39 +62,39 @@ test("what slides in waits out its delay at the side it comes from", () => {
 });
 
 test("without movement the change is there as the call returns, with it a moment later", async () => {
-  const change = vi.fn();
+  const change = vi.fn(addPanel);
   const applyNow = vi.fn();
   move(undefined, change, applyNow);
   expect([change, applyNow].map(({ mock }) => mock.calls.length)).toEqual([1, 1]);
   move("panel", change, applyNow);
   expect(change).toHaveBeenCalledOnce();
   expect(transition()).toBe("panel");
-  await expect.poll(() => change.mock.calls.length).toBe(2);
-  await expect.poll(transition).toBeUndefined();
+  await hold();
+  expect([change, applyNow].map(({ mock }) => mock.calls.length)).toEqual([2, 2]);
+  await letEnd();
 });
 
 test("a second movement ends the first and keeps its own look", async () => {
-  move("panel", vi.fn(), vi.fn());
+  move("panel", addPanel, vi.fn());
+  await hold();
   const second = vi.fn(addPanel);
   move("panel", second, vi.fn());
-  await expect.poll(() => second.mock.calls.length).toBe(1);
-  await new Promise(requestAnimationFrame);
+  await expect.poll(() => second.mock.calls.length, PATIENT).toBe(1);
+  await hold();
   expect(transition()).toBe("panel");
-  await expect.poll(transition).toBeUndefined();
+  await letEnd();
 });
 
 test("a popup that opens ends the movement, which would lie over it; a tooltip does not", async () => {
   move("panel", addPanel, vi.fn());
-  const shown = () =>
-    document.getAnimations().filter(({ effect }) => (effect as KeyframeEffect).pseudoElement);
-  await expect.poll(() => shown().length).toBeGreaterThan(0);
+  await hold();
   const [tooltip, popup] = [add("div"), add("div")];
   for (const one of [tooltip, popup]) one.popover = "manual";
   tooltip.role = "tooltip";
   popup.role = "menu";
   tooltip.showPopover();
   await new Promise(requestAnimationFrame);
-  expect(shown().length).toBeGreaterThan(0);
+  expect(pictures().length).toBeGreaterThan(0);
   popup.showPopover();
-  await expect.poll(transition, { timeout: 200 }).toBeUndefined();
+  await expect.poll(transition, PATIENT).toBeUndefined();
 });

@@ -1,3 +1,4 @@
+import { captureArtifact } from "@solidjs/diagnostics";
 import { render } from "@solidjs/testing-library";
 import type { JSX } from "@solidjs/web";
 import { createSignal, flush, onSettled, Show } from "solid-js";
@@ -348,6 +349,45 @@ test("a cover that comes to light again has the focus on what opened the one ove
   await expect.poll(() => document.activeElement).toBe(button("First"));
 });
 
+test("turned while covered, a cover shows what opened the one over it; else it stays scrolled as it was", async () => {
+  const [below, above] = [createExample("Below", "sheet"), createExample("Above")];
+  const [space, setSpace] = createSignal(900);
+  render(() => (
+    <Frame>
+      <below.Example>
+        <div data-scroller class="h-40 overflow-y-auto" style={{ "overflow-anchor": "none" }}>
+          <div style={{ height: `${space()}px` }} />
+          <button type="button" class="block h-10" onClick={() => above.setOpen(true)}>
+            Further
+          </button>
+          <div class="h-400" />
+        </div>
+      </below.Example>
+      <above.Example />
+    </Frame>
+  ));
+  below.setOpen(true);
+  arrive("Below");
+  const scroller = document.querySelector("[data-scroller]")!;
+  const top = (one: Element) => one.getBoundingClientRect().top;
+  for (const turn of [false, true]) {
+    // Half of the button is out of sight.
+    scroller.scrollTop += top(button("Further")) - top(scroller) + 20;
+    button("Further").focus({ preventScroll: true });
+    button("Further").click();
+    await expect.poll(() => document.activeElement).toBe(named("Above"));
+    if (turn) {
+      setSpace(300);
+      below.setForm("page");
+    }
+    above.setOpen(false);
+    await isGone("Above");
+    expect(document.activeElement).toBe(button("Further"));
+    const hidden = top(scroller) - top(button("Further"));
+    expect(hidden, turn ? "turned" : "not turned").toBeCloseTo(turn ? 0 : 20);
+  }
+});
+
 test("a press beside a sheet closes it and does nothing else", async () => {
   const { Example, close } = createExample("Notes", "sheet");
   const pressed = vi.fn();
@@ -364,4 +404,25 @@ test("a press beside a sheet closes it and does nothing else", async () => {
   await userEvent.click(document.body, { position: { x: x + 2, y: y + 2 }, force: true });
   expect(close).toHaveBeenCalledOnce();
   expect(pressed).not.toHaveBeenCalled();
+});
+
+test("opening, a turn and closing run only what they concern, and Solid finds nothing to say", async () => {
+  const [notes, other] = [createExample("Notes", "sheet"), createExample("Other")];
+  render(() => (
+    <Frame>
+      <notes.Example />
+      <other.Example />
+    </Frame>
+  ));
+  const steps = {
+    open: () => notes.setOpen(true),
+    turn: () => notes.setForm("page"),
+    close: () => notes.setOpen(false),
+  };
+  for (const [scenario, act] of Object.entries(steps)) {
+    const { artifact } = await captureArtifact(act, { scenario });
+    expect(artifact, scenario).toHaveNoDiagnostics();
+    expect(artifact, scenario).toStayWithinRerunBudget(25);
+  }
+  await isGone("Notes");
 });
