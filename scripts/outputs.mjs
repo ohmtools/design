@@ -1,3 +1,4 @@
+import { markerFor } from "./components.mjs";
 import { cssColor, cssDimension, cssEasing, cssFont, hex, splitShadcn } from "./tokens.mjs";
 
 const SOURCE = "github.com/ohmtools/design, generated from tokens/ by `npm run build`";
@@ -64,7 +65,7 @@ function styleSheet(
       return c.name === "chart-5" ? [line, `  --radius: ${cssDimension(t.radius)};`] : [line];
     });
   const amber = cssColor(t.light.find((c) => c.name === "warning").value);
-  return `/* ohmtools/design: ${file} (copied by \`ohmtools-design add\`, do not edit) */
+  return `${markerFor(file)}
 /* ${SOURCE}. */
 ${imports.join("\n")}
 @import "@fontsource-variable/geist";
