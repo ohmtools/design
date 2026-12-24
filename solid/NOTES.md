@@ -85,9 +85,9 @@ is a hand-edit. In several of them:
   `captureArtifact` from `test/capture.ts`: it counts runs, not milliseconds, which a busy machine changes.
 - `npm run test:e2e`: the whole demo and the scenes in `demo/scenes/` (`?scene=<name>`) in both browsers on
   a phone, a tablet and a desktop. A new rule gets a test here first.
-- `look-pictures.spec.ts` compares pictures, on the machine that made them only: they are not in the
-  repository. To make them, and after a wanted change:
-  `npm run test:e2e -- look-pictures --update-snapshots`, then look at each file.
+- `look-pictures.spec.ts` compares pictures with those beside it, not in CI: another machine draws fonts a
+  little differently. After a wanted change: `npm run test:e2e -- look-pictures --update-snapshots`,
+  then look at each file.
 
 Only a real device shows: the swipe and the on-screen keyboard on an iPhone, frosted glass in Safari
 (Playwright's WebKit draws none on Linux), Android's back button, the swipe back, an installed iOS app.
