@@ -31,6 +31,16 @@ test("a pressed button counts though Safari does not focus it, a press on plain 
   expect(lastUsed()[0]).toBe(byId("open"));
 });
 
+test("a mouse uses a button as it goes down on it, where a menu opens; a finger may only begin to scroll", () => {
+  byId("other").focus();
+  const press = (pointerType: string) =>
+    byId("icon").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType }));
+  press("touch");
+  expect(lastUsed()[0]).toBe(byId("other"));
+  press("mouse");
+  expect(lastUsed()[0]).toBe(byId("open"));
+});
+
 test("only the last few are remembered, so that what is gone is not kept in memory", () => {
   for (let i = 0; i < 20; i++) document.body.append(document.createElement("button"));
   document.querySelectorAll("button").forEach((one) => one.focus());

@@ -282,6 +282,44 @@ test("a popover stays open while something in it goes away with the focus or the
   await expect.element(popup("Rows")).toBeVisible();
 });
 
+test("closed, a menu, a list and a popover give the focus back to their trigger, not to what was used before", async () => {
+  const [value, setValue] = createSignal("a");
+  render(() => (
+    <>
+      <Button>First</Button>
+      <PopupMenu title="Actions" trigger={(trigger) => <Button {...trigger}>Menu</Button>}>
+        <PopupItem onSelect={() => {}}>Rename</PopupItem>
+      </PopupMenu>
+      <PopupSelect
+        title="List"
+        value={value()}
+        onChange={setValue}
+        options={[
+          { value: "a", label: "One" },
+          { value: "b", label: "Two" },
+        ]}
+      />
+      <PopupPopover title="Rows" trigger={(trigger) => <Button {...trigger}>Popover</Button>}>
+        <Button>Inside</Button>
+      </PopupPopover>
+    </>
+  ));
+  const isOpen = () => document.querySelector("[data-popup]:popover-open") !== null;
+  const list = page.getByRole("combobox");
+  for (const [trigger, leave] of [
+    [button("Menu"), () => page.getByRole("menuitem").click()],
+    [list, () => page.getByRole("option", { name: "Two" }).click()],
+    [button("Popover"), () => userEvent.keyboard("{Escape}")],
+  ] as const) {
+    await button("First").click();
+    await trigger.click();
+    await expect.poll(isOpen).toBe(true);
+    await leave();
+    await expect.poll(isOpen).toBe(false);
+    await expect.element(trigger).toHaveFocus();
+  }
+});
+
 test("a popover closes without a word when an effect of the app moves the focus out of it", async () => {
   const [moves, setMoves] = createSignal(false);
   let outside!: HTMLInputElement;
