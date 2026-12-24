@@ -27,6 +27,7 @@ festgehalten wird, im Projekt selbst.
 | [`CONVENTIONS.md`](CONVENTIONS.md) | Sprache der Dokumente und des Codes, Umgang mit Kommentaren |
 | [`tokens/`](tokens/) | Quelle aller Werte ([DTCG](https://www.designtokens.org)-JSON) |
 | [`shadcn/`](shadcn/) | Für shadcn-Apps: `components.json`, die Vorlage `index.css` und unter `src/` die geteilten Komponenten samt `styles/ohmtools.css`, dem ganzen CSS des Designs (erzeugt). Handanpassungen an shadcns Komponenten: [`NOTES.md`](shadcn/NOTES.md) |
+| [`solid/`](solid/) | Dasselbe für Solid-Apps, auf [Solid UI](https://solid-ui.com) |
 | [`dist/`](dist/) | Erzeugt: `tokens.css` (CSS-Variablen für Seiten ohne shadcn) und `ohmtools-colors.sty` (die Farben für LaTeX) |
 | [`specs/`](specs/) | Was für DESIGN.md zu lang ist: die App-Shell im Detail, Maße und Dateien für Icons |
 | [`assets/`](assets/) | Das Logo (Icon, Favicon, Zeichen, Wortmarke, Avatar, Vorschaubild, Banner) und die Vorlage für App-Icons |
@@ -72,6 +73,14 @@ festgehalten wird, im Projekt selbst.
        shopt -s globstar
        npx --yes github:ohmtools/design check src/index.css src/styles/ohmtools.css components.json src/components/**/*.tsx src/lib/ohmtools/*.ts
    ```
+
+### Solid-App (SolidJS 2, Tailwind v4)
+
+Wie bei der shadcn-App, nur kommen `components.json` und `index.css` aus
+[`solid/`](solid/). `list` und `add` erkennen die App an `solid-js` in ihrer
+`package.json`. Die Komponenten importieren mit `~/`; `~/lib/utils` (`cn`)
+bringt die App mit. In der CI (Schritt 4) prüfen:
+`src/index.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts`
 
 ### Webseite ohne shadcn
 
