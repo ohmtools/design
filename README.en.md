@@ -120,7 +120,6 @@ User decisions, in Ultracode, too:
 - Look at the machine first (`nproc`, `free -g`): with a browser or a build, about one agent per core.
 - Fix findings, small ones too, one commit each. "Braucht eine Entscheidung" is only for large things,
   real doubt and what breaks a rule of the user.
-- Known, not to be solved now: browser checks take the most time, every agent scripts its own.
 ```
 
 ## The check
@@ -157,10 +156,14 @@ zeiteisen's style: `oxfmt` with its default settings), then:
 npm run build   # rewrite the generated files and the table in DESIGN.md
 npm test        # node:test
 npm run check   # fails if a generated file is out of date (runs in CI)
+
+cd demo && npm ci
+npm run dev                        # look at the components in a small app
+npm run build && npm run test:e2e  # Playwright, checks them in the browser
 ```
 
 Node 22 or later, for `npm test` 22.18 or later (from there on Node runs `.ts`
-without a flag), no dependencies. Commit the generated files together with
+without a flag), dependencies only in `demo/`. Commit the generated files together with
 the change.
 
 ## License

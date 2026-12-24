@@ -119,7 +119,6 @@ User decisions, in Ultracode, too:
 - Look at the machine first (`nproc`, `free -g`): with a browser or a build, about one agent per core.
 - Fix findings, small ones too, one commit each. "Braucht eine Entscheidung" is only for large things,
   real doubt and what breaks a rule of the user.
-- Known, not to be solved now: browser checks take the most time, every agent scripts its own.
 ```
 
 ## Die Prüfung
@@ -158,10 +157,14 @@ Standardeinstellungen), dann:
 npm run build   # erzeugte Dateien und die Tabelle in DESIGN.md neu schreiben
 npm test        # node:test
 npm run check   # schlägt fehl, wenn eine erzeugte Datei veraltet ist (läuft in der CI)
+
+cd demo && npm ci
+npm run dev                        # die Komponenten in einer kleinen App ansehen
+npm run build && npm run test:e2e  # Playwright, prüft sie im Browser
 ```
 
 Node 22 oder neuer, für `npm test` 22.18 oder neuer (ab da führt Node `.ts`
-ohne Schalter aus), keine Abhängigkeiten. Die erzeugten Dateien mit der
+ohne Schalter aus), Abhängigkeiten nur in `demo/`. Die erzeugten Dateien mit der
 Änderung committen.
 
 ## Lizenz
