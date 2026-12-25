@@ -18,12 +18,13 @@
 - Changing a shared component, even a comment, makes every app copy it again.
 - Comments in the shared components point to "App shell" and "Back" in `specs/app-shell.md`: keep these
   headings.
-- `demo/` runs the components as an app does: `npm run copies` puts them there with `ohmtools-design add`
-  (git ignores the copies), the React Compiler compiles them. `npm run dev` to look, `npm run test:e2e` for
-  what `specs/app-shell.md` says about each step. A new element group goes into `demo/src/App.tsx`.
-- Format the components and `demo/` with zeiteisen's `oxfmt` (defaults).
+- `shadcn/demo/` runs the React components as an app does: `npm run copies` puts them there with
+  `ohmtools-design add` (git ignores the copies), the React Compiler compiles them. `npm run dev` to look,
+  `npm run test:e2e` for what `specs/app-shell.md` says about each step. A new element group goes into its
+  `src/App.tsx`.
+- Format the components and `shadcn/demo/` with zeiteisen's `oxfmt` (defaults).
 - Hand-edits to shadcn's components: `shadcn/NOTES.md`. How `solid/` is built: `solid/NOTES.md`.
 - `solid/` is a rewrite, not a translation (user decision, 2026-12-24): agents described what the React
   version does, others wrote it from that description without seeing the code. What an app sees is in
   `specs/app-shell.md` for both; the same browser tests (`solid/e2e/`) run against both, `npm run
-  test:e2e:react` against `demo/`.
+  test:e2e:react` against `shadcn/demo/`.

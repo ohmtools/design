@@ -15,8 +15,8 @@ before touching tokens, components or outputs and put what concerns more than on
 - Never edit a generated file (`src/styles/ohmtools.css`, `shadcn/index.css`, `solid/App.css`,
   `dist/*`, the colour table in `DESIGN.md`): edit `tokens/` or `scripts/outputs.mjs`, then
   `npm run build`.
-- No npm dependencies outside `demo/` and `solid/`: other repos run `bin/ohmtools-design.mjs` straight
-  from git.
+- No npm dependencies outside `shadcn/demo/` and `solid/`: other repos run
+  `bin/ohmtools-design.mjs` straight from git.
 - `solid/` follows Solid's own recommendations (its skill in `solid/node_modules/solid-js/skills/`, its
   templates, Solid UI, UI SDK) and takes a well-kept library before logic of its own (user decisions,
   2026-12-24). Read `solid/NOTES.md` first; nothing is translated line by line from `shadcn/`.
@@ -25,13 +25,13 @@ before touching tokens, components or outputs and put what concerns more than on
 
 ```sh
 npm run check && npm test
-cd demo && npm ci && npm run build && npm run test:e2e  # the components in a browser
+(cd shadcn/demo && npm ci && npm run build && npm run test:e2e)
 cd solid && npm ci && npm run lint && npm run build && npm test -- --run && npm run test:e2e
 ```
 
 Every visible change in the browser, too: 360 and 400 px, 844 × 390, 834 × 1194 and 1440 px, German and
-English, light and dark. The app to try the components in is `demo/`, for Solid
-`solid/demo/`. A bug gets a failing test first; nothing is only clicked through by hand.
+English, light and dark. The apps to try the components in are `shadcn/demo/` and `solid/demo/`. A bug gets
+a failing test first; nothing is only clicked through by hand.
 
 ## Language and comments
 

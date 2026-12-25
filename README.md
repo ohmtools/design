@@ -12,29 +12,54 @@ English version: [README.en.md](README.en.md)
 > [Claude Code](https://claude.com/claude-code) entstanden.
 
 Was Apps, Webseiten und Dokumente von OhmTools gemeinsam haben, und sonst
-nichts: Das Repository gibt nur das Nötigste vor. Fest sind das Farbschema (shadcns Farben mit Weiß und OLED-Schwarz als Grund, neutralem
-`primary` und Rot `accent-red` als Markenfarbe), das Verhalten der Oberfläche
-von Web-Apps (drei Stufen von Telefon bis Desktop, je Aufgabe dasselbe
-Element: Drawer, Popup, Panel, Toast …, als geteilte Komponenten auf shadcn/ui
-`base-vega`), keine Großbuchstaben, keine scharfen Ecken und das Logo, dazu
-die Grundregeln der Barrierefreiheit. Die drei Schriftgrößen (12, 14 und
-16 px), Abstände, die Radien (6, 8 und 10 px) und Bewegung der geteilten Komponenten übernehmen andere Projekte, wo es geht. Alles Übrige gehört dem jeweiligen Entwurf und steht, wenn es
+nichts: Das Repository gibt nur das Nötigste vor. Fest sind
+
+- das Farbschema: shadcns Farben mit Weiß und OLED-Schwarz als Grund,
+  neutralem `primary` und Rot `accent-red` als Markenfarbe,
+- das Verhalten der Oberfläche von Web-Apps: drei Stufen von Telefon bis
+  Desktop, je Aufgabe dasselbe Element (Drawer, Popup, Panel, Toast …), als
+  geteilte Komponenten für React und für Solid,
+- keine Großbuchstaben, keine scharfen Ecken, das Logo und die Grundregeln der
+  Barrierefreiheit.
+
+Die drei Schriftgrößen (12, 14 und 16 px), Abstände, die Radien (6, 8 und
+10 px) und Bewegung der geteilten Komponenten übernehmen andere Projekte, wo es
+geht. Alles Übrige gehört dem jeweiligen Entwurf und steht, wenn es
 festgehalten wird, im Projekt selbst.
 
-| Pfad | Inhalt |
+## Aufbau
+
+Die Komponenten gibt es zweimal, für React und für Solid. Beide sehen gleich aus
+und verhalten sich gleich. Jede Fassung hat eine eigene Demo: eine kleine App mit
+allen Elementen, zum Ansehen beim Entwickeln und für die Tests im Browser. Keine
+davon landet in einem anderen Projekt.
+
+| Regeln und Werte | |
 | --- | --- |
 | [`DESIGN.md`](DESIGN.md) | Die Regeln und alle Farben als Tabelle |
 | [`CONVENTIONS.md`](CONVENTIONS.md) | Sprache der Dokumente und des Codes, Umgang mit Kommentaren |
+| [`specs/`](specs/) | Was für `DESIGN.md` zu lang ist: die App-Shell im Detail, Maße und Dateien für Icons |
 | [`tokens/`](tokens/) | Quelle aller Werte ([DTCG](https://www.designtokens.org)-JSON) |
-| [`shadcn/`](shadcn/) | Für shadcn-Apps: `components.json`, die Vorlage `index.css` und unter `src/` die geteilten Komponenten samt `styles/ohmtools.css`, dem ganzen CSS des Designs (erzeugt). Handanpassungen an shadcns Komponenten: [`NOTES.md`](shadcn/NOTES.md) |
-| [`solid/`](solid/) | Dasselbe für Solid-Apps, auf [Solid UI](https://solid-ui.com), dazu eine Demo und die Tests im Browser. Wie Solid-Apps aufgebaut sind: [`APPS.md`](solid/APPS.md), Aufbau und Handanpassungen der Komponenten: [`NOTES.md`](solid/NOTES.md) |
-| [`dist/`](dist/) | Erzeugt: `tokens.css` (CSS-Variablen für Seiten ohne shadcn) und `ohmtools-colors.sty` (die Farben für LaTeX) |
-| [`specs/`](specs/) | Was für DESIGN.md zu lang ist: die App-Shell im Detail, Maße und Dateien für Icons |
+
+| Was andere Projekte übernehmen | |
+| --- | --- |
+| [`shadcn/`](shadcn/) | Die React-Fassung, auf shadcn/ui (`base-vega`): unter `src/` die Komponenten und `styles/ohmtools.css`, das ganze CSS des Designs, dazu `components.json` und die Vorlage `index.css`. Handanpassungen an shadcns Komponenten: [`NOTES.md`](shadcn/NOTES.md) |
+| [`solid/`](solid/) | Die Solid-Fassung, auf [Solid UI](https://solid-ui.com): ebenso `src/`, `components.json` und die Vorlage `App.css`. Wie Solid-Apps aufgebaut sind: [`APPS.md`](solid/APPS.md), wie die Komponenten gebaut sind: [`NOTES.md`](solid/NOTES.md) |
+| [`dist/`](dist/) | `tokens.css` (CSS-Variablen für Seiten ohne die Komponenten) und `ohmtools-colors.sty` (die Farben für LaTeX) |
 | [`assets/`](assets/) | Das Logo (Icon, Favicon, Zeichen, Wortmarke, Avatar, Vorschaubild, Banner) und die Vorlage für App-Icons |
+| [`bin/`](bin/) | Der Befehl `ohmtools-design` mit `list`, `add` und `check`, siehe unten |
+
+| Zum Arbeiten am Design | |
+| --- | --- |
+| [`shadcn/demo/`](shadcn/demo/) | Die Demo der React-Fassung mit ihren Tests im Browser (`e2e/`). Ein eigenes Projekt, das sich die Komponenten wie jede App mit `add` holt; Git ignoriert diese Kopien. |
+| [`solid/demo/`](solid/demo/) | Die Demo der Solid-Fassung. Sie nimmt die Komponenten direkt aus `solid/src/`. |
+| [`solid/e2e/`](solid/e2e/) | Die Tests im Browser für die Solid-Fassung. Zum Vergleich laufen sie auch gegen die Demo der React-Fassung. |
+| [`scripts/`](scripts/), [`test/`](test/) | Was `bin/` und `npm run build` tun, und die Tests dafür und für die Logik der React-Fassung |
+| [`NOTES.md`](NOTES.md) | Entscheidungen und Hinweise, die mehr als eine Stelle betreffen |
 
 ## Verwendung
 
-### shadcn-App (React, Tailwind v4)
+### React-App (shadcn/ui, Tailwind v4)
 
 1. Das Projekt nach shadcns [Vite-Anleitung](https://ui.shadcn.com/docs/installation/vite)
    aufsetzen, dann `components.json` durch
@@ -113,7 +138,7 @@ festgehalten wird, im Projekt selbst.
        npx --yes --allow-git=root github:ohmtools/design check src/App.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts
    ```
 
-### Webseite ohne shadcn
+### Webseite ohne die Komponenten
 
 [`dist/tokens.css`](dist/tokens.css) ins Projekt kopieren und nur die
 CSS-Variablen verwenden (`var(--primary)`).
@@ -190,29 +215,45 @@ aus Git sonst ablehnt; ältere Versionen stört es nicht.
 
 Hierher gehört nur, was alle Projekte teilen; was ein Projekt betrifft, gehört
 in das Projekt. Eine Änderung an Tokens, Regeln oder geteilten Komponenten ist
-eine Änderung für alle Apps. `tokens/`, `DESIGN.md` oder eine Komponente in
-`shadcn/src/` und `solid/src/` bearbeiten (im Stil von zeiteisen: `oxfmt` mit
-Standardeinstellungen), dann:
+eine Änderung für alle Apps, eine an den Komponenten gehört in beide Fassungen.
+`tokens/`, `DESIGN.md` oder eine Komponente in `shadcn/src/` und `solid/src/`
+bearbeiten (formatiert mit `oxfmt` in Standardeinstellungen), dann im
+Wurzelverzeichnis:
 
 ```sh
 npm run build   # erzeugte Dateien und die Tabelle in DESIGN.md neu schreiben
 npm test        # node:test
 npm run check   # schlägt fehl, wenn eine erzeugte Datei veraltet ist (läuft in der CI)
-
-cd demo && npm ci
-npm run dev                        # die Komponenten in einer kleinen App ansehen
-npm run build && npm run test:e2e  # Playwright, prüft sie im Browser
-
-cd solid && npm ci
-npm run dev                        # dasselbe für Solid
-npm run lint && npm run build
-npx playwright install --only-shell chromium && npx playwright install webkit
-npm test -- --run && npm run test:e2e # Komponenten (Vitest) und die ganze Demo (Playwright)
 ```
 
-Node 22 oder neuer, für `npm test` 22.18 oder neuer (ab da führt Node `.ts`
-ohne Schalter aus), Abhängigkeiten nur in `demo/` und `solid/`. Die erzeugten Dateien mit der
-Änderung committen.
+Erzeugt sind `dist/`, `shadcn/index.css`, `solid/App.css` und `ohmtools.css` in
+beiden Fassungen. Sie werden nie von Hand geändert, aber mit der Änderung
+committet.
+
+Die React-Fassung ansehen und prüfen:
+
+```sh
+cd shadcn/demo && npm ci
+npx playwright install --only-shell chromium
+npm run dev
+npm run build && npm run test:e2e
+```
+
+Die Solid-Fassung:
+
+```sh
+cd solid && npm ci
+npx playwright install --only-shell chromium && npx playwright install webkit
+npm run dev
+npm run lint && npm run build
+npm test -- --run        # Logik und einzelne Komponenten (Vitest)
+npm run test:e2e         # die ganze Demo (Playwright)
+npm run test:e2e:react   # dieselben Tests gegen ../shadcn/demo, dort vorher npm ci und npm run copies
+```
+
+Node 22.18 oder neuer (ab da führt Node `.ts` ohne Schalter aus; `add` und
+`check` brauchen nur 22). Abhängigkeiten gibt es nur in `shadcn/demo/` und
+`solid/`.
 
 ## Lizenz
 

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const demo = path.resolve(import.meta.dirname, "..");
-const design = path.resolve(demo, "..");
+const design = path.resolve(demo, "../..");
 
 for (const [from, to] of [
   ["shadcn/components.json", "components.json"],

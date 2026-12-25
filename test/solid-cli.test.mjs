@@ -57,7 +57,7 @@ test("neither tests nor their helpers nor the app's own utils are shared", () =>
   }
 });
 
-test("the package npx fetches holds what Solid apps get, neither tests nor the demo", () => {
+test("the package npx fetches holds what Solid apps get, neither tests nor a demo", () => {
   const args = ["pack", "--dry-run", "--json", "--offline"];
   const { stdout } = spawnSync("npm", args, { cwd: root, encoding: "utf8" });
   const packed = Object.values(JSON.parse(stdout))[0].files.map((file) => file.path);
@@ -70,6 +70,10 @@ test("the package npx fetches holds what Solid apps get, neither tests nor the d
       "solid/package.json",
       "solid/src/lib/utils.ts",
     ].sort(),
+  );
+  assert.deepEqual(
+    packed.filter((file) => file.startsWith("shadcn/demo/")),
+    [],
   );
 });
 

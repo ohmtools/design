@@ -1,6 +1,6 @@
 import { defineConfig, type PlaywrightTestProject } from "@playwright/test";
 
-// `DEMO=react` runs the same tests against the React version in ../demo.
+// `DEMO=react` runs the same tests against the React version in ../shadcn/demo.
 const react = process.env.DEMO === "react";
 const port = Number(process.env.PORT ?? (react ? 4400 : 4170));
 const url = `http://127.0.0.1:${port}`;
@@ -33,7 +33,7 @@ export default defineConfig({
     command: react
       ? `npx vite --host 127.0.0.1 --port ${port} --strictPort`
       : `npx vite preview --host 127.0.0.1 --port ${port} --strictPort`,
-    cwd: react ? "../demo" : ".",
+    cwd: react ? "../shadcn/demo" : ".",
     url,
     reuseExistingServer: !process.env.CI,
   },
