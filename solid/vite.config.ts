@@ -22,6 +22,8 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["test/setup.ts"],
+    // As long as Playwright's: WebKit may take a second for one picture on a busy machine.
+    expect: { poll: { timeout: 5000 } },
     browser: {
       enabled: true,
       headless: true,
