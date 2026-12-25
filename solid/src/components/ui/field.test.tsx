@@ -1,4 +1,5 @@
 import { render, screen } from "@solidjs/testing-library";
+import type { JSX } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
@@ -37,6 +38,21 @@ test("a field ties its control to label, hint and error by itself, and shows the
 
   flush(() => void setDisabled(true));
   await expect.element(input).toBeDisabled();
+});
+
+test("an error without a text leaves no gap", () => {
+  const Invalid = (props: { error?: JSX.Element }) => (
+    <Field invalid>
+      <FieldLabel>Address</FieldLabel>
+      <Input />
+      {props.error}
+    </Field>
+  );
+  const heightOf = (ui: () => JSX.Element) =>
+    render(ui).container.getBoundingClientRect().height;
+  expect(
+    heightOf(() => <Invalid error={<FieldError>{""}</FieldError>} />),
+  ).toBe(heightOf(() => <Invalid />));
 });
 
 test("a field names a textarea, too", async () => {
