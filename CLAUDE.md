@@ -2,17 +2,24 @@
 
 What every OhmTools repo shares: `DESIGN.md` (the look), `CONVENTIONS.md` (language and code), `tokens/`
 (values), `shadcn/src/` and `solid/src/` (components), `specs/` (their detail), `cli/` (the command apps run
-and the build of the generated files). Usage: `README.md`. Read `NOTES.md` before touching tokens, components or
-outputs and put what concerns more than one place there, not here.
+and the build of the generated files). Structure and usage: `README.md`. Read `shadcn/NOTES.md` or
+`solid/NOTES.md` before touching the components there; what concerns more than one place in them goes there, too.
 
 ## Rules
 
-- **The bare minimum and nothing else** (user decision). A rule enters `DESIGN.md` only when the user asks
-  for it for every project; a decision made on one project goes into that project's `DESIGN.md`. Never
-  turn a loose rule into a ban.
+- **The bare minimum and nothing else** (user decisions, 2026-12-13): designs made from a long rule list
+  came out monotone. A rule enters `DESIGN.md` only when the user asks for it for every project, which "user
+  decision" on one app is not; a decision made on one project goes into that project's `DESIGN.md` and
+  does not come back here. Never turn a loose rule into a ban.
+- `DESIGN.md` says once, in its intro, what is fixed. Its sections do not label themselves "fixed" or
+  "default", and it has no section on how to design or on what is left open (user decisions, 2026-12-13).
 - **A change here is a change for every app.** Change a token, a fixed rule or an output format only when
-  the user asks, and list first what it changes for which repo.
-- Components and token values come from zeiteisen, never from another repo.
+  the user asks, and list first what it changes for which repo. A changed shared component, even a comment
+  in it, every app has to copy again.
+- Components and token values come from zeiteisen (the claude.ai doc "Zeiteisen-Redesign:
+  Designentscheidungen" and the "Zeiteisen Redesign" canvas), never from another repo.
+- Comments in the shared components point to "App shell" and "Back" in `specs/app-shell.md` and to
+  `test/page-history.test.mjs` beside them: keep these headings and this path.
 - Never edit a generated file (`src/styles/ohmtools.css`, `shadcn/index.css`, `solid/App.css`,
   `dist/*`, the colour table in `DESIGN.md`): edit `tokens/` or `cli/outputs.mjs`, then
   `npm run build`.

@@ -43,7 +43,7 @@ davon landet in einem anderen Projekt.
 
 | Was andere Projekte übernehmen | |
 | --- | --- |
-| [`shadcn/`](shadcn/) | Die React-Fassung, auf shadcn/ui (`base-vega`): unter `src/` die Komponenten und `styles/ohmtools.css`, das ganze CSS des Designs, dazu `components.json` und die Vorlage `index.css`. Handanpassungen an shadcns Komponenten: [`NOTES.md`](shadcn/NOTES.md) |
+| [`shadcn/`](shadcn/) | Die React-Fassung, auf shadcn/ui (`base-vega`): unter `src/` die Komponenten und `styles/ohmtools.css`, das ganze CSS des Designs, dazu `components.json` und die Vorlage `index.css`. Wie die Komponenten gebaut sind: [`NOTES.md`](shadcn/NOTES.md) |
 | [`solid/`](solid/) | Die Solid-Fassung, auf [Solid UI](https://solid-ui.com): ebenso `src/`, `components.json` und die Vorlage `App.css`. Wie Solid-Apps aufgebaut sind: [`APPS.md`](solid/APPS.md), wie die Komponenten gebaut sind: [`NOTES.md`](solid/NOTES.md) |
 | [`dist/`](dist/) | `tokens.css` (CSS-Variablen für Seiten ohne die Komponenten) und `ohmtools-colors.sty` (die Farben für LaTeX) |
 | [`assets/`](assets/) | Das Logo (Icon, Favicon, Zeichen, Wortmarke, Avatar, Vorschaubild, Banner) und die Vorlage für App-Icons |
@@ -54,7 +54,7 @@ davon landet in einem anderen Projekt.
 | [`shadcn/demo/`](shadcn/demo/) | Die Demo der React-Fassung mit ihren Tests im Browser (`e2e/`). Ein eigenes Projekt, das sich die Komponenten wie jede App mit `add` holt; Git ignoriert diese Kopien. |
 | [`solid/demo/`](solid/demo/) | Die Demo der Solid-Fassung. Sie nimmt die Komponenten direkt aus `solid/src/`. |
 | [`solid/e2e/`](solid/e2e/) | Die Tests im Browser für die Solid-Fassung. Alle übrigen Tests stehen bei dem, was sie prüfen. |
-| [`NOTES.md`](NOTES.md) | Entscheidungen und Hinweise, die mehr als eine Stelle betreffen |
+| [`CLAUDE.md`](CLAUDE.md) | Regeln und Entscheidungen für die Arbeit an diesem Repository |
 
 ## Verwendung
 

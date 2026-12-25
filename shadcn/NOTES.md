@@ -1,9 +1,21 @@
-# Hand-edits to shadcn's components
+# How the React version is built
+
+What an app sees is in [`../specs/app-shell.md`](../specs/app-shell.md) and `../DESIGN.md`. Here stands what
+holds for more than one file of `shadcn/`; a remark on one place is the comment there.
+
+## Demo and tests
+
+- `demo/` runs the components as an app does: `npm run copies` puts them there with `ohmtools-design add`
+  (git ignores the copies), the React Compiler compiles them. `npm run dev` to look, `npm run test:e2e` for
+  what `../specs/app-shell.md` says about each step. A new element group goes into its `src/App.tsx`.
+- The logic in `src/lib/ohmtools/` is tested in its folder `test/`, by `npm test` at the root.
+
+## Hand-edits to shadcn's components
 
 `src/components/ui/` is what shadcn generates, with hand-edits that are part of the design. The reason
 for each is the comment at it; here stands how to regenerate a component and what holds for several.
 
-## Regenerating
+### Regenerating
 
 Take shadcn's version (`npx shadcn@latest add <name>`), compare it with ours and put back in what ours
 has different, the comments included. Apart from formatting and what shadcn has changed since, every
@@ -18,7 +30,7 @@ named.
 A component the design does not have comes the same way, with the edits below. When a second app needs
 it, it belongs here.
 
-## In several components
+### In several components
 
 - No `uppercase`, and no `tracking-wider` / `tracking-widest`, which went with it.
 - Type in the three sizes, corners of surfaces 10px instead of 14px (`DESIGN.md`, "Type", "Shape"),

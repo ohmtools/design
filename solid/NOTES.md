@@ -3,6 +3,9 @@
 What an app sees is in [`../specs/app-shell.md`](../specs/app-shell.md) and `../DESIGN.md`. Here stands what
 holds for more than one file of `solid/`; a remark on one place is the comment there.
 
+This is a rewrite, not a translation (user decision, 2026-12-24): agents described what the React version does,
+others wrote it from that description without seeing the code. What an app sees is the same.
+
 ## Names
 
 The specification names things as in React. In Solid:

@@ -42,7 +42,7 @@ project.
 
 | What other projects take over | |
 | --- | --- |
-| [`shadcn/`](shadcn/) | The React version, built on shadcn/ui (`base-vega`): under `src/` the components and `styles/ohmtools.css`, all of the design's CSS, with `components.json` and the template `index.css`. Hand-edits to shadcn's components: [`NOTES.md`](shadcn/NOTES.md) |
+| [`shadcn/`](shadcn/) | The React version, built on shadcn/ui (`base-vega`): under `src/` the components and `styles/ohmtools.css`, all of the design's CSS, with `components.json` and the template `index.css`. How the components are built: [`NOTES.md`](shadcn/NOTES.md) |
 | [`solid/`](solid/) | The Solid version, built on [Solid UI](https://solid-ui.com): likewise `src/`, `components.json` and the template `App.css`. How Solid apps are set up: [`APPS.md`](solid/APPS.md), how the components are built: [`NOTES.md`](solid/NOTES.md) |
 | [`dist/`](dist/) | `tokens.css` (CSS variables for pages without the components) and `ohmtools-colors.sty` (the colours for LaTeX) |
 | [`assets/`](assets/) | The logo (icon, favicon, mark, wordmark, avatar, social preview, banner) and the template for app icons |
@@ -53,7 +53,7 @@ project.
 | [`shadcn/demo/`](shadcn/demo/) | The demo of the React version with its browser tests (`e2e/`). A project of its own that takes the components with `add`, as any app does; git ignores these copies. |
 | [`solid/demo/`](solid/demo/) | The demo of the Solid version. It takes the components straight from `solid/src/`. |
 | [`solid/e2e/`](solid/e2e/) | The browser tests of the Solid version. All other tests stand beside what they test. |
-| [`NOTES.md`](NOTES.md) | Decisions and remarks that concern more than one place |
+| [`CLAUDE.md`](CLAUDE.md) | Rules and decisions for the work on this repository |
 
 ## Usage
 
