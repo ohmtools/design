@@ -654,7 +654,7 @@ itself. An app's
 `src/index.css` imports it and adds only its own
 ([`shadcn/index.css`](../shadcn/index.css)).
 
-An app copies all of it with `npx --yes github:ohmtools/design add <name>…`
+An app copies all of it with `npx --yes --allow-git=root github:ohmtools/design add <name>…`
 (`--all`, `list`), which also copies what a file imports and names the npm
 packages still to install; the app brings `@/lib/utils` (`cn`) from
 `shadcn init` and React 19.2 or later (`useEffectEvent`). A copy starts with a
