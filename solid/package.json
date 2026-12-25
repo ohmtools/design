@@ -10,10 +10,10 @@
     "test:e2e": "NODE_ENV=development vite build --mode development && playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.3.1",
-    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/geist": "^6.0.0",
+    "@fontsource-variable/geist-mono": "^6.0.0",
     "@lucide/solid": "^1.96.0",
-    "@solid-primitives/event-listener": "^3.0.1",
+    "@solid-primitives/event-listener": "^3.0.2",
     "@solid-primitives/media": "^4.0.1",
     "@solid-primitives/resize-observer": "^4.1.2",
     "@solid-primitives/rootless": "^2.0.1",
