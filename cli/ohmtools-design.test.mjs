@@ -85,6 +85,15 @@ test("an app's own file stays unless --force", () => {
   expect(read(BUTTON)).toStartWith("// ohmtools/design: shadcn/");
 });
 
+test("a name the design does not have copies nothing, beside --all, too", () => {
+  for (const args of [["button"], ["--all"]])
+    expect(run("add", ...args, "nope")).toMatchObject({
+      code: 2,
+      text: expect.stringContaining("nope"),
+    });
+  expect(fs.existsSync(file("src"))).toBe(false);
+});
+
 test("the check finds an edited copy, and add repairs it", () => {
   run("add", "button");
   fs.appendFileSync(file(BUTTON), "// mine\n");

@@ -153,7 +153,8 @@ if (command === "list") {
       `${name.padEnd(24)} ${target}${uses.length ? ` (uses ${uses.join(", ")})` : ""}`,
     );
 } else if (command === "add" && (all || names.length)) {
-  add(all ? components(kind).map((c) => c.name) : names, kind, force);
+  if (all) names.push(...components(kind).map((c) => c.name));
+  add(names, kind, force);
 } else if (command === "check") {
   check();
 } else {
