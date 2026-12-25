@@ -1,10 +1,13 @@
 import type { JSX } from "@solidjs/web";
-import { createSignal, For, Show } from "solid-js";
+import { createSignal, For, onSettled, Show } from "solid-js";
 import { beforeEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "~/components/ui/button";
 import { PopupDialog } from "./popup-dialog";
 import { PopupChoice, PopupItem, PopupMenu, PopupOption } from "./popup-menu";
+import { PopupPopover } from "./popup-popover";
+import { PopupQuestion } from "./popup-question";
+import { PopupSelect } from "./popup-select";
 import { renderInApp } from "../../../test/render-in-app";
 
 beforeEach(() => page.viewport(1280, 800));
@@ -76,3 +79,132 @@ test("a menu opens at the picked entry; a choice that comes later leaves the foc
     await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
   }
 });
+
+test.each([
+  ["a phone", 390],
+  ["a wide screen", 1280],
+])(
+  "on %s a popup whose field takes the focus itself gives it back to its button",
+  async (_, width) => {
+    await page.viewport(width, 800);
+    const [open, setOpen] = createSignal(false);
+    function Search() {
+      let field!: HTMLInputElement;
+      onSettled(() => field.focus());
+      return <input ref={field} aria-label="Search" />;
+    }
+    renderInApp(() => (
+      <>
+        <Button onClick={() => setOpen(true)}>Dialog</Button>
+        <PopupDialog open={open()} title="Find" onCancel={() => setOpen(false)}>
+          <Search />
+        </PopupDialog>
+        <PopupPopover
+          title="Find"
+          trigger={(trigger) => <Button {...trigger}>Popover</Button>}
+        >
+          <Search />
+        </PopupPopover>
+      </>
+    ));
+    const field = page.getByLabelText("Search");
+    for (const name of ["Dialog", "Popover"]) {
+      await button(name).click();
+      await expect.element(field).toHaveFocus();
+      await userEvent.keyboard("{Escape}");
+      await expect.element(field).not.toBeInTheDocument();
+      await expect.element(button(name)).toHaveFocus();
+    }
+  },
+);
+
+test("Tab goes on behind a popover, also after a question asked from it and a turn there and back", async () => {
+  const [asks, setAsks] = createSignal(false);
+  renderInApp(() => (
+    <>
+      <PopupPopover
+        title="Rows"
+        trigger={(trigger) => <Button {...trigger}>Open</Button>}
+      >
+        <Button onClick={() => setAsks(true)}>Clear</Button>
+        <PopupQuestion
+          open={asks()}
+          title="Clear all?"
+          action="Clear all"
+          onAction={() => setAsks(false)}
+          cancel="Keep"
+          onCancel={() => setAsks(false)}
+        />
+      </PopupPopover>
+      <Button>Behind</Button>
+    </>
+  ));
+  await button("Open").click();
+  await button("Clear").click();
+  await expect.element(button("Keep")).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+  const isDrawer = () =>
+    page.getByRole("dialog").element().getBoundingClientRect().width === 390;
+  await page.viewport(390, 844);
+  await expect.poll(isDrawer).toBe(true);
+  await page.viewport(1280, 800);
+  await expect.poll(isDrawer).toBe(false);
+  await expect.element(button("Clear")).toHaveFocus();
+  await userEvent.keyboard("{Tab}");
+  await expect.element(button("Behind")).toHaveFocus();
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+});
+
+test.each([
+  ["a phone turned to wide", [390, 1280]],
+  ["a wide window made narrow", [1280, 390]],
+])(
+  "on %s an open menu, list or popover gives the focus back to its button, and opens at it again",
+  async (_, widths) => {
+    renderInApp(() => (
+      <div class="pt-50 pl-15">
+        <PopupMenu
+          title="Actions"
+          trigger={(trigger) => <Button {...trigger}>Menu</Button>}
+        >
+          <PopupItem onSelect={() => {}}>Rename</PopupItem>
+        </PopupMenu>
+        <PopupSelect
+          title="Size"
+          value="s"
+          onValueChange={() => {}}
+          options={[{ value: "s", label: "Small" }]}
+        />
+        <PopupPopover
+          title="Rows"
+          trigger={(trigger) => <Button {...trigger}>Popover</Button>}
+        >
+          <Button>Inside</Button>
+        </PopupPopover>
+      </div>
+    ));
+    const opened = () => document.querySelector("[data-popup]:popover-open");
+    for (const opener of [
+      button("Menu"),
+      page.getByRole("combobox"),
+      button("Popover"),
+    ]) {
+      await page.viewport(widths[0]!, 844);
+      await opener.click();
+      await expect.poll(opened).not.toBeNull();
+      await page.viewport(widths[1]!, 844);
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(opened).toBeNull();
+      await expect.element(opener).toHaveFocus();
+      await page.viewport(1280, 844);
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(opened).not.toBeNull();
+      const { top } = opened()!.getBoundingClientRect();
+      const { bottom } = opener.element().getBoundingClientRect();
+      expect(Math.abs(top - bottom)).toBeLessThan(10);
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(opened).toBeNull();
+    }
+  },
+);

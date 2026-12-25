@@ -534,6 +534,79 @@ test("choosing in a menu is quiet", async () => {
   expect(artifact).toStayWithinRerunBudget(7, { scope: OWN_SCOPES });
 });
 
+test("an Esc that a field in a popup uses, or that ends an input method's composition, does not leave the popup", async () => {
+  const [open, setOpen] = createSignal(true);
+  const cancel = vi.fn(() => void setOpen(false));
+  renderInApp(() => (
+    <PopupDialog open={open()} title="Edit" onCancel={cancel}>
+      <input
+        aria-label="Search"
+        onKeyDown={(event) => event.preventDefault()}
+      />
+      <input aria-label="Name" />
+    </PopupDialog>
+  ));
+  await page.getByLabelText("Search").click();
+  await userEvent.keyboard("{Escape}");
+  const name = page.getByLabelText("Name");
+  await name.click();
+  const key = { key: "Escape", bubbles: true, cancelable: true };
+  // Safari tells it by the 229 alone.
+  for (const composing of [{ isComposing: true }, { keyCode: 229 }])
+    name
+      .element()
+      .dispatchEvent(new KeyboardEvent("keydown", { ...key, ...composing }));
+  flush();
+  expect(cancel).not.toHaveBeenCalled();
+  await userEvent.keyboard("{Escape}");
+  expect(cancel).toHaveBeenCalledOnce();
+});
+
+test("opening a popup scrolls nothing under it", async () => {
+  let scroller!: HTMLDivElement;
+  renderInApp(() => (
+    <div ref={scroller} class="relative h-75 overflow-y-auto">
+      <div class="h-72" />
+      <PopupPopover
+        title="Rows"
+        trigger={(trigger) => <Button {...trigger}>Open</Button>}
+      >
+        <input aria-label="New row" />
+      </PopupPopover>
+      <div class="h-200" />
+    </div>
+  ));
+  scroller.scrollTop = 20;
+  // Playwright's click would scroll the button into sight.
+  (button("Open").element() as HTMLElement).click();
+  await expect.element(page.getByLabelText("New row")).toHaveFocus();
+  expect([scroller.scrollTop, scrollY, document.body.scrollTop]).toEqual([
+    20, 0, 0,
+  ]);
+});
+
+test("a list is as wide as its longest entry, however narrow its field", async () => {
+  renderInApp(() => (
+    <PopupSelect
+      title="Number"
+      class="w-15"
+      value="a"
+      onValueChange={() => {}}
+      options={[
+        { value: "a", label: "One" },
+        { value: "b", label: "One hundred and one" },
+      ]}
+    />
+  ));
+  await page.getByRole("combobox").click();
+  const heights = page
+    .getByRole("option")
+    .elements()
+    .map((one) => one.getBoundingClientRect().height);
+  expect(heights).toHaveLength(2);
+  expect(heights[1]).toBeCloseTo(heights[0]!);
+});
+
 test("a dialog a phone shows as a page ends with some room, with buttons at its end or without", async () => {
   await page.viewport(...PHONE);
   const [footer, setFooter] = createSignal<string>();

@@ -193,3 +193,38 @@ test("a popover whose content turns out higher than the room under its trigger m
   await expect.poll(() => box().height).toBeGreaterThan(300);
   await expect.poll(() => box().bottom).toBeCloseTo(at.top - 4, 0);
 });
+
+test("a question asked while the dialog under it still loads can be answered, and what is late comes under it", async () => {
+  await page.viewport(1280, 800);
+  const { promise, resolve } = later<string>();
+  const [asks, setAsks] = createSignal(false);
+  const Late = () => {
+    const text = createMemo(() => promise);
+    return <p>{text()}</p>;
+  };
+  renderInApp(() => (
+    <Loading>
+      <PopupDialog open title="Edit" onCancel={() => {}}>
+        <Late />
+      </PopupDialog>
+      <PopupQuestion
+        open={asks()}
+        title="Discard?"
+        action="Discard"
+        onAction={() => {}}
+        cancel="Keep"
+        onCancel={() => setAsks(false)}
+      />
+    </Loading>
+  ));
+  await expect.element(page.getByRole("dialog")).toBeVisible();
+  setAsks(true);
+  await expect.element(page.getByRole("alertdialog")).toBeVisible();
+  resolve("Arrived");
+  await expect.element(page.getByText("Arrived")).toBeInTheDocument();
+  await button("Keep").click();
+  await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+  await expect
+    .element(page.getByRole("dialog").getByText("Arrived"))
+    .toBeVisible();
+});
