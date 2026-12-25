@@ -1,7 +1,7 @@
 import { Settings } from "@lucide/solid";
 import { render } from "@solidjs/testing-library";
 import { flush } from "solid-js";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, beforeAll, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { Button } from "~/components/ui/button";
 import { AppShell } from "./app-shell";
@@ -53,6 +53,9 @@ const app = () => (
     <p>Inhalt</p>
   </AppShell>
 );
+
+// Coming between two measurements it would move every word.
+beforeAll(() => document.fonts.load('1rem "Geist Variable"'));
 
 afterEach(() => {
   document.documentElement.lang = "en";
