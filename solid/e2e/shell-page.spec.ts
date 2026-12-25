@@ -108,6 +108,25 @@ test("a finger cannot pull the page itself, iOS would take a swipe to the side f
   expect(pull).toEqual(["none", "none"]);
 });
 
+test("what slides in from the side makes the document no wider, or a finger could push the app aside", async ({
+  open,
+  step,
+}) => {
+  test.skip(step === "wide", "only fingers push");
+  const page = await open("back");
+  const widest = page.evaluate(async () => {
+    let widest = 0;
+    const until = performance.now() + 700;
+    while (performance.now() < until) {
+      widest = Math.max(widest, document.documentElement.scrollWidth);
+      await new Promise(requestAnimationFrame);
+    }
+    return widest;
+  });
+  await button(page, "Groups").click();
+  expect(await widest).toBe(page.viewportSize()!.width);
+});
+
 const KEYBOARD = 336;
 
 /** What a browser tells the page as the on-screen keyboard comes: Playwright has none */
