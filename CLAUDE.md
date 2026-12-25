@@ -26,7 +26,7 @@ before touching tokens, components or outputs and put what concerns more than on
 ```sh
 npm run check && npm test
 cd demo && npm ci && npm run build && npm run test:e2e  # the components in a browser
-cd solid && npm ci && npm run lint && npm run build && npm test && npm run test:e2e
+cd solid && npm ci && npm run lint && npm run build && npm test -- --run && npm run test:e2e
 ```
 
 Every visible change in the browser, too: 360 and 400 px, 844 × 390, 834 × 1194 and 1440 px, German and
