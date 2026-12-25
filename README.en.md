@@ -112,21 +112,24 @@ project.
    [`solid/demo/scenes/demo.tsx`](solid/demo/scenes/demo.tsx): `AppShell`, in
    it `Views`, `PageEditor`, `Panel`, `Area`, `Expand`, `toast()` and one
    component per kind of popup (`PopupMenu`, `PopupSelect`, `PopupPopover`,
-   `PopupDialog`, `PopupQuestion`). `createPanels()` and `createArea()` from
+   `PopupDialog`, `PopupQuestion`), and `IconButton` for buttons that are only
+   an icon. `createPanels()` and `createArea()` from
    `~/lib/ohmtools/open-state` hold the state. What the design says itself
    ("Close", "Back") is in the language `AppShell` is given as `locale`.
 
    ```sh
    npx --yes --allow-git=root github:ohmtools/design list   # what there is; knows the app by solid-js in package.json
-   npx --yes --allow-git=root github:ohmtools/design add app-shell views panel area open-state popup-menu toasts
+   npx --yes --allow-git=root github:ohmtools/design add app-shell shell-picture views panel area open-state popup-menu icon-button toasts
    ```
 
    Install the npm packages `add` names at the end in exactly the versions
    named: UI SDK is still a beta.
-3. Dark mode: load [`public/dark.js`](solid/public/dark.js) in the `<head>` as
-   [`solid/demo/Document.tsx`](solid/demo/Document.tsx) does, and call
-   `followColorScheme()` from `~/lib/ohmtools/color-scheme` once at the start.
-   Take the `<meta>` tags from `Document.tsx`, too.
+3. Dark mode: a script in the `<head>` sets it before anything is drawn, as in
+   [`solid/demo/Document.tsx`](solid/demo/Document.tsx), and
+   `followColorScheme()` from `~/lib/ohmtools/color-scheme` is called once at
+   the start. Take the `<meta>` tags from `Document.tsx`, too. For something to
+   be seen before the app's code is there, `ShellPicture` draws its frame into
+   `index.html`: [`solid/APPS.md`](solid/APPS.md#the-first-picture).
 4. Check in CI:
 
    ```yaml

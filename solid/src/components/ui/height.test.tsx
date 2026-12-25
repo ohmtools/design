@@ -2,10 +2,10 @@ import { render } from "@solidjs/testing-library";
 import type { JSX } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { expect, test } from "vitest";
+import { PopupSelect } from "~/components/ohmtools/popup-select";
 import { Button } from "./button";
 import { Checkbox } from "./checkbox";
 import { Input } from "./input";
-import { Select, SelectTrigger, SelectValue } from "./select";
 import { Separator } from "./separator";
 import { Slider } from "./slider";
 import { Table, TableBody, TableCell, TableRow } from "./table";
@@ -17,11 +17,7 @@ const CONTROLS: Record<string, () => JSX.Element> = {
   checkbox: () => <Checkbox aria-label="Every week" />,
   field: () => <Input aria-label="Room" />,
   select: () => (
-    <Select items={[]}>
-      <SelectTrigger aria-label="Size">
-        <SelectValue class="min-w-0 truncate">Medium</SelectValue>
-      </SelectTrigger>
-    </Select>
+    <PopupSelect title="Size" value={undefined} onValueChange={() => {}} options={[]} />
   ),
   separator: () => <Separator />,
   slider: () => <Slider aria-label="Time" format={String} defaultValue={0} />,

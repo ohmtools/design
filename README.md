@@ -113,22 +113,26 @@ davon landet in einem anderen Projekt.
    ist [`solid/demo/scenes/demo.tsx`](solid/demo/scenes/demo.tsx): `AppShell`,
    darin `Views`, `PageEditor`, `Panel`, `Area`, `Expand`, `toast()` und je
    Popup eine Komponente (`PopupMenu`, `PopupSelect`, `PopupPopover`,
-   `PopupDialog`, `PopupQuestion`). Den Zustand halten `createPanels()` und
-   `createArea()` aus `~/lib/ohmtools/open-state`. Was das Design selbst sagt
+   `PopupDialog`, `PopupQuestion`), für Knöpfe nur mit Symbol `IconButton`.
+   Den Zustand halten `createPanels()` und `createArea()` aus
+   `~/lib/ohmtools/open-state`. Was das Design selbst sagt
    („Schließen“, „Zurück“), sagt es in der Sprache, die `AppShell` als `locale`
    bekommt.
 
    ```sh
    npx --yes --allow-git=root github:ohmtools/design list   # was es gibt; erkennt die App an solid-js in package.json
-   npx --yes --allow-git=root github:ohmtools/design add app-shell views panel area open-state popup-menu toasts
+   npx --yes --allow-git=root github:ohmtools/design add app-shell shell-picture views panel area open-state popup-menu icon-button toasts
    ```
 
    Die npm-Pakete, die `add` am Ende nennt, mit genau den genannten Versionen
    installieren: UI SDK ist noch eine Beta.
-3. Dunkelmodus: [`public/dark.js`](solid/public/dark.js) im `<head>` laden wie
-   in [`solid/demo/Document.tsx`](solid/demo/Document.tsx) und
-   `followColorScheme()` aus `~/lib/ohmtools/color-scheme` einmal beim Start
-   aufrufen. Aus `Document.tsx` auch die `<meta>`-Angaben übernehmen.
+3. Dunkelmodus: ein Skript setzt ihn im `<head>`, bevor etwas gezeichnet wird,
+   wie in [`solid/demo/Document.tsx`](solid/demo/Document.tsx), und
+   `followColorScheme()` aus `~/lib/ohmtools/color-scheme` wird einmal beim
+   Start aufgerufen. Aus `Document.tsx` auch die `<meta>`-Angaben übernehmen.
+   Damit schon vor dem Code der App etwas zu sehen ist, zeichnet `ShellPicture`
+   ihren Rahmen in die `index.html`:
+   [`solid/APPS.md`](solid/APPS.md#the-first-picture).
 4. In der CI prüfen:
 
    ```yaml

@@ -36,7 +36,10 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
 - No white flash: the mode is set before the first paint. shadcn apps: a
   blocking `<script src="/dark.js">` in `<head>` (a file, not inline, so the
   CSP needs no hash) sets the `.dark` class, a `ThemeProvider` keeps it in
-  sync. Plain pages: `dist/tokens.css` switches by media query alone.
+  sync. Solid apps: the same script inline, with its hash in the CSP, because
+  their first picture stands in `index.html` and would wait for a file
+  ([`solid/APPS.md`](../solid/APPS.md#the-first-picture)). Plain pages:
+  `dist/tokens.css` switches by media query alone.
 
   ```js
   // public/dark.js

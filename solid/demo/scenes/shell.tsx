@@ -1,5 +1,6 @@
 import { Search, Settings } from "@lucide/solid";
 import { createSignal } from "solid-js";
+import { IconButton } from "~/components/ohmtools/icon-button";
 import { AppShell } from "~/components/ohmtools/app-shell";
 import { Expand } from "~/components/ohmtools/expand";
 import { GitHubLink } from "~/components/ohmtools/github-link";
@@ -8,7 +9,6 @@ import { ViewControls, Views } from "~/components/ohmtools/views";
 import { Button } from "~/components/ui/button";
 import { Field, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
-import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { toast } from "~/lib/ohmtools/toasts";
 
 const VIEWS = ["Day", "Week", "Month"].map((label) => ({ value: label, label }));
@@ -58,21 +58,16 @@ export default function Shell() {
       brand={<span class="truncate text-base font-semibold">Planner</span>}
       actions={
         <>
-          <Tooltip>
-            <TooltipTrigger
-              render={(part) => <Button {...part} variant="ghost" size="icon" />}
-              onClick={() => setSearches((count) => count + 1)}
-            >
-              <Search />
-            </TooltipTrigger>
-            <TooltipContent>Search</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger render={(part) => <Button {...part} variant="ghost" size="icon" />}>
-              <Settings />
-            </TooltipTrigger>
-            <TooltipContent>Settings</TooltipContent>
-          </Tooltip>
+          <IconButton
+            name="Search"
+            variant="ghost"
+            onClick={() => setSearches((count) => count + 1)}
+          >
+            <Search />
+          </IconButton>
+          <IconButton name="Settings" variant="ghost">
+            <Settings />
+          </IconButton>
         </>
       }
     >

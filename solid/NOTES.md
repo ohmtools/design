@@ -57,6 +57,20 @@ back to.
 What comes and goes as a whole in the shell carries `data-surface`: the second half of a double press counts only
 on the surface the first one was on (`double-press.ts`).
 
+## Late code
+
+What only a press or a pointer shows is not in an app's first code: its components are a light file, which `add` is given
+and which draws the button, and `*-parts.tsx` (`page-editor-sheet.ts`, `icon-button-tip.tsx`), asked for by `late()` after
+the first picture. UI SDK's own button for it stays unused: it makes the attributes and the handlers, and the button that
+already stands takes them over (`popup-trigger.ts`). Solid's `lazy` does not fit, it would keep the button back as well.
+
+- An import of `*-parts` or of UI SDK's popups from a light file brings the code back into the start. For types only:
+  `import type`.
+- The tests wait for all late code (`test/setup.ts`); what holds before it is in `late.test.tsx`.
+
+`shell-frame.tsx` is what the eye sees of the shell, for `AppShell` and for `ShellPicture`, which Solid draws on the
+server: nothing in it may need the browser. How apps use it is in [`APPS.md`](APPS.md#the-first-picture).
+
 ## Libraries
 
 - [Solid UI](https://solid-ui.com) in the style Vega on [UI SDK](https://ui-sdk.dev), both young: `@ui-sdk/*` is pinned
