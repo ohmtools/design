@@ -32,30 +32,10 @@ calls at module level that need the browser, such as `followColorScheme()` in
 `App.tsx`. On a server all visitors share a module, and there is no
 `matchMedia`.
 
-## The first picture
-
-Most of the wait on a phone is for the app's code. `index.html` therefore holds
-a picture of the app's frame, drawn by Solid as the app is built, and everything
-the browser needs for it: one answer of the server, about 15 kB. In faltung on a
-slow phone connection it stands after 0.3 s instead of 1.8 s.
-
-- **`<ShellPicture>`** in the `<body>` of `Document.tsx`, before
-  `props.children`: brand, buttons, views and what else is the same whatever the
-  app has stored or finds in its address. The rest stays empty. It is built from
-  the same parts as the app, but none that need the browser; the step comes from
-  the style sheet (`narrow:`, `wide:`), the language from `<html lang>`
-  (`PictureText`). `AppShell` takes its place within one frame.
-- **A script in the `<head>`**, inline, sets `dark` and `lang` before anything
-  is drawn. Its hash stands in the server's Content-Security-Policy, and a test
-  compares both.
-- **The style sheet** goes into `index.html` after the build, behind the app's
-  `<script>`, before the service worker takes up the files.
-- **No other font** than the text's: each one competes with the app's code.
-- A browser test holds the code back, notes where each icon and each word is,
-  and expects the app to have them there, on every step and in both languages.
+## The first load
 
 The design's popups, the editor's drawer, tooltips and toasts load their code
-after the app's first picture (`late.ts`); their buttons stand from the start,
+after the first paint (`late.ts`); their buttons stand from the start,
 and a press before that counts. What an app itself shows only later it loads
 with Solid's `lazy`.
 

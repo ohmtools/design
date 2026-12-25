@@ -121,18 +121,15 @@ Keine davon landet in einem anderen Projekt.
 
    ```sh
    bunx github:ohmtools/design list   # was es gibt; erkennt die App an solid-js in package.json
-   bunx github:ohmtools/design add app-shell shell-picture views panel area open-state popup-menu icon-button toasts
+   bunx github:ohmtools/design add app-shell views panel area open-state popup-menu icon-button toasts
    ```
 
    Die npm-Pakete, die `add` am Ende nennt, mit genau den genannten Versionen
    installieren: UI SDK ist noch eine Beta.
-3. Dunkelmodus: ein Skript setzt ihn im `<head>`, bevor etwas gezeichnet wird,
-   wie in [`solid/demo/Document.tsx`](solid/demo/Document.tsx), und
-   `followColorScheme()` aus `~/lib/ohmtools/color-scheme` wird einmal beim
-   Start aufgerufen. Aus `Document.tsx` auch die `<meta>`-Angaben übernehmen.
-   Damit schon vor dem Code der App etwas zu sehen ist, zeichnet `ShellPicture`
-   ihren Rahmen in die `index.html`:
-   [`solid/APPS.md`](solid/APPS.md#the-first-picture).
+3. Dunkelmodus: [`public/dark.js`](solid/public/dark.js) im `<head>` laden wie
+   in [`solid/demo/Document.tsx`](solid/demo/Document.tsx) und
+   `followColorScheme()` aus `~/lib/ohmtools/color-scheme` einmal beim Start
+   aufrufen. Aus `Document.tsx` auch die `<meta>`-Angaben übernehmen.
 4. In der CI prüfen:
 
    ```yaml

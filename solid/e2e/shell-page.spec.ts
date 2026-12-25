@@ -33,7 +33,9 @@ test("dark mode never flashes white: the page is dark before the app has loaded"
   step,
 }) => {
   test.skip(step !== "wide", "the same on every step");
-  await page.route(/\.[jt]sx?(\?|$)|@vite/, (route) => route.abort());
+  await page.route(/\.[jt]sx?(\?|$)|@vite/, (route) =>
+    route.request().url().endsWith("/dark.js") ? route.continue() : route.abort(),
+  );
   const ground = async () => {
     const shot = (await page.screenshot({ clip: { x: 0, y: 0, width: 8, height: 8 } })).toString(
       "base64",

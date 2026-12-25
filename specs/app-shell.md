@@ -33,13 +33,11 @@ Section names in quotes that are not found here refer to zeiteisen's own rules
 
 - Both modes, always; the device decides (`prefers-color-scheme`), also when
   it changes while the app is open. **No theme toggle.**
-- No white flash: the mode is set before the first paint. shadcn apps: a
-  blocking `<script src="/dark.js">` in `<head>` (a file, not inline, so the CSP
-  needs no hash) sets the `.dark` class, a `ThemeProvider` keeps it in sync.
-  Solid apps: the same script inline, with its hash in the CSP, because their
-  first picture stands in `index.html` and would wait for a file
-  ([`solid/APPS.md`](../solid/APPS.md#the-first-picture)). Plain pages:
-  `dist/tokens.css` switches by media query alone.
+- No white flash: the mode is set before the first paint. A blocking
+  `<script src="/dark.js">` in `<head>` (a file, not inline, so the CSP needs no
+  hash) sets the `.dark` class; in shadcn apps a `ThemeProvider` keeps it in
+  sync, in Solid apps `followColorScheme()`. Plain pages: `dist/tokens.css`
+  switches by media query alone.
 
   ```js
   // public/dark.js
