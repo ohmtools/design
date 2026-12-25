@@ -82,7 +82,7 @@ festgehalten wird, im Projekt selbst.
    steht in [`solid/APPS.md`](solid/APPS.md) (Englisch). Tailwind und den Alias
    `~/` für `src/` ergänzen, wo sie fehlen. Dann
    [`solid/components.json`](solid/components.json) und
-   [`solid/index.css`](solid/index.css) (als `src/index.css`) übernehmen und
+   [`solid/App.css`](solid/App.css) (als `src/App.css`) übernehmen und
    das Stylesheet holen: `npx --yes github:ohmtools/design add ohmtools`.
    `~/lib/utils` (`cn`) bringt die App mit.
 2. Die Oberfläche aus denselben Elementgruppen bauen, ein Beispiel mit allen
@@ -110,7 +110,7 @@ festgehalten wird, im Projekt selbst.
    ```yaml
    - run: |
        shopt -s globstar
-       npx --yes github:ohmtools/design check src/index.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts
+       npx --yes github:ohmtools/design check src/App.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts
    ```
 
 ### Webseite ohne shadcn
@@ -206,7 +206,7 @@ cd solid && npm ci
 npm run dev                        # dasselbe für Solid
 npm run lint && npm run build
 npx playwright install --only-shell chromium && npx playwright install webkit
-npm test && npm run test:e2e       # Komponenten (Vitest) und die ganze Demo (Playwright)
+npm test -- --run && npm run test:e2e # Komponenten (Vitest) und die ganze Demo (Playwright)
 ```
 
 Node 22 oder neuer, für `npm test` 22.18 oder neuer (ab da führt Node `.ts`

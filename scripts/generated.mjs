@@ -22,7 +22,7 @@ export function generated() {
     [DESIGN_CSS, shadcnCss(t)],
     ["shadcn/index.css", appCss()],
     [SOLID_CSS, solidCss(t, beside)],
-    ["solid/index.css", appCss()],
+    ["solid/App.css", appCss()],
     ["dist/tokens.css", tokensCss(t)],
     ["dist/ohmtools-colors.sty", latexSty(t)],
     ["DESIGN.md", withColourTable(design, t)],

@@ -83,7 +83,7 @@ design and, if it is written down, is written down in the project itself.
    [`solid/APPS.md`](solid/APPS.md). Add Tailwind and the alias `~/` for `src/`
    where they are missing. Then take over
    [`solid/components.json`](solid/components.json) and
-   [`solid/index.css`](solid/index.css) (as `src/index.css`) and fetch the
+   [`solid/App.css`](solid/App.css) (as `src/App.css`) and fetch the
    stylesheet: `npx --yes github:ohmtools/design add ohmtools`. The app brings
    `~/lib/utils` (`cn`).
 2. Build the interface from the same groups of elements, all of them shown in
@@ -110,7 +110,7 @@ design and, if it is written down, is written down in the project itself.
    ```yaml
    - run: |
        shopt -s globstar
-       npx --yes github:ohmtools/design check src/index.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts
+       npx --yes github:ohmtools/design check src/App.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts
    ```
 
 ### Web page without shadcn
@@ -204,7 +204,7 @@ cd solid && npm ci
 npm run dev                        # the same for Solid
 npm run lint && npm run build
 npx playwright install --only-shell chromium && npx playwright install webkit
-npm test && npm run test:e2e       # components (Vitest) and the whole demo (Playwright)
+npm test -- --run && npm run test:e2e # components (Vitest) and the whole demo (Playwright)
 ```
 
 Node 22 or later, for `npm test` 22.18 or later (from there on Node runs `.ts`

@@ -12,7 +12,7 @@ before touching tokens, components or outputs and put what concerns more than on
 - **A change here is a change for every app.** Change a token, a fixed rule or an output format only when
   the user asks, and list first what it changes for which repo.
 - Components and token values come from zeiteisen, never from another repo.
-- Never edit a generated file (`src/styles/ohmtools.css` and `index.css` in `shadcn/` and `solid/`,
+- Never edit a generated file (`src/styles/ohmtools.css`, `shadcn/index.css`, `solid/App.css`,
   `dist/*`, the colour table in `DESIGN.md`): edit `tokens/` or `scripts/outputs.mjs`, then
   `npm run build`.
 - No npm dependencies outside `demo/` and `solid/`: other repos run `bin/ohmtools-design.mjs` straight

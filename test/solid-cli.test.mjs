@@ -66,7 +66,7 @@ test("the package npx fetches holds what Solid apps get, neither tests nor the d
     [
       ...components("solid").map((c) => c.path),
       "solid/components.json",
-      "solid/index.css",
+      "solid/App.css",
       "solid/package.json",
       "solid/src/lib/utils.ts",
     ].sort(),

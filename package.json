@@ -18,7 +18,7 @@
     "!solid/src/**/*.test.*",
     "!solid/src/**/test",
     "solid/components.json",
-    "solid/index.css",
+    "solid/App.css",
     "solid/package.json",
     "dist"
   ],
