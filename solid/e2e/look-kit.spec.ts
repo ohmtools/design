@@ -213,6 +213,36 @@ test("in forced colours, too, what is picked, pressed or open looks different", 
   );
 });
 
+test("in forced colours the focus has an outline, the settings' dialog a border and a slider its track", async ({
+  open,
+  step,
+}) => {
+  test.skip(step !== "wide", "the same on every step");
+  const page = await openKit(open);
+  await page.emulateMedia({ forcedColors: "active" });
+  const kit = ground(page, "On the glass");
+  const focused = page.locator(":focus");
+  await field(kit, "Remark").focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(focused).toHaveCSS("outline-width", "2px");
+  await expect(focused).toHaveCSS("outline-style", "solid");
+  await kit.getByRole("gridcell", { name: "December 10" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(focused).toHaveText("11");
+  await expect(focused).toHaveCSS("outline-style", "solid");
+
+  const track = kit.locator("[data-slot=slider-track]");
+  await expect(track).toHaveCSS("outline-style", "solid");
+
+  await open("panels-area");
+  await button(page, "Settings").click();
+  await expect(page.getByRole("dialog", { name: "Settings" })).toHaveCSS(
+    "border-top-width",
+    "1px",
+  );
+});
+
 test("a field with a mistake is red and says what is wrong with it", async ({
   open,
   step,
