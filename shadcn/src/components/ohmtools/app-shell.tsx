@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/app-shell.tsx (copied by `ohmtools-design add`, do not edit)
 import {
   createContext,
   useCallback,
@@ -329,7 +328,7 @@ export function AppShell({
             ref={refs.page}
             className="absolute inset-0 z-10 flex flex-col bg-background pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] empty:hidden supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:pt-[calc(env(safe-area-inset-top)+2px)]"
           />
-          {/* Keeps iOS 26 from blurring the top edge (specs/app-shell.md, "App shell").
+          {/* Keeps iOS 26 from blurring the top edge.
               No `pointer-events-none`: WebKit finds this box by hit testing. */}
           <div
             aria-hidden

@@ -1,5 +1,3 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/keyboard.ts (copied by `ohmtools-design add`, do not edit)
-
 const GAP = 12;
 
 let lift = 0;
@@ -75,8 +73,7 @@ function update() {
   document.body.style.translate = lift ? `0 ${-lift}px` : "";
 }
 
-// Safari on the iPad often leaves the focused field under the on-screen
-// keyboard: specs/app-shell.md, "App shell".
+// Safari on the iPad often leaves the focused field under the on-screen keyboard.
 export function keepFieldsAboveKeyboard(): void {
   const later = () => requestAnimationFrame(update);
   document.addEventListener("focusin", later);

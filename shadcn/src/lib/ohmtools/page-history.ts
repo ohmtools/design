@@ -1,7 +1,4 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/page-history.ts (copied by `ohmtools-design add`, do not edit)
-
-// Why each rule here is there: specs/app-shell.md, "Back", and
-// test/page-history.test.mjs.
+// Why each rule here is there: test/page-history.test.mjs.
 
 type Entry = { key: string; index: number; sameDocument: boolean };
 type Navigation = EventTarget & {
