@@ -533,3 +533,33 @@ test("choosing in a menu is quiet", async () => {
   expect(artifact).toHaveNoDiagnostics();
   expect(artifact).toStayWithinRerunBudget(7, { scope: OWN_SCOPES });
 });
+
+test("a dialog a phone shows as a page ends with some room, with buttons at its end or without", async () => {
+  await page.viewport(...PHONE);
+  const [footer, setFooter] = createSignal<string>();
+  renderInApp(() => (
+    <PopupDialog
+      page
+      open
+      title="Trip"
+      onCancel={() => {}}
+      footer={
+        <Show when={footer()}>{(text) => <Button>{text()}</Button>}</Show>
+      }
+    >
+      <div class="h-300 shrink-0" />
+      <p>The end</p>
+    </PopupDialog>
+  ));
+  const roomUnder = (one: Element) => {
+    one.scrollIntoView({ block: "end" });
+    document.querySelector("[data-popup-scroller]")!.scrollTop = 9999;
+    return PHONE[1] - one.getBoundingClientRect().bottom;
+  };
+  await expect.element(page.getByText("The end")).toBeVisible();
+  await expect
+    .poll(() => roomUnder(page.getByText("The end").element()))
+    .toBe(16);
+  flush(() => void setFooter("Create"));
+  await expect.poll(() => roomUnder(button("Create").element())).toBe(16);
+});
