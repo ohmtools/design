@@ -1,6 +1,6 @@
 import { createSignal, flush, For } from "solid-js";
 import { beforeEach, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { Button } from "~/components/ui/button";
 import { late } from "~/lib/ohmtools/late";
 import { IconButton } from "./icon-button";
@@ -243,6 +243,22 @@ test("an icon button does what it is for before and after its tooltip comes", as
   await swap.click();
   expect(onClick).toHaveBeenCalledTimes(2);
   expect(ref).toHaveBeenCalledWith(swap.element());
+});
+
+test("an icon button whose popup is open has no tooltip, and Esc closes the popup", async () => {
+  arrive();
+  renderInApp(KINDS["popover at an icon button"]);
+  const open = page.getByRole("button", { name: "Open" });
+  await open.hover();
+  await expect.element(page.getByRole("tooltip")).toBeVisible();
+  await open.click();
+  await expect.element(page.getByText("Entry")).toBeVisible();
+  await expect.element(page.getByRole("tooltip")).not.toBeInTheDocument();
+  await page.getByText("Entry").hover();
+  await open.hover({ force: true });
+  await expect.element(page.getByRole("tooltip")).not.toBeInTheDocument();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(page.getByText("Entry")).not.toBeInTheDocument();
 });
 
 test("without a connection the code is asked for again", async () => {
