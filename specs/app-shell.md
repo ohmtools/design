@@ -663,7 +663,8 @@ packages still to install; the app brings `@/lib/utils` (`cn`) from
 `shadcn init` and React 19.2 or later (`useEffectEvent`). A copy starts with a
 marker naming its source and is never edited in the app: `ohmtools-design
 check` fails when it differs, and a change goes into the design first, for
-every app. Apps leave the copies out of their formatter.
+every app. Apps whose formatter
+is set up differently leave the copies out of it.
 
 The hand-edits to shadcn's components: [`shadcn/NOTES.md`](../shadcn/NOTES.md).
 

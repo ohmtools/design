@@ -11,6 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
+      - run: bun fmt --check
       - run: bun run test
       - run: bun run check
       # The React apps run it with Node, through npx.
@@ -44,7 +45,6 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun ci
       - run: bun lint
-      - run: bun fmt --check
       - run: bun run build
       - run: bunx playwright install --with-deps chromium webkit
       - run: bun run test
