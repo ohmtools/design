@@ -28,6 +28,7 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Separator } from "~/components/ui/separator";
 import { Slider } from "~/components/ui/slider";
+import { Switch } from "~/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -77,6 +78,7 @@ const ENGLISH = {
   remark: "Remark",
   onDemand: "Only on demand",
   everyWeek: "Every week",
+  byItself: "By itself",
   exam: "Exam",
   notAnnounced: "Not yet announced",
   kinds: "Kinds",
@@ -135,6 +137,7 @@ const GERMAN: typeof ENGLISH = {
   remark: "Bemerkung",
   onDemand: "Nur nach vorheriger Vereinbarung",
   everyWeek: "Jede Woche",
+  byItself: "Von selbst",
   exam: "Prüfung",
   notAnnounced: "Noch nicht bekanntgegeben",
   kinds: "Veranstaltungsarten",
@@ -334,6 +337,10 @@ function Kit(
           </Label>
           <Label>{props.texts.notAnnounced}</Label>
         </div>
+        <Label>
+          <Switch defaultChecked />
+          {props.texts.byItself}
+        </Label>
       </div>
 
       <ToggleGroup
