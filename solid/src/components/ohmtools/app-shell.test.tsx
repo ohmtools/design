@@ -277,6 +277,12 @@ test("what is unfolded stays as it is while the title changes, and is in the pag
   await expect.element(room).not.toBeInTheDocument();
 });
 
+test("in a phone's bar the tabs are 40px high, for a finger", async () => {
+  await page.viewport(...PHONE);
+  showViews(named("Day", "Week"));
+  expect(box(page.getByRole("tablist")).height).toBe(40);
+});
+
 test("picking a view makes nothing anew", async () => {
   showViews(named("Day", "Week", "Month"));
   const week = tab("Week").element() as HTMLElement;

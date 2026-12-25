@@ -8,6 +8,7 @@ import { createOpening } from "~/lib/ohmtools/opening";
 import { type Level, openLevel } from "~/lib/ohmtools/page-history";
 import { AppShell } from "./app-shell";
 import { Cover, type CoverProps } from "./cover";
+import { PopupQuestion } from "./popup-question";
 
 vi.mock("~/lib/ohmtools/page-history", { spy: true });
 
@@ -117,6 +118,47 @@ test("of several covers only the one opened last can be used, wherever it stands
   ).toBe(true);
   two.setOpen(false);
   expect(named("One")!.inert).toBe(false);
+});
+
+test("two opened at once lie over each other, and both can be used in turn", async () => {
+  const [one, two] = [createExample("One"), createExample("Two")];
+  render(() => (
+    <Frame>
+      <one.Example />
+      <two.Example />
+    </Frame>
+  ));
+  one.setOpen(true, { later: true });
+  two.setOpen(true);
+  const usable = () =>
+    ["One", "Two"].filter((name) => named(name)?.inert === false);
+  expect(usable()).toHaveLength(1);
+  const [top] = usable();
+  (top === "One" ? one : two).setOpen(false);
+  await isGone(top!);
+  expect(usable()).toHaveLength(1);
+});
+
+test("closed under an open question, it leaves the focus in the question", async () => {
+  const { Example, setOpen } = createExample("Notes", "sheet");
+  render(() => (
+    <Frame>
+      <Example />
+      <PopupQuestion
+        open
+        title="Discard?"
+        action="Discard"
+        onAction={() => {}}
+        cancel="Keep"
+        onCancel={() => {}}
+      />
+    </Frame>
+  ));
+  setOpen(true);
+  button("Keep").focus();
+  setOpen(false);
+  await isGone("Notes");
+  expect(document.activeElement).toBe(button("Keep"));
 });
 
 test("a sidebar covers nothing: a region, the content stays usable, and Esc leaves it open", async () => {

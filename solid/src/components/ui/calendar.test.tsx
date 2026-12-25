@@ -75,6 +75,19 @@ test("its names are in the app's language", async () => {
     .toHaveTextContent("Mo");
 });
 
+test("the arrow keys go on into the next month, paging leaves the focus on its button", async () => {
+  renderInApp(() => <Calendar value="2026-12-31" onValueChange={() => {}} />);
+  day("Thursday, December 31, 2026").focus();
+  await userEvent.keyboard("{ArrowRight}{ArrowDown}");
+  await expect
+    .element(page.getByRole("gridcell", { name: "Friday, January 8, 2027" }))
+    .toHaveFocus();
+  const next = page.getByRole("button", { name: "Next month" });
+  await userEvent.click(next);
+  await expect.element(page.getByText("February 2027")).toBeVisible();
+  await expect.element(next).toHaveFocus();
+});
+
 test("a pick makes nothing anew", async () => {
   const [picked, setPicked] = createSignal("2026-12-10");
   renderInApp(() => <Calendar value={picked()} onValueChange={setPicked} />);
