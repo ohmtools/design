@@ -40,17 +40,17 @@ festgehalten wird, im Projekt selbst.
    aufsetzen, dann `components.json` durch
    [`shadcn/components.json`](shadcn/components.json) und `src/index.css`
    durch [`shadcn/index.css`](shadcn/index.css) ersetzen und das Stylesheet
-   holen: `npx --yes github:ohmtools/design add ohmtools`. App-eigenes CSS
-   kommt unter den Import in `src/index.css`. Die Komponenten brauchen React
-   19.2 oder neuer (`useEffectEvent`).
+   holen: `npx --yes --allow-git=root github:ohmtools/design add ohmtools`.
+   App-eigenes CSS kommt unter den Import in `src/index.css`. Die Komponenten
+   brauchen React 19.2 oder neuer (`useEffectEvent`).
 2. Die Oberfläche aus den Elementgruppen bauen (DESIGN.md, „Which group“):
    `AppShell` außen, darin `Views`, `PageEditor`, `Panel`, `Area`, `Expand`,
    `Popup` und `toast()`; den Zustand von `Panel` und `Area` halten
    `usePanels()` und `useArea()` aus `lib/ohmtools/open-state.ts`.
 
    ```sh
-   npx --yes github:ohmtools/design list              # was es gibt
-   npx --yes github:ohmtools/design add app-shell views panel area open-state popup keyboard
+   npx --yes --allow-git=root github:ohmtools/design list              # was es gibt
+   npx --yes --allow-git=root github:ohmtools/design add app-shell views panel area open-state popup keyboard
    ```
 
    `keepFieldsAboveKeyboard()` aus `lib/ohmtools/keyboard.ts` einmal beim Start
@@ -71,7 +71,7 @@ festgehalten wird, im Projekt selbst.
    ```yaml
    - run: |
        shopt -s globstar
-       npx --yes github:ohmtools/design check src/index.css src/styles/ohmtools.css components.json src/components/**/*.tsx src/lib/ohmtools/*.ts
+       npx --yes --allow-git=root github:ohmtools/design check src/index.css src/styles/ohmtools.css components.json src/components/**/*.tsx src/lib/ohmtools/*.ts
    ```
 
 ### Solid-App (SolidJS 2, Tailwind v4)
@@ -83,7 +83,7 @@ festgehalten wird, im Projekt selbst.
    `~/` für `src/` ergänzen, wo sie fehlen. Dann
    [`solid/components.json`](solid/components.json) und
    [`solid/App.css`](solid/App.css) (als `src/App.css`) übernehmen und
-   das Stylesheet holen: `npx --yes github:ohmtools/design add ohmtools`.
+   das Stylesheet holen: `npx --yes --allow-git=root github:ohmtools/design add ohmtools`.
    `~/lib/utils` (`cn`) bringt die App mit.
 2. Die Oberfläche aus denselben Elementgruppen bauen, ein Beispiel mit allen
    ist [`solid/demo/scenes/demo.tsx`](solid/demo/scenes/demo.tsx): `AppShell`,
@@ -95,8 +95,8 @@ festgehalten wird, im Projekt selbst.
    bekommt.
 
    ```sh
-   npx --yes github:ohmtools/design list   # was es gibt; erkennt die App an solid-js in package.json
-   npx --yes github:ohmtools/design add app-shell views panel area open-state popup-menu toasts
+   npx --yes --allow-git=root github:ohmtools/design list   # was es gibt; erkennt die App an solid-js in package.json
+   npx --yes --allow-git=root github:ohmtools/design add app-shell views panel area open-state popup-menu toasts
    ```
 
    Die npm-Pakete, die `add` am Ende nennt, mit genau den genannten Versionen
@@ -110,7 +110,7 @@ festgehalten wird, im Projekt selbst.
    ```yaml
    - run: |
        shopt -s globstar
-       npx --yes github:ohmtools/design check src/App.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts
+       npx --yes --allow-git=root github:ohmtools/design check src/App.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts
    ```
 
 ### Webseite ohne shadcn
@@ -163,8 +163,8 @@ User decisions, in Ultracode, too:
 
 ## Die Prüfung
 
-`npx --yes github:ohmtools/design check <datei>…`, im Wurzelverzeichnis des
-Projekts aufgerufen, endet mit 1, wenn
+`npx --yes --allow-git=root github:ohmtools/design check <datei>…`,
+im Wurzelverzeichnis des Projekts aufgerufen, endet mit 1, wenn
 
 - eine CSS-Datei, die `--primary` in `:root` oder `.dark` deklariert, nicht
   alle Theme-Farben, den Radius und beide Schriften unverändert enthält, hell
@@ -183,7 +183,8 @@ Projekts aufgerufen, endet mit 1, wenn
   `\MakeUppercase`); welche Dateiarten das betrifft, nennt `--help`.
 
 Weitere Stilregeln prüft sie nicht. Für reproduzierbare CI einen Commit festlegen
-(`github:ohmtools/design#<ref>`).
+(`github:ohmtools/design#<ref>`). `--allow-git=root` braucht npm 12, das Pakete
+aus Git sonst ablehnt; ältere Versionen stört es nicht.
 
 ## Das Design ändern
 

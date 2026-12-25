@@ -41,17 +41,17 @@ design and, if it is written down, is written down in the project itself.
    then replace `components.json` with
    [`shadcn/components.json`](shadcn/components.json) and `src/index.css`
    with [`shadcn/index.css`](shadcn/index.css), and fetch the stylesheet:
-   `npx --yes github:ohmtools/design add ohmtools`. The app's own CSS goes
-   below the import in `src/index.css`. The components need React
-   19.2 or later (`useEffectEvent`).
+   `npx --yes --allow-git=root github:ohmtools/design add ohmtools`. The
+   app's own CSS goes below the import in `src/index.css`. The components need
+   React 19.2 or later (`useEffectEvent`).
 2. Build the interface from the element groups (DESIGN.md, "Which group"):
    `AppShell` on the outside, with `Views`, `PageEditor`, `Panel`, `Area`,
    `Expand`, `Popup` and `toast()` inside; `usePanels()` and `useArea()` from
    `lib/ohmtools/open-state.ts` hold the state of `Panel` and `Area`.
 
    ```sh
-   npx --yes github:ohmtools/design list              # what is available
-   npx --yes github:ohmtools/design add app-shell views panel area open-state popup keyboard
+   npx --yes --allow-git=root github:ohmtools/design list              # what is available
+   npx --yes --allow-git=root github:ohmtools/design add app-shell views panel area open-state popup keyboard
    ```
 
    Call `keepFieldsAboveKeyboard()` from `lib/ohmtools/keyboard.ts` once at
@@ -72,7 +72,7 @@ design and, if it is written down, is written down in the project itself.
    ```yaml
    - run: |
        shopt -s globstar
-       npx --yes github:ohmtools/design check src/index.css src/styles/ohmtools.css components.json src/components/**/*.tsx src/lib/ohmtools/*.ts
+       npx --yes --allow-git=root github:ohmtools/design check src/index.css src/styles/ohmtools.css components.json src/components/**/*.tsx src/lib/ohmtools/*.ts
    ```
 
 ### Solid app (SolidJS 2, Tailwind v4)
@@ -84,8 +84,8 @@ design and, if it is written down, is written down in the project itself.
    where they are missing. Then take over
    [`solid/components.json`](solid/components.json) and
    [`solid/App.css`](solid/App.css) (as `src/App.css`) and fetch the
-   stylesheet: `npx --yes github:ohmtools/design add ohmtools`. The app brings
-   `~/lib/utils` (`cn`).
+   stylesheet: `npx --yes --allow-git=root github:ohmtools/design add ohmtools`.
+   The app brings `~/lib/utils` (`cn`).
 2. Build the interface from the same groups of elements, all of them shown in
    [`solid/demo/scenes/demo.tsx`](solid/demo/scenes/demo.tsx): `AppShell`, in
    it `Views`, `PageEditor`, `Panel`, `Area`, `Expand`, `toast()` and one
@@ -95,8 +95,8 @@ design and, if it is written down, is written down in the project itself.
    ("Close", "Back") is in the language `AppShell` is given as `locale`.
 
    ```sh
-   npx --yes github:ohmtools/design list   # what there is; knows the app by solid-js in package.json
-   npx --yes github:ohmtools/design add app-shell views panel area open-state popup-menu toasts
+   npx --yes --allow-git=root github:ohmtools/design list   # what there is; knows the app by solid-js in package.json
+   npx --yes --allow-git=root github:ohmtools/design add app-shell views panel area open-state popup-menu toasts
    ```
 
    Install the npm packages `add` names at the end in exactly the versions
@@ -110,7 +110,7 @@ design and, if it is written down, is written down in the project itself.
    ```yaml
    - run: |
        shopt -s globstar
-       npx --yes github:ohmtools/design check src/App.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts
+       npx --yes --allow-git=root github:ohmtools/design check src/App.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts
    ```
 
 ### Web page without shadcn
@@ -163,8 +163,8 @@ User decisions, in Ultracode, too:
 
 ## The check
 
-`npx --yes github:ohmtools/design check <file>…`, run in the project's root
-directory, exits with 1 if
+`npx --yes --allow-git=root github:ohmtools/design check <file>…`, run in
+the project's root directory, exits with 1 if
 
 - a CSS file that declares `--primary` in `:root` or `.dark` does not contain
   all theme colours, the radius and both fonts unchanged, light and dark (variables of the app's
@@ -182,7 +182,8 @@ directory, exits with 1 if
   `\MakeUppercase`); `--help` names the file types this covers.
 
 It checks no other style rules. For reproducible CI, pin a commit
-(`github:ohmtools/design#<ref>`).
+(`github:ohmtools/design#<ref>`). npm 12 needs `--allow-git=root`, it refuses
+packages from Git otherwise; older versions do not mind it.
 
 ## Changing the design
 

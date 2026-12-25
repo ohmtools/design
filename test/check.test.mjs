@@ -367,7 +367,7 @@ test("the CI step of the READMEs checks components at every depth, though bash l
     const command = `node "${path.join(repo, "bin/ohmtools-design.mjs")}"`;
     fs.writeFileSync(
       path.join(dir, "step.sh"),
-      step.replace("npx --yes github:ohmtools/design", () => command),
+      step.replace("npx --yes --allow-git=root github:ohmtools/design", () => command),
     );
     const { stderr } = spawnSync("bash", ["-e", "step.sh"], { cwd: dir, encoding: "utf8" });
     for (const file of ["T.tsx", "a/T.tsx", "a/b/T.tsx"]) {

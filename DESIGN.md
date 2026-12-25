@@ -99,7 +99,7 @@ of element in every app, and each screen size has its own element for it.
 
 Apps build on shadcn/ui (`base-vega`), in Solid on Solid UI (`vega`), with the
 design's stylesheet and take these elements from the shared components
-(`npx github:ohmtools/design add …`, see the [README](README.md)). The
+(`npx --yes --allow-git=root github:ohmtools/design add …`, see the [README](README.md)). The
 shared components are not rebuilt or restyled per app; a change to one goes
 into this repository, for every app. What an app puts inside them, and its
 whole content area, is the app's own design.

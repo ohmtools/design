@@ -128,6 +128,6 @@ export function checkCopy(text) {
   const name = path.basename(marker[1]).replace(/\.(tsx?|css)$/, "");
   return [
     `differs from the design's ${marker[1]}: do not edit a copied component, ` +
-      `run \`npx --yes github:ohmtools/design add ${name}\` (or change it in the design)`,
+      `run \`npx --yes --allow-git=root github:ohmtools/design add ${name}\` (or change it in the design)`,
   ];
 }
