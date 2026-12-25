@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { button, expect, field, test, type Open } from "./test";
+import { button, expect, field, restingBox, test, type Open } from "./test";
 
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
@@ -173,6 +173,44 @@ test("what is switched on looks different from what the pointer is on", async ({
       }
     }
   }
+});
+
+/** What one sees at its left edge, beside its text or icon */
+async function pixelOf(page: Page, one: Locator) {
+  await one.scrollIntoViewIfNeeded();
+  const { x, y, height } = (await one.boundingBox())!;
+  const clip = { x: x + 5, y: y + height / 2, width: 1, height: 1 };
+  return (await page.screenshot({ clip })).toString("base64");
+}
+
+test("in forced colours, too, what is picked, pressed or open looks different", async ({
+  open,
+  step,
+}) => {
+  test.skip(step !== "wide", "the same on every step");
+  const page = await openKit(open);
+  await page.emulateMedia({ forcedColors: "active" });
+  const kit = ground(page, "On the glass");
+  const tab = (name: string) => kit.getByRole("tab", { name });
+  const day = (name: string) => kit.getByRole("gridcell", { name });
+  for (const [on, off] of [
+    [button(kit, "Lecture"), button(kit, "Exercise")],
+    [button(kit, "Notes"), button(kit, "Edit")],
+    [tab("Linear"), tab("Logarithmic")],
+    [day("December 10"), day("December 17")],
+  ] as const)
+    expect
+      .soft(await pixelOf(page, on), String(on))
+      .not.toBe(await pixelOf(page, off));
+
+  await open("panels-area");
+  await button(page, "Settings").click();
+  const section = (name: string) =>
+    page.getByRole("navigation").getByRole("button", { name });
+  await restingBox(section("General"));
+  expect(await pixelOf(page, section("General"))).not.toBe(
+    await pixelOf(page, section("Constants")),
+  );
 });
 
 test("a field with a mistake is red and says what is wrong with it", async ({
