@@ -2,26 +2,15 @@
   "name": "@ohmtools/design",
   "version": "3.0.0",
   "private": true,
-  "description": "What OhmTools projects share: a colour scheme, shared UI components and a few rules.",
+  "description": "What OhmTools projects share: colours, UI components and a few rules.",
   "license": "BSD-3-Clause",
   "type": "module",
+  "packageManager": "bun@1.5.0",
   "repository": "github:ohmtools/design",
   "bin": {
-    "ohmtools-design": "bin/ohmtools-design.mjs"
-  },
-  "files": [
-    "bin",
-    "scripts",
-    "tokens",
-    "shadcn",
-    "dist"
-  ],
-  "engines": {
-    "node": ">=22"
+    "ohmtools-design": "cli/ohmtools-design.mjs"
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "check": "node scripts/build.mjs --check",
-    "test": "node --test"
+    "test": "bun test --isolate cli shadcn/src"
   }
 }

@@ -1,9 +1,12 @@
-// ohmtools/design: shadcn/src/components/ohmtools/expand.tsx (copied by `ohmtools-design add`, do not edit)
 import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 
 export function Expand({
   title,
@@ -20,9 +23,18 @@ export function Expand({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <Collapsible open={open} onOpenChange={setOpen} className={cn("flex flex-col", className)}>
+    <Collapsible
+      open={open}
+      onOpenChange={setOpen}
+      className={cn("flex flex-col", className)}
+    >
       <CollapsibleTrigger
-        render={<Button variant="ghost" className="-ml-2.5 self-start text-muted-foreground" />}
+        render={
+          <Button
+            variant="ghost"
+            className="-ml-2.5 self-start text-muted-foreground"
+          />
+        }
       >
         {icon}
         {title}

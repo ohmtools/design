@@ -1,7 +1,7 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/steps.ts (copied by `ohmtools-design add`, do not edit)
 import { useSyncExternalStore } from "react";
 
-export const COMPACT_QUERY = "(width >= 40rem), (height < 600px) and (orientation: landscape)";
+export const COMPACT_QUERY =
+  "(width >= 40rem), (height < 600px) and (orientation: landscape)";
 export const WIDE_QUERY = "(width >= 64rem)";
 export const SHORT_QUERY = "(height < 600px) and (orientation: landscape)";
 export const HOVER_QUERY = "(hover: hover)";

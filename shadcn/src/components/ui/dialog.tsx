@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ui/dialog.tsx (copied by `ohmtools-design add`, do not edit)
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "@/lib/utils";
@@ -23,7 +22,10 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
-function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
+function DialogOverlay({
+  className,
+  ...props
+}: DialogPrimitive.Backdrop.Props) {
   const scrim = useScrim();
   return (
     <DialogPrimitive.Backdrop
@@ -70,7 +72,13 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            render={<Button variant="ghost" className="absolute top-4 right-4" size="icon-sm" />}
+            render={
+              <Button
+                variant="ghost"
+                className="absolute top-4 right-4"
+                size="icon-sm"
+              />
+            }
           >
             <XIcon />
             <span className="sr-only">{closeLabel}</span>
@@ -106,7 +114,10 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       // `compact:`, not shadcn's `sm:`: a phone on its side gets the row, too.
-      className={cn("gap-2 flex flex-col-reverse compact:flex-row compact:justify-end", className)}
+      className={cn(
+        "gap-2 flex flex-col-reverse compact:flex-row compact:justify-end",
+        className,
+      )}
       {...props}
     >
       {children}
@@ -133,7 +144,10 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   );
 }
 
-function DialogDescription({ className, ...props }: DialogPrimitive.Description.Props) {
+function DialogDescription({
+  className,
+  ...props
+}: DialogPrimitive.Description.Props) {
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"

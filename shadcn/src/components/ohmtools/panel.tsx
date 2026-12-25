@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/panel.tsx (copied by `ohmtools-design add`, do not edit)
 import {
   useEffect,
   useLayoutEffect,
@@ -16,7 +15,12 @@ import { PanelHeader } from "@/components/ohmtools/panel-header";
 import { PanelSheet } from "@/components/ohmtools/panel-sheet";
 import { usePage, useShell } from "@/components/ohmtools/app-shell";
 import { comeAnewAbove } from "@/lib/ohmtools/in-turn";
-import { focusTrail, focusWentAway, returnFocus, takeFocus } from "@/lib/ohmtools/page-focus";
+import {
+  focusTrail,
+  focusWentAway,
+  returnFocus,
+  takeFocus,
+} from "@/lib/ohmtools/page-focus";
 import { currentStep, useStep } from "@/lib/ohmtools/steps";
 import { useBack, useInTurn, useOpening } from "@/lib/ohmtools/use-back";
 
@@ -58,7 +62,8 @@ export function Panel({
   usePage(page, onClose, opening);
   useBack(page && onBack !== undefined, "sub", onBack, opening);
   // A page opened later lies over the panel: the sheet comes back as that closes.
-  const cover = sheet && lastPage && lastPage.order > opening.order ? lastPage : undefined;
+  const cover =
+    sheet && lastPage && lastPage.order > opening.order ? lastPage : undefined;
   const covered = cover !== undefined;
   // Covered it keeps a level of its own, under that page's.
   useBack(open && sheet, covered ? "page" : "popup", onClose, opening);
@@ -71,15 +76,20 @@ export function Panel({
   }, [open, sheet, covered, order]);
   const range = { min: width.min, max: Math.max(width.min, width.max) };
   const initial = clamp(width.initial ?? DEFAULT_WIDTH.initial, range);
-  const [stored, setStored] = useState(() => ({ key: storageKey, width: readWidth(storageKey) }));
+  const [stored, setStored] = useState(() => ({
+    key: storageKey,
+    width: readWidth(storageKey),
+  }));
   // One container may show several panels in turn: each keeps its own width.
-  if (stored.key !== storageKey) setStored({ key: storageKey, width: readWidth(storageKey) });
+  if (stored.key !== storageKey)
+    setStored({ key: storageKey, width: readWidth(storageKey) });
   const [drag, setDrag] = useState<number | null>(null);
   const asked = Math.max(range.min, drag ?? stored.width ?? initial);
 
   const column = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
-    if (step === "wide" && opening.turned && column.current) takeFocus(column.current);
+    if (step === "wide" && opening.turned && column.current)
+      takeFocus(column.current);
   }, [opening.turned, step]);
   const keep = useKept(open, covered);
   const place = <KeptHere keep={keep} />;
@@ -115,7 +125,11 @@ export function Panel({
             ref={(element) => {
               column.current = element;
               return () => {
-                if (currentStep() !== "wide" || !element?.contains(document.activeElement)) return;
+                if (
+                  currentStep() !== "wide" ||
+                  !element?.contains(document.activeElement)
+                )
+                  return;
                 // A render alone comes here, too: only a sidebar that is gone gives it back.
                 queueMicrotask(() => {
                   if (!element.isConnected) returnFocus(opening.focusBefore);
@@ -167,7 +181,11 @@ export function Panel({
   return (
     <>
       {container}
-      <Kept keep={keep} frame={`${step} ${inTurn}`} scrim={sheet ? "dimmed" : undefined}>
+      <Kept
+        keep={keep}
+        frame={`${step} ${inTurn}`}
+        scrim={sheet ? "dimmed" : undefined}
+      >
         <PanelBody sub={onBack !== undefined} comeBackAt={keep.comeBackAt}>
           {children}
         </PanelBody>
@@ -197,7 +215,10 @@ function PanelBody({
     const element = scroller.current;
     if (!element || !focusWentAway()) return;
     element.tabIndex = -1;
-    returnFocus([element, ...(sub ? [] : inMain.filter((one) => element.contains(one)))]);
+    returnFocus([
+      element,
+      ...(sub ? [] : inMain.filter((one) => element.contains(one))),
+    ]);
     if (document.activeElement !== element) element.removeAttribute("tabindex");
   }, [sub]);
   return (
@@ -208,12 +229,18 @@ function PanelBody({
       }}
       // Tab reaches a scroller without controls, but not one with a `tabindex` of -1.
       onBlur={({ target, currentTarget }) => {
-        if (target === currentTarget && document.hasFocus()) target.removeAttribute("tabindex");
+        if (target === currentTarget && document.hasFocus())
+          target.removeAttribute("tabindex");
       }}
       className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] compact:px-6 [&[tabindex]]:outline-none"
     >
       {/* First: a view that scrolls to something as it appears does so after this. */}
-      <ViewPlace sub={sub} scroller={scroller} mainPlace={mainPlace} comeBackAt={comeBackAt} />
+      <ViewPlace
+        sub={sub}
+        scroller={scroller}
+        mainPlace={mainPlace}
+        comeBackAt={comeBackAt}
+      />
       {children}
     </div>
   );
@@ -318,7 +345,9 @@ function ResizeEdge({
   useLayoutEffect(() => {
     const column = edge.current?.parentElement;
     if (!column) return;
-    const observer = new ResizeObserver(() => setShown(Math.round(column.offsetWidth)));
+    const observer = new ResizeObserver(() =>
+      setShown(Math.round(column.offsetWidth)),
+    );
     observer.observe(column, { box: "border-box" });
     return () => observer.disconnect();
   }, []);

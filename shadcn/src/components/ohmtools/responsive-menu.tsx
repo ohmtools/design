@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/responsive-menu.tsx (copied by `ohmtools-design add`, do not edit)
 import {
   cloneElement,
   createContext,
@@ -34,7 +33,12 @@ import { focusAfter } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useInTurn } from "@/lib/ohmtools/use-back";
 
-type MenuContext = { narrow: boolean; open: boolean; close: () => void; checks: boolean };
+type MenuContext = {
+  narrow: boolean;
+  open: boolean;
+  close: () => void;
+  checks: boolean;
+};
 
 const Context = createContext<MenuContext>({
   narrow: false,
@@ -121,7 +125,10 @@ export function ResponsiveMenu({
             finalFocus={finalFocus}
             align={align}
             aria-label={title}
-            className={cn("w-auto min-w-32 max-w-[calc(100vw-1rem)] wrap-anywhere", className)}
+            className={cn(
+              "w-auto min-w-32 max-w-[calc(100vw-1rem)] wrap-anywhere",
+              className,
+            )}
           >
             {children}
           </DropdownMenuContent>
@@ -135,7 +142,12 @@ export function ResponsiveMenu({
 function focusInLongMenu(item: HTMLElement) {
   const menu = item.closest("[role=menu]");
   const first = menu?.firstElementChild;
-  if (!menu || !(first instanceof HTMLElement) || menu.scrollHeight <= menu.clientHeight) return;
+  if (
+    !menu ||
+    !(first instanceof HTMLElement) ||
+    menu.scrollHeight <= menu.clientHeight
+  )
+    return;
   item.focus({ preventScroll: true });
   const top = item.offsetTop - first.offsetTop;
   menu.scrollTop = top - (menu.clientHeight - item.offsetHeight) / 2;
@@ -232,7 +244,10 @@ export function ResponsiveMenuGroup({
   if (narrow) {
     return (
       <li>
-        <div id={labelId} className="px-2 pt-2 pb-1 text-xs text-muted-foreground">
+        <div
+          id={labelId}
+          className="px-2 pt-2 pb-1 text-xs text-muted-foreground"
+        >
           {label}
         </div>
         <ul aria-labelledby={labelId} className="flex flex-col">

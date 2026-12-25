@@ -1,13 +1,13 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/page-history.ts (copied by `ohmtools-design add`, do not edit)
-
-// Why each rule here is there: specs/app-shell.md, "Back", and
-// test/page-history.test.mjs.
+// Why each rule here is there: test/page-history.test.mjs.
 
 type Entry = { key: string; index: number; sameDocument: boolean };
 type Navigation = EventTarget & {
   readonly currentEntry: Entry | null;
   entries: () => Entry[];
-  traverseTo: (key: string) => { committed: Promise<unknown>; finished: Promise<unknown> };
+  traverseTo: (key: string) => {
+    committed: Promise<unknown>;
+    finished: Promise<unknown>;
+  };
 };
 
 // From the bottom up.
@@ -41,14 +41,21 @@ const undoneAddresses: string[] = [];
 export const nextOpening = () => ++openings;
 
 const liesOver = (one: Level, other: Level) => {
-  const [layer, otherLayer] = [one, other].map((level) => LAYERS.indexOf(level.layer));
+  const [layer, otherLayer] = [one, other].map((level) =>
+    LAYERS.indexOf(level.layer),
+  );
   const alike = layer === otherLayer || (layer <= SUB && otherLayer <= SUB);
-  if (alike && one.opening !== other.opening) return one.opening > other.opening;
+  if (alike && one.opening !== other.opening)
+    return one.opening > other.opening;
   return layer > otherLayer;
 };
 
 // `opening` is the page's for the page and its sub view alike.
-export function openLevel(layer: Layer, back: Back, opening = Infinity): () => void {
+export function openLevel(
+  layer: Layer,
+  back: Back,
+  opening = Infinity,
+): () => void {
   const level: Level = { layer, back, asked: false, opening };
   const above = levels.findIndex((one) => liesOver(one, level));
   levels.splice(above === -1 ? levels.length : above, 0, level);
@@ -69,7 +76,8 @@ export function followHistory(): () => void {
   found.addEventListener("navigateerror", onNavigateError);
   ownKeys = new Set([...ownKeys, ...stored()]);
   // After `location.replace` Chromium keeps the entry's key for the new document.
-  if (!entries()[here() - 1]?.sameDocument) ownKeys.delete(found.currentEntry.key);
+  if (!entries()[here() - 1]?.sameDocument)
+    ownKeys.delete(found.currentEntry.key);
   remember();
   later();
   return () => {
@@ -106,7 +114,8 @@ const here = () => navigation?.currentEntry?.index ?? -1;
 const isOwn = (entry: Entry | undefined): entry is Entry =>
   entry !== undefined && ownKeys.has(entry.key);
 
-const isLeftover = (entry: Entry | undefined) => isOwn(entry) && !heldKeys.includes(entry.key);
+const isLeftover = (entry: Entry | undefined) =>
+  isOwn(entry) && !heldKeys.includes(entry.key);
 
 const levelsWithEntry = () => (levels[0]?.layer === "popup" ? [] : levels);
 
@@ -168,7 +177,11 @@ function remember() {
   last = place();
 }
 
-const place = (): Place => ({ index: here(), url: location.href, state: history.state });
+const place = (): Place => ({
+  index: here(),
+  url: location.href,
+  state: history.state,
+});
 
 function onEntryChange(event: Event) {
   const { navigationType } = event as Event & { navigationType: string };
@@ -199,7 +212,8 @@ type NavigateEvent = Event & {
 // A traversal of ours would cancel a navigation that is under way. A link may
 // turn out to be a download, which nothing tells: the next input ends that.
 function onNavigate(event: Event) {
-  const { destination, downloadRequest, navigationType } = event as NavigateEvent;
+  const { destination, downloadRequest, navigationType } =
+    event as NavigateEvent;
   if (destination.sameDocument || downloadRequest !== null) return;
   leaving = navigationType === "reload" ? "reloading" : "maybe";
   waitingForInput = true;
@@ -215,7 +229,8 @@ function onPopState(event: PopStateEvent) {
   if (!navigation) return;
   detour = undefined;
   const from = last?.index ?? here();
-  const arrived = travellingTo !== null && navigation.currentEntry?.key === travellingTo;
+  const arrived =
+    travellingTo !== null && navigation.currentEntry?.key === travellingTo;
   if (arrived) travellingTo = null;
   const added = arrived ? addedMeanwhile() : undefined;
   if (added || keepAddressAndState()) event.stopImmediatePropagation();
@@ -250,7 +265,9 @@ function returnTo(by: Navigation, added: Entry) {
 function goBack(count: number, seen: boolean) {
   const above = levelsWithEntry().slice(heldKeys.length).reverse();
   if (above.length > 0) waitingForInput = true;
-  for (const level of above.filter((one) => !one.asked).slice(0, Math.max(count, 1))) {
+  for (const level of above
+    .filter((one) => !one.asked)
+    .slice(0, Math.max(count, 1))) {
     if (!level.back(seen)) break;
     level.asked = true;
   }
@@ -259,7 +276,10 @@ function goBack(count: number, seen: boolean) {
 function keepAddressAndState(): boolean {
   if (!last) return false;
   const { index, url, state } = last;
-  const passed = entries().slice(Math.min(index, here()) + 1, Math.max(index, here()) + 1);
+  const passed = entries().slice(
+    Math.min(index, here()) + 1,
+    Math.max(index, here()) + 1,
+  );
   if (passed.length === 0 || !passed.every(isOwn)) return false;
   const gone = location.href;
   if (url === gone && state === history.state) return true;
@@ -299,8 +319,12 @@ function onInput() {
 
 function stored(): string[] {
   try {
-    const keys: unknown = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "[]");
-    return Array.isArray(keys) ? keys.filter((key) => typeof key === "string") : [];
+    const keys: unknown = JSON.parse(
+      sessionStorage.getItem(STORAGE_KEY) ?? "[]",
+    );
+    return Array.isArray(keys)
+      ? keys.filter((key) => typeof key === "string")
+      : [];
   } catch {
     return [];
   }

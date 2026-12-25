@@ -1,7 +1,17 @@
-// ohmtools/design: shadcn/src/components/ohmtools/phone-drawer.tsx (copied by `ohmtools-design add`, do not edit)
-import { useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { cn } from "@/lib/utils";
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import {
   bringIntoSight,
   focusTakenAway,
@@ -40,7 +50,10 @@ export function dismissible(
   });
 }
 
-export function leave(dismiss: Exclude<Dismiss, "block">, onOpenChange: (open: boolean) => void) {
+export function leave(
+  dismiss: Exclude<Dismiss, "block">,
+  onOpenChange: (open: boolean) => void,
+) {
   if (dismiss !== "close") dismiss();
   onOpenChange(false);
 }
@@ -51,7 +64,8 @@ export function usePopupBack(
   onOpenChange: (open: boolean) => void,
   opening?: Opening,
 ) {
-  const back = dismiss === "block" ? undefined : () => leave(dismiss, onOpenChange);
+  const back =
+    dismiss === "block" ? undefined : () => leave(dismiss, onOpenChange);
   useBack(open, "popup", back, opening);
 }
 
@@ -70,7 +84,8 @@ export function useOpenState(
   return [shown, setShown, opening];
 }
 
-export const triggerOf = (id: string) => document.querySelector(`[data-trigger="${id}"]`);
+export const triggerOf = (id: string) =>
+  document.querySelector(`[data-trigger="${id}"]`);
 
 // The turned phone shows less of what the popup hangs on: its trigger may lie out of sight.
 export function useTriggerInSight(
@@ -92,7 +107,8 @@ export function useTriggerInSight(
 export function useTriggerFocus(id: string, narrow: boolean, shown: boolean) {
   const keepFocus = useEffectEvent(() => {
     const trigger = focusTakenAway();
-    if (!shown && trigger?.getAttribute("data-trigger") === id) returnFocus([trigger]);
+    if (!shown && trigger?.getAttribute("data-trigger") === id)
+      returnFocus([trigger]);
   });
   useLayoutEffect(() => keepFocus(), [narrow]);
 }
@@ -153,8 +169,15 @@ export function PhoneDrawerContent({
           className,
         )}
       >
-        <div className={cn("flex flex-col gap-1", titleHidden && !description && "sr-only")}>
-          <DrawerTitle className={cn("text-base font-semibold", titleHidden && "sr-only")}>
+        <div
+          className={cn(
+            "flex flex-col gap-1",
+            titleHidden && !description && "sr-only",
+          )}
+        >
+          <DrawerTitle
+            className={cn("text-base font-semibold", titleHidden && "sr-only")}
+          >
             {title}
           </DrawerTitle>
           {description && <DrawerDescription>{description}</DrawerDescription>}

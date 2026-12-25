@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/page-editor.tsx (copied by `ohmtools-design add`, do not edit)
 import { useState, type ReactNode } from "react";
 import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,7 +32,11 @@ export function PageEditor({
       ) : (
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">{summary}</div>
-          <Button variant="outline" className="h-10 compact:h-9" onClick={() => setOpen(true)}>
+          <Button
+            variant="outline"
+            className="h-10 compact:h-9"
+            onClick={() => setOpen(true)}
+          >
             <Pencil data-icon="inline-start" />
             {editLabel}
           </Button>

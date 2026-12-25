@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/panel-header.tsx (copied by `ohmtools-design add`, do not edit)
 import type { ReactNode } from "react";
 import { ChevronLeft, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,12 +34,21 @@ export function PanelHeader({
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <h2 className="truncate text-base leading-6 font-semibold">{title}</h2>
-        {subtitle && <span className="truncate text-xs text-muted-foreground">{subtitle}</span>}
+        {subtitle && (
+          <span className="truncate text-xs text-muted-foreground">
+            {subtitle}
+          </span>
+        )}
       </div>
       <div className="-mr-2 flex shrink-0 items-center gap-2">
         {actions}
         {onClose && (
-          <Button variant="ghost" size="icon" aria-label={closeLabel} onClick={onClose}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={closeLabel}
+            onClick={onClose}
+          >
             <X />
           </Button>
         )}

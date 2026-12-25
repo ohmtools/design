@@ -1,50 +1,58 @@
-# OhmTools design — working notes
+# OhmTools design: working notes
 
-What every OhmTools repo shares: `DESIGN.md` (the look), `CONVENTIONS.md` (language and code), `tokens/`
-(values), `shadcn/src/` (components), `specs/` (their detail). Usage: `README.md`. Read `NOTES.md`
-before touching tokens, components or outputs and put what concerns more than one place there, not here.
+`README.md` says what is where. Read `solid/README.md` or `shadcn/README.md`
+before touching the components there.
 
 ## Rules
 
-- **The bare minimum and nothing else** (user decision). A rule enters `DESIGN.md` only when the user asks
-  for it for every project; a decision made on one project goes into that project's `DESIGN.md`. Never
-  turn a loose rule into a ban.
-- **A change here is a change for every app.** Change a token, a fixed rule or an output format only when
-  the user asks, and list first what it changes for which repo.
-- Components and token values come from zeiteisen, never from another repo.
-- Never edit a generated file (`shadcn/src/styles/ohmtools.css`, `shadcn/index.css`, `dist/*`, the colour
-  table in `DESIGN.md`): edit `tokens/` or `scripts/outputs.mjs`, then `npm run build`.
-- No npm dependencies outside `demo/`: other repos run `bin/ohmtools-design.mjs` straight from git.
+- **The bare minimum and nothing else** (user decision, 2026-12-13): designs
+  made from a long rule list came out monotone. A rule enters `DESIGN.md` only
+  when the user asks for it for every project; a decision on one project goes
+  into that project. Never turn a loose rule into a ban.
+- **A change here is a change for every app.** Change a colour, a rule or a
+  component's behaviour only when the user asks, and list first what it changes
+  for which repo.
+- Components and colours come from zeiteisen, never from another repo.
+- A colour is changed in `colors.css` and nowhere else.
+- No dependencies outside `shadcn/demo/` and `solid/`: apps run
+  `cli/ohmtools-design.mjs` straight from git, the React ones with Node.
+- `solid/` follows Solid's own recommendations (its skill in
+  `solid/node_modules/solid-js/skills/`, its templates, Solid UI, UI SDK) and
+  takes a well-kept library before logic of its own. Nothing is translated from
+  `shadcn/` (user decisions, 2026-12-24).
 
 ## Checks
 
 ```sh
-npm run check && npm test
-cd demo && npm ci && npm run build && npm run test:e2e  # the components in a browser
+bun fmt && bun run test
+(cd shadcn/demo && bun ci && bun run build && bun run test:e2e)
+cd solid && bun ci && bun lint && bun run build && bun run test --run && bun run test:e2e
 ```
 
-Every visible change in the browser, too: 360 and 400 px, 844 × 390, 834 × 1194 and 1440 px, German and
-English, light and dark. The app to try the components in is `demo/`.
+Look at every visible change in the browser, too: 360 and 400 px, 844 × 390, 834
+× 1194 and 1440 px, German and English, light and dark. A bug gets a failing
+test first.
 
 ## Language and comments
 
-Rules for every OhmTools repo: `CONVENTIONS.md`. In short:
+The same in every OhmTools repo:
 
-- Documents for users are German first with an English version (`README.md`, `README.en.md`), changed
-  in the same commit.
-- Code, comments, tests and script output are English. Interface texts and names already in use outside
-  the repo (storage keys, link parameters, file formats) are not affected.
-- Logic stays out of React, in the apps' `src/lib/`.
-- A remark about a piece of code is a comment at that code, not a line in `NOTES.md` or `CLAUDE.md`. Only
-  what neither the code nor a test can say, in one or two lines.
+- Documents for users are German first with an English version (`README.md`,
+  `README.en.md`), changed in the same commit. Everything else is English: code,
+  comments, tests, script output, working notes. Interface texts and names
+  already in use outside the repo are not affected.
+- Logic stays out of React and Solid, in the apps' `src/lib/`, and is tested
+  there.
+- Code documents itself, and a test holds what must stay so. A comment is only
+  for what neither can say, in one or two lines, at its code.
 
 ## Working with agents
 
 User decisions, in Ultracode, too:
 
-- An agent solves its task, checks it itself and is done. No second agent checks it. One check of the
-  whole comes at the end; what it finds becomes new tasks.
+- An agent solves its task, checks it itself and is done. One check of the whole
+  comes at the end; what it finds becomes new tasks.
 - Never give out the same work twice: sort the tasks by cause and file first.
-- Look at the machine first (`nproc`, `free -g`): with a browser or a build, about one agent per core.
-- Fix findings, small ones too, one commit each. "Braucht eine Entscheidung" is only for large things,
-  real doubt and what breaks a rule of the user.
+- With a browser or a build, about one agent per core.
+- Fix findings, small ones too, one commit each. "Braucht eine Entscheidung" is
+  only for large things, real doubt and what breaks a rule of the user.

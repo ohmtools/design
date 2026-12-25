@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ui/calendar.tsx (copied by `ohmtools-design add`, do not edit)
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import {
@@ -11,7 +10,11 @@ import {
 } from "react-day-picker";
 
 import { Button, buttonVariants } from "@/components/ui/button";
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from "lucide-react";
 
 function Calendar({
   className,
@@ -49,7 +52,10 @@ function Calendar({
       }}
       classNames={{
         root: cn("w-fit", defaultClassNames.root),
-        months: cn("relative flex flex-col gap-4 md:flex-row", defaultClassNames.months),
+        months: cn(
+          "relative flex flex-col gap-4 md:flex-row",
+          defaultClassNames.months,
+        ),
         month: cn("flex w-full flex-col gap-4", defaultClassNames.month),
         nav: cn(
           "absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1",
@@ -77,7 +83,10 @@ function Calendar({
           "has-focus:border-ring border-input has-focus:ring-ring/50 border shadow-xs has-focus:ring-3 relative rounded-(--cell-radius)",
           defaultClassNames.dropdown_root,
         ),
-        dropdown: cn("absolute inset-0 bg-popover opacity-0", defaultClassNames.dropdown),
+        dropdown: cn(
+          "absolute inset-0 bg-popover opacity-0",
+          defaultClassNames.dropdown,
+        ),
         caption_label: cn(
           "font-medium select-none",
           captionLayout === "label"
@@ -92,8 +101,14 @@ function Calendar({
           defaultClassNames.weekday,
         ),
         week: cn("mt-2 flex w-full", defaultClassNames.week),
-        week_number_header: cn("w-(--cell-size) select-none", defaultClassNames.week_number_header),
-        week_number: cn("text-xs text-muted-foreground select-none", defaultClassNames.week_number),
+        week_number_header: cn(
+          "w-(--cell-size) select-none",
+          defaultClassNames.week_number_header,
+        ),
+        week_number: cn(
+          "text-xs text-muted-foreground select-none",
+          defaultClassNames.week_number,
+        ),
         day: cn(
           "group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-r-(--cell-radius)",
           props.showWeekNumber
@@ -112,12 +127,18 @@ function Calendar({
           "relative isolate z-0 rounded-r-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:left-0 after:w-4 after:bg-muted",
           defaultClassNames.range_end,
         ),
-        today: cn("rounded-(--cell-radius) bg-muted text-foreground", defaultClassNames.today),
+        today: cn(
+          "rounded-(--cell-radius) bg-muted text-foreground",
+          defaultClassNames.today,
+        ),
         outside: cn(
           "text-muted-foreground aria-selected:text-muted-foreground",
           defaultClassNames.outside,
         ),
-        disabled: cn("text-muted-foreground opacity-50", defaultClassNames.disabled),
+        disabled: cn(
+          "text-muted-foreground opacity-50",
+          defaultClassNames.disabled,
+        ),
         hidden: cn("invisible", defaultClassNames.hidden),
         ...classNames,
       }}
@@ -133,7 +154,14 @@ function Calendar({
 // Defined once: in the render, each one of the app built the calendar anew and lost the focus.
 const calendarComponents: Partial<CustomComponents> = {
   Root: ({ className, rootRef, ...props }) => {
-    return <div data-slot="calendar" ref={rootRef} className={cn(className)} {...props} />;
+    return (
+      <div
+        data-slot="calendar"
+        ref={rootRef}
+        className={cn(className)}
+        {...props}
+      />
+    );
   },
   Chevron: ({ className, orientation, ...props }) => {
     if (orientation === "left") {
@@ -141,7 +169,9 @@ const calendarComponents: Partial<CustomComponents> = {
     }
 
     if (orientation === "right") {
-      return <ChevronRightIcon className={cn("size-4", className)} {...props} />;
+      return (
+        <ChevronRightIcon className={cn("size-4", className)} {...props} />
+      );
     }
 
     return <ChevronDownIcon className={cn("size-4", className)} {...props} />;

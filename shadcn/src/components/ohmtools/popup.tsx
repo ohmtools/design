@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/popup.tsx (copied by `ohmtools-design add`, do not edit)
 import type { ComponentProps } from "react";
 import { ResponsiveAlertDialog } from "@/components/ohmtools/responsive-alert-dialog";
 import { ResponsiveDialog } from "@/components/ohmtools/responsive-dialog";

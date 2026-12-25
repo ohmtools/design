@@ -1,5 +1,11 @@
-// ohmtools/design: shadcn/src/components/ohmtools/responsive-dialog.tsx (copied by `ohmtools-design add`, do not edit)
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
@@ -32,7 +38,12 @@ import {
   unlessFocused,
 } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
-import { useInTurn, useOpening, useOverPopup, usePopupOpen } from "@/lib/ohmtools/use-back";
+import {
+  useInTurn,
+  useOpening,
+  useOverPopup,
+  usePopupOpen,
+} from "@/lib/ohmtools/use-back";
 
 export function ResponsiveDialog({
   open: asked,
@@ -117,18 +128,30 @@ export function ResponsiveDialog({
               initialFocus={unlessFocused(
                 popup,
                 initialFocus ??
-                  ((openedBy) => focusInSight(popup.current, opening.turned ? "touch" : openedBy)),
+                  ((openedBy) =>
+                    focusInSight(
+                      popup.current,
+                      opening.turned ? "touch" : openedBy,
+                    )),
               )}
               finalFocus={focusAfter(opening)}
               onScroll={({ target, currentTarget }) => {
                 if (target === currentTarget)
-                  currentTarget.toggleAttribute("data-scrolled", currentTarget.scrollTop > 0);
+                  currentTarget.toggleAttribute(
+                    "data-scrolled",
+                    currentTarget.scrollTop > 0,
+                  );
               }}
-              className={cn("max-h-[calc(100dvh-1.5rem)] overflow-y-auto", className)}
+              className={cn(
+                "max-h-[calc(100dvh-1.5rem)] overflow-y-auto",
+                className,
+              )}
             >
               <DialogHeader className={cn(onCancel === undefined && "pr-0")}>
                 <DialogTitle>{title}</DialogTitle>
-                {description && <DialogDescription>{description}</DialogDescription>}
+                {description && (
+                  <DialogDescription>{description}</DialogDescription>
+                )}
               </DialogHeader>
               {place}
               {footer && <DialogFooter>{footer}</DialogFooter>}
@@ -261,7 +284,8 @@ function DialogPage({
         ref={scroller}
         // Tab reaches a scroller without controls, but not one with a `tabindex` of -1.
         onBlur={({ target, currentTarget }) => {
-          if (target === currentTarget && document.hasFocus()) target.removeAttribute("tabindex");
+          if (target === currentTarget && document.hasFocus())
+            target.removeAttribute("tabindex");
         }}
         className={cn(
           "relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 [&[tabindex]]:outline-none",

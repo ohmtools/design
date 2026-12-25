@@ -1,0 +1,206 @@
+@layer ui-sdk;
+@import "tailwindcss";
+@import "./solid-ui.css";
+@import "./popup.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+/* The block form: in the one-line form Tailwind 4.3 drops everything after
+   the comma of a media query list. */
+@custom-variant compact {
+  @media (width >= 40rem), (height < 600px) and (orientation: landscape) {
+    @slot;
+  }
+}
+@custom-variant narrow (@media (width < 40rem) and (not ((height < 600px) and (orientation: landscape))));
+@custom-variant wide (@media (width >= 64rem));
+@custom-variant short (@media (height < 600px) and (orientation: landscape));
+
+@theme {
+  --ease-move: cubic-bezier(0.2, 0, 0, 1);
+  --duration-in: 560ms;
+  --duration-out: 400ms;
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --color-grid: var(--grid);
+  --color-hour: var(--hour);
+  --color-red: var(--accent-red);
+  --color-red-foreground: var(--accent-red-foreground);
+  --color-warning: var(--warning);
+  --color-surface: var(--surface);
+  --color-kind-su: var(--kind-su);
+  --color-kind-su-border: var(--kind-su-border);
+  --color-kind-ue: var(--kind-ue);
+  --color-kind-ue-border: var(--kind-ue-border);
+  --color-kind-pr: var(--kind-pr);
+  --color-kind-pr-border: var(--kind-pr-border);
+  --color-kind-tu: var(--kind-tu);
+  --color-kind-tu-border: var(--kind-tu-border);
+  --color-kind-s: var(--kind-s);
+  --color-kind-s-border: var(--kind-s-border);
+  --color-kind-wf: var(--kind-wf);
+  --color-kind-wf-border: var(--kind-wf-border);
+  --color-block-kind: var(--block-kind);
+  --color-block-room: var(--block-room);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.625rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  /* iOS pulls even a page with nothing to scroll in its rubber band. */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+}
+
+@layer base {
+  body {
+    @apply wrap-break-word;
+  }
+}
+
+@utility popup-glass {
+  background-color: color-mix(in oklab, var(--popover) 72%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
+  /* Tints of the foreground show on the glass in both modes. */
+  --border: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --input: color-mix(in oklab, var(--foreground) 15%, transparent);
+  --secondary: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --muted: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --accent: color-mix(in oklab, var(--foreground) 12%, transparent);
+  /* The theme's are made for its own grounds: on the glass over a scrim they fell below 4.5:1. */
+  --muted-foreground: color-mix(in oklab, var(--foreground) 70%, transparent);
+  --destructive: color-mix(in oklab, var(--accent-red) 68%, var(--foreground));
+  &:where(:not(.dark *)) {
+    --warning: color-mix(in oklab, #b45309 85%, var(--foreground));
+  }
+  @apply shadow-xl shadow-black/15 dark:shadow-black/60;
+}
+
+@keyframes ohm-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+@keyframes ohm-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-48px);
+  }
+}
+@keyframes ohm-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-48px);
+  }
+}
+@keyframes ohm-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--duration-in);
+  animation-timing-function: var(--ease-move);
+}
+
+/* Without its own shot what stands still takes clicks while the rest moves. */
+html[data-transition="panel"] {
+  view-transition-name: none;
+}
+html::view-transition {
+  pointer-events: none;
+}
+
+html[data-transition="panel"] [data-vt="panel"] {
+  view-transition-name: panel;
+}
+html[data-transition="panel"]::view-transition-new(panel):only-child {
+  animation-name: ohm-in-right;
+}
+html[data-transition="panel"]::view-transition-old(panel):only-child {
+  animation-name: ohm-out-right;
+  animation-duration: var(--duration-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-property: none !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+  }
+}

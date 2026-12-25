@@ -1,10 +1,29 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/use-back.ts (copied by `ohmtools-design add`, do not edit)
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
-import { comeAnewAbove, overPopup, popupOpen, showInTurn, whileOpen } from "@/lib/ohmtools/in-turn";
+import {
+  comeAnewAbove,
+  overPopup,
+  popupOpen,
+  showInTurn,
+  whileOpen,
+} from "@/lib/ohmtools/in-turn";
 import { withoutMotion } from "@/lib/ohmtools/motion";
-import { focusTrail, focusTrailSince, pressedUnfocused } from "@/lib/ohmtools/page-focus";
-import { nextOpening, openLevel, type Layer } from "@/lib/ohmtools/page-history";
+import {
+  focusTrail,
+  focusTrailSince,
+  pressedUnfocused,
+} from "@/lib/ohmtools/page-focus";
+import {
+  nextOpening,
+  openLevel,
+  type Layer,
+} from "@/lib/ohmtools/page-history";
 import { currentStep, useStep, type Step } from "@/lib/ohmtools/steps";
 
 export type Opening = {
@@ -19,7 +38,11 @@ export type Opening = {
   hidden?: boolean;
 };
 
-type OpeningState = Omit<Opening, "turning"> & { open: boolean; step: Step; shows?: string };
+type OpeningState = Omit<Opening, "turning"> & {
+  open: boolean;
+  step: Step;
+  shows?: string;
+};
 
 // `turning` holds these two alone: the whole state would keep every one before it.
 const openingFrom = (state: OpeningState) => {
@@ -31,7 +54,14 @@ const openingFrom = (state: OpeningState) => {
 export function useOpening(open: boolean, shows?: string): Opening {
   const step = useStep();
   const [last, setLast] = useState(() =>
-    openingFrom({ open: false, step, shows, order: 0, focusBefore: [], turned: false }),
+    openingFrom({
+      open: false,
+      step,
+      shows,
+      order: 0,
+      focusBefore: [],
+      turned: false,
+    }),
   );
   let next = last;
   if (last.open !== open) {
@@ -48,17 +78,26 @@ export function useOpening(open: boolean, shows?: string): Opening {
           }
         : { ...last, open },
     );
-  } else if (last.step !== step) next = openingFrom({ ...last, step, turned: open || last.turned });
+  } else if (last.step !== step)
+    next = openingFrom({ ...last, step, turned: open || last.turned });
   else if (last.shows !== shows)
     next = openingFrom({
       ...last,
       shows,
-      ...(open && { hidden: true, focusBefore: focusTrailSince(last.focusBefore) }),
+      ...(open && {
+        hidden: true,
+        focusBefore: focusTrailSince(last.focusBefore),
+      }),
     });
   if (next !== last) setLast(next);
   const { order } = next;
-  const markHidden = useEffectEvent(() => setLast(openingFrom({ ...next, hidden: true })));
-  useEffect(() => (open ? whileOpen(order, () => markHidden()) : undefined), [open, order]);
+  const markHidden = useEffectEvent(() =>
+    setLast(openingFrom({ ...next, hidden: true })),
+  );
+  useEffect(
+    () => (open ? whileOpen(order, () => markHidden()) : undefined),
+    [open, order],
+  );
   useShownAgain(() => {
     if (!open) return;
     markHidden();
@@ -79,10 +118,18 @@ function useShownAgain(run: () => void) {
 
 // `false` for a moment when an open popup is built anew: for another `place`, or because the turn
 // has built one under it anew, which would cover it.
-export function useInTurn(open: boolean, { order }: Opening, place: unknown): boolean {
+export function useInTurn(
+  open: boolean,
+  { order }: Opening,
+  place: unknown,
+): boolean {
   const step = useStep();
-  const [shown, setShown] = useState<{ step: Step; place: unknown } | null>({ step, place });
-  if (!open && (shown?.step !== step || shown.place !== place)) setShown({ step, place });
+  const [shown, setShown] = useState<{ step: Step; place: unknown } | null>({
+    step,
+    place,
+  });
+  if (!open && (shown?.step !== step || shown.place !== place))
+    setShown({ step, place });
   const waits = open && (shown === null || shown.place !== place);
   const turned = open && shown?.step !== step;
   useLayoutEffect(() => {
@@ -94,7 +141,10 @@ export function useInTurn(open: boolean, { order }: Opening, place: unknown): bo
     });
   }, [waits, turned, order, step, place]);
   const comeAnew = useEffectEvent(() => setShown(null));
-  useEffect(() => (open ? whileOpen(order, () => comeAnew()) : undefined), [open, order]);
+  useEffect(
+    () => (open ? whileOpen(order, () => comeAnew()) : undefined),
+    [open, order],
+  );
   return !waits;
 }
 
@@ -104,7 +154,10 @@ export function usePopupOpen(open: boolean, { order }: Opening) {
 
 // Known once what closes in the same moment has closed. Stays the same while it is open, whatever
 // closes under it: another element would show it.
-export function useOverPopup(open: boolean, { order }: Opening): { known: boolean; over: boolean } {
+export function useOverPopup(
+  open: boolean,
+  { order }: Opening,
+): { known: boolean; over: boolean } {
   const [at, setAt] = useState({ order: 0, over: false });
   useLayoutEffect(() => {
     if (open && at.order !== order) setAt({ order, over: overPopup(order) });

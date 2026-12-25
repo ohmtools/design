@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/area.tsx (copied by `ohmtools-design add`, do not edit)
 import { createPortal } from "react-dom";
 import { usePage, useShell } from "@/components/ohmtools/app-shell";
 import { Kept, useKept } from "@/components/ohmtools/kept";
@@ -73,7 +72,11 @@ export function Area({
   return (
     <>
       {container}
-      <Kept keep={keep} frame={`${wide} ${inTurn}`} scrim={wide ? "dimmed" : undefined}>
+      <Kept
+        keep={keep}
+        frame={`${wide} ${inTurn}`}
+        scrim={wide ? "dimmed" : undefined}
+      >
         <div className="contents" onFocus={chosen} onClickCapture={chosen}>
           <SettingsSectionBody key={keep.at} page={!wide}>
             {kept?.content}

@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ui/checkbox.tsx (copied by `ohmtools-design add`, do not edit)
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { cn } from "@/lib/utils";
 import { CheckIcon, MinusIcon } from "lucide-react";
@@ -22,7 +21,9 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
         className="[&>svg]:size-3.5 grid place-content-center text-current transition-none"
         // From Base UI's state, not the prop: it also knows a `CheckboxGroup`'s `parent`.
         render={(indicatorProps, { indeterminate }) => (
-          <span {...indicatorProps}>{indeterminate ? <MinusIcon /> : <CheckIcon />}</span>
+          <span {...indicatorProps}>
+            {indeterminate ? <MinusIcon /> : <CheckIcon />}
+          </span>
         )}
       />
     </CheckboxPrimitive.Root>

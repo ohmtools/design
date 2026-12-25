@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/responsive-alert-dialog.tsx (copied by `ohmtools-design add`, do not edit)
 import { useRef, type ReactNode } from "react";
 import {
   AlertDialogCancel,
@@ -10,7 +9,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { PhoneDrawer, dismissible, leave, usePopupBack } from "@/components/ohmtools/phone-drawer";
+import {
+  PhoneDrawer,
+  dismissible,
+  leave,
+  usePopupBack,
+} from "@/components/ohmtools/phone-drawer";
 import { focusAfter, focusInSight } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useInTurn, useOpening, usePopupOpen } from "@/lib/ohmtools/use-back";
@@ -91,7 +95,9 @@ export function ResponsiveAlertDialog({
       >
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          {description && <AlertDialogDescription>{description}</AlertDialogDescription>}
+          {description && (
+            <AlertDialogDescription>{description}</AlertDialogDescription>
+          )}
         </AlertDialogHeader>
         {children}
         <AlertDialogFooter>

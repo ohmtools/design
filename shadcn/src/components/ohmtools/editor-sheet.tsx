@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/editor-sheet.tsx (copied by `ohmtools-design add`, do not edit)
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Drawer } from "@/components/ui/drawer";
 import { SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -74,7 +73,8 @@ export function KeptEditor({
             showCloseButton={false}
             initialFocus={unlessFocused(
               popup,
-              initialFocus ?? ((openedBy) => (openedBy === "touch" ? popup.current : true)),
+              initialFocus ??
+                ((openedBy) => (openedBy === "touch" ? popup.current : true)),
             )}
             finalFocus={focusAfter(opening)}
             className="w-[380px] max-w-[calc(100%-2rem)] gap-0 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] data-[side=right]:sm:max-w-[380px]"

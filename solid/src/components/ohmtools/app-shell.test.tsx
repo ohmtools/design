@@ -1,0 +1,289 @@
+import { captureArtifact } from "../../../test/capture";
+import { render } from "@solidjs/testing-library";
+import { createSignal, flush, Show } from "solid-js";
+import { beforeEach, expect, test } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { lastUsed } from "~/lib/ohmtools/last-used";
+import type { Locale } from "~/lib/ohmtools/words";
+import { centeredToast, toast } from "~/lib/ohmtools/toasts";
+import { AppShell } from "./app-shell";
+import { Expand } from "./expand";
+import { PopupDialog } from "./popup-dialog";
+import { PopupPopover } from "./popup-popover";
+import { type View, ViewControls, Views } from "./views";
+import { OWN_SCOPES } from "../../../test/own-scopes";
+
+const WIDE = [1440, 900] as const;
+const PHONE = [390, 844] as const;
+beforeEach(async () => {
+  await page.viewport(...WIDE);
+});
+
+const change = (how: () => void) => {
+  how();
+  flush();
+};
+const box = (one: { element: () => Element }) =>
+  one.element().getBoundingClientRect();
+const named = (...labels: string[]): View[] =>
+  labels.map((label) => ({ value: label, label }));
+const tab = (name: string) => page.getByRole("tab", { name, exact: true });
+
+test("the shell's title and its toasts follow the app's language", async () => {
+  const [locale, setLocale] = createSignal<Locale>("en");
+  const german = () => locale() === "de";
+  render(() => (
+    <AppShell
+      locale={locale()}
+      title={german() ? "Stundenplan" : "Timetable"}
+      brand={german() ? "Plan" : "Table"}
+    >
+      <p>Content</p>
+    </AppShell>
+  ));
+  toast("Offline", { duration: Infinity });
+  const close = (region: string, name: string) =>
+    page.getByRole("region", { name: region }).getByRole("button", { name });
+  await expect.element(close("Notifications", "Close")).toBeVisible();
+
+  change(() => setLocale("de"));
+  await expect
+    .element(page.getByRole("heading", { level: 1 }))
+    .toHaveTextContent("Stundenplan");
+  await expect
+    .element(page.getByRole("banner").getByText("Plan", { exact: true }))
+    .toBeVisible();
+  await userEvent.click(close("Benachrichtigungen", "Schließen"));
+  await expect.element(page.getByText("Offline")).not.toBeInTheDocument();
+});
+
+test("a message about the whole app stands in the middle of its edge", async () => {
+  render(() => (
+    <AppShell locale="en" title="App" brand="App" children={<p>Content</p>} />
+  ));
+  const above = centeredToast.top("Read only", { duration: Infinity });
+  const below = centeredToast.bottom("Update ready", { duration: Infinity });
+  const place = (text: string) =>
+    box(page.getByRole("region").filter({ hasText: text }));
+  await expect
+    .element(page.getByRole("button", { name: "Close" }))
+    .toHaveLength(2);
+  expect(place("Read only").top).toBe(24);
+  expect(place("Update ready").bottom).toBe(WIDE[1] - 24);
+  for (const { left, width } of [place("Read only"), place("Update ready")])
+    expect(left + width / 2).toBe(WIDE[0] / 2);
+  centeredToast.top.dismiss(above);
+  centeredToast.bottom.dismiss(below);
+});
+
+test("what an app writes is set in 14px, in the page and in a popup", async () => {
+  const [open, setOpen] = createSignal<"popover" | "dialog">();
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <p>In the page</p>
+      <PopupPopover
+        title="Details"
+        trigger={(trigger) => <button {...trigger}>Details</button>}
+        open={open() === "popover"}
+        onOpenChange={() => {}}
+      >
+        <p>In the popover</p>
+      </PopupPopover>
+      <PopupDialog title="New" open={open() === "dialog"}>
+        <p>In the dialog</p>
+      </PopupDialog>
+    </AppShell>
+  ));
+  const size = async (text: string) => {
+    await expect.element(page.getByText(text)).toBeVisible();
+    return getComputedStyle(page.getByText(text).element()).fontSize;
+  };
+  expect(await size("In the page")).toBe("14px");
+  change(() => setOpen("popover"));
+  expect(await size("In the popover")).toBe("14px");
+  change(() => setOpen("dialog"));
+  expect(await size("In the dialog")).toBe("14px");
+});
+
+function showViews(first: View[]) {
+  const [views, setViews] = createSignal(first);
+  const [view, setView] = createSignal(first[0]!.value);
+  const [controls, setControls] = createSignal(false);
+  const [follows, setFollows] = createSignal(true);
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <Views
+        label="Views"
+        views={views()}
+        value={view()}
+        onValueChange={(view) => follows() && setView(view)}
+      />
+      <Show when={controls()}>
+        <ViewControls>
+          <button type="button">Today</button>
+        </ViewControls>
+      </Show>
+      <p>{view()} view</p>
+    </AppShell>
+  ));
+  return {
+    setViews: (...views: View[]) => change(() => setViews(views)),
+    setView: (view: string) => change(() => setView(view)),
+    setControls: (shown: boolean) => change(() => setControls(shown)),
+    setFollows: (follows: boolean) => change(() => setFollows(follows)),
+  };
+}
+
+/** Where the content comes in from */
+const comesFrom = () => {
+  const moves = document
+    .querySelector("main")!
+    .getAnimations()
+    .map(({ effect }) =>
+      String((effect as KeyframeEffect).getKeyframes()[0]!["transform"]),
+    );
+  return moves.at(-1);
+};
+
+test("views change their names, come and go, and the content comes in from the side of the new order", async () => {
+  const app = showViews(named("Day", "Week", "Month"));
+  app.setView("Month");
+  expect(comesFrom()).toBe("translateX(48px)");
+
+  const month = tab("Month").element();
+  app.setViews({ value: "Month", label: "Monat" }, ...named("Year", "Day"));
+  await expect.element(tab("Monat")).toHaveAttribute("aria-selected", "true");
+  expect(tab("Monat").element()).toBe(month);
+  expect(tab("Week").query()).toBeNull();
+
+  app.setView("Day");
+  expect(comesFrom()).toBe("translateX(48px)");
+  app.setView("Year");
+  expect(comesFrom()).toBe("translateX(-48px)");
+});
+
+test("a view the app refuses is not picked", async () => {
+  const app = showViews(named("Day", "Week"));
+  app.setFollows(false);
+  await userEvent.click(tab("Week"));
+  await expect.element(tab("Day")).toHaveAttribute("aria-selected", "true");
+  await expect.element(page.getByText("Day view")).toBeVisible();
+});
+
+test("tabs that fit a phone's bar fill it, all grown alike", async () => {
+  await page.viewport(...PHONE);
+  showViews(named("Day", "All the weeks"));
+  const list = box(page.getByRole("tablist"));
+  expect(list.width).toBe(PHONE[0] - 32);
+  const [first, last] = [box(tab("Day")), box(tab("All the weeks"))];
+  expect(first.left - list.left).toBeCloseTo(3, 1);
+  expect(list.right - last.right).toBeCloseTo(3, 1);
+  const beside = (name: string) =>
+    box(tab(name)).width - box(tab(name).getByText(name)).width;
+  expect(beside("Day")).toBeCloseTo(beside("All the weeks"), 1);
+});
+
+test("a label that is an element is made once, not again with each pick", async () => {
+  const [view, setView] = createSignal("all");
+  const [german, setGerman] = createSignal(false);
+  let made = 0;
+  const Label = () => <span>{(made++, german() ? "Alle" : "All")}</span>;
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <Views
+        label="Views"
+        views={[
+          { value: "all", label: () => <Label /> },
+          { value: "one", label: view() === "one" ? "This" : "One" },
+        ]}
+        value={view()}
+        onValueChange={setView}
+      />
+    </AppShell>
+  ));
+  await userEvent.click(tab("One"));
+  await expect.element(tab("This")).toBeVisible();
+  expect(made).toBe(1);
+  change(() => setGerman(true));
+  await expect.element(tab("Alle")).toBeVisible();
+});
+
+test("a closed app listens to nothing any more", async () => {
+  const outside = document.body.appendChild(document.createElement("button"));
+  const app = render(() => (
+    <AppShell locale="en" title="App" brand="App" children={<p>App</p>} />
+  ));
+  outside.focus();
+  expect(lastUsed()).toEqual([outside]);
+  app.unmount();
+  outside.blur();
+  outside.focus();
+  expect(lastUsed()).toEqual([]);
+  outside.remove();
+});
+
+test("controls of a view join its tabs and leave with it, on a phone below them", async () => {
+  await page.viewport(...PHONE);
+  const app = showViews(named("Day", "Week"));
+  const today = page.getByRole("button", { name: "Today" });
+  const alone = box(page.getByRole("tablist"));
+  app.setControls(true);
+  await expect.element(today).toBeVisible();
+  expect(box(today).top).toBeGreaterThan(box(page.getByRole("tablist")).bottom);
+  await page.viewport(...WIDE);
+  expect(box(today).left).toBeGreaterThan(box(page.getByRole("tablist")).right);
+  await page.viewport(...PHONE);
+  app.setControls(false);
+  expect(today.query()).toBeNull();
+  expect(box(page.getByRole("tablist"))).toEqual(alone);
+});
+
+test("an app without views has no bar, one that gets views does", async () => {
+  await page.viewport(...PHONE);
+  const [views, setViews] = createSignal(false);
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <Show when={views()}>
+        <Views
+          label="Views"
+          views={named("Day", "Week")}
+          value="Day"
+          onValueChange={() => {}}
+        />
+      </Show>
+      <p>Content</p>
+    </AppShell>
+  ));
+  const bottom = () => box(page.getByRole("main")).bottom;
+  expect(bottom()).toBe(PHONE[1]);
+  change(() => setViews(true));
+  expect(bottom()).toBeLessThan(PHONE[1] - 40);
+  change(() => setViews(false));
+  expect(bottom()).toBe(PHONE[1]);
+});
+
+test("what is unfolded stays as it is while the title changes, and is in the page only while open", async () => {
+  const [title, setTitle] = createSignal("More");
+  render(() => (
+    <Expand title={title()} defaultOpen>
+      <input aria-label="Room" />
+    </Expand>
+  ));
+  const room = page.getByRole("textbox", { name: "Room" });
+  await userEvent.fill(room, "101");
+  change(() => setTitle("Mehr"));
+  await expect.element(room).toHaveValue("101");
+  await userEvent.click(page.getByRole("button", { name: "Mehr" }));
+  await expect.element(room).not.toBeInTheDocument();
+});
+
+test("picking a view makes nothing anew", async () => {
+  showViews(named("Day", "Week", "Month"));
+  const week = tab("Week").element() as HTMLElement;
+  const { artifact } = await captureArtifact(() => week.click(), {
+    scenario: "views-pick",
+  });
+  expect(tab("Week").element()).toBe(week);
+  expect(artifact).toHaveNoDiagnostics();
+  expect(artifact).toStayWithinRerunBudget(3, { scope: OWN_SCOPES });
+});

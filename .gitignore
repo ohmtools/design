@@ -1,4 +1,7 @@
+dist
 node_modules
+playwright-report
+test-results
 .DS_Store
 
 # claude code: worktrees + personal settings

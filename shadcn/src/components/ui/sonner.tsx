@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ui/sonner.tsx (copied by `ohmtools-design add`, do not edit)
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import {
   CircleCheckIcon,
@@ -27,7 +26,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
           // The glass and its edge once more: Sonner's own ground and border win over the class.
           "--normal-bg": "color-mix(in oklab, var(--popover) 72%, transparent)",
           "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "color-mix(in oklab, var(--foreground) 30%, transparent)",
+          "--normal-border":
+            "color-mix(in oklab, var(--foreground) 30%, transparent)",
           "--border-radius": "var(--radius)",
         } as React.CSSProperties
       }

@@ -12,160 +12,69 @@ English version: [README.en.md](README.en.md)
 > [Claude Code](https://claude.com/claude-code) entstanden.
 
 Was Apps, Webseiten und Dokumente von OhmTools gemeinsam haben, und sonst
-nichts: Das Repository gibt nur das Nötigste vor. Fest sind das Farbschema (shadcns Farben mit Weiß und OLED-Schwarz als Grund, neutralem
-`primary` und Rot `accent-red` als Markenfarbe), das Verhalten der Oberfläche
-von Web-Apps (drei Stufen von Telefon bis Desktop, je Aufgabe dasselbe
-Element: Drawer, Popup, Panel, Toast …, als geteilte Komponenten auf shadcn/ui
-`base-vega`), keine Großbuchstaben, keine scharfen Ecken und das Logo, dazu
-die Grundregeln der Barrierefreiheit. Die drei Schriftgrößen (12, 14 und
-16 px), Abstände, die Radien (6, 8 und 10 px) und Bewegung der geteilten Komponenten übernehmen andere Projekte, wo es geht. Alles Übrige gehört dem jeweiligen Entwurf und steht, wenn es
-festgehalten wird, im Projekt selbst.
+nichts: die Farben, das Verhalten der Oberfläche, keine Großbuchstaben, keine
+scharfen Ecken, das Logo und die Grundregeln der Barrierefreiheit. Alles Übrige
+gehört dem jeweiligen Projekt.
 
-| Pfad | Inhalt |
-| --- | --- |
-| [`DESIGN.md`](DESIGN.md) | Die Regeln und alle Farben als Tabelle |
-| [`CONVENTIONS.md`](CONVENTIONS.md) | Sprache der Dokumente und des Codes, Umgang mit Kommentaren |
-| [`tokens/`](tokens/) | Quelle aller Werte ([DTCG](https://www.designtokens.org)-JSON) |
-| [`shadcn/`](shadcn/) | Für shadcn-Apps: `components.json`, die Vorlage `index.css` und unter `src/` die geteilten Komponenten samt `styles/ohmtools.css`, dem ganzen CSS des Designs (erzeugt). Handanpassungen an shadcns Komponenten: [`NOTES.md`](shadcn/NOTES.md) |
-| [`dist/`](dist/) | Erzeugt: `tokens.css` (CSS-Variablen für Seiten ohne shadcn) und `ohmtools-colors.sty` (die Farben für LaTeX) |
-| [`specs/`](specs/) | Was für DESIGN.md zu lang ist: die App-Shell im Detail, Maße und Dateien für Icons |
-| [`assets/`](assets/) | Das Logo (Icon, Favicon, Zeichen, Wortmarke, Avatar, Vorschaubild, Banner) und die Vorlage für App-Icons |
+|                            |                                                                              |
+| -------------------------- | ---------------------------------------------------------------------------- |
+| [`DESIGN.md`](DESIGN.md)   | die Regeln (Englisch)                                                        |
+| [`colors.css`](colors.css) | die Farben, hell und dunkel: Die Themes für Solid und React bauen darauf auf |
+| [`solid/`](solid/)         | die Komponenten für Solid mit Theme, Demo und Tests                          |
+| [`shadcn/`](shadcn/)       | die Komponenten für React, ebenso                                            |
+| [`assets/`](assets/)       | das Logo und die Vorlage für App-Icons                                       |
+| [`cli/`](cli/)             | der Befehl `ohmtools-design`, der die Komponenten in eine App kopiert        |
 
 ## Verwendung
 
-### shadcn-App (React, Tailwind v4)
+Wie bei shadcn/ui liegen die Komponenten als Kopie in der App. Der Befehl
+erkennt an `solid-js` in der `package.json`, welche Fassung sie braucht:
 
-1. Das Projekt nach shadcns [Vite-Anleitung](https://ui.shadcn.com/docs/installation/vite)
-   aufsetzen, dann `components.json` durch
-   [`shadcn/components.json`](shadcn/components.json) und `src/index.css`
-   durch [`shadcn/index.css`](shadcn/index.css) ersetzen und das Stylesheet
-   holen: `npx --yes github:ohmtools/design add ohmtools`. App-eigenes CSS
-   kommt unter den Import in `src/index.css`. Die Komponenten brauchen React
-   19.2 oder neuer (`useEffectEvent`).
-2. Die Oberfläche aus den Elementgruppen bauen (DESIGN.md, „Which group“):
-   `AppShell` außen, darin `Views`, `PageEditor`, `Panel`, `Area`, `Expand`,
-   `Popup` und `toast()`; den Zustand von `Panel` und `Area` halten
-   `usePanels()` und `useArea()` aus `lib/ohmtools/open-state.ts`.
-
-   ```sh
-   npx --yes github:ohmtools/design list              # was es gibt
-   npx --yes github:ohmtools/design add app-shell views panel area open-state popup keyboard
-   ```
-
-   `keepFieldsAboveKeyboard()` aus `lib/ohmtools/keyboard.ts` einmal beim Start
-   aufrufen (`main.tsx`): Es hebt die Seite an, solange die Bildschirmtastatur
-   das Feld verdeckt, in das getippt wird.
-
-   `add` kopiert die Komponenten samt allem, was sie importieren, nach `src/`
-   und nennt die npm-Pakete, die noch fehlen. Eine eigene Datei der App
-   bleibt, außer mit `--force`. Die Kopien tragen in der ersten Zeile ihre
-   Quelle und werden in der App nie bearbeitet, auch nicht vom Formatierer;
-   eine Änderung kommt zuerst hierher, für alle Apps, dann `add` erneut. Was
-   es hier nicht gibt: [`shadcn/NOTES.md`](shadcn/NOTES.md).
-3. Dunkelmodus: `public/dark.js` und der `ThemeProvider`, siehe
-   [`specs/app-shell.md`](specs/app-shell.md), „Light and dark“.
-4. In der CI prüfen, dass Theme und Kopien unverändert sind und die eigene
-   `src/index.css` keinen Wert des Themes ändert:
-
-   ```yaml
-   - run: |
-       shopt -s globstar
-       npx --yes github:ohmtools/design check src/index.css src/styles/ohmtools.css components.json src/components/**/*.tsx src/lib/ohmtools/*.ts
-   ```
-
-### Webseite ohne shadcn
-
-[`dist/tokens.css`](dist/tokens.css) ins Projekt kopieren und nur die
-CSS-Variablen verwenden (`var(--primary)`).
-
-### LaTeX
-
-[`dist/ohmtools-colors.sty`](dist/ohmtools-colors.sty) neben die `.tex`-Datei
-kopieren, `\usepackage{ohmtools-colors}`, dann die Namen verwenden: `ohm` plus
-der Token in PascalCase (`accent-red` → `ohmAccentRed`). Papier ist hell,
-deshalb sind das die Werte des hellen Modus.
-
-### Claude Code
-
-In die `CLAUDE.md` des Projekts aufnehmen:
-
-```md
-## Design
-
-What all projects share comes from [ohmtools/design](https://github.com/ohmtools/design): colours only
-through its tokens (red `accent-red` as the brand colour), in web apps its components for everything that
-opens, closes and navigates, spacing, three type sizes (12, 14 and 16px), no uppercase text, no sharp
-corners, the logo. The rest is decided here, in `DESIGN.md`. Do not adopt the look of other OhmTools
-projects without being asked.
-
-## Language and comments
-
-Rules for every OhmTools repo: `CONVENTIONS.md` in ohmtools/design. In short:
-
-- Documents for users are German first with an English version (`README.md`, `README.en.md`), changed
-  in the same commit.
-- Code, comments, tests and script output are English. Interface texts and names already in use outside
-  the repo (storage keys, link parameters, file formats) are not affected.
-- A remark about a piece of code is a comment at that code, not a line in `NOTES.md` or `CLAUDE.md`. Only
-  what neither the code nor a test can say, in one or two lines.
-
-## Working with agents
-
-User decisions, in Ultracode, too:
-
-- An agent solves its task, checks it itself and is done. No second agent checks it. One check of the
-  whole comes at the end; what it finds becomes new tasks.
-- Never give out the same work twice: sort the tasks by cause and file first.
-- Look at the machine first (`nproc`, `free -g`): with a browser or a build, about one agent per core.
-- Fix findings, small ones too, one commit each. "Braucht eine Entscheidung" is only for large things,
-  real doubt and what breaks a rule of the user.
+```sh
+bunx github:ohmtools/design list            # was es gibt
+bunx github:ohmtools/design add app-shell   # kopiert, mit allem, was dazugehört
+bunx github:ohmtools/design check           # für die CI: Sind die Kopien unverändert?
 ```
 
-## Die Prüfung
+React-Apps mit npm schreiben stattdessen
+`npx --yes --allow-git=root github:ohmtools/design`.
 
-`npx --yes github:ohmtools/design check <datei>…`, im Wurzelverzeichnis des
-Projekts aufgerufen, endet mit 1, wenn
+1. Eine App mit einer von
+   [Solids Vorlagen](https://github.com/solidjs/templates) (`solid-v2`) oder für
+   React nach [shadcns Anleitung](https://ui.shadcn.com/docs/installation/vite)
+   aufsetzen, mit Tailwind v4 und `cn` in `src/lib/utils.ts`.
+2. `add ohmtools app-shell views panel` und was sie sonst braucht aufrufen und
+   die Pakete installieren, die der Befehl am Ende nennt.
+3. Beides oben in das CSS der App einbinden:
 
-- eine CSS-Datei, die `--primary` in `:root` oder `.dark` deklariert, nicht
-  alle Theme-Farben, den Radius und beide Schriften unverändert enthält, hell
-  und dunkel
-  (app-eigene Variablen sind erlaubt; importiert sie `tailwindcss`, auch die
-  Varianten `compact`, `wide` und `short` und `popup-glass`),
-- eine andere CSS-Datei, etwa die `src/index.css` mit dem Import, in `:root`
-  oder `.dark` eine Theme-Farbe, den Radius oder eine Schrift (auch in
-  `@theme`) auf einen anderen Wert setzt; frei sind Werte unter einer
-  Bedingung (`@media print`) und in anderen Selektoren,
-- `components.json` einen anderen Stil, eine andere Grundfarbe, andere Icons
-  oder Menü-Einstellungen verwendet,
-- eine von `add` kopierte Datei von ihrer Quelle hier abweicht,
-- eine Datei fehlt oder nicht lesbar ist (die übrigen werden trotzdem geprüft),
-- eine Datei Text in Großbuchstaben setzt (`uppercase`, `text-transform`,
-  `\MakeUppercase`); welche Dateiarten das betrifft, nennt `--help`.
+   ```css
+   @import "./styles/colors.css";
+   @import "./styles/ohmtools.css";
+   ```
 
-Weitere Stilregeln prüft sie nicht. Für reproduzierbare CI einen Commit festlegen
-(`github:ohmtools/design#<ref>`).
+4. Weiter geht es in [`solid/README.md`](solid/README.md) oder
+   [`shadcn/README.md`](shadcn/README.md) (Englisch).
+
+Kopien werden in der App nie bearbeitet. Eine Änderung kommt zuerst hierher,
+dann holt `add` sie in jede App. Eine Seite ohne die Komponenten nimmt nur
+`colors.css`.
 
 ## Das Design ändern
 
-Hierher gehört nur, was alle Projekte teilen; was ein Projekt betrifft, gehört
-in das Projekt. Eine Änderung an Tokens, Regeln oder geteilten Komponenten ist
-eine Änderung für alle Apps. `tokens/`, `DESIGN.md` oder eine Komponente in
-`shadcn/src/` bearbeiten (im Stil von zeiteisen: `oxfmt` mit
-Standardeinstellungen), dann:
+Gebraucht wird nur [Bun](https://bun.com) ab 1.5. Farben stehen in `colors.css`,
+Komponenten in `solid/src/` und `shadcn/src/`.
 
 ```sh
-npm run build   # erzeugte Dateien und die Tabelle in DESIGN.md neu schreiben
-npm test        # node:test
-npm run check   # schlägt fehl, wenn eine erzeugte Datei veraltet ist (läuft in der CI)
+bun fmt && bun run test      # im Wurzelverzeichnis
 
-cd demo && npm ci
-npm run dev                        # die Komponenten in einer kleinen App ansehen
-npm run build && npm run test:e2e  # Playwright, prüft sie im Browser
+cd solid                     # oder shadcn/demo
+bun install
+bunx playwright install chromium webkit
+bun dev                      # die Demo ansehen
+bun run build
+bun run test --run           # nur in solid/
+bun run test:e2e
 ```
-
-Node 22 oder neuer, für `npm test` 22.18 oder neuer (ab da führt Node `.ts`
-ohne Schalter aus), Abhängigkeiten nur in `demo/`. Die erzeugten Dateien mit der
-Änderung committen.
 
 ## Lizenz
 
