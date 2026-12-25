@@ -1,0 +1,3 @@
+[lint.rules]
+# Solid assigns what `ref` names.
+no-unassigned-vars = "off"
