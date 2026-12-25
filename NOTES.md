@@ -14,7 +14,7 @@
 
 ## Working here
 
-- `scripts/generated.mjs` lists what `npm run build` writes; `shadcn/index.css` is part of it.
+- `cli/generated.mjs` lists what `npm run build` writes; `shadcn/index.css` is part of it.
 - Changing a shared component, even a comment, makes every app copy it again.
 - Comments in the shared components point to "App shell" and "Back" in `specs/app-shell.md`: keep these
   headings.

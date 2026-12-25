@@ -37,7 +37,7 @@ globalThis.window = {
 };
 const lift = () => Math.abs(/^0 (-?\d+)px$/.exec(document.body.style.translate)?.[1] ?? 0);
 
-const { keepFieldsAboveKeyboard } = await import("../shadcn/src/lib/ohmtools/keyboard.ts");
+const { keepFieldsAboveKeyboard } = await import("../keyboard.ts");
 keepFieldsAboveKeyboard();
 
 function lifted({ field, keyboard, ...more }) {

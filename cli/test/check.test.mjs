@@ -11,9 +11,9 @@ import {
   checkFile,
   checkShell,
   checkUppercase,
-} from "../scripts/check.mjs";
+} from "../check.mjs";
 
-const repo = fileURLToPath(new URL("..", import.meta.url));
+const repo = fileURLToPath(new URL("../..", import.meta.url));
 const theme = fs.readFileSync(path.join(repo, "shadcn/src/styles/ohmtools.css"), "utf8");
 
 function folder(t, files) {
@@ -24,7 +24,7 @@ function folder(t, files) {
 }
 
 function cli(cwd, ...args) {
-  const run = spawnSync(process.execPath, [path.join(repo, "bin/ohmtools-design.mjs"), ...args], {
+  const run = spawnSync(process.execPath, [path.join(repo, "cli/ohmtools-design.mjs"), ...args], {
     cwd,
     encoding: "utf8",
   });
@@ -364,7 +364,7 @@ test("the CI step of the READMEs checks components at every depth, though bash l
       fs.mkdirSync(path.join(dir, "src/components", place), { recursive: true });
       fs.writeFileSync(path.join(dir, "src/components", place, "T.tsx"), 'cn("uppercase");');
     }
-    const command = `node "${path.join(repo, "bin/ohmtools-design.mjs")}"`;
+    const command = `node "${path.join(repo, "cli/ohmtools-design.mjs")}"`;
     fs.writeFileSync(
       path.join(dir, "step.sh"),
       step.replace("npx --yes --allow-git=root github:ohmtools/design", () => command),

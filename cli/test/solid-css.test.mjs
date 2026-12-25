@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { checkCss, checkShell } from "../scripts/check.mjs";
-import { stripComments } from "../scripts/comments.mjs";
-import { shadcnCss, solidCss } from "../scripts/outputs.mjs";
-import { cssDimension, cssEasing, loadTokens, root } from "../scripts/tokens.mjs";
+import { checkCss, checkShell } from "../check.mjs";
+import { stripComments } from "../comments.mjs";
+import { shadcnCss, solidCss } from "../outputs.mjs";
+import { cssDimension, cssEasing, loadTokens, root } from "../tokens.mjs";
 
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const STYLES = "solid/src/styles";

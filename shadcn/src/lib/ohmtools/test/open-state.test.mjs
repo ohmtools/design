@@ -35,7 +35,7 @@ const hooks = `
   export const flushSync = (run) => run();
 `;
 const react = `data:text/javascript,${encodeURIComponent(hooks)}`;
-const src = new URL("../shadcn/src/", import.meta.url);
+const src = new URL("../../../", import.meta.url);
 registerHooks({
   resolve(name, context, next) {
     if (name === "react" || name === "react-dom") return { url: react, shortCircuit: true };
@@ -43,7 +43,7 @@ registerHooks({
   },
 });
 const { render } = await import(react);
-const { useArea, usePanels } = await import("../shadcn/src/lib/ohmtools/open-state.ts");
+const { useArea, usePanels } = await import("../open-state.ts");
 
 let wide = true;
 globalThis.matchMedia = (query) => ({ matches: query.includes("reduce") ? false : wide });

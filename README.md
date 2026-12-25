@@ -47,14 +47,13 @@ davon landet in einem anderen Projekt.
 | [`solid/`](solid/) | Die Solid-Fassung, auf [Solid UI](https://solid-ui.com): ebenso `src/`, `components.json` und die Vorlage `App.css`. Wie Solid-Apps aufgebaut sind: [`APPS.md`](solid/APPS.md), wie die Komponenten gebaut sind: [`NOTES.md`](solid/NOTES.md) |
 | [`dist/`](dist/) | `tokens.css` (CSS-Variablen für Seiten ohne die Komponenten) und `ohmtools-colors.sty` (die Farben für LaTeX) |
 | [`assets/`](assets/) | Das Logo (Icon, Favicon, Zeichen, Wortmarke, Avatar, Vorschaubild, Banner) und die Vorlage für App-Icons |
-| [`bin/`](bin/) | Der Befehl `ohmtools-design` mit `list`, `add` und `check`, siehe unten |
+| [`cli/`](cli/) | Der Befehl `ohmtools-design` mit `list`, `add` und `check`, siehe unten. Auch `npm run build`, das die erzeugten Dateien schreibt, ist hier. |
 
 | Zum Arbeiten am Design | |
 | --- | --- |
 | [`shadcn/demo/`](shadcn/demo/) | Die Demo der React-Fassung mit ihren Tests im Browser (`e2e/`). Ein eigenes Projekt, das sich die Komponenten wie jede App mit `add` holt; Git ignoriert diese Kopien. |
 | [`solid/demo/`](solid/demo/) | Die Demo der Solid-Fassung. Sie nimmt die Komponenten direkt aus `solid/src/`. |
-| [`solid/e2e/`](solid/e2e/) | Die Tests im Browser für die Solid-Fassung. Zum Vergleich laufen sie auch gegen die Demo der React-Fassung. |
-| [`scripts/`](scripts/), [`test/`](test/) | Was `bin/` und `npm run build` tun, und die Tests dafür und für die Logik der React-Fassung |
+| [`solid/e2e/`](solid/e2e/) | Die Tests im Browser für die Solid-Fassung. Zum Vergleich laufen sie auch gegen die Demo der React-Fassung. Alle übrigen Tests stehen bei dem, was sie prüfen. |
 | [`NOTES.md`](NOTES.md) | Entscheidungen und Hinweise, die mehr als eine Stelle betreffen |
 
 ## Verwendung

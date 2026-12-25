@@ -6,7 +6,7 @@ import {
   popupOpen,
   showInTurn,
   whileOpen,
-} from "../shadcn/src/lib/ohmtools/in-turn.ts";
+} from "../in-turn.ts";
 
 test("popups a turned phone shows anew come in the order they were opened, whichever asks first", async () => {
   const frames = [];

@@ -11,7 +11,7 @@ registerHooks({
     };
   },
 });
-const { transition } = await import("../shadcn/src/lib/ohmtools/motion.ts");
+const { transition } = await import("../motion.ts");
 
 globalThis.matchMedia = () => ({ matches: false });
 globalThis.Element = class {

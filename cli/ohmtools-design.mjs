@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
-import { checkFile } from "../scripts/check.mjs";
-import { add, components, treeOf } from "../scripts/components.mjs";
+import { checkFile } from "./check.mjs";
+import { add, components, treeOf } from "./components.mjs";
 
 const USAGE = `usage: ohmtools-design check <file>...
        ohmtools-design add [--force] <component>... | --all

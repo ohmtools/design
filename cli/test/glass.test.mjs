@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { shadcnCss } from "../scripts/outputs.mjs";
-import { hex, loadTokens } from "../scripts/tokens.mjs";
+import { shadcnCss } from "../outputs.mjs";
+import { hex, loadTokens } from "../tokens.mjs";
 
 const tokens = loadTokens();
 const css = shadcnCss(tokens);

@@ -106,7 +106,7 @@ class Browser {
       },
     };
     this.pages = await import(
-      `../shadcn/src/lib/ohmtools/page-history.ts?${(Browser.runs = (Browser.runs ?? 0) + 1)}`
+      `../page-history.ts?${(Browser.runs = (Browser.runs ?? 0) + 1)}`
     );
     this.loaded = [];
     this.heard = [];

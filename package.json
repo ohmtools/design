@@ -7,14 +7,15 @@
   "type": "module",
   "repository": "github:ohmtools/design",
   "bin": {
-    "ohmtools-design": "bin/ohmtools-design.mjs"
+    "ohmtools-design": "cli/ohmtools-design.mjs"
   },
   "files": [
-    "bin",
-    "scripts",
+    "cli",
+    "!cli/test",
     "tokens",
     "shadcn",
     "!shadcn/demo",
+    "!shadcn/src/**/test",
     "solid/src",
     "!solid/src/**/*.test.*",
     "!solid/src/**/test",
@@ -27,8 +28,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "check": "node scripts/build.mjs --check",
-    "test": "node --test \"test/*.test.mjs\""
+    "build": "node cli/build.mjs",
+    "check": "node cli/build.mjs --check",
+    "test": "node --test \"cli/test/*.test.mjs\" \"shadcn/src/**/*.test.mjs\""
   }
 }

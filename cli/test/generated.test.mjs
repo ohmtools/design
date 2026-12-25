@@ -10,10 +10,10 @@ import {
   checkUppercase,
   sameValue,
   themeDeclarations,
-} from "../scripts/check.mjs";
-import { generated } from "../scripts/generated.mjs";
-import { DESIGN_CSS } from "../scripts/outputs.mjs";
-import { root } from "../scripts/tokens.mjs";
+} from "../check.mjs";
+import { generated } from "../generated.mjs";
+import { DESIGN_CSS } from "../outputs.mjs";
+import { root } from "../tokens.mjs";
 
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 

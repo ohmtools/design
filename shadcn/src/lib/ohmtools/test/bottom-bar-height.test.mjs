@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bottomBar, publishBarHeight } from "../shadcn/src/lib/ohmtools/bottom-bar-height.ts";
+import { bottomBar, publishBarHeight } from "../bottom-bar-height.ts";
 
 let published;
 globalThis.document = {

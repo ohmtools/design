@@ -3,9 +3,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { checkFile } from "../scripts/check.mjs";
-import { add, checkCopy, components, resolve } from "../scripts/components.mjs";
-import { root } from "../scripts/tokens.mjs";
+import { checkFile } from "../check.mjs";
+import { add, checkCopy, components, resolve } from "../components.mjs";
+import { root } from "../tokens.mjs";
 
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 

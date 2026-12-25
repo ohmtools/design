@@ -4,9 +4,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { checkComponentsJson, checkFile } from "../scripts/check.mjs";
-import { add, components, resolve, specifiers } from "../scripts/components.mjs";
-import { root } from "../scripts/tokens.mjs";
+import { checkComponentsJson, checkFile } from "../check.mjs";
+import { add, components, resolve, specifiers } from "../components.mjs";
+import { root } from "../tokens.mjs";
 
 const SOLID_APP = { dependencies: { "solid-js": "2.0.6" } };
 
@@ -18,7 +18,7 @@ function app(t, manifest) {
 }
 
 function cli(cwd, ...args) {
-  const run = spawnSync(process.execPath, [path.join(root, "bin/ohmtools-design.mjs"), ...args], {
+  const run = spawnSync(process.execPath, [path.join(root, "cli/ohmtools-design.mjs"), ...args], {
     cwd,
     encoding: "utf8",
   });
@@ -57,7 +57,7 @@ test("neither tests nor their helpers nor the app's own utils are shared", () =>
   }
 });
 
-test("the package npx fetches holds what Solid apps get, neither tests nor a demo", () => {
+test("the package npx fetches holds what apps get, neither tests nor a demo", () => {
   const args = ["pack", "--dry-run", "--json", "--offline"];
   const { stdout } = spawnSync("npm", args, { cwd: root, encoding: "utf8" });
   const packed = Object.values(JSON.parse(stdout))[0].files.map((file) => file.path);
@@ -71,8 +71,10 @@ test("the package npx fetches holds what Solid apps get, neither tests nor a dem
       "solid/src/lib/utils.ts",
     ].sort(),
   );
+  const missing = components("shadcn").filter((c) => !packed.includes(c.path));
+  assert.deepEqual(missing, []);
   assert.deepEqual(
-    packed.filter((file) => file.startsWith("shadcn/demo/")),
+    packed.filter((file) => /\/(demo|test)\/|\.test\./.test(file)),
     [],
   );
 });

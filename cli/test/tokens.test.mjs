@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkColour, hex, loadTokens, splitShadcn } from "../scripts/tokens.mjs";
+import { checkColour, hex, loadTokens, splitShadcn } from "../tokens.mjs";
 
 const oklch = (...components) => ({ colorSpace: "oklch", components });
 

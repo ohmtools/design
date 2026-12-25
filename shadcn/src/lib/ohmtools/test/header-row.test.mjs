@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fitsOneRow } from "../shadcn/src/lib/ohmtools/header-row.ts";
+import { fitsOneRow } from "../header-row.ts";
 
 // A small phone turned sideways (568 × 320) with four tabs and five buttons, in px.
 const phone = { room: 520, brand: 28, views: 244, actions: 212 };

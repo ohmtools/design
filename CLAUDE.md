@@ -1,8 +1,9 @@
 # OhmTools design — working notes
 
 What every OhmTools repo shares: `DESIGN.md` (the look), `CONVENTIONS.md` (language and code), `tokens/`
-(values), `shadcn/src/` and `solid/src/` (components), `specs/` (their detail). Usage: `README.md`. Read `NOTES.md`
-before touching tokens, components or outputs and put what concerns more than one place there, not here.
+(values), `shadcn/src/` and `solid/src/` (components), `specs/` (their detail), `cli/` (the command apps run
+and the build of the generated files). Usage: `README.md`. Read `NOTES.md` before touching tokens, components or
+outputs and put what concerns more than one place there, not here.
 
 ## Rules
 
@@ -13,10 +14,10 @@ before touching tokens, components or outputs and put what concerns more than on
   the user asks, and list first what it changes for which repo.
 - Components and token values come from zeiteisen, never from another repo.
 - Never edit a generated file (`src/styles/ohmtools.css`, `shadcn/index.css`, `solid/App.css`,
-  `dist/*`, the colour table in `DESIGN.md`): edit `tokens/` or `scripts/outputs.mjs`, then
+  `dist/*`, the colour table in `DESIGN.md`): edit `tokens/` or `cli/outputs.mjs`, then
   `npm run build`.
 - No npm dependencies outside `shadcn/demo/` and `solid/`: other repos run
-  `bin/ohmtools-design.mjs` straight from git.
+  `cli/ohmtools-design.mjs` straight from git.
 - `solid/` follows Solid's own recommendations (its skill in `solid/node_modules/solid-js/skills/`, its
   templates, Solid UI, UI SDK) and takes a well-kept library before logic of its own (user decisions,
   2026-12-24). Read `solid/NOTES.md` first; nothing is translated line by line from `shadcn/`.

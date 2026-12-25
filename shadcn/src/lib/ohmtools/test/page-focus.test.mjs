@@ -18,7 +18,7 @@ import {
   returnFocus,
   takeFocus,
   unlessFocused,
-} from "../shadcn/src/lib/ohmtools/page-focus.ts";
+} from "../page-focus.ts";
 
 const listeners = {};
 const body = {};

@@ -16,6 +16,6 @@ for (const [from, to] of [
 }
 execFileSync(
   process.execPath,
-  [path.join(design, "bin/ohmtools-design.mjs"), "add", "--all", "--force"],
+  [path.join(design, "cli/ohmtools-design.mjs"), "add", "--all", "--force"],
   { cwd: demo, stdio: ["ignore", "ignore", "inherit"] },
 );
