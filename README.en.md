@@ -59,13 +59,13 @@ project.
 
 ### React app (shadcn/ui, Tailwind v4)
 
-1. Set up the project with shadcn's [Vite guide](https://ui.shadcn.com/docs/installation/vite),
-   then replace `components.json` with
-   [`shadcn/components.json`](shadcn/components.json) and `src/index.css`
-   with [`shadcn/index.css`](shadcn/index.css), and fetch the stylesheet:
-   `npx --yes --allow-git=root github:ohmtools/design add ohmtools`. The
-   app's own CSS goes below the import in `src/index.css`. The components need
-   React 19.2 or later (`useEffectEvent`).
+1. Set up the project with shadcn's
+   [Vite guide](https://ui.shadcn.com/docs/installation/vite), then replace
+   `components.json` with [`shadcn/components.json`](shadcn/components.json) and
+   `src/index.css` with [`shadcn/index.css`](shadcn/index.css), and fetch the
+   stylesheet: `npx --yes --allow-git=root github:ohmtools/design add ohmtools`.
+   The app's own CSS goes below the import in `src/index.css`. The components
+   need React 19.2 or later (`useEffectEvent`).
 2. Build the interface from the element groups (DESIGN.md, "Which group"):
    `AppShell` on the outside, with `Views`, `PageEditor`, `Panel`, `Area`,
    `Expand`, `Popup` and `toast()` inside; `usePanels()` and `useArea()` from
@@ -80,12 +80,12 @@ project.
    startup (`main.tsx`): it lifts the page while the on-screen keyboard covers
    the field being typed in.
 
-   `add` copies the components and everything they import into `src/` and
-   names the npm packages that are still missing. A file of the app's own
-   stays, unless you pass `--force`. The copies name their source in the first
-   line and are never edited in the app, not even by the formatter; a change
-   is made here first, for all apps, followed by another `add`. For what is
-   not available here, see [`shadcn/NOTES.md`](shadcn/NOTES.md).
+   `add` copies the components and everything they import into `src/` and names
+   the npm packages that are still missing. A file of the app's own stays,
+   unless you pass `--force`. The copies name their source in the first line and
+   are never edited in the app, not even by the formatter; a change is made here
+   first, for all apps, followed by another `add`. For what is not available
+   here, see [`shadcn/NOTES.md`](shadcn/NOTES.md).
 3. Dark mode: `public/dark.js` and the `ThemeProvider`, see
    [`specs/app-shell.md`](specs/app-shell.md), "Light and dark".
 4. Check in CI that the theme and the copies are unchanged and that the app's
@@ -109,13 +109,13 @@ project.
    stylesheet: `bunx github:ohmtools/design add ohmtools`.
    The app brings `~/lib/utils` (`cn`).
 2. Build the interface from the same groups of elements, all of them shown in
-   [`solid/demo/scenes/demo.tsx`](solid/demo/scenes/demo.tsx): `AppShell`, in
-   it `Views`, `PageEditor`, `Panel`, `Area`, `Expand`, `toast()` and one
-   component per kind of popup (`PopupMenu`, `PopupSelect`, `PopupPopover`,
-   `PopupDialog`, `PopupQuestion`), and `IconButton` for buttons that are only
-   an icon. `createPanels()` and `createArea()` from
-   `~/lib/ohmtools/open-state` hold the state. What the design says itself
-   ("Close", "Back") is in the language `AppShell` is given as `locale`.
+   [`solid/demo/scenes/demo.tsx`](solid/demo/scenes/demo.tsx): `AppShell`, in it
+   `Views`, `PageEditor`, `Panel`, `Area`, `Expand`, `toast()` and one component
+   per kind of popup (`PopupMenu`, `PopupSelect`, `PopupPopover`, `PopupDialog`,
+   `PopupQuestion`), and `IconButton` for buttons that are only an icon.
+   `createPanels()` and `createArea()` from `~/lib/ohmtools/open-state` hold the
+   state. What the design says itself ("Close", "Back") is in the language
+   `AppShell` is given as `locale`.
 
    ```sh
    bunx github:ohmtools/design list   # what there is; knows the app by solid-js in package.json
@@ -192,9 +192,9 @@ User decisions, in Ultracode, too:
 the project's root directory, exits with 1 if
 
 - a CSS file that declares `--primary` in `:root` or `.dark` does not contain
-  all theme colours, the radius and both fonts unchanged, light and dark (variables of the app's
-  own are allowed; if it imports `tailwindcss`, this also covers the variants
-  `compact`, `wide` and `short` and `popup-glass`),
+  all theme colours, the radius and both fonts unchanged, light and dark
+  (variables of the app's own are allowed; if it imports `tailwindcss`, this
+  also covers the variants `compact`, `wide` and `short` and `popup-glass`),
 - another CSS file, such as the `src/index.css` with the import, sets a theme
   colour, the radius or a font (also in `@theme`) to a different value in
   `:root` or `.dark`; values under a condition (`@media print`) and in other
@@ -213,11 +213,11 @@ packages from Git otherwise; older versions do not mind it.
 
 ## Changing the design
 
-Only what all projects share belongs here; what concerns one project belongs
-in that project. A change to tokens, rules or shared components is a change
-for every app, and one to the components belongs in both versions. Edit
-`tokens/`, `DESIGN.md` or a component in `shadcn/src/` and `solid/src/`, then in the
-root directory:
+Only what all projects share belongs here; what concerns one project belongs in
+that project. A change to tokens, rules or shared components is a change for
+every app, and one to the components belongs in both versions. Edit `tokens/`,
+`DESIGN.md` or a component in `shadcn/src/` and `solid/src/`, then in the root
+directory:
 
 ```sh
 bun run build   # rewrite the generated files and the table in DESIGN.md
@@ -250,10 +250,10 @@ bun run test --run       # logic and single components (Vitest)
 bun run test:e2e         # the whole demo (Playwright)
 ```
 
-All it takes is [Bun](https://bun.com) 1.5 or later: it installs, checks types, lints and formats.
-Write `bun run test`, not `bun test`: the latter starts Bun's own tests instead of Vitest. `list`,
-`add` and `check` also run with Node 22 or later. There are dependencies only in `shadcn/demo/` and
-`solid/`.
+All it takes is [Bun](https://bun.com) 1.5 or later: it installs, checks types,
+lints and formats. Write `bun run test`, not `bun test`: the latter starts Bun's
+own tests instead of Vitest. `list`, `add` and `check` also run with Node 22 or
+later. There are dependencies only in `shadcn/demo/` and `solid/`.
 
 ## License
 

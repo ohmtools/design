@@ -11,8 +11,8 @@ Names and code are React's. The components for Solid in
 [`solid/src/`](../solid/src/) behave the same, under the names in
 [`solid/NOTES.md`](../solid/NOTES.md), except for this:
 
-- A turned device builds nothing anew: every element stays and changes its look. What
-  is said here about `Kept`, `useInTurn`, sorting panels by `key` and
+- A turned device builds nothing anew: every element stays and changes its look.
+  What is said here about `Kept`, `useInTurn`, sorting panels by `key` and
   handlers of the capture phase holds for React only.
 - What the design says itself ("Close", "Back") is no prop: it follows the
   `locale` of `AppShell`.
@@ -26,18 +26,18 @@ Names and code are React's. The components for Solid in
   back.
 - View Transitions move only the sidebars; pages and sheets move by CSS.
 
-Section names in quotes that are not found here refer to zeiteisen's own
-rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.md)).
+Section names in quotes that are not found here refer to zeiteisen's own rules
+([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.md)).
 
 ## Light and dark
 
 - Both modes, always; the device decides (`prefers-color-scheme`), also when
   it changes while the app is open. **No theme toggle.**
 - No white flash: the mode is set before the first paint. shadcn apps: a
-  blocking `<script src="/dark.js">` in `<head>` (a file, not inline, so the
-  CSP needs no hash) sets the `.dark` class, a `ThemeProvider` keeps it in
-  sync. Solid apps: the same script inline, with its hash in the CSP, because
-  their first picture stands in `index.html` and would wait for a file
+  blocking `<script src="/dark.js">` in `<head>` (a file, not inline, so the CSP
+  needs no hash) sets the `.dark` class, a `ThemeProvider` keeps it in sync.
+  Solid apps: the same script inline, with its hash in the CSP, because their
+  first picture stands in `index.html` and would wait for a file
   ([`solid/APPS.md`](../solid/APPS.md#the-first-picture)). Plain pages:
   `dist/tokens.css` switches by media query alone.
 
@@ -50,9 +50,9 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   ```
 
   A page shipped as one file with no CSP of its own (a Claude.ai artifact,
-  lernhelfer-skript) has no `ThemeProvider`. It inlines a script that also
-  keeps the class in sync, which printing needs, too: the browser prints in
-  the light scheme and reports that as a change.
+  lernhelfer-skript) has no `ThemeProvider`. It inlines a script that also keeps
+  the class in sync, which printing needs, too: the browser prints in the light
+  scheme and reports that as a change.
 
   ```js
   {
@@ -82,9 +82,9 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   document and the header leaves the screen (found in lernhelfer-skript,
   2026-10-25). Check that `document.documentElement.scrollHeight` equals
   `innerHeight` on every view.
-- **Three steps, the same content in other containers** (the `compact:`,
-  `wide:` and `short:` variants of the design's stylesheet; in script `useStep()`
-  from `steps.ts`, see "Shared components"):
+- **Three steps, the same content in other containers** (the `compact:`, `wide:`
+  and `short:` variants of the design's stylesheet; in script `useStep()` from
+  `steps.ts`, see "Shared components"):
 
   | Step | When | Devices | Layout |
   | --- | --- | --- | --- |
@@ -92,54 +92,53 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   | Compact (`compact:`) | from 40rem, or under 600px height in landscape | phones turned sideways, iPads upright (744–834px), small laptops | one header row with everything (the views take a second one where it does not hold them, on `short:` screens they scroll in it); panels as a sheet from the right (380px, or the panel's width if wider), over the content; popups; settings a page |
   | Wide (`wide:`) | from 64rem, at any height | large iPads upright (1024px), iPads in landscape (also under Safari's tab and favourites bars), desktops and laptops | panels as a sidebar beside the content (340px unless the panel names its width; the person drags it within the panel's range, at most half the window), closable; two side by side from 100rem where the app allows; settings a dialog |
 
-  Wide only where the content and the sidebar fit side by side: at 1024px a
-  week of five days plus the 340px sidebar fit, at 834px they do not (user
-  decision, 2026-10-25). The width alone decides (user decision,
-  2026-12-17; the wide step needed 700px of height, then 600px): a sidebar
-  takes width, not height, and an iPad in landscape under Safari's tab and
-  favourites bars (about 1194 × 667, an iPad mini about 1133 × 577) kept
-  only a sheet over its content. A short wide window is wide and `short:`
-  at once: sidebars, a lower header, less in each line, and the app's
-  content arranged for little height where it needs to be (the app's own
-  design). iPads upright take the
-  compact step, not the phone's: their width holds the whole content, and
-  popups at the element are what iPads do. Orientation counts only for
-  `short:`; a tall, narrow desktop window takes the step of its width. Put
-  `interactive-widget=resizes-visual` into the viewport meta, so the
-  on-screen keyboard never changes the step. It covers the page instead, and
-  Safari does not reliably move a field out from under it (iPad, found in
-  bandkante, 2026-12-17): call `keepFieldsAboveKeyboard()` from
+  Wide only where the content and the sidebar fit side by side: at 1024px a week
+  of five days plus the 340px sidebar fit, at 834px they do not (user decision,
+  2026-10-25). The width alone decides (user decision, 2026-12-17; the wide step
+  needed 700px of height, then 600px): a sidebar takes width, not height, and an
+  iPad in landscape under Safari's tab and favourites bars (about 1194 × 667, an
+  iPad mini about 1133 × 577) kept only a sheet over its content. A short wide
+  window is wide and `short:` at once: sidebars, a lower header, less in each
+  line, and the app's content arranged for little height where it needs to be
+  (the app's own design). iPads upright take the compact step, not the phone's:
+  their width holds the whole content, and popups at the element are what iPads
+  do. Orientation counts only for `short:`; a tall, narrow desktop window takes
+  the step of its width. Put `interactive-widget=resizes-visual` into the
+  viewport meta, so the on-screen keyboard never changes the step. It covers the
+  page instead, and Safari does not reliably move a field out from under it
+  (iPad, found in bandkante, 2026-12-17): call `keepFieldsAboveKeyboard()` from
   `lib/ohmtools/keyboard.ts` once at the start, which lifts the page while a
   covered field is typed in, by at most what the keyboard covers: a field
-  scrolled away does not take the page along. It cannot show a field taller than what the
-  keyboard leaves (a long text area): the app shortens that one itself.
+  scrolled away does not take the page along. It cannot show a field taller than
+  what the keyboard leaves (a long text area): the app shortens that one itself.
 
-  `short:` (under 600px height in landscape) lowers the header and puts less
-  in each line, on compact and wide screens alike. What only cares about width keeps `lg:` / `md:`.
-- **A header**, 56px (48px on `short:` screens): left the app tile (red,
-  with the name) or what the view belongs to, then the view's tabs and
-  navigation from compact on; right the panels' icon buttons, then the
-  settings last. When one row does not hold everything from compact on (an
-  iPad upright in German, a small phone turned sideways), the view's tabs
-  and controls move to a second row under it. On `short:` screens a second row
-  would cost the content the height it lacks (on 568 × 320 with a large font
-  nothing was left of it, found in bandkante, 2026-12-22): they put less in
-  each part, and what still does not fit scrolls sideways in its place, the
-  picked tab in sight, down to 64px; only with less than that the views take
-  the second row there too. They never lie over the buttons. The app's own parts
-  give way first: `AppShell` measures the row only after the brand and the
-  buttons have reacted to the same resize (a name that hides, controls that
-  shorten), or a second row would flash up while a window is dragged narrower
-  (found in bandkante, 2026-12-22). The views are
-  measured at their own full width, wherever they stand, so the header does
-  not waver between one row and two; they move to the other row, and
-  to the bar at the bottom of a phone, as they are, with the focus and what is
-  typed in them (a field left before the turn does not get the focus back); a part that may truncate (a long name) needs a `max-w-*` of the app's to do so.
-  In the bar at the bottom of a phone tabs that do not all fit share its width:
-  the short ones keep theirs, the long ones end in an ellipsis (a label of
-  several parts in the part that is an element, `<span>`). On phones the left part gives way
-  to the buttons (a long name truncates). The page has one `<h1>`, `sr-only`
-  if nothing shows it.
+  `short:` (under 600px height in landscape) lowers the header and puts less in
+  each line, on compact and wide screens alike. What only cares about width
+  keeps `lg:` / `md:`.
+- **A header**, 56px (48px on `short:` screens): left the app tile (red, with
+  the name) or what the view belongs to, then the view's tabs and navigation
+  from compact on; right the panels' icon buttons, then the settings last. When
+  one row does not hold everything from compact on (an iPad upright in German, a
+  small phone turned sideways), the view's tabs and controls move to a second
+  row under it. On `short:` screens a second row would cost the content the
+  height it lacks (on 568 × 320 with a large font nothing was left of it, found
+  in bandkante, 2026-12-22): they put less in each part, and what still does not
+  fit scrolls sideways in its place, the picked tab in sight, down to 64px; only
+  with less than that the views take the second row there too. They never lie
+  over the buttons. The app's own parts give way first: `AppShell` measures the
+  row only after the brand and the buttons have reacted to the same resize (a
+  name that hides, controls that shorten), or a second row would flash up while
+  a window is dragged narrower (found in bandkante, 2026-12-22). The views are
+  measured at their own full width, wherever they stand, so the header does not
+  waver between one row and two; they move to the other row, and to the bar at
+  the bottom of a phone, as they are, with the focus and what is typed in them
+  (a field left before the turn does not get the focus back); a part that may
+  truncate (a long name) needs a `max-w-*` of the app's to do so. In the bar at
+  the bottom of a phone tabs that do not all fit share its width: the short ones
+  keep theirs, the long ones end in an ellipsis (a label of several parts in the
+  part that is an element, `<span>`). On phones the left part gives way to the
+  buttons (a long name truncates). The page has one `<h1>`, `sr-only` if nothing
+  shows it.
 - **Settings are never a panel**, so an app can grow its settings without
   crowding a sidebar: a dialog on wide screens, a page on phones and compact
   screens (user decision, 2026-10-25). One section per topic, the same
@@ -148,15 +147,15 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
   last (name, version in mono, GitHub link, debug info). The version (from
   `package.json`, put in at build time) tells which deploy a browser runs.
   `SettingsDialog` and `SettingsPage` build both (see "Shared components").
-  - Wide: a centred dialog of up to 1000×720, at least 24px off the
-    screen's edges (16px at the top and bottom on `short:` screens), frosted glass like every popup. Left the sections,
-    240px: the title "Settings" over ghost buttons with an icon, the open
-    one filled `accent` and semibold (`aria-current="page"`), a `border`
-    line on their right. Right the open section's title (16px semibold)
-    with the close button, its content below, scrolling inside the dialog.
-    Groups within a section are split by lines, 24px around each: give each
-    group an element of its own, the section draws the lines. Dialogs the
-    settings open stand over them.
+  - Wide: a centred dialog of up to 1000×720, at least 24px off the screen's
+    edges (16px at the top and bottom on `short:` screens), frosted glass like
+    every popup. Left the sections, 240px: the title "Settings" over ghost
+    buttons with an icon, the open one filled `accent` and semibold
+    (`aria-current="page"`), a `border` line on their right. Right the open
+    section's title (16px semibold) with the close button, its content below,
+    scrolling inside the dialog. Groups within a section are split by lines,
+    24px around each: give each group an element of its own, the section draws
+    the lines. Dialogs the settings open stand over them.
   - Narrow and compact: a page in place of the view (back arrow, title
     "Settings"), listing the sections as 56px rows: a 20px muted icon, the
     name, what is set now muted at the right (language, mode, version in
@@ -174,9 +173,9 @@ rules ([its `DESIGN.md`](https://github.com/ohmtools/zeiteisen/blob/main/DESIGN.
     closes it, not the app. On compact screens, where the panel is a sheet over
     everything, the sheet goes while a page opened later is there and comes back
     after it, scrolled to where it was, the focus on the button in its content
-    that opened the page. The app does not hide the panel itself (`open={… && !settings.open}`):
-    to the shell that closes it, and its entry is gone (found in bandkante,
-    2026-12-22).
+    that opened the page. The app does not hide the panel itself
+    (`open={… && !settings.open}`): to the shell that closes it, and its entry
+    is gone (found in bandkante, 2026-12-22).
   - As it closes, the focus returns to what opened it ("Back").
   - Esc does what the back arrow does, one level per press, however long it
     is held. What lies over the page (drawer, popup, menu, dialog) takes Esc
@@ -366,52 +365,52 @@ page, so without this, back left the app while a page filled the screen
   what was opened over a dialog that the app's `Suspense` hid until its content
   had loaded. The button or field a popover, a menu or a list hangs on is
   scrolled into sight: the turned phone shows less around it.
-- **One history entry per open level**, added while the tap that opened it
-  still counts: browsers skip entries added without one. A page open on the
-  first render gets its entry with the next tap. So does one opened while the
-  browser takes no more entries (Chromium 200 in 10 seconds, Safari 100 in 30). Closed any other way (the
-  arrow, Esc, the app), a level takes its entry back, so no back press is
-  left that does nothing. That waits until the browser has followed
-  a link that closes its page or popup, or the link would be undone. The browser keeps that entry in its list, ahead or
-  under an entry the app added meanwhile, also after a reload or in an
-  earlier document of the tab. It counts for nothing and is passed over: back
-  goes on to what lies under it, forward to the app's entry behind it. With
-  none there, forward stays where it was and brings no closed page back.
+- **One history entry per open level**, added while the tap that opened it still
+  counts: browsers skip entries added without one. A page open on the first
+  render gets its entry with the next tap. So does one opened while the browser
+  takes no more entries (Chromium 200 in 10 seconds, Safari 100 in 30). Closed
+  any other way (the arrow, Esc, the app), a level takes its entry back, so no
+  back press is left that does nothing. That waits until the browser has
+  followed a link that closes its page or popup, or the link would be undone.
+  The browser keeps that entry in its list, ahead or under an entry the app
+  added meanwhile, also after a reload or in an earlier document of the tab. It
+  counts for nothing and is passed over: back goes on to what lies under it,
+  forward to the app's entry behind it. With none there, forward stays where it
+  was and brings no closed page back.
 - **The address stays the app's**, and so does `history.state`: a new entry
   carries whatever is there, and the newest of both moves along when a page
   closes. An app that keeps its state there (`replaceState`) hears nothing of
-  the move, no `popstate` and no `hashchange`, as long as it adds its
-  listeners after importing the shell (the body of `main.tsx` is late
-  enough). Entries the app adds itself are never passed over, and one
-  it adds just as a page closes stays the current one, several in a row in
-  their order. One case is left open: a jump in the browser's history list over the entries of closed pages
-  to the app's entry behind them. They keep the address and state they had, and
-  back from there brings those back instead of the newest.
+  the move, no `popstate` and no `hashchange`, as long as it adds its listeners
+  after importing the shell (the body of `main.tsx` is late enough). Entries the
+  app adds itself are never passed over, and one it adds just as a page closes
+  stays the current one, several in a row in their order. One case is left open:
+  a jump in the browser's history list over the entries of closed pages to the
+  app's entry behind them. They keep the address and state they had, and back
+  from there brings those back instead of the newest.
 - While the app reloads or is left for another page, the levels that close
   keep their entries: taking one back would cancel the reload (found in
   zeiteisen, 2026-12-21: a restored backup did not show).
 - **The keyboard focus** returns to what opened the page, or to the last thing
   focused before it that is still there (the button of a menu, for its item):
-  `lib/ohmtools/page-focus.ts`. It never goes to a text field, which would
-  open a phone's keyboard, never takes the focus from where the app has put
-  it, and shows no ring after a touch. A popup whose field focuses itself gives
-  it back the same way. If what opened a popup is gone with the action (an entry
-  deleted from its own menu), the focus goes to the control used last in the
-  dialog or sheet on top, else to that itself. A page that becomes a sheet, a sidebar
-  or a dialog because the phone is turned has not closed; what opened it gets
-  the focus when that closes, however often it was turned, or the
-  dialog that lies under it. A sidebar gives the focus back, too, if it was
-  inside as it closed, and takes it over from the page or the sheet it was. A
-  panel nothing has opened (open since the app loaded) gives it to its button
-  in the header, the one that was pressed (`aria-pressed`) until then. One
-  `Panel` that shows several in turn, told apart by their `storageKey`, gives
-  it to what switched it last (found in zeiteisen, 2026-12-23), or if that is
-  gone, to what opened it. The button of a
-  menu or a popover keeps the focus while the phone is turned. Of several pages
-  only the top one is usable, the last dialog, else the page opened last, which
-  alone is shown; `AppShell` alone decides
-  (dialogs covering each other left two opened at once both dead, found in
-  zeiteisen, 2026-12-22).
+  `lib/ohmtools/page-focus.ts`. It never goes to a text field, which would open
+  a phone's keyboard, never takes the focus from where the app has put it, and
+  shows no ring after a touch. A popup whose field focuses itself gives it back
+  the same way. If what opened a popup is gone with the action (an entry deleted
+  from its own menu), the focus goes to the control used last in the dialog or
+  sheet on top, else to that itself. A page that becomes a sheet, a sidebar or a
+  dialog because the phone is turned has not closed; what opened it gets the
+  focus when that closes, however often it was turned, or the dialog that lies
+  under it. A sidebar gives the focus back, too, if it was inside as it closed,
+  and takes it over from the page or the sheet it was. A panel nothing has
+  opened (open since the app loaded) gives it to its button in the header, the
+  one that was pressed (`aria-pressed`) until then. One `Panel` that shows
+  several in turn, told apart by their `storageKey`, gives it to what switched
+  it last (found in zeiteisen, 2026-12-23), or if that is gone, to what opened
+  it. The button of a menu or a popover keeps the focus while the phone is
+  turned. Of several pages only the top one is usable, the last dialog, else the
+  page opened last, which alone is shown; `AppShell` alone decides (dialogs
+  covering each other left two opened at once both dead, found in zeiteisen,
+  2026-12-22).
 - After a swipe back, which the browser shows itself
   (`hasUAVisualTransition`), the page is gone at once: a second movement
   would play the same step twice.
@@ -538,42 +537,40 @@ the arrow keys scroll it, the next Tab is its first control.
 the focus of the compact sheet to the panel's content (a text area opened by
 a shortcut).
 
-**Panel widths and two panels.** On wide screens the person sets a
-sidebar's width: they drag its left edge (the line), or focus the edge and
-use the arrow keys (16px, 64px with Shift), Home and End; a double click
-returns it to the panel's own width. The width stays on this device, in
-localStorage under the panel's `storageKey` (the app's own prefix, one key
-per panel), and is never shared. The code only bounds it:
-`Panel width={{ min: 300, max: 520, initial: 340 }}` gives the range and
-where it starts (`initial`, else 340 within the range; without `width`
-280–480 from 340). The sidebar takes at most half the window, so the
-content keeps the other half: where two columns or a narrower window leave
-less room, the columns give way down to their `min`, and dragging stops
-there: made wider, a column takes the room from the other one, whose width
-stays remembered. The edge is an 8px strip inside the column over the line (16px for a
-finger, `pointer: coarse`), a 2px `ring` line while hovered, focused or
-dragged, clear of the content's scrollbar; `role="separator"` with the
-width as its value, named by `resizeLabel`. On compact screens the sheet takes `initial` from 380px on
-(never wider than the screen less 2rem) and is not resized; on phones a
-panel is a page and the width does not count.
+**Panel widths and two panels.** On wide screens the person sets a sidebar's
+width: they drag its left edge (the line), or focus the edge and use the arrow
+keys (16px, 64px with Shift), Home and End; a double click returns it to the
+panel's own width. The width stays on this device, in localStorage under the
+panel's `storageKey` (the app's own prefix, one key per panel), and is never
+shared. The code only bounds it:
+`Panel width={{ min: 300, max: 520, initial: 340 }}` gives the range and where
+it starts (`initial`, else 340 within the range; without `width` 280–480 from
+340). The sidebar takes at most half the window, so the content keeps the other
+half: where two columns or a narrower window leave less room, the columns give
+way down to their `min`, and dragging stops there: made wider, a column takes
+the room from the other one, whose width stays remembered. The edge is an 8px
+strip inside the column over the line (16px for a finger, `pointer: coarse`), a
+2px `ring` line while hovered, focused or dragged, clear of the content's
+scrollbar; `role="separator"` with the width as its value, named by
+`resizeLabel`. On compact screens the sheet takes `initial` from 380px on (never
+wider than the screen less 2rem) and is not resized; on phones a panel is a page
+and the width does not count.
 
-**Open state.** `usePanels()` (`lib/ohmtools/open-state.ts`) holds which of an app's panels are open and
-moves the change the design's way. It keeps one open, the one opened last:
-opening another replaces it (on phones the new page comes in from the
-right, back closes it, there is never a second page under it). With
-`max: 2` it keeps up to two open side by side from 100rem
-(`TWO_PANELS_QUERY`, wide and 1600px), each a column of its own with the
-line on its left, the newer one on the right; opening a third closes the
-one opened first. When the window narrows, the panel opened last stays and
-the others close; they do not come back when it widens again. Several calls
-in one handler count one after the other. `show`,
-`hide`, `toggle` and `hideAll` take `{ also, motion }` (`Change` in
-`lib/ohmtools/motion.ts`): `also` changes more inside the same transition
-(it runs even when the open state stays as it is),
-`motion: false` changes at once (while rendering, or for a shortcut that
-focuses what it opens). `useArea()`, from the same file, takes the same;
-the file holds no component, so an app can keep the state in its first load
-and load what the groups show later.
+**Open state.** `usePanels()` (`lib/ohmtools/open-state.ts`) holds which of an
+app's panels are open and moves the change the design's way. It keeps one open,
+the one opened last: opening another replaces it (on phones the new page comes
+in from the right, back closes it, there is never a second page under it). With
+`max: 2` it keeps up to two open side by side from 100rem (`TWO_PANELS_QUERY`,
+wide and 1600px), each a column of its own with the line on its left, the newer
+one on the right; opening a third closes the one opened first. When the window
+narrows, the panel opened last stays and the others close; they do not come back
+when it widens again. Several calls in one handler count one after the other.
+`show`, `hide`, `toggle` and `hideAll` take `{ also, motion }` (`Change` in
+`lib/ohmtools/motion.ts`): `also` changes more inside the same transition (it
+runs even when the open state stays as it is), `motion: false` changes at once
+(while rendering, or for a shortcut that focuses what it opens). `useArea()`,
+from the same file, takes the same; the file holds no component, so an app can
+keep the state in its first load and load what the groups show later.
 
 ```tsx
 const panels = usePanels<"measure" | "map">({ initial: ["measure"], max: 2 });
@@ -604,20 +601,20 @@ section last chosen or worked in, and a turned phone or iPad keeps it (the
 list has none, nor has the section the dialog shows first until something in
 it is focused or pressed).
 
-**What is typed stays.** When a turned phone or iPad shows a panel, a section
-of the settings, a popover, a dialog or an editor in another element, its
-content goes along as it is (`Kept` in `kept.tsx`): fields the app does not
-control, the content's own state, the focus and the scroll position. It
-stands in elements without a box of their own (`display: contents`). So a
-gap or a padding from `className` reaches it, a selector for direct children
-(`divide-y`, `*:`) does not: that goes on an element inside the content. A
-frame or a video in it loads anew. A handler of the capture
-phase (`onClickCapture`) around a group hears what happens in its content once
-more than one that waits for the event to bubble. A `PageEditor` keeps what was typed in the
-page for its editor, which opens only with its button, also after a turn to
-wide screens and back. Content closed is gone, as ever, and so is the content
-of a question that has to come anew in front of something a turn has built
-under it: what is typed there the app holds itself.
+**What is typed stays.** When a turned phone or iPad shows a panel, a section of
+the settings, a popover, a dialog or an editor in another element, its content
+goes along as it is (`Kept` in `kept.tsx`): fields the app does not control, the
+content's own state, the focus and the scroll position. It stands in elements
+without a box of their own (`display: contents`). So a gap or a padding from
+`className` reaches it, a selector for direct children (`divide-y`, `*:`) does
+not: that goes on an element inside the content. A frame or a video in it loads
+anew. A handler of the capture phase (`onClickCapture`) around a group hears
+what happens in its content once more than one that waits for the event to
+bubble. A `PageEditor` keeps what was typed in the page for its editor, which
+opens only with its button, also after a turn to wide screens and back. Content
+closed is gone, as ever, and so is the content of a question that has to come
+anew in front of something a turn has built under it: what is typed there the
+app holds itself.
 
 `AppShell` is the app shell of "App shell": one viewport tall, the header
 (brand left, actions right, the views between them from compact on, in a
@@ -635,15 +632,15 @@ components with the hand-edits below (zeiteisen's; `dropdown-menu` and
 hand-edits); the step-switching popups `ResponsiveDialog`,
 `ResponsiveAlertDialog`, `ResponsivePopover`, `ResponsiveMenu`,
 `ResponsiveSelect` on `PhoneDrawer`, `EditorSheet`, `PanelSheet`, `Kept`,
-`PanelHeader`, `Page` (a page of its own: header with back arrow, Esc,
-focus), `SettingsDialog`, `SettingsPage`, `LanguageTabs`,
-`BottomBar`, `AppToaster`, `ThemeProvider`, `GitHubLink`; and in
-`lib/ohmtools/` `steps.ts` (the step queries, `useStep()`, `useMedia()`),
-`motion.ts` (the easing, view transitions, `slideIn`, `withoutMotion`,
-`easeInOut`), `use-back.ts` on `page-history.ts` (the browser's back on a
-page, "Back"), `page-focus.ts` (the focus after a page, "Back", and Esc) and
-`bottom-bar-height.ts` and `header-row.ts` (when the views take a second row). Texts come in as props
-(`closeLabel`, `backLabel`, `toasterLabel`, titles), in the app's language.
+`PanelHeader`, `Page` (a page of its own: header with back arrow, Esc, focus),
+`SettingsDialog`, `SettingsPage`, `LanguageTabs`, `BottomBar`, `AppToaster`,
+`ThemeProvider`, `GitHubLink`; and in `lib/ohmtools/` `steps.ts` (the step
+queries, `useStep()`, `useMedia()`), `motion.ts` (the easing, view transitions,
+`slideIn`, `withoutMotion`, `easeInOut`), `use-back.ts` on `page-history.ts`
+(the browser's back on a page, "Back"), `page-focus.ts` (the focus after a page,
+"Back", and Esc) and `bottom-bar-height.ts` and `header-row.ts` (when the views
+take a second row). Texts come in as props (`closeLabel`, `backLabel`,
+`toasterLabel`, titles), in the app's language.
 
 **The stylesheet** `styles/ohmtools.css` (generated from `tokens/`) holds
 all of the design's CSS: Tailwind, shadcn, the fonts, the theme, the step

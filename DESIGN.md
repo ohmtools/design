@@ -87,8 +87,8 @@ can, so the rhythm is the same from an app to a printed sheet.
 
 ## Light and dark
 
-- Apps have both modes; the device decides (`prefers-color-scheme`), also when it
-  changes while the app is open. No theme toggle.
+- Apps have both modes; the device decides (`prefers-color-scheme`), also when
+  it changes while the app is open. No theme toggle.
 - No white flash: the mode is set before the first paint.
 - Print and PDF are light.
 

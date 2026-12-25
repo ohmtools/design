@@ -30,9 +30,9 @@ festgehalten wird, im Projekt selbst.
 ## Aufbau
 
 Die Komponenten gibt es zweimal, für React und für Solid. Beide sehen gleich aus
-und verhalten sich gleich. Jede Fassung hat eine eigene Demo: eine kleine App mit
-allen Elementen, zum Ansehen beim Entwickeln und für die Tests im Browser. Keine
-davon landet in einem anderen Projekt.
+und verhalten sich gleich. Jede Fassung hat eine eigene Demo: eine kleine App
+mit allen Elementen, zum Ansehen beim Entwickeln und für die Tests im Browser.
+Keine davon landet in einem anderen Projekt.
 
 | Regeln und Werte | |
 | --- | --- |
@@ -60,13 +60,14 @@ davon landet in einem anderen Projekt.
 
 ### React-App (shadcn/ui, Tailwind v4)
 
-1. Das Projekt nach shadcns [Vite-Anleitung](https://ui.shadcn.com/docs/installation/vite)
-   aufsetzen, dann `components.json` durch
-   [`shadcn/components.json`](shadcn/components.json) und `src/index.css`
-   durch [`shadcn/index.css`](shadcn/index.css) ersetzen und das Stylesheet
-   holen: `npx --yes --allow-git=root github:ohmtools/design add ohmtools`.
-   App-eigenes CSS kommt unter den Import in `src/index.css`. Die Komponenten
-   brauchen React 19.2 oder neuer (`useEffectEvent`).
+1. Das Projekt nach shadcns
+   [Vite-Anleitung](https://ui.shadcn.com/docs/installation/vite) aufsetzen,
+   dann `components.json` durch
+   [`shadcn/components.json`](shadcn/components.json) und `src/index.css` durch
+   [`shadcn/index.css`](shadcn/index.css) ersetzen und das Stylesheet holen:
+   `npx --yes --allow-git=root github:ohmtools/design add ohmtools`. App-eigenes
+   CSS kommt unter den Import in `src/index.css`. Die Komponenten brauchen React
+   19.2 oder neuer (`useEffectEvent`).
 2. Die Oberfläche aus den Elementgruppen bauen (DESIGN.md, „Which group“):
    `AppShell` außen, darin `Views`, `PageEditor`, `Panel`, `Area`, `Expand`,
    `Popup` und `toast()`; den Zustand von `Panel` und `Area` halten
@@ -82,11 +83,11 @@ davon landet in einem anderen Projekt.
    das Feld verdeckt, in das getippt wird.
 
    `add` kopiert die Komponenten samt allem, was sie importieren, nach `src/`
-   und nennt die npm-Pakete, die noch fehlen. Eine eigene Datei der App
-   bleibt, außer mit `--force`. Die Kopien tragen in der ersten Zeile ihre
-   Quelle und werden in der App nie bearbeitet, auch nicht vom Formatierer;
-   eine Änderung kommt zuerst hierher, für alle Apps, dann `add` erneut. Was
-   es hier nicht gibt: [`shadcn/NOTES.md`](shadcn/NOTES.md).
+   und nennt die npm-Pakete, die noch fehlen. Eine eigene Datei der App bleibt,
+   außer mit `--force`. Die Kopien tragen in der ersten Zeile ihre Quelle und
+   werden in der App nie bearbeitet, auch nicht vom Formatierer; eine Änderung
+   kommt zuerst hierher, für alle Apps, dann `add` erneut. Was es hier nicht
+   gibt: [`shadcn/NOTES.md`](shadcn/NOTES.md).
 3. Dunkelmodus: `public/dark.js` und der `ThemeProvider`, siehe
    [`specs/app-shell.md`](specs/app-shell.md), „Light and dark“.
 4. In der CI prüfen, dass Theme und Kopien unverändert sind und die eigene
@@ -109,15 +110,14 @@ davon landet in einem anderen Projekt.
    [`solid/App.css`](solid/App.css) (als `src/App.css`) übernehmen und
    das Stylesheet holen: `bunx github:ohmtools/design add ohmtools`.
    `~/lib/utils` (`cn`) bringt die App mit.
-2. Die Oberfläche aus denselben Elementgruppen bauen, ein Beispiel mit allen
-   ist [`solid/demo/scenes/demo.tsx`](solid/demo/scenes/demo.tsx): `AppShell`,
-   darin `Views`, `PageEditor`, `Panel`, `Area`, `Expand`, `toast()` und je
-   Popup eine Komponente (`PopupMenu`, `PopupSelect`, `PopupPopover`,
-   `PopupDialog`, `PopupQuestion`), für Knöpfe nur mit Symbol `IconButton`.
-   Den Zustand halten `createPanels()` und `createArea()` aus
-   `~/lib/ohmtools/open-state`. Was das Design selbst sagt
-   („Schließen“, „Zurück“), sagt es in der Sprache, die `AppShell` als `locale`
-   bekommt.
+2. Die Oberfläche aus denselben Elementgruppen bauen, ein Beispiel mit allen ist
+   [`solid/demo/scenes/demo.tsx`](solid/demo/scenes/demo.tsx): `AppShell`, darin
+   `Views`, `PageEditor`, `Panel`, `Area`, `Expand`, `toast()` und je Popup eine
+   Komponente (`PopupMenu`, `PopupSelect`, `PopupPopover`, `PopupDialog`,
+   `PopupQuestion`), für Knöpfe nur mit Symbol `IconButton`. Den Zustand halten
+   `createPanels()` und `createArea()` aus `~/lib/ohmtools/open-state`. Was das
+   Design selbst sagt („Schließen“, „Zurück“), sagt es in der Sprache, die
+   `AppShell` als `locale` bekommt.
 
    ```sh
    bunx github:ohmtools/design list   # was es gibt; erkennt die App an solid-js in package.json
@@ -210,10 +210,10 @@ im Wurzelverzeichnis des Projekts aufgerufen, endet mit 1, wenn
 - eine Datei Text in Großbuchstaben setzt (`uppercase`, `text-transform`,
   `\MakeUppercase`); welche Dateiarten das betrifft, nennt `--help`.
 
-Solid-Apps rufen sie mit `bunx github:ohmtools/design` auf, sonst ist alles gleich.
-Weitere Stilregeln prüft sie nicht. Für reproduzierbare CI einen Commit festlegen
-(`github:ohmtools/design#<ref>`). `--allow-git=root` braucht npm 12, das Pakete
-aus Git sonst ablehnt; ältere Versionen stört es nicht.
+Solid-Apps rufen sie mit `bunx github:ohmtools/design` auf, sonst ist alles
+gleich. Weitere Stilregeln prüft sie nicht. Für reproduzierbare CI einen Commit
+festlegen (`github:ohmtools/design#<ref>`). `--allow-git=root` braucht npm 12,
+das Pakete aus Git sonst ablehnt; ältere Versionen stört es nicht.
 
 ## Das Design ändern
 
@@ -254,10 +254,10 @@ bun run test --run       # Logik und einzelne Komponenten (Vitest)
 bun run test:e2e         # die ganze Demo (Playwright)
 ```
 
-Gebraucht wird nur [Bun](https://bun.com) ab 1.5: Es installiert, prüft Typen, lintet und
-formatiert. `bun run test` statt `bun test` schreiben, denn das zweite startet Buns eigene Tests
-statt Vitest. `list`, `add` und `check` laufen auch mit Node ab 22. Abhängigkeiten gibt es nur in
-`shadcn/demo/` und `solid/`.
+Gebraucht wird nur [Bun](https://bun.com) ab 1.5: Es installiert, prüft Typen,
+lintet und formatiert. `bun run test` statt `bun test` schreiben, denn das
+zweite startet Buns eigene Tests statt Vitest. `list`, `add` und `check` laufen
+auch mit Node ab 22. Abhängigkeiten gibt es nur in `shadcn/demo/` und `solid/`.
 
 ## Lizenz
 
