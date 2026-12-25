@@ -1,4 +1,4 @@
-/* github.com/ohmtools/design, generated from tokens/ by `npm run build`. */
+/* github.com/ohmtools/design, generated from tokens/ by cli/build.mjs. */
 :root {
   color-scheme: light dark;
   --font-sans: "Geist Variable", system-ui, sans-serif;

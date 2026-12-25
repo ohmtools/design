@@ -21,6 +21,6 @@ for (const [file, text] of generated()) {
   }
 }
 if (stale) {
-  console.error("run `npm run build` and commit the result");
+  console.error("run `bun run build` and commit the result");
   process.exit(1);
 }

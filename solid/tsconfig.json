@@ -1,24 +1,13 @@
 {
   "compilerOptions": {
-    // General
+    "target": "ESNext",
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web",
-    "target": "ESNext",
-
-    // Modules
-    "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
     "isolatedModules": true,
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "noEmit": true,
-    "paths": { "~/*": ["./src/*"] },
-
-    // Type Checking & Safety
-    "strict": true,
     "noUncheckedIndexedAccess": true, // Some apps have it, and the copies must compile there, too.
+    "noEmit": true,
     "skipLibCheck": true,
-    "types": ["vite/client", "node"]
-  },
-  "include": ["src", "demo", "e2e", "test", "*.ts"]
+    "types": ["vite/client", "node"],
+    "paths": { "~/*": ["./src/*"] }
+  }
 }

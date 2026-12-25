@@ -14,8 +14,7 @@ const DARK = new Set([".dark", ":root.dark", ".dark:root", "html.dark"]);
 
 const isCondition = (rule) =>
   CONDITION.test(rule) && !COLOR_SCHEME.test(rule) && !DARK_VARIANT.test(rule);
-const setsDark = (rule) =>
-  /prefers-color-scheme\s*:\s*dark/.test(rule) || DARK_VARIANT.test(rule);
+const setsDark = (rule) => /prefers-color-scheme\s*:\s*dark/.test(rule) || DARK_VARIANT.test(rule);
 
 const tokens = (css) => css.match(CSS_TOKEN) ?? [];
 
@@ -37,7 +36,9 @@ function nestedSelectors(rules) {
     if (KEEPS_SELECTOR.test(rule)) continue;
     const own = rule.startsWith("@") ? [] : selectorList(rule);
     const nest = (parent) =>
-      own.map((part) => (part.includes("&") ? part.replaceAll("&", () => parent) : `${parent} ${part}`));
+      own.map((part) =>
+        part.includes("&") ? part.replaceAll("&", () => parent) : `${parent} ${part}`,
+      );
     outer = own.length && outer.length ? outer.flatMap(nest) : own;
   }
   return outer;
@@ -45,7 +46,13 @@ function nestedSelectors(rules) {
 
 export function themeDeclarations(css) {
   const text = stripComments(css, ".css");
-  const found = { light: new Map(), dark: new Map(), font: null, mono: null, unconditional: new Set() };
+  const found = {
+    light: new Map(),
+    dark: new Map(),
+    font: null,
+    mono: null,
+    unconditional: new Set(),
+  };
   const { unconditional } = found;
   const stack = [];
   let buffer = "";

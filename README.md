@@ -47,7 +47,7 @@ davon landet in einem anderen Projekt.
 | [`solid/`](solid/) | Die Solid-Fassung, auf [Solid UI](https://solid-ui.com): ebenso `src/`, `components.json` und die Vorlage `App.css`. Wie Solid-Apps aufgebaut sind: [`APPS.md`](solid/APPS.md), wie die Komponenten gebaut sind: [`NOTES.md`](solid/NOTES.md) |
 | [`dist/`](dist/) | `tokens.css` (CSS-Variablen für Seiten ohne die Komponenten) und `ohmtools-colors.sty` (die Farben für LaTeX) |
 | [`assets/`](assets/) | Das Logo (Icon, Favicon, Zeichen, Wortmarke, Avatar, Vorschaubild, Banner) und die Vorlage für App-Icons |
-| [`cli/`](cli/) | Der Befehl `ohmtools-design` mit `list`, `add` und `check`, siehe unten. Auch `npm run build`, das die erzeugten Dateien schreibt, ist hier. |
+| [`cli/`](cli/) | Der Befehl `ohmtools-design` mit `list`, `add` und `check`, siehe unten. Auch `bun run build`, das die erzeugten Dateien schreibt, ist hier. |
 
 | Zum Arbeiten am Design | |
 | --- | --- |
@@ -120,8 +120,8 @@ davon landet in einem anderen Projekt.
    bekommt.
 
    ```sh
-   npx --yes --allow-git=root github:ohmtools/design list   # was es gibt; erkennt die App an solid-js in package.json
-   npx --yes --allow-git=root github:ohmtools/design add app-shell shell-picture views panel area open-state popup-menu icon-button toasts
+   bunx github:ohmtools/design list   # was es gibt; erkennt die App an solid-js in package.json
+   bunx github:ohmtools/design add app-shell shell-picture views panel area open-state popup-menu icon-button toasts
    ```
 
    Die npm-Pakete, die `add` am Ende nennt, mit genau den genannten Versionen
@@ -138,7 +138,7 @@ davon landet in einem anderen Projekt.
    ```yaml
    - run: |
        shopt -s globstar
-       npx --yes --allow-git=root github:ohmtools/design check src/App.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts
+       bunx github:ohmtools/design check src/App.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts
    ```
 
 ### Webseite ohne die Komponenten
@@ -210,6 +210,7 @@ im Wurzelverzeichnis des Projekts aufgerufen, endet mit 1, wenn
 - eine Datei Text in Großbuchstaben setzt (`uppercase`, `text-transform`,
   `\MakeUppercase`); welche Dateiarten das betrifft, nennt `--help`.
 
+Solid-Apps rufen sie mit `bunx github:ohmtools/design` auf, sonst ist alles gleich.
 Weitere Stilregeln prüft sie nicht. Für reproduzierbare CI einen Commit festlegen
 (`github:ohmtools/design#<ref>`). `--allow-git=root` braucht npm 12, das Pakete
 aus Git sonst ablehnt; ältere Versionen stört es nicht.
@@ -220,13 +221,13 @@ Hierher gehört nur, was alle Projekte teilen; was ein Projekt betrifft, gehört
 in das Projekt. Eine Änderung an Tokens, Regeln oder geteilten Komponenten ist
 eine Änderung für alle Apps, eine an den Komponenten gehört in beide Fassungen.
 `tokens/`, `DESIGN.md` oder eine Komponente in `shadcn/src/` und `solid/src/`
-bearbeiten (formatiert mit `oxfmt` in Standardeinstellungen), dann im
-Wurzelverzeichnis:
+bearbeiten, dann im Wurzelverzeichnis:
 
 ```sh
-npm run build   # erzeugte Dateien und die Tabelle in DESIGN.md neu schreiben
-npm test        # node:test
-npm run check   # schlägt fehl, wenn eine erzeugte Datei veraltet ist (läuft in der CI)
+bun run build   # erzeugte Dateien und die Tabelle in DESIGN.md neu schreiben
+bun fmt         # formatieren, auch in solid/ und shadcn/
+bun run test    # der Befehl und die Logik der React-Fassung
+bun run check   # schlägt fehl, wenn eine erzeugte Datei veraltet ist (läuft in der CI)
 ```
 
 Erzeugt sind `dist/`, `shadcn/index.css`, `solid/App.css` und `ohmtools.css` in
@@ -236,26 +237,27 @@ committet.
 Die React-Fassung ansehen und prüfen:
 
 ```sh
-cd shadcn/demo && npm ci
-npx playwright install --only-shell chromium
-npm run dev
-npm run build && npm run test:e2e
+cd shadcn/demo && bun install
+bunx playwright install --only-shell chromium
+bun dev
+bun run build && bun run test:e2e
 ```
 
 Die Solid-Fassung:
 
 ```sh
-cd solid && npm ci
-npx playwright install --only-shell chromium && npx playwright install webkit
-npm run dev
-npm run lint && npm run build
-npm test -- --run        # Logik und einzelne Komponenten (Vitest)
-npm run test:e2e         # die ganze Demo (Playwright)
+cd solid && bun install
+bunx playwright install --only-shell chromium && bunx playwright install webkit
+bun dev
+bun lint && bun run build
+bun run test --run       # Logik und einzelne Komponenten (Vitest)
+bun run test:e2e         # die ganze Demo (Playwright)
 ```
 
-Node 22.18 oder neuer (ab da führt Node `.ts` ohne Schalter aus; `add` und
-`check` brauchen nur 22). Abhängigkeiten gibt es nur in `shadcn/demo/` und
-`solid/`.
+Gebraucht wird nur [Bun](https://bun.com) ab 1.5: Es installiert, prüft Typen, lintet und
+formatiert. `bun run test` statt `bun test` schreiben, denn das zweite startet Buns eigene Tests
+statt Vitest. `list`, `add` und `check` laufen auch mit Node ab 22. Abhängigkeiten gibt es nur in
+`shadcn/demo/` und `solid/`.
 
 ## Lizenz
 

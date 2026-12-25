@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "copies": "node scripts/copies.mjs",
-    "dev": "npm run copies && vite",
-    "build": "npm run copies && tsc && vite build",
+    "copies": "bun scripts/copies.mjs",
+    "dev": "bun run copies && vite",
+    "build": "bun run copies && bun check && vite build",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -26,7 +26,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.21",
-    "@playwright/test": "1.63.0",
+    "@playwright/test": "1.66.1",
     "@rolldown/plugin-babel": "^0.2.4",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^24.13.3",
@@ -34,7 +34,6 @@
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
     "babel-plugin-react-compiler": "^1.0.0",
-    "typescript": "~6.0.2",
     "vite": "^8.3.0"
   }
 }

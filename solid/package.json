@@ -4,10 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "bun check && vite build",
     "serve": "vite preview",
-    "lint": "oxlint --deny-warnings && oxfmt --check .",
-    "format": "oxfmt .",
     "test": "vitest",
     "test:e2e": "NODE_ENV=development vite build --mode development && playwright test"
   },
@@ -38,11 +36,7 @@
     "@types/node": "^26.6.12",
     "@vitest/browser-playwright": "5.1.2",
     "eslint-plugin-solid": "^0.20.1",
-    "oxfmt": "^0.84.0",
-    "oxlint": "^1.99.0",
-    "playwright": "1.66.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "5.1.2"
   }

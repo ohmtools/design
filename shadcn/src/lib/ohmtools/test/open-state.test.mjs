@@ -1,48 +1,40 @@
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
-import { test } from "node:test";
+import { mock, test } from "bun:test";
 
-const hooks = `
-  const kept = new Map();
-  let slots;
-  let at = 0;
-  const slot = (first) => {
-    const i = at++;
-    if (!(i in slots)) slots[i] = first();
-    return [slots, i];
-  };
-  export const render = (component) => {
-    if (!kept.has(component)) kept.set(component, []);
-    slots = kept.get(component);
-    at = 0;
-    return component();
-  };
-  export const useState = (initial) => {
+const kept = new Map();
+let slots;
+let at = 0;
+const slot = (first) => {
+  const i = at++;
+  if (!(i in slots)) slots[i] = first();
+  return [slots, i];
+};
+const render = (component) => {
+  if (!kept.has(component)) kept.set(component, []);
+  slots = kept.get(component);
+  at = 0;
+  return component();
+};
+mock.module("react", () => ({
+  useState(initial) {
     const [own, i] = slot(() => (typeof initial === "function" ? initial() : initial));
     return [own[i], (next) => (own[i] = typeof next === "function" ? next(own[i]) : next)];
-  };
-  export const useRef = (current) => {
+  },
+  useRef(current) {
     const [own, i] = slot(() => ({ current }));
     return own[i];
-  };
-  export const useLayoutEffect = (run, deps) => {
+  },
+  useLayoutEffect(run, deps) {
     const [own, i] = slot(() => undefined);
     if (own[i]?.every((one, n) => one === deps[n])) return;
     own[i] = deps;
     run();
-  };
-  export const useSyncExternalStore = (_, snapshot) => snapshot();
-  export const flushSync = (run) => run();
-`;
-const react = `data:text/javascript,${encodeURIComponent(hooks)}`;
-const src = new URL("../../../", import.meta.url);
-registerHooks({
-  resolve(name, context, next) {
-    if (name === "react" || name === "react-dom") return { url: react, shortCircuit: true };
-    return next(name.startsWith("@/") ? new URL(`${name.slice(2)}.ts`, src).href : name, context);
   },
-});
-const { render } = await import(react);
+  useSyncExternalStore: (_, snapshot) => snapshot(),
+}));
+mock.module("react-dom", () => ({ flushSync: (run) => run() }));
+for (const name of ["motion", "steps"])
+  mock.module(`@/lib/ohmtools/${name}`, () => import(`../${name}.ts`));
 const { useArea, usePanels } = await import("../open-state.ts");
 
 let wide = true;

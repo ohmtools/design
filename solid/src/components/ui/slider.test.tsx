@@ -34,4 +34,5 @@ test("a slider goes from one end to the other by keys and says where it is", () 
 
 // Once it passes, UI SDK is repaired: the label of a field may name a slider again.
 test.fails("a slider in a field does, too", () =>
-  fromEndToEnd((slider) => <Field>{slider()}</Field>));
+  fromEndToEnd((slider) => <Field>{slider()}</Field>),
+);

@@ -97,13 +97,13 @@ is a hand-edit. In several of them:
 
 ## Tests
 
-- `npm test`: units and components, in Chromium and WebKit. Any warning on the console fails a test, so
+- `bun run test`: units and components, in Chromium and WebKit. Any warning on the console fails a test, so
   Solid's diagnostics are errors; `toStayWithinRerunBudget` holds how often a component may run again. Take
   `captureArtifact` from `test/capture.ts`: it counts runs, not milliseconds, which a busy machine changes.
-- `npm run test:e2e`: the whole demo and the scenes in `demo/scenes/` (`?scene=<name>`) in both browsers on
+- `bun run test:e2e`: the whole demo and the scenes in `demo/scenes/` (`?scene=<name>`) in both browsers on
   a phone, a tablet and a desktop. A new rule gets a test here first.
 - `look-pictures.spec.ts` compares pictures with those beside it, not in CI: another machine draws fonts a
-  little differently. After a wanted change: `npm run test:e2e -- look-pictures --update-snapshots`,
+  little differently. After a wanted change: `bun run test:e2e look-pictures --update-snapshots`,
   then look at each file.
 
 Only a real device shows: the swipe and the on-screen keyboard on an iPhone, frosted glass in Safari

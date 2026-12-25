@@ -66,7 +66,9 @@ test("the step queries of Solid's steps.ts are the variants of its stylesheet", 
   assert.ok(css.includes(`@media ${query("compact")} {`));
   assert.ok(css.includes(`@custom-variant wide (@media ${query("wide")});`));
   assert.ok(css.includes(`@custom-variant short (@media ${query("short")});`));
-  assert.ok(css.includes(`@custom-variant narrow (@media (width < 40rem) and (not (${query("short")})));`));
+  assert.ok(
+    css.includes(`@custom-variant narrow (@media (width < 40rem) and (not (${query("short")})));`),
+  );
 });
 
 test("beside the theme no stylesheet of Solid says the design's easing or durations as numbers", () => {

@@ -1,5 +1,5 @@
 {
-  "$description": "OhmTools theme, light mode: white ground, neutral primary, red as the brand colour; shadcn's names (base-vega) plus the design's own. Generated outputs: npm run build.",
+  "$description": "OhmTools theme, light mode: white ground, neutral primary, red as the brand colour; shadcn's names (base-vega) plus the design's own. Generated outputs: cli/build.mjs.",
   "color": {
     "$type": "color",
     "background": {

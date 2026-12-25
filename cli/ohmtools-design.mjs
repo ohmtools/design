@@ -78,7 +78,7 @@ if (values.help) {
   });
   for (const { file, status } of outcome.results) console.log(`${status}: ${file}`);
   if (outcome.packages.length)
-    console.log(`\nstill to install: npm install ${outcome.packages.join(" ")}`);
+    console.log(`\nstill to install: ${outcome.install} ${outcome.packages.join(" ")}`);
 } else if (command === "list" && !args.length) {
   for (const c of orExit(shared)) {
     const uses = c.uses.length ? ` (uses ${c.uses.join(", ")})` : "";

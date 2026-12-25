@@ -22,9 +22,9 @@ and the build of the generated files). Structure and usage: `README.md`. Read `s
   `test/page-history.test.mjs` beside them: keep these headings and this path.
 - Never edit a generated file (`src/styles/ohmtools.css`, `shadcn/index.css`, `solid/App.css`,
   `dist/*`, the colour table in `DESIGN.md`): edit `tokens/` or `cli/outputs.mjs`, then
-  `npm run build`.
-- No npm dependencies outside `shadcn/demo/` and `solid/`: other repos run
-  `cli/ohmtools-design.mjs` straight from git.
+  `bun run build`.
+- No dependencies outside `shadcn/demo/` and `solid/`: other repos run `cli/ohmtools-design.mjs` straight
+  from git, the React apps with Node. So `cli/` uses nothing that only Bun has; its tests may.
 - `solid/` follows Solid's own recommendations (its skill in `solid/node_modules/solid-js/skills/`, its
   templates, Solid UI, UI SDK) and takes a well-kept library before logic of its own (user decisions,
   2026-12-24). Read `solid/NOTES.md` first; nothing is translated line by line from `shadcn/`.
@@ -32,10 +32,12 @@ and the build of the generated files). Structure and usage: `README.md`. Read `s
 ## Checks
 
 ```sh
-npm run check && npm test
-(cd shadcn/demo && npm ci && npm run build && npm run test:e2e)
-cd solid && npm ci && npm run lint && npm run build && npm test -- --run && npm run test:e2e
+bun fmt && bun run check && bun run test
+(cd shadcn/demo && bun ci && bun run build && bun run test:e2e)
+cd solid && bun ci && bun lint && bun run build && bun run test --run && bun run test:e2e
 ```
+
+`bun test` and `bun build` are Bun's own commands, not the scripts: always with `run`.
 
 Every visible change in the browser, too: 360 and 400 px, 844 × 390, 834 × 1194 and 1440 px, German and
 English, light and dark. The apps to try the components in are `shadcn/demo/` and `solid/demo/`. A bug gets

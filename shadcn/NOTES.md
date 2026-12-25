@@ -5,10 +5,10 @@ holds for more than one file of `shadcn/`; a remark on one place is the comment 
 
 ## Demo and tests
 
-- `demo/` runs the components as an app does: `npm run copies` puts them there with `ohmtools-design add`
-  (git ignores the copies), the React Compiler compiles them. `npm run dev` to look, `npm run test:e2e` for
+- `demo/` runs the components as an app does: `bun run copies` puts them there with `ohmtools-design add`
+  (git ignores the copies), the React Compiler compiles them. `bun dev` to look, `bun run test:e2e` for
   what `../specs/app-shell.md` says about each step. A new element group goes into its `src/App.tsx`.
-- The logic in `src/lib/ohmtools/` is tested in its folder `test/`, by `npm test` at the root.
+- The logic in `src/lib/ohmtools/` is tested in its folder `test/`, by `bun run test` at the root.
 
 ## Hand-edits to shadcn's components
 

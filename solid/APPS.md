@@ -15,7 +15,7 @@ everything the server brings, also where that differs from this page.
 | the template's files and folders                                     | what the template has there                                                                                                                            |
 | `components/<part>/`                                                 | the components of one part of the app and what only they need. A part that others use, too, gets everything by props and does not know the app's state |
 | `state/`                                                             | the state that several parts share: a `create…()` for each subject, called in a component and handed on by a context                                   |
-| `lib/`                                                               | logic in plain TypeScript, without Solid ([`CONVENTIONS.md`](../CONVENTIONS.md#logic-and-interface)); Oxlint's `no-restricted-imports` holds that      |
+| `lib/`                                                               | logic in plain TypeScript, without Solid ([`CONVENTIONS.md`](../CONVENTIONS.md#logic-and-interface)); the linter's `no-restricted-imports` holds that |
 | `lib/texts/`                                                         | the interface texts, `de.ts` and `en.ts`, which has the type of `de`                                                                                   |
 | `components/ui/`, `components/ohmtools/`, `lib/ohmtools/`, `styles/` | the design's copies, never edited in an app                                                                                                            |
 
@@ -66,11 +66,22 @@ save more than a line or two.
 | clipboard, share sheet          | `@solid-primitives/clipboard`, `share`                   |                                                                               |
 | formulas                        | `katex`, loaded after the first view                     | mathjs to compute them: a quarter of faltung's first load                     |
 | offline, installing             | `vite-plugin-pwa`                                        |                                                                               |
-| formatting                      | `oxfmt`                                                  |                                                                               |
 | accessibility in tests          | `@axe-core/playwright`                                   |                                                                               |
 
 For Solid 1 only: `@solid-primitives/page-visibility`, `@solid-primitives/autofocus`, `solid-devtools`. An undo list, not
 the browser's history: `@solid-primitives/history`.
+
+## Tools
+
+[Bun](https://bun.com) installs and runs everything, where the templates use Node and npm (user decision, 2026-12-25).
+Vite builds, Vitest and Playwright test: `bun test` has no browser mode.
+
+- `bun check`, `bun lint` and `bun fmt` take the place of `typescript`, `oxlint` and `oxfmt`. The linter reads
+  `oxlint.config.ts`, because `bunfig.toml` cannot take over the rules of `eslint-plugin-solid`.
+- `bun test` and `bun build` are Bun's own commands. The scripts of that name run with `bun run`.
+- `run.bun` in `bunfig.toml` keeps the scripts on Bun where Node is installed, too.
+- `tsconfig.json` names only what differs from TypeScript's defaults.
+- `packageManager` in `package.json` is the version of Bun, also for the CI.
 
 ## Tests
 
@@ -78,7 +89,7 @@ Each thing is tested on the lowest level that can show it.
 
 | Level                                        | For                                                                                                            |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `*.test.ts` beside the source, in Node       | logic: most of the tests                                                                                       |
+| `*.test.ts` beside the source, without a page | logic: most of the tests                                                                                       |
 | `*.test.tsx` beside the source, in a browser | components and state: what is shown and said, what runs again (`@solidjs/diagnostics`)                         |
 | `e2e/*.spec.ts`, Playwright, on the build    | what a person does with the whole app; layout on every size, both languages, accessibility, the browser's back |
 
@@ -87,7 +98,7 @@ in Chromium and in WebKit, as the whole app does. Any warning or error on the co
 
 ## Versions
 
-- As npm writes them (`^`), with the lock file committed.
+- As Bun writes them (`^`), with the lock file committed.
 - Betas and release candidates exactly, `@ui-sdk/*` in the version `ohmtools-design add` names. Solid UI's CLI turns that
   into a range: pin it again.
 - Vitest and Playwright exactly, each in the same version as its packages for the browser.

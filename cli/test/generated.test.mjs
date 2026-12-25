@@ -16,7 +16,7 @@ import { root } from "../tokens.mjs";
 
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
-test("generated files are up to date (npm run build)", () => {
+test("generated files are up to date (bun run build)", () => {
   for (const [file, text] of generated()) assert.equal(read(file), text, file);
 });
 
@@ -122,7 +122,9 @@ test("reduced motion also stills the view transitions an app starts itself, whic
   for (const part of ["group", "image-pair", "old", "new"]) {
     assert.match(
       rule,
-      new RegExp(`::view-transition-${part}\\(\\*\\)[^{}]*\\{\\s*animation-duration: 0\\.01ms !important`),
+      new RegExp(
+        `::view-transition-${part}\\(\\*\\)[^{}]*\\{\\s*animation-duration: 0\\.01ms !important`,
+      ),
     );
   }
 });

@@ -44,7 +44,10 @@ test("light and dark name the same colours", () => {
     t.light.map((c) => c.name),
     t.dark.map((c) => c.name),
   );
-  assert.ok(t.light.every((c) => c.description), "every light colour has a $description");
+  assert.ok(
+    t.light.every((c) => c.description),
+    "every light colour has a $description",
+  );
 });
 
 test("the design's own colours follow shadcn's", () => {

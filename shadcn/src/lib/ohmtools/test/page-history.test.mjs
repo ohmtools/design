@@ -105,9 +105,7 @@ class Browser {
         return { committed, finished: committed };
       },
     };
-    this.pages = await import(
-      `../page-history.ts?${(Browser.runs = (Browser.runs ?? 0) + 1)}`
-    );
+    this.pages = await import(`../page-history.ts?${(Browser.runs = (Browser.runs ?? 0) + 1)}`);
     this.loaded = [];
     this.heard = [];
     window.addEventListener("hashchange", () => browser.loaded.push(location.href));
@@ -217,14 +215,18 @@ function page(browser, name, layer = "page", { cancel = true, instead, opening }
   const it = { open: false, asked: 0, seen: undefined };
   it.show = () => {
     it.open = true;
-    it.closed = browser.pages.openLevel(layer, (seen) => {
-      if (!cancel) return false;
-      it.asked++;
-      it.seen = seen;
-      if (instead) instead();
-      else it.close();
-      return true;
-    }, opening);
+    it.closed = browser.pages.openLevel(
+      layer,
+      (seen) => {
+        if (!cancel) return false;
+        it.asked++;
+        it.seen = seen;
+        if (instead) instead();
+        else it.close();
+        return true;
+      },
+      opening,
+    );
   };
   it.close = () => {
     it.open = false;

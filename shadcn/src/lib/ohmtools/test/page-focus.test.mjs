@@ -305,16 +305,22 @@ const numbered = (opening) => {
 test("the settings opened from a panel cover it, in whatever order a turned phone has put them", () => {
   const [settings, panel, dialog] = [numbered(2), numbered(1), page("dialog")];
   assert.equal(coverPages({ children: [settings, panel] }), settings);
-  assert.deepEqual([settings, panel].map((one) => [one.inert, one.covered]), [
-    [false, false],
-    [true, true],
-  ]);
+  assert.deepEqual(
+    [settings, panel].map((one) => [one.inert, one.covered]),
+    [
+      [false, false],
+      [true, true],
+    ],
+  );
   // The dialog slides in over the settings, not over nothing.
   coverPages({ children: [settings, panel, dialog] });
-  assert.deepEqual([settings, panel].map((one) => [one.inert, one.covered]), [
-    [true, false],
-    [true, true],
-  ]);
+  assert.deepEqual(
+    [settings, panel].map((one) => [one.inert, one.covered]),
+    [
+      [true, false],
+      [true, true],
+    ],
+  );
   assert.equal(coverPages({ children: [panel] }), panel);
   assert.deepEqual([panel.inert, panel.covered], [false, false]);
 });

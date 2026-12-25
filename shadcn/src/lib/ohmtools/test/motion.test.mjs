@@ -1,16 +1,7 @@
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
-import { test } from "node:test";
+import { mock, test } from "bun:test";
 
-registerHooks({
-  resolve(name, context, next) {
-    if (name !== "react-dom") return next(name, context);
-    return {
-      url: "data:text/javascript,export const flushSync = (run) => run();",
-      shortCircuit: true,
-    };
-  },
-});
+mock.module("react-dom", () => ({ flushSync: (run) => run() }));
 const { transition } = await import("../motion.ts");
 
 globalThis.matchMedia = () => ({ matches: false });

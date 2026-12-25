@@ -1,5 +1,5 @@
 /* ohmtools/design: shadcn/src/styles/ohmtools.css (copied by `ohmtools-design add`, do not edit) */
-/* github.com/ohmtools/design, generated from tokens/ by `npm run build`. */
+/* github.com/ohmtools/design, generated from tokens/ by cli/build.mjs. */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";

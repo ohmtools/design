@@ -46,7 +46,7 @@ project.
 | [`solid/`](solid/) | The Solid version, built on [Solid UI](https://solid-ui.com): likewise `src/`, `components.json` and the template `App.css`. How Solid apps are set up: [`APPS.md`](solid/APPS.md), how the components are built: [`NOTES.md`](solid/NOTES.md) |
 | [`dist/`](dist/) | `tokens.css` (CSS variables for pages without the components) and `ohmtools-colors.sty` (the colours for LaTeX) |
 | [`assets/`](assets/) | The logo (icon, favicon, mark, wordmark, avatar, social preview, banner) and the template for app icons |
-| [`cli/`](cli/) | The command `ohmtools-design` with `list`, `add` and `check`, see below. `npm run build`, which writes the generated files, is here, too. |
+| [`cli/`](cli/) | The command `ohmtools-design` with `list`, `add` and `check`, see below. `bun run build`, which writes the generated files, is here, too. |
 
 | For work on the design | |
 | --- | --- |
@@ -118,8 +118,8 @@ project.
    ("Close", "Back") is in the language `AppShell` is given as `locale`.
 
    ```sh
-   npx --yes --allow-git=root github:ohmtools/design list   # what there is; knows the app by solid-js in package.json
-   npx --yes --allow-git=root github:ohmtools/design add app-shell shell-picture views panel area open-state popup-menu icon-button toasts
+   bunx github:ohmtools/design list   # what there is; knows the app by solid-js in package.json
+   bunx github:ohmtools/design add app-shell shell-picture views panel area open-state popup-menu icon-button toasts
    ```
 
    Install the npm packages `add` names at the end in exactly the versions
@@ -135,7 +135,7 @@ project.
    ```yaml
    - run: |
        shopt -s globstar
-       npx --yes --allow-git=root github:ohmtools/design check src/App.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts
+       bunx github:ohmtools/design check src/App.css src/styles/*.css components.json src/components/**/*.ts* src/lib/ohmtools/*.ts
    ```
 
 ### Web page without the components
@@ -206,6 +206,7 @@ the project's root directory, exits with 1 if
 - a file sets text in uppercase (`uppercase`, `text-transform`,
   `\MakeUppercase`); `--help` names the file types this covers.
 
+Solid apps call it with `bunx github:ohmtools/design`, the rest is the same.
 It checks no other style rules. For reproducible CI, pin a commit
 (`github:ohmtools/design#<ref>`). npm 12 needs `--allow-git=root`, it refuses
 packages from Git otherwise; older versions do not mind it.
@@ -215,13 +216,14 @@ packages from Git otherwise; older versions do not mind it.
 Only what all projects share belongs here; what concerns one project belongs
 in that project. A change to tokens, rules or shared components is a change
 for every app, and one to the components belongs in both versions. Edit
-`tokens/`, `DESIGN.md` or a component in `shadcn/src/` and `solid/src/`
-(formatted with `oxfmt` and its default settings), then in the root directory:
+`tokens/`, `DESIGN.md` or a component in `shadcn/src/` and `solid/src/`, then in the
+root directory:
 
 ```sh
-npm run build   # rewrite the generated files and the table in DESIGN.md
-npm test        # node:test
-npm run check   # fails if a generated file is out of date (runs in CI)
+bun run build   # rewrite the generated files and the table in DESIGN.md
+bun fmt         # format, solid/ and shadcn/ included
+bun run test    # the command and the logic of the React version
+bun run check   # fails if a generated file is out of date (runs in CI)
 ```
 
 Generated are `dist/`, `shadcn/index.css`, `solid/App.css` and `ohmtools.css` in
@@ -231,25 +233,27 @@ change.
 To look at and check the React version:
 
 ```sh
-cd shadcn/demo && npm ci
-npx playwright install --only-shell chromium
-npm run dev
-npm run build && npm run test:e2e
+cd shadcn/demo && bun install
+bunx playwright install --only-shell chromium
+bun dev
+bun run build && bun run test:e2e
 ```
 
 The Solid version:
 
 ```sh
-cd solid && npm ci
-npx playwright install --only-shell chromium && npx playwright install webkit
-npm run dev
-npm run lint && npm run build
-npm test -- --run        # logic and single components (Vitest)
-npm run test:e2e         # the whole demo (Playwright)
+cd solid && bun install
+bunx playwright install --only-shell chromium && bunx playwright install webkit
+bun dev
+bun lint && bun run build
+bun run test --run       # logic and single components (Vitest)
+bun run test:e2e         # the whole demo (Playwright)
 ```
 
-Node 22.18 or later (from there on Node runs `.ts` without a flag; `add` and
-`check` need only 22). There are dependencies only in `shadcn/demo/` and `solid/`.
+All it takes is [Bun](https://bun.com) 1.5 or later: it installs, checks types, lints and formats.
+Write `bun run test`, not `bun test`: the latter starts Bun's own tests instead of Vitest. `list`,
+`add` and `check` also run with Node 22 or later. There are dependencies only in `shadcn/demo/` and
+`solid/`.
 
 ## License
 

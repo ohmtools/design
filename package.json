@@ -5,6 +5,7 @@
   "description": "What OhmTools projects share: a colour scheme, shared UI components and a few rules.",
   "license": "BSD-3-Clause",
   "type": "module",
+  "packageManager": "bun@1.5.0",
   "repository": "github:ohmtools/design",
   "bin": {
     "ohmtools-design": "cli/ohmtools-design.mjs"
@@ -28,8 +29,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node cli/build.mjs",
-    "check": "node cli/build.mjs --check",
-    "test": "node --test \"cli/test/*.test.mjs\" \"shadcn/src/**/*.test.mjs\""
+    "build": "bun cli/build.mjs",
+    "check": "bun cli/build.mjs --check",
+    "test": "bun test --isolate cli shadcn/src"
   }
 }

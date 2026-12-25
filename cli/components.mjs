@@ -3,6 +3,12 @@ import path from "node:path";
 import { root } from "./tokens.mjs";
 
 const ALIAS = { shadcn: "@/", solid: "~/" };
+// The React apps use npm, the Solid ones Bun.
+const DESIGN = {
+  shadcn: "npx --yes --allow-git=root github:ohmtools/design",
+  solid: "bunx github:ohmtools/design",
+};
+const INSTALL = { shadcn: "npm install", solid: "bun add" };
 const MARKER = /^\uFEFF?(?:\/\/|\/\*) ohmtools\/design: (\S+)/;
 const NOT_SHARED = /\.test\.|\/test\/|^src\/lib\/utils\.ts$/;
 
@@ -113,14 +119,15 @@ export function add(names, { cwd = process.cwd(), force = false } = {}) {
     .filter((p) => !(p in have))
     .sort()
     .map((p) => (p in wanted ? `${p}@${wanted[p]}` : p));
-  return { results, packages };
+  return { results, packages, install: INSTALL[tree] };
 }
 
 export function checkCopy(text) {
   const marker = text.match(MARKER);
   if (!marker) return [];
   const source = path.join(root, marker[1]);
-  if (!/^(?:shadcn|solid)\/src\//.test(marker[1]) || !fs.existsSync(source)) {
+  const tree = /^(shadcn|solid)\/src\//.exec(marker[1])?.[1];
+  if (!tree || !fs.existsSync(source)) {
     return [`names ${marker[1]}, which the design does not have`];
   }
   const normal = (s) => s.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
@@ -128,6 +135,6 @@ export function checkCopy(text) {
   const name = path.basename(marker[1]).replace(/\.(tsx?|css)$/, "");
   return [
     `differs from the design's ${marker[1]}: do not edit a copied component, ` +
-      `run \`npx --yes --allow-git=root github:ohmtools/design add ${name}\` (or change it in the design)`,
+      `run \`${DESIGN[tree]} add ${name}\` (or change it in the design)`,
   ];
 }

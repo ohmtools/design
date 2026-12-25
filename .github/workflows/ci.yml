@@ -10,11 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-      - run: npm test
-      - run: npm run check
+      - uses: oven-sh/setup-bun@v2
+      - run: bun run test
+      - run: bun run check
+      # The React apps run it with Node, through npx.
+      - run: node cli/ohmtools-design.mjs check solid/App.css shadcn/index.css
 
   shadcn:
     runs-on: ubuntu-latest
@@ -23,15 +23,11 @@ jobs:
         working-directory: shadcn/demo
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: npm
-          cache-dependency-path: shadcn/demo/package-lock.json
-      - run: npm ci
-      - run: npm run build
-      - run: npx playwright install --with-deps --only-shell chromium
-      - run: npm run test:e2e
+      - uses: oven-sh/setup-bun@v2
+      - run: bun ci
+      - run: bun run build
+      - run: bunx playwright install --with-deps --only-shell chromium
+      - run: bun run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -45,17 +41,14 @@ jobs:
         working-directory: solid
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: npm
-          cache-dependency-path: solid/package-lock.json
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm test
-      - run: npm run test:e2e
+      - uses: oven-sh/setup-bun@v2
+      - run: bun ci
+      - run: bun lint
+      - run: bun fmt --check
+      - run: bun run build
+      - run: bunx playwright install --with-deps chromium webkit
+      - run: bun run test
+      - run: bun run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

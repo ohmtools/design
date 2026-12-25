@@ -5,13 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  checkComponentsJson,
-  checkCss,
-  checkFile,
-  checkShell,
-  checkUppercase,
-} from "../check.mjs";
+import { checkComponentsJson, checkCss, checkFile, checkShell, checkUppercase } from "../check.mjs";
 
 const repo = fileURLToPath(new URL("../..", import.meta.url));
 const theme = fs.readFileSync(path.join(repo, "shadcn/src/styles/ohmtools.css"), "utf8");
@@ -78,7 +72,7 @@ test("a comment sets no text in uppercase", () => {
     ["a.scss", "// text-transform: uppercase"],
     ["a.html", "<!-- uppercase --><script>// uppercase\n</script><style>/* uppercase */</style>"],
     ["a.vue", '<style lang="scss">\n// uppercase\n</style>'],
-    ["a.astro", "---\n// uppercase\nf(); /* uppercase */\n---\n{/* <b class=\"uppercase\"> */}"],
+    ["a.astro", '---\n// uppercase\nf(); /* uppercase */\n---\n{/* <b class="uppercase"> */}'],
     ["a.svelte", "<p>\n  {/* uppercase */}\n</p>"],
     ["a.tex", "% never \\MakeUppercase\n50\\,\\% \\\\% \\uppercase"],
   ]) {
@@ -138,7 +132,10 @@ test("a value under a condition does not replace the theme's own", () => {
 
 test("a changed value of the theme is found, also in a layer or by the system's colour scheme", () => {
   const changed = ":root { --border: #123456; }";
-  assert.match(checkCss(`${theme}@layer base { ${changed} }`).join(), /^light: --border is #123456/);
+  assert.match(
+    checkCss(`${theme}@layer base { ${changed} }`).join(),
+    /^light: --border is #123456/,
+  );
   assert.match(
     checkCss(`${theme}@media (prefers-color-scheme: dark) { ${changed} }`).join(),
     /^dark: --border is #123456/,
@@ -175,7 +172,12 @@ test("a components.json with a byte order mark is read like one without", () => 
 
 test("a stylesheet under the import may add variables but not change the theme's values", (t) => {
   const problems = (css) =>
-    checkFile(path.join(folder(t, { "index.css": `@import "./styles/ohmtools.css";\n${css}` }), "index.css"));
+    checkFile(
+      path.join(
+        folder(t, { "index.css": `@import "./styles/ohmtools.css";\n${css}` }),
+        "index.css",
+      ),
+    );
   for (const [css, expected] of [
     [".dark { --background: #101010; }", "dark: --background is #101010, expected #000000"],
     ["@layer base { :root { --border: red } }", "light: --border is red, expected #e5e5e5"],
@@ -301,7 +303,7 @@ test("uppercase text is found in rarer spellings and in Less, SVG and MDX", () =
     ["a.less", "// text-transform: uppercase"],
     ["a.vue", '<style lang="less">\n// uppercase\n</style>'],
     ["a.svg", "<!-- uppercase -->"],
-    ["a.mdx", "{/* uppercase */}\n\n```tsx\n<p className=\"uppercase\">\n```\n"],
+    ["a.mdx", '{/* uppercase */}\n\n```tsx\n<p className="uppercase">\n```\n'],
   ]) {
     assert.deepEqual(checkUppercase(text, file), [], `${file}: ${text}`);
   }
@@ -371,7 +373,10 @@ test("the CI step of the READMEs checks components at every depth, though bash l
     );
     const { stderr } = spawnSync("bash", ["-e", "step.sh"], { cwd: dir, encoding: "utf8" });
     for (const file of ["T.tsx", "a/T.tsx", "a/b/T.tsx"]) {
-      assert.ok(stderr.includes(`src/components/${file}: line 1: uppercase text`), `${readme}: ${file}`);
+      assert.ok(
+        stderr.includes(`src/components/${file}: line 1: uppercase text`),
+        `${readme}: ${file}`,
+      );
     }
   }
 });

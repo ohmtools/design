@@ -51,16 +51,19 @@ test("in Solid's tree names are unique and every import resolves (the app brings
 
 test("neither tests nor their helpers nor the app's own utils are shared", () => {
   const files = fs.readdirSync(path.join(root, "solid/src"), { recursive: true });
-  assert.ok(files.some((file) => file.includes(".test.")), "there are tests to leave out");
+  assert.ok(
+    files.some((file) => file.includes(".test.")),
+    "there are tests to leave out",
+  );
   for (const { target } of components("solid")) {
     assert.doesNotMatch(target, /\.test\.|\/test\/|^src\/lib\/utils\.ts$/);
   }
 });
 
-test("the package npx fetches holds what apps get, neither tests nor a demo", () => {
-  const args = ["pack", "--dry-run", "--json", "--offline"];
-  const { stdout } = spawnSync("npm", args, { cwd: root, encoding: "utf8" });
-  const packed = Object.values(JSON.parse(stdout))[0].files.map((file) => file.path);
+test("the package bunx and npx fetch holds what apps get, neither tests nor a demo", () => {
+  const args = ["pm", "pack", "--dry-run"];
+  const { stdout } = spawnSync(process.execPath, args, { cwd: root, encoding: "utf8" });
+  const packed = [...stdout.matchAll(/^packed \S+ (.+)$/gm)].map(([, file]) => file);
   assert.deepEqual(
     packed.filter((file) => file.startsWith("solid/")).sort(),
     [
@@ -100,7 +103,7 @@ test("list and add --all show and copy the app's own tree", (t) => {
   const { status, output } = cli(solid, "add", "--all");
   assert.equal(status, 0, output);
   assert.match(output, /^added: src\/styles\/solid-ui\.css$/m);
-  assert.match(output, /^still to install: .*@ui-sdk\/solid@0\.1\.0-beta\.\d+ /m);
+  assert.match(output, /^still to install: bun add .*@ui-sdk\/solid@0\.1\.0-beta\.\d+ /m);
   assert.doesNotMatch(output, /install: .*[ ]solid-js/);
 });
 
@@ -131,10 +134,10 @@ const E = lazy(() =>
   );
 });
 
-test("the check catches an edited copy from either tree", (t) => {
-  for (const [tree, manifest] of [
-    ["solid", SOLID_APP],
-    ["shadcn", undefined],
+test("the check catches an edited copy from either tree and names the app's own command", (t) => {
+  for (const [tree, manifest, command] of [
+    ["solid", SOLID_APP, "bunx github:"],
+    ["shadcn", undefined, "npx --yes --allow-git=root github:"],
   ]) {
     const dir = app(t, manifest);
     add(["button"], { cwd: dir });
@@ -142,7 +145,9 @@ test("the check catches an edited copy from either tree", (t) => {
     assert.deepEqual(checkFile(copy), []);
     assert.equal(add(["button"], { cwd: dir }).results[0].status, "unchanged");
     fs.appendFileSync(copy, "// edited\n");
-    assert.match(checkFile(copy).join(), new RegExp(`differs from the design's ${tree}/src/`));
+    const problem = checkFile(copy).join();
+    assert.match(problem, new RegExp(`differs from the design's ${tree}/src/`));
+    assert.ok(problem.includes(`\`${command}ohmtools/design add button\``), problem);
     assert.equal(add(["button"], { cwd: dir }).results[0].status, "updated");
   }
 });
