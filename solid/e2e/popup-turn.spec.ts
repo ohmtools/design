@@ -85,8 +85,6 @@ test("a popup at a button far down comes to it after the turn, in the window and
   open,
 }) => {
   const lists = await open("popup-lists");
-  // The React version does not scroll to the button with reduced motion.
-  await lists.emulateMedia({ reducedMotion: "no-preference" });
   await button(lists, "More").click();
   await restingBox(popup(lists, "Entry"));
   await onItsSide(lists);

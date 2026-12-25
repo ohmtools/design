@@ -9,8 +9,7 @@
     "lint": "oxlint --deny-warnings && oxfmt --check .",
     "format": "oxfmt .",
     "test": "vitest",
-    "test:e2e": "NODE_ENV=development vite build --mode development && playwright test",
-    "test:e2e:react": "DEMO=react playwright test"
+    "test:e2e": "NODE_ENV=development vite build --mode development && playwright test"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",

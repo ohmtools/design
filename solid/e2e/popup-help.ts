@@ -6,7 +6,7 @@ const anyOf = (inside: Page | Locator, roles: Parameters<Page["getByRole"]>[0][]
     .reduce((all, one) => all.or(one))
     .first();
 
-/** Whatever a popup is on this step: which role a phone's drawer has is up to the version */
+/** A popup of any kind */
 export const popup = (page: Page, name: string) =>
   anyOf(page, ["dialog", "alertdialog", "menu", "listbox"], name);
 

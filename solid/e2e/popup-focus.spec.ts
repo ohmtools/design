@@ -94,8 +94,7 @@ test("a select and a menu with ticks open at the picked entry, and the keys go o
     await restingBox(list);
     const picked = entry(list, `${name} 40`);
     await expect(picked).toBeInViewport();
-    const isButton = await picked.evaluate((one) => one.matches("button:not([role])"));
-    await page.keyboard.press(isButton ? "Tab" : "ArrowDown");
+    await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await expect(list).toBeHidden();
     await expect(opener).toContainText(`${name} 41`);

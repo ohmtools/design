@@ -98,10 +98,6 @@ test("a control keeps its height where its column is too short and scrolls", asy
 });
 
 test("the calendar has no accessibility violation", async ({ open }) => {
-  test.fail(
-    process.env.DEMO === "react",
-    "react-day-picker names a day 24th beside its text 24 and gives cells a header's scope",
-  );
   const kit = await open("look-kit");
   expect(await violations(kit, { only: "[role=grid]" })).toEqual([]);
 });
@@ -140,10 +136,6 @@ test("a toast fits every size and is accessible in light and dark", async ({ dem
 });
 
 test("everything lies in a landmark, so that a screen reader can jump to it", async ({ demo }) => {
-  test.fail(
-    process.env.DEMO === "react",
-    "the heading and the bar at the bottom of a phone lie outside",
-  );
   await resize(demo, SIZES[0]);
   const { violations } = await new AxeBuilder({ page: demo }).withRules("region").analyze();
   expect(violations.flatMap(({ nodes }) => nodes.map(({ html }) => html))).toEqual([]);

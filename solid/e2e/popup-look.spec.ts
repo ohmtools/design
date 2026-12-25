@@ -280,7 +280,6 @@ test("with reduced motion nothing moves, popups are there and gone at once", asy
 
 test("text in a popup is 14px, its title 16px", async ({ open, step }) => {
   test.skip(step === "compact", "the same as on wide screens");
-  test.fail(process.env.DEMO === "react" && step === "wide", "a question's own content is 16px");
   const page = await open("popup-dialogs");
   const size = (text: string) =>
     page.getByText(text, { exact: true }).evaluate((one) => getComputedStyle(one).fontSize);

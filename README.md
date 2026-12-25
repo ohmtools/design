@@ -53,7 +53,7 @@ davon landet in einem anderen Projekt.
 | --- | --- |
 | [`shadcn/demo/`](shadcn/demo/) | Die Demo der React-Fassung mit ihren Tests im Browser (`e2e/`). Ein eigenes Projekt, das sich die Komponenten wie jede App mit `add` holt; Git ignoriert diese Kopien. |
 | [`solid/demo/`](solid/demo/) | Die Demo der Solid-Fassung. Sie nimmt die Komponenten direkt aus `solid/src/`. |
-| [`solid/e2e/`](solid/e2e/) | Die Tests im Browser für die Solid-Fassung. Zum Vergleich laufen sie auch gegen die Demo der React-Fassung. Alle übrigen Tests stehen bei dem, was sie prüfen. |
+| [`solid/e2e/`](solid/e2e/) | Die Tests im Browser für die Solid-Fassung. Alle übrigen Tests stehen bei dem, was sie prüfen. |
 | [`NOTES.md`](NOTES.md) | Entscheidungen und Hinweise, die mehr als eine Stelle betreffen |
 
 ## Verwendung
@@ -247,7 +247,6 @@ npm run dev
 npm run lint && npm run build
 npm test -- --run        # Logik und einzelne Komponenten (Vitest)
 npm run test:e2e         # die ganze Demo (Playwright)
-npm run test:e2e:react   # dieselben Tests gegen ../shadcn/demo, dort vorher npm ci und npm run copies
 ```
 
 Node 22.18 oder neuer (ab da führt Node `.ts` ohne Schalter aus; `add` und

@@ -84,7 +84,6 @@ test("an open editor goes into the page as that grows wide enough, and opens aga
 
 test("the focus goes along with an open editor into the page", async ({ editor, step }) => {
   test.skip(step !== "compact", "only an iPad is turned to a wide page");
-  test.fail(process.env.DEMO === "react", "the closing sheet takes it away");
   await button(editor, "Edit").click();
   await formula(editor).focus();
   await editor.setViewportSize(WIDE);

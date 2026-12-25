@@ -52,7 +52,7 @@ project.
 | --- | --- |
 | [`shadcn/demo/`](shadcn/demo/) | The demo of the React version with its browser tests (`e2e/`). A project of its own that takes the components with `add`, as any app does; git ignores these copies. |
 | [`solid/demo/`](solid/demo/) | The demo of the Solid version. It takes the components straight from `solid/src/`. |
-| [`solid/e2e/`](solid/e2e/) | The browser tests of the Solid version. For comparison they also run against the React version's demo. All other tests stand beside what they test. |
+| [`solid/e2e/`](solid/e2e/) | The browser tests of the Solid version. All other tests stand beside what they test. |
 | [`NOTES.md`](NOTES.md) | Decisions and remarks that concern more than one place |
 
 ## Usage
@@ -243,7 +243,6 @@ npm run dev
 npm run lint && npm run build
 npm test -- --run        # logic and single components (Vitest)
 npm run test:e2e         # the whole demo (Playwright)
-npm run test:e2e:react   # the same tests against ../shadcn/demo, there first npm ci and npm run copies
 ```
 
 Node 22.18 or later (from there on Node runs `.ts` without a flag; `add` and
