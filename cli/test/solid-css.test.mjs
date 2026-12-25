@@ -4,7 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { checkCss, checkShell } from "../check.mjs";
 import { stripComments } from "../comments.mjs";
-import { shadcnCss, solidCss } from "../outputs.mjs";
+import { shadcnCss } from "../outputs.mjs";
 import { cssDimension, cssEasing, loadTokens, root } from "../tokens.mjs";
 
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
@@ -31,7 +31,7 @@ test("the stylesheets for React and Solid differ in nothing but this", () => {
   assert.deepEqual(heads(solid.filter((s) => !react.includes(s))), [
     "@layer ui-sdk;",
     '@import "./solid-ui.css";',
-    ...(css.includes("popup.css") ? ['@import "./popup.css";'] : []),
+    '@import "./popup.css";',
     "@custom-variant narrow",
     "@theme",
     "@layer base",
@@ -58,15 +58,6 @@ test("the Solid stylesheet imports every stylesheet beside it", () => {
   const beside = fs.readdirSync(path.join(root, STYLES)).filter((file) => file !== "ohmtools.css");
   const imported = [...css.matchAll(/@import "\.\/([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(imported.sort(), beside.sort());
-});
-
-test("popup.css is imported once it is there", () => {
-  const imports = (beside) => solidCss(loadTokens(), beside).match(/@import "\.\/.*/g);
-  assert.deepEqual(imports(["solid-ui.css"]), ['@import "./solid-ui.css";']);
-  assert.deepEqual(imports(["solid-ui.css", "popup.css"]), [
-    '@import "./solid-ui.css";',
-    '@import "./popup.css";',
-  ]);
 });
 
 test("the step queries of Solid's steps.ts are the variants of its stylesheet", () => {

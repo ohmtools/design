@@ -11,8 +11,7 @@ import {
   sameValue,
   themeDeclarations,
 } from "../check.mjs";
-import { generated } from "../generated.mjs";
-import { DESIGN_CSS } from "../outputs.mjs";
+import { DESIGN_CSS, generated } from "../outputs.mjs";
 import { root } from "../tokens.mjs";
 
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");

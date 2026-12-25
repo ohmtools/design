@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { generated } from "./generated.mjs";
+import { generated } from "./outputs.mjs";
 import { root } from "./tokens.mjs";
 
 const { values } = parseArgs({ options: { check: { type: "boolean" } }, strict: true });
