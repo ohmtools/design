@@ -9,14 +9,11 @@ const STEPS = {
   compact: { viewport: { width: 834, height: 1194 }, ...TOUCH },
   wide: { viewport: { width: 1440, height: 900 } },
 };
-const chromium = process.env.CHROME_BIN
-  ? { launchOptions: { executablePath: process.env.CHROME_BIN } }
-  : {};
 
 const projects = (["chromium", "webkit"] as const).flatMap((browserName) =>
   Object.entries(STEPS).map(([step, use]): PlaywrightTestProject => ({
     name: `${browserName}-${step}`,
-    use: { browserName, ...use, ...(browserName === "chromium" ? chromium : {}) },
+    use: { browserName, ...use },
   })),
 );
 

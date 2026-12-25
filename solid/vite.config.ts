@@ -3,8 +3,6 @@ import tailwindcss from "@tailwindcss/vite";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
-const executablePath = process.env.CHROME_BIN;
-
 export default defineConfig({
   plugins: [
     solid({
@@ -29,13 +27,7 @@ export default defineConfig({
       headless: true,
       screenshotFailures: false,
       provider: playwright(),
-      instances: [
-        {
-          browser: "chromium",
-          provider: playwright(executablePath ? { launchOptions: { executablePath } } : {}),
-        },
-        { browser: "webkit" },
-      ],
+      instances: [{ browser: "chromium" }, { browser: "webkit" }],
     },
   },
 });

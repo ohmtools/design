@@ -85,7 +85,7 @@ server: nothing in it may need the browser. How apps use it is in [`APPS.md`](AP
 
 ## Hand-edits to Solid UI's components
 
-`src/components/ui/` comes from `npx solidui-cli@latest add <name>` (preset `bIkeymG` in `components.json`,
+`src/components/ui/` comes from `bunx solidui-cli@latest add <name>` (preset `bIkeymG` in `components.json`,
 which is Vega). To take over a new version compare it with ours; every difference in more than formatting
 is a hand-edit. In several of them:
 

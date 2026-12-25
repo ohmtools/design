@@ -106,7 +106,7 @@ project.
    where they are missing. Then take over
    [`solid/components.json`](solid/components.json) and
    [`solid/App.css`](solid/App.css) (as `src/App.css`) and fetch the
-   stylesheet: `npx --yes --allow-git=root github:ohmtools/design add ohmtools`.
+   stylesheet: `bunx github:ohmtools/design add ohmtools`.
    The app brings `~/lib/utils` (`cn`).
 2. Build the interface from the same groups of elements, all of them shown in
    [`solid/demo/scenes/demo.tsx`](solid/demo/scenes/demo.tsx): `AppShell`, in

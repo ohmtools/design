@@ -107,7 +107,7 @@ davon landet in einem anderen Projekt.
    `~/` für `src/` ergänzen, wo sie fehlen. Dann
    [`solid/components.json`](solid/components.json) und
    [`solid/App.css`](solid/App.css) (als `src/App.css`) übernehmen und
-   das Stylesheet holen: `npx --yes --allow-git=root github:ohmtools/design add ohmtools`.
+   das Stylesheet holen: `bunx github:ohmtools/design add ohmtools`.
    `~/lib/utils` (`cn`) bringt die App mit.
 2. Die Oberfläche aus denselben Elementgruppen bauen, ein Beispiel mit allen
    ist [`solid/demo/scenes/demo.tsx`](solid/demo/scenes/demo.tsx): `AppShell`,
