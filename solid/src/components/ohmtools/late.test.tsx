@@ -1,12 +1,14 @@
-import { createSignal, flush } from "solid-js";
+import { createSignal, flush, For } from "solid-js";
 import { beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { Button } from "~/components/ui/button";
 import { late } from "~/lib/ohmtools/late";
 import { IconButton } from "./icon-button";
 import { PageEditor } from "./page-editor";
-import { PopupItem, PopupMenu } from "./popup-menu";
+import { PopupChoice, PopupItem, PopupMenu, PopupOption } from "./popup-menu";
+import { PopupDialog } from "./popup-dialog";
 import { PopupPopover } from "./popup-popover";
+import { PopupQuestion } from "./popup-question";
 import { PopupSelect } from "./popup-select";
 import { renderInApp } from "../../../test/render-in-app";
 
@@ -128,6 +130,101 @@ test.each(Object.entries(KINDS))(
       .element(page.getByText("Entry", { exact: true }))
       .toBeVisible();
     await expect.poll(() => control(kind).element().ariaExpanded).toBe("true");
+    const popup = () => page.getByText("Entry", { exact: true }).element();
+    await expect
+      .poll(() =>
+        popup().closest("[data-popup]")!.contains(document.activeElement),
+      )
+      .toBe(true);
+  },
+);
+
+test.each([390, 1200])(
+  "a menu pressed before its code is there opens at the picked entry, on %i px",
+  async (width) => {
+    await page.viewport(width, 800);
+    renderInApp(() => (
+      <PopupMenu
+        title="Days"
+        trigger={(trigger) => <Button {...trigger}>Open</Button>}
+      >
+        <PopupChoice value="Day 40" onValueChange={() => {}}>
+          <For each={Array.from({ length: 60 }, (_, i) => `Day ${i + 1}`)}>
+            {(day) => <PopupOption value={day}>{day}</PopupOption>}
+          </For>
+        </PopupChoice>
+      </PopupMenu>
+    ));
+    await page.getByRole("button", { name: "Open" }).click();
+    arrive();
+    const picked = page.getByRole("menuitemradio", { name: "Day 40" });
+    await expect.element(picked).toHaveFocus();
+    await expect.element(picked).toBeInViewport();
+  },
+);
+
+test("a menu the app opens has the focus", async () => {
+  arrive();
+  const [open, setOpen] = createSignal(false);
+  renderInApp(() => (
+    <PopupMenu
+      open={open()}
+      onOpenChange={setOpen}
+      title="Things"
+      trigger={(trigger) => <Button {...trigger}>Open</Button>}
+    >
+      <PopupItem onSelect={() => {}}>Entry</PopupItem>
+    </PopupMenu>
+  ));
+  setOpen(true);
+  await expect.element(page.getByRole("menu")).toHaveFocus();
+});
+
+const BESIDE_EACH_OTHER = {
+  ...KINDS,
+  "icon button": () => <IconButton name="Open">O</IconButton>,
+  "dialog beside a button": () => (
+    <>
+      <Button>Open</Button>
+      <PopupDialog open={false} title="Things" onCancel={() => {}} />
+    </>
+  ),
+  "question beside a button": () => (
+    <>
+      <Button>Open</Button>
+      <PopupQuestion
+        open={false}
+        title="Things"
+        action="Yes"
+        onAction={() => {}}
+        cancel="No"
+        onCancel={() => {}}
+      />
+    </>
+  ),
+};
+
+test.each(Object.entries(BESIDE_EACH_OTHER))(
+  "%s: several side by side stay where they are as their code comes",
+  async (_, show) => {
+    renderInApp(() => (
+      <div data-row="">
+        <For each={[1, 2, 3]}>{show}</For>
+      </div>
+    ));
+    const row = document.querySelector("[data-row]")!;
+    const last = [...row.querySelectorAll("button")].at(-1)!;
+    last.focus();
+    const taken: Node[] = [];
+    const watch = new MutationObserver((all) =>
+      taken.push(...all.flatMap(({ removedNodes }) => [...removedNodes])),
+    );
+    watch.observe(row, { childList: true, subtree: true });
+    arrive();
+    await new Promise(requestAnimationFrame);
+    watch.disconnect();
+    expect(taken.filter((node) => node instanceof Element)).toEqual([]);
+    expect(document.activeElement).toBe(last);
   },
 );
 
