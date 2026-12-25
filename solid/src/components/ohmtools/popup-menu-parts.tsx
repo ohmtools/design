@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createSignal, Loading, Show } from "solid-js";
+import { createEffect, createSignal, Loading, Show } from "solid-js";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,6 +46,12 @@ export function Menu(props: MenuProps & LateTrigger) {
     const menu = event.currentTarget;
     queueMicrotask(() => scrollToPicked(menu)?.focus({ preventScroll: true }));
   };
+  // UI SDK leaves the focus outside if the menu opens by its state and not by a press on its own trigger.
+  createEffect(popup.opening, (now) => {
+    if (!now) return;
+    const frame = requestAnimationFrame(popup.takeFocus);
+    return () => cancelAnimationFrame(frame);
+  });
   return (
     <DropdownMenu {...popup.root} modal={popup.narrow() || "pointer"}>
       <DropdownMenuTrigger ref={setTrigger} render={props.renderTrigger} />
