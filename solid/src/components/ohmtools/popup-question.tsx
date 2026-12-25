@@ -5,6 +5,6 @@ type Parts = typeof import("./popup-question-parts");
 const parts = late(() => import("./popup-question-parts"));
 
 /** Asks before something that cannot be undone. */
-export const PopupQuestion = (props: ComponentProps<Parts["PopupQuestion"]>) => (
-  <Dynamic component={parts()?.PopupQuestion} {...props} />
-);
+export const PopupQuestion = (
+  props: ComponentProps<Parts["PopupQuestion"]>,
+) => <Dynamic component={parts()?.PopupQuestion} {...props} />;

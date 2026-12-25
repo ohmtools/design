@@ -11,7 +11,9 @@ afterEach(() => page.viewport(innerWidth, innerHeight));
 type Key = "groups" | "notes" | "map";
 let dispose: () => void = () => {};
 afterEach(() => dispose());
-const panelsOf = (options?: Parameters<typeof createPanels<Key>>[0]): Panels<Key> =>
+const panelsOf = (
+  options?: Parameters<typeof createPanels<Key>>[0],
+): Panels<Key> =>
   createRoot((end) => {
     dispose = end;
     return createPanels<Key>(options);
@@ -64,7 +66,9 @@ test("a narrower window closes the one opened first, a wider one does not bring 
   await page.viewport(1500, 900);
   await expect.poll(panels.open).toEqual(["notes"]);
   const wider = new Promise((resolve) =>
-    matchMedia(QUERIES.twoPanels).addEventListener("change", resolve, { once: true }),
+    matchMedia(QUERIES.twoPanels).addEventListener("change", resolve, {
+      once: true,
+    }),
   );
   await page.viewport(1600, 900);
   await wider;

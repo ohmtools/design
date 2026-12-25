@@ -10,7 +10,12 @@ test("a picked language is a wish: the tabs show the one the app has", async () 
   const [locale, setLocale] = createSignal<"de" | "en">("en");
   const pick = vi.fn();
   render(() => (
-    <LanguageTabs label="Language" locales={["de", "en"]} value={locale()} onValueChange={pick} />
+    <LanguageTabs
+      label="Language"
+      locales={["de", "en"]}
+      value={locale()}
+      onValueChange={pick}
+    />
   ));
   await tab("Deutsch").click();
   expect(pick).toHaveBeenCalledExactlyOnceWith("de");

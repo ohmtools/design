@@ -6,7 +6,9 @@ import { page, userEvent } from "vitest/browser";
 import { Field } from "./field";
 import { Slider } from "./slider";
 
-async function fromEndToEnd(around: (slider: () => JSX.Element) => JSX.Element) {
+async function fromEndToEnd(
+  around: (slider: () => JSX.Element) => JSX.Element,
+) {
   const [value, setValue] = createSignal(3);
   render(() =>
     around(() => (
@@ -20,7 +22,8 @@ async function fromEndToEnd(around: (slider: () => JSX.Element) => JSX.Element) 
     )),
   );
   const slider = page.getByRole("slider", { name: "Time" });
-  const says = (text: string) => expect.element(slider).toHaveAttribute("aria-valuetext", text);
+  const says = (text: string) =>
+    expect.element(slider).toHaveAttribute("aria-valuetext", text);
   await says("t = 0.3 T");
   (slider.element() as HTMLElement).focus();
   await userEvent.keyboard("{Home}");

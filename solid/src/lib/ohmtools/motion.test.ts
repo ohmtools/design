@@ -12,7 +12,8 @@ import {
 
 afterEach(() => document.body.replaceChildren());
 
-const add = (tag: string) => document.body.appendChild(document.createElement(tag));
+const add = (tag: string) =>
+  document.body.appendChild(document.createElement(tag));
 /** The panel anew: two with one name cannot move. */
 const addPanel = () => {
   document.querySelector("aside")?.remove();
@@ -24,7 +25,9 @@ const transition = () => document.documentElement.dataset.transition;
 const PATIENT = { timeout: 10_000 };
 
 const pictures = () =>
-  document.getAnimations().filter(({ effect }) => (effect as KeyframeEffect).pseudoElement);
+  document
+    .getAnimations()
+    .filter(({ effect }) => (effect as KeyframeEffect).pseudoElement);
 /** Stops the movement on its way, so that it does not end by itself however long the test takes */
 async function hold() {
   await expect.poll(() => pictures().length, PATIENT).toBeGreaterThan(0);
@@ -51,14 +54,18 @@ test("the easing as a function is the same curve", () => {
   moving.pause();
   for (const x of [0, 0.1, 0.25, 0.5, 0.9]) {
     moving.currentTime = x * 1000;
-    expect(ease(x)).toBeCloseTo(moving.effect!.getComputedTiming().progress!, 4);
+    expect(ease(x)).toBeCloseTo(
+      moving.effect!.getComputedTiming().progress!,
+      4,
+    );
   }
   expect([ease(-1), ease(2)]).toEqual([0, 1]);
 });
 
 test("curves begin at 0, end at 1, and a straight one changes nothing", () => {
   const straight = cubicBezier(0.3, 0.3, 0.6, 0.6);
-  for (const curve of [straight, ease, easeInOut]) expect([curve(0), curve(1)]).toEqual([0, 1]);
+  for (const curve of [straight, ease, easeInOut])
+    expect([curve(0), curve(1)]).toEqual([0, 1]);
   expect(straight(0.42)).toBeCloseTo(0.42);
   expect(easeInOut(0.5)).toBe(0.5);
   expect(easeInOut(0.25) + easeInOut(0.75)).toBeCloseTo(1);
@@ -86,7 +93,9 @@ test("the change comes a moment later, for a person who wants less motion as the
   await hold();
   expect(change).toHaveBeenCalledOnce();
   await letEnd();
-  vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
+  vi.spyOn(window, "matchMedia").mockReturnValue({
+    matches: true,
+  } as MediaQueryList);
   moveColumns(change);
   expect(change).toHaveBeenCalledTimes(2);
   expect(transition()).toBeUndefined();

@@ -1,6 +1,8 @@
 import { button, expect, restingBox, test } from "./demo";
 
-test("a menu's action takes effect at once and its toast undoes it", async ({ demo }) => {
+test("a menu's action takes effect at once and its toast undoes it", async ({
+  demo,
+}) => {
   await button(demo, "Actions").click();
   await demo.getByText("Delete an item").click();
   await expect(demo.getByText("2 items")).toBeVisible();
@@ -25,7 +27,9 @@ test("a question asks before what cannot be undone, and leaving it keeps everyth
   await expect(demo.getByText("0 items")).toBeVisible();
 });
 
-test("a dialog counts only with its main button, Esc runs Cancel", async ({ demo }) => {
+test("a dialog counts only with its main button, Esc runs Cancel", async ({
+  demo,
+}) => {
   const dialog = demo.getByRole("dialog", { name: "New item" });
   await button(demo, "New item").click();
   await expect(dialog).toBeVisible();
@@ -69,6 +73,10 @@ test("closing a popup gives the focus back to its button", async ({ demo }) => {
 test("a select shows what was picked", async ({ demo }) => {
   await demo.getByText("Medium").click();
   await demo.getByText("Large").click();
-  await expect(demo.getByText("Medium").filter({ visible: true })).toHaveCount(0);
-  await expect(demo.getByText("Large").filter({ visible: true })).toHaveCount(1);
+  await expect(demo.getByText("Medium").filter({ visible: true })).toHaveCount(
+    0,
+  );
+  await expect(demo.getByText("Large").filter({ visible: true })).toHaveCount(
+    1,
+  );
 });

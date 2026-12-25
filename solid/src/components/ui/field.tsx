@@ -18,7 +18,10 @@ const Field = (props: FieldProps) => (
   />
 );
 
-type FieldLabelProps = Omit<ComponentProps<typeof FieldPrimitive.FieldLabel>, "class"> & {
+type FieldLabelProps = Omit<
+  ComponentProps<typeof FieldPrimitive.FieldLabel>,
+  "class"
+> & {
   class?: string;
 };
 
@@ -51,7 +54,10 @@ const FieldDescription = (props: FieldDescriptionProps) => (
   />
 );
 
-type FieldErrorProps = Omit<ComponentProps<typeof FieldPrimitive.FieldError>, "class"> & {
+type FieldErrorProps = Omit<
+  ComponentProps<typeof FieldPrimitive.FieldError>,
+  "class"
+> & {
   class?: string;
 };
 

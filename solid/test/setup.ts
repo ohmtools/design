@@ -12,7 +12,9 @@ beforeEach(async () => {
   await everythingLate();
   said.length = 0;
   for (const level of ["warn", "error"] as const)
-    vi.spyOn(console, level).mockImplementation((...parts) => void said.push(parts.join(" ")));
+    vi.spyOn(console, level).mockImplementation(
+      (...parts) => void said.push(parts.join(" ")),
+    );
 });
 
 afterEach(() => {

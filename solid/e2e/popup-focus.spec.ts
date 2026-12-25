@@ -6,7 +6,8 @@ import { entry, popup, restingBox, select } from "./popup-help";
 // Nothing here is about movement, and waiting for it would take half of the time.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-const hasFocus = (one: Locator) => one.evaluate((it) => it.contains(document.activeElement));
+const hasFocus = (one: Locator) =>
+  one.evaluate((it) => it.contains(document.activeElement));
 
 test("a long popup opens at its beginning, and the keyboard scrolls it from there", async ({
   open,
@@ -51,7 +52,10 @@ test("the first field has the focus, but not where that would open a phone's key
   }
 });
 
-test("a question starts on its Cancel, so that Enter destroys nothing", async ({ open, step }) => {
+test("a question starts on its Cancel, so that Enter destroys nothing", async ({
+  open,
+  step,
+}) => {
   test.skip(step !== "wide", "a drawer has the focus itself");
   const page = await open("popup-dialogs");
   await button(page, "Edit item").click();
@@ -85,7 +89,10 @@ test("a select and a menu with ticks open at the picked entry, and the keys go o
   test.skip(step === "compact", "the same as on wide screens");
   const page = await open("popup-lists");
   const lists = [
-    { name: "Country", opener: page.getByRole("button", { name: /^Picked: / }) },
+    {
+      name: "Country",
+      opener: page.getByRole("button", { name: /^Picked: / }),
+    },
     { name: "Day", opener: select(page, "Day") },
   ];
   for (const { name, opener } of lists) {

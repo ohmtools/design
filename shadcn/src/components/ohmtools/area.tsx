@@ -73,7 +73,11 @@ export function Area({
   return (
     <>
       {container}
-      <Kept keep={keep} frame={`${wide} ${inTurn}`} scrim={wide ? "dimmed" : undefined}>
+      <Kept
+        keep={keep}
+        frame={`${wide} ${inTurn}`}
+        scrim={wide ? "dimmed" : undefined}
+      >
         <div className="contents" onFocus={chosen} onClickCapture={chosen}>
           <SettingsSectionBody key={keep.at} page={!wide}>
             {kept?.content}

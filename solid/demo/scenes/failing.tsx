@@ -7,7 +7,9 @@ import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { PopupQuestion } from "~/components/ohmtools/popup-question";
 import { Button } from "~/components/ui/button";
 
-const Outlined = (props: ComponentProps<"button">) => <Button variant="outline" {...props} />;
+const Outlined = (props: ComponentProps<"button">) => (
+  <Button variant="outline" {...props} />
+);
 
 type Part = "popup" | "content";
 
@@ -24,7 +26,9 @@ export default function Failing() {
       fallback={(_error, reset) => (
         <div class="flex flex-col items-start gap-4 p-4">
           <p>Something went wrong</p>
-          <Outlined onClick={() => setReports((count) => count + 1)}>Reported {reports()}</Outlined>
+          <Outlined onClick={() => setReports((count) => count + 1)}>
+            Reported {reports()}
+          </Outlined>
           <Outlined
             onClick={() => {
               setBroken(undefined);
@@ -41,7 +45,10 @@ export default function Failing() {
   );
 }
 
-function App(props: { broken: Part | undefined; onBreak: (part: Part) => void }) {
+function App(props: {
+  broken: Part | undefined;
+  onBreak: (part: Part) => void;
+}) {
   const [open, setOpen] = createSignal<"dialog" | "question">();
   const close = () => setOpen(undefined);
   const Fragile = () => (
@@ -58,11 +65,15 @@ function App(props: { broken: Part | undefined; onBreak: (part: Part) => void })
         <Outlined onClick={() => setOpen("dialog")}>Open the dialog</Outlined>
         <PopupPopover
           title="Week"
-          trigger={(trigger) => <Outlined {...trigger}>Open the popover</Outlined>}
+          trigger={(trigger) => (
+            <Outlined {...trigger}>Open the popover</Outlined>
+          )}
         >
           <Fragile />
         </PopupPopover>
-        <Outlined onClick={() => setOpen("question")}>Open the question</Outlined>
+        <Outlined onClick={() => setOpen("question")}>
+          Open the question
+        </Outlined>
         <PageEditor title="Names" summary="Ada" fits={false}>
           <Fragile />
         </PageEditor>

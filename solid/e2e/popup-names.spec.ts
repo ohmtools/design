@@ -5,7 +5,10 @@ import { entry, popup, select } from "./popup-help";
 // Nothing here is about movement, and waiting for it would take half of the time.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-test("what opens a popup says so, and whether it is open", async ({ open, step }) => {
+test("what opens a popup says so, and whether it is open", async ({
+  open,
+  step,
+}) => {
   test.skip(step === "compact", "the same as on wide screens");
   const page = await open("popup-lists");
   const openers = {
@@ -13,7 +16,10 @@ test("what opens a popup says so, and whether it is open", async ({ open, step }
     Day: page.locator("#day"),
   };
   for (const [name, opener] of Object.entries(openers)) {
-    await expect(opener).toHaveAttribute("aria-haspopup", /menu|listbox|dialog/);
+    await expect(opener).toHaveAttribute(
+      "aria-haspopup",
+      /menu|listbox|dialog/,
+    );
     await expect(opener).toHaveAttribute("aria-expanded", "false");
     await opener.click();
     await expect(popup(page, name)).toBeVisible();
@@ -26,7 +32,9 @@ test("what opens a popup says so, and whether it is open", async ({ open, step }
 const isShown = (page: Page, text: string) =>
   page
     .getByText(text, { exact: true })
-    .evaluateAll((all) => all.some((one) => one.getBoundingClientRect().width > 2));
+    .evaluateAll((all) =>
+      all.some((one) => one.getBoundingClientRect().width > 2),
+    );
 
 test("a popup and its groups have names, which a drawer also shows unless the app hides the title", async ({
   open,
@@ -37,7 +45,9 @@ test("a popup and its groups have names, which a drawer also shows unless the ap
   await button(page, "Actions").click();
   await expect(popup(page, "File actions")).toBeVisible();
   const group = { name: "Export", exact: true };
-  await expect(page.getByRole("group", group).or(page.getByRole("list", group))).toBeVisible();
+  await expect(
+    page.getByRole("group", group).or(page.getByRole("list", group)),
+  ).toBeVisible();
   expect(await isShown(page, "Export")).toBe(true);
   expect(await isShown(page, "File actions")).toBe(step === "narrow");
   await page.keyboard.press("Escape");
@@ -63,7 +73,11 @@ test("the picked entry of a menu with ticks and of a select is told apart withou
           (says) => one.getAttribute(says) === "true",
         ),
       );
-    expect(await Promise.all([39, 40, 41].map(says))).toEqual([false, true, false]);
+    expect(await Promise.all([39, 40, 41].map(says))).toEqual([
+      false,
+      true,
+      false,
+    ]);
     await page.keyboard.press("Escape");
     await expect(popup(page, name)).toBeHidden();
   }
@@ -77,9 +91,13 @@ test("a dialog and a question are announced with their title and their descripti
   const page = await open("popup-dialogs");
   await button(page, "Edit item").click();
   const dialog = page.getByRole("dialog", { name: "Edit item" });
-  await expect(dialog).toHaveAccessibleDescription("What it is called and how big it is.");
+  await expect(dialog).toHaveAccessibleDescription(
+    "What it is called and how big it is.",
+  );
   await button(dialog, "Delete item").click();
   const question = popup(page, "Delete the item?");
-  await expect(question).toHaveAccessibleDescription("It cannot be brought back.");
+  await expect(question).toHaveAccessibleDescription(
+    "It cannot be brought back.",
+  );
   if (step === "wide") await expect(question).toHaveRole("alertdialog");
 });

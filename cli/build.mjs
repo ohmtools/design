@@ -4,12 +4,17 @@ import { parseArgs } from "node:util";
 import { generated } from "./outputs.mjs";
 import { root } from "./tokens.mjs";
 
-const { values } = parseArgs({ options: { check: { type: "boolean" } }, strict: true });
+const { values } = parseArgs({
+  options: { check: { type: "boolean" } },
+  strict: true,
+});
 
 let stale = 0;
 for (const [file, text] of generated()) {
   const target = path.join(root, file);
-  const current = fs.existsSync(target) ? fs.readFileSync(target, "utf8") : null;
+  const current = fs.existsSync(target)
+    ? fs.readFileSync(target, "utf8")
+    : null;
   if (current === text) continue;
   if (values.check) {
     console.error(`out of date: ${file}`);

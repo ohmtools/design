@@ -5,14 +5,19 @@ const CSS_OTHER = String.raw`${STRING}|url\(\s*(?!["'\s])(?:\\[^]|[^)\\])*\)|\\[
 export const CSS_TOKEN = new RegExp(`${CSS_OTHER}|[^]`, "gi");
 const CSS = new RegExp(`(${CSS_BLOCK})|${CSS_OTHER}`, "gi");
 const SCSS = new RegExp(`(${CSS_BLOCK}|\\/\\/.*)|${CSS_OTHER}`, "gi");
-const TEX = /(%.*)|\\verb\*?([^\w\s*]).*?\2|\\(?:url|href|path)\s*\{[^{}\n]*\}|\\[\s\S]/g;
+const TEX =
+  /(%.*)|\\verb\*?([^\w\s*]).*?\2|\\(?:url|href|path)\s*\{[^{}\n]*\}|\\[\s\S]/g;
 const BRACED = String.raw`(?<=\{\s*)\/\*[\s\S]*?\*\/(?=\s*\})`;
 const ATTRIBUTES = String.raw`(?:"[^"]*"|'[^']*'|[^>"'])*`;
 const TAGS = String.raw`<(script|style)\b(${ATTRIBUTES})>([\s\S]*?)<\/\2\s*>|<[a-z]${ATTRIBUTES}>`;
 const HTML = new RegExp(String.raw`(<!--[\s\S]*?-->)|${TAGS}`, "gi");
-const TEMPLATE = new RegExp(String.raw`(<!--[\s\S]*?-->|${BRACED})|${TAGS}`, "gi");
+const TEMPLATE = new RegExp(
+  String.raw`(<!--[\s\S]*?-->|${BRACED})|${TAGS}`,
+  "gi",
+);
 const FENCE = String.raw`^[ \t]*(?<fence>${"```"}+|~~~+)[\s\S]*?^[ \t]*\k<fence>`;
-const SPAN = "(?<!`)(?<ticks>`+)(?!`)(?:(?!\\n\\s*\\n)[^])*?(?<!`)\\k<ticks>(?!`)";
+const SPAN =
+  "(?<!`)(?<ticks>`+)(?!`)(?:(?!\\n\\s*\\n)[^])*?(?<!`)\\k<ticks>(?!`)";
 const ESM = String.raw`^(?:import|export)\s(?:[^\n]*\S[^\n]*\n?)*`;
 const MDX = new RegExp(
   String.raw`(?<dropped>${FENCE}|${BRACED})|(?<span>${SPAN})|(?<esm>${ESM})|\\[^]|[{}]`,
@@ -21,7 +26,9 @@ const MDX = new RegExp(
 
 const newlines = (text) => text.replace(/[^\n]+/g, "");
 const dropFirstGroup = (pattern) => (text) =>
-  text.replace(pattern, (token, comment) => (comment ? newlines(comment) : token));
+  text.replace(pattern, (token, comment) =>
+    comment ? newlines(comment) : token,
+  );
 
 const css = dropFirstGroup(CSS);
 const scss = dropFirstGroup(SCSS);
@@ -31,10 +38,16 @@ const markup = (pattern) => (text) =>
   text.replace(pattern, (token, comment, element, attributes, content) => {
     if (comment) return newlines(comment);
     if (!content) return token;
-    const styles = /\blang=["']?(?:s[ac]ss|less)/i.test(attributes) ? scss : css;
+    const styles = /\blang=["']?(?:s[ac]ss|less)/i.test(attributes)
+      ? scss
+      : css;
     const strip = element.toLowerCase() === "script" ? js : styles;
     const start = token.lastIndexOf(content);
-    return token.slice(0, start) + strip(content) + token.slice(start + content.length);
+    return (
+      token.slice(0, start) +
+      strip(content) +
+      token.slice(start + content.length)
+    );
   });
 
 const html = markup(HTML);
@@ -94,7 +107,8 @@ function js(text) {
     const inJsxText = !alone && /<\/|\/>/.test(line);
     return inJsxText ? null : line;
   };
-  const apostrophe = () => /\w/.test(text[i - 1] ?? "") && /[a-z]/i.test(text[i + 1] ?? "");
+  const apostrophe = () =>
+    /\w/.test(text[i - 1] ?? "") && /[a-z]/i.test(text[i + 1] ?? "");
   while (i < text.length) {
     const ch = text[i];
     if (ch === "/") {
@@ -103,7 +117,9 @@ function js(text) {
         out += newlines(dropped);
         i += dropped.length;
       } else {
-        const regex = BEFORE_REGEX.test(out.slice(-200).trimEnd()) ? read(JS_REGEX) : null;
+        const regex = BEFORE_REGEX.test(out.slice(-200).trimEnd())
+          ? read(JS_REGEX)
+          : null;
         keep(regex ?? (text[i + 1] === "/" ? "//" : ch));
       }
     } else if (ch === '"' || (ch === "'" && !apostrophe())) {
@@ -136,6 +152,8 @@ const BY_EXTENSION = [
 ];
 
 export function stripComments(text, extension) {
-  const strip = BY_EXTENSION.find(([extensions]) => extensions.includes(extension))?.[1];
+  const strip = BY_EXTENSION.find(([extensions]) =>
+    extensions.includes(extension),
+  )?.[1];
   return strip ? strip(text) : text;
 }

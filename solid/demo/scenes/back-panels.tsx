@@ -14,9 +14,13 @@ const PANELS = [
 type Key = (typeof PANELS)[number]["key"];
 
 export default function BackPanels() {
-  const panels = createPanels<Key>({ open: currentStep() === "wide" ? ["notes"] : [] });
+  const panels = createPanels<Key>({
+    open: currentStep() === "wide" ? ["notes"] : [],
+  });
   // While the panel goes it shows what it showed last.
-  const shown = createMemo<Key>((before) => panels.open()[0] ?? before ?? "groups");
+  const shown = createMemo<Key>(
+    (before) => panels.open()[0] ?? before ?? "groups",
+  );
   return (
     <AppShell
       locale="en"
@@ -25,7 +29,12 @@ export default function BackPanels() {
       actions={
         <For each={PANELS}>
           {({ key, label, icon: Icon }) => (
-            <Button {...panels.button(key)} variant="ghost" size="icon" aria-label={label}>
+            <Button
+              {...panels.button(key)}
+              variant="ghost"
+              size="icon"
+              aria-label={label}
+            >
               <Icon />
             </Button>
           )}

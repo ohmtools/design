@@ -18,8 +18,14 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
   },
   projects: [
-    { name: "narrow", use: { viewport: { width: 390, height: 844 }, ...TOUCH } },
-    { name: "compact", use: { viewport: { width: 834, height: 1194 }, ...TOUCH } },
+    {
+      name: "narrow",
+      use: { viewport: { width: 390, height: 844 }, ...TOUCH },
+    },
+    {
+      name: "compact",
+      use: { viewport: { width: 834, height: 1194 }, ...TOUCH },
+    },
     { name: "wide", use: { viewport: { width: 1440, height: 900 } } },
   ],
 });

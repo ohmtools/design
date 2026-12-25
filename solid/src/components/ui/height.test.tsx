@@ -17,7 +17,12 @@ const CONTROLS: Record<string, () => JSX.Element> = {
   checkbox: () => <Checkbox aria-label="Every week" />,
   field: () => <Input aria-label="Room" />,
   select: () => (
-    <PopupSelect title="Size" value={undefined} onValueChange={() => {}} options={[]} />
+    <PopupSelect
+      title="Size"
+      value={undefined}
+      onValueChange={() => {}}
+      options={[]}
+    />
   ),
   separator: () => <Separator />,
   slider: () => <Slider aria-label="Time" format={String} defaultValue={0} />,

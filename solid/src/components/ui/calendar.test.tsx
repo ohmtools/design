@@ -13,9 +13,13 @@ const day = (name: string) => screen.getByRole("gridcell", { name });
 
 test("several days are picked and given back in their order", async () => {
   const [days, setDays] = createSignal(["2026-12-24"]);
-  renderInApp(() => <Calendar mode="multiple" value={days()} onValueChange={setDays} />);
+  renderInApp(() => (
+    <Calendar mode="multiple" value={days()} onValueChange={setDays} />
+  ));
   const picked = () =>
-    screen.getAllByRole("gridcell", { selected: true }).map((day) => day.textContent);
+    screen
+      .getAllByRole("gridcell", { selected: true })
+      .map((day) => day.textContent);
   expect(picked()).toEqual(["24"]);
   await userEvent.click(day("Thursday, December 10, 2026"));
   expect(picked()).toEqual(["10", "24"]);
@@ -31,7 +35,9 @@ test("an app marks a week by its days, and the mark stays under the pointer", as
       value={null}
       onValueChange={(day) => pressed.push(day)}
       defaultMonth="2026-12"
-      dayClass={(day) => (day === marked() ? "bg-red text-red-foreground" : undefined)}
+      dayClass={(day) =>
+        day === marked() ? "bg-red text-red-foreground" : undefined
+      }
     />
   ));
   const ground = (name: string) => getComputedStyle(day(name)).backgroundColor;
@@ -53,22 +59,31 @@ test("its names are in the app's language", async () => {
       <Calendar value="2027-01-01" onValueChange={() => {}} />
     </WordsContext>
   ));
-  await expect.element(page.getByRole("rowheader", { name: "Week 53" })).toBeVisible();
+  await expect
+    .element(page.getByRole("rowheader", { name: "Week 53" }))
+    .toBeVisible();
   await userEvent.click(page.getByRole("button", { name: "Next month" }));
   await expect.element(page.getByText("February 2027")).toBeVisible();
   flush(() => void setLocale("de"));
   await userEvent.click(page.getByRole("button", { name: "Vorheriger Monat" }));
   await expect.element(page.getByText("Januar 2027")).toBeVisible();
-  await expect.element(page.getByRole("rowheader", { name: "Woche 53" })).toBeVisible();
-  await expect.element(page.getByRole("columnheader", { name: "Montag" })).toHaveTextContent("Mo");
+  await expect
+    .element(page.getByRole("rowheader", { name: "Woche 53" }))
+    .toBeVisible();
+  await expect
+    .element(page.getByRole("columnheader", { name: "Montag" }))
+    .toHaveTextContent("Mo");
 });
 
 test("a pick makes nothing anew", async () => {
   const [picked, setPicked] = createSignal("2026-12-10");
   renderInApp(() => <Calendar value={picked()} onValueChange={setPicked} />);
-  const { artifact } = await captureArtifact(() => day("Thursday, December 17, 2026").click(), {
-    scenario: "calendar-pick",
-  });
+  const { artifact } = await captureArtifact(
+    () => day("Thursday, December 17, 2026").click(),
+    {
+      scenario: "calendar-pick",
+    },
+  );
   expect(day("Thursday, December 17, 2026").ariaSelected).toBe("true");
   expect(artifact).toHaveNoDiagnostics();
   expect(artifact).toStayWithinRerunBudget(0, { scope: OWN_SCOPES });

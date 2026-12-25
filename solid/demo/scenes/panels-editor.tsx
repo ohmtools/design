@@ -22,7 +22,11 @@ export default function PanelsEditor() {
             <Input />
           </Field>
         </PageEditor>
-        <Button variant="outline" class="self-start" onClick={() => setCount((count) => count + 1)}>
+        <Button
+          variant="outline"
+          class="self-start"
+          onClick={() => setCount((count) => count + 1)}
+        >
           Add one
         </Button>
         <p>Count: {count()}</p>

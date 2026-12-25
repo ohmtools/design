@@ -30,10 +30,9 @@ describe("which panels are open", () => {
   });
 
   test("one closed and opened again is the newest", () => {
-    expect(withPanel(withoutPanel(["groups", "notes"], "groups"), "groups", 2)).toEqual([
-      "notes",
-      "groups",
-    ]);
+    expect(
+      withPanel(withoutPanel(["groups", "notes"], "groups"), "groups", 2),
+    ).toEqual(["notes", "groups"]);
   });
 
   test("less room keeps the one opened last", () => {
@@ -53,17 +52,26 @@ describe("where an area opens", () => {
   const never: AreaPlace<string> = { open: false };
 
   test("the dialog opens at the section seen last, at first at none", () => {
-    expect(reopened(never, "wide")).toMatchObject({ open: true, section: undefined });
-    expect(reopened(closedArea(inSection("about")), "wide").section).toBe("about");
+    expect(reopened(never, "wide")).toMatchObject({
+      open: true,
+      section: undefined,
+    });
+    expect(reopened(closedArea(inSection("about")), "wide").section).toBe(
+      "about",
+    );
   });
 
   test("the dialog knows a section seen on the pages, although the person went back to the list", () => {
-    expect(reopened(closedArea(inList(inSection("about"))), "wide").section).toBe("about");
+    expect(
+      reopened(closedArea(inList(inSection("about"))), "wide").section,
+    ).toBe("about");
   });
 
   test("the pages always open with the list, also after a turn", () => {
     for (const step of ["narrow", "compact"] as const)
-      expect(reopened(closedArea(inSection("about")), step).section).toBeUndefined();
+      expect(
+        reopened(closedArea(inSection("about")), step).section,
+      ).toBeUndefined();
   });
 });
 
@@ -99,12 +107,16 @@ describe("the width of columns", () => {
     const sized = { min: 300, asks: 490 };
     expect(shownWidth(sized, { other: two, sized, room: 800 })).toBe(490);
     expect(shownWidth(two, { other: sized, sized, room: 800 })).toBe(310);
-    expect(shownWidth(two, { other: { min: 300, asks: 560 }, sized, room: 700 })).toBe(280);
+    expect(
+      shownWidth(two, { other: { min: 300, asks: 560 }, sized, room: 700 }),
+    ).toBe(280);
   });
 
   test("two columns never take more than their room", () => {
     for (let room = 800; room < 830; room += 0.5) {
-      const others = [two, one].map((other, i) => shownWidth([one, two][i]!, { other, room }));
+      const others = [two, one].map((other, i) =>
+        shownWidth([one, two][i]!, { other, room }),
+      );
       expect(others[0]! + others[1]!).toBeLessThanOrEqual(room);
     }
   });
@@ -119,12 +131,21 @@ describe("the width of columns", () => {
 
   test("keys move the edge, the browser keeps its own", () => {
     const now = { width: 400, min: 300, max: 560 };
-    const plain = { shiftKey: false, altKey: false, ctrlKey: false, metaKey: false };
+    const plain = {
+      shiftKey: false,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+    };
     expect(widthByKey({ ...plain, key: "ArrowLeft" }, now)).toBe(416);
-    expect(widthByKey({ ...plain, key: "ArrowRight", shiftKey: true }, now)).toBe(336);
+    expect(
+      widthByKey({ ...plain, key: "ArrowRight", shiftKey: true }, now),
+    ).toBe(336);
     expect(widthByKey({ ...plain, key: "Home" }, now)).toBe(300);
     expect(widthByKey({ ...plain, key: "End" }, now)).toBe(560);
-    expect(widthByKey({ ...plain, key: "ArrowLeft", altKey: true }, now)).toBeUndefined();
+    expect(
+      widthByKey({ ...plain, key: "ArrowLeft", altKey: true }, now),
+    ).toBeUndefined();
     expect(widthByKey({ ...plain, key: "a" }, now)).toBeUndefined();
   });
 

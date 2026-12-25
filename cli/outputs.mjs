@@ -12,10 +12,13 @@ import {
   splitShadcn,
 } from "./tokens.mjs";
 
-const SOURCE = "github.com/ohmtools/design, generated from tokens/ by cli/build.mjs";
+const SOURCE =
+  "github.com/ohmtools/design, generated from tokens/ by cli/build.mjs";
 
 const decls = (list, indent = "  ") =>
-  list.map(({ name, value }) => `${indent}--${name}: ${cssColor(value)};`).join("\n");
+  list
+    .map(({ name, value }) => `${indent}--${name}: ${cssColor(value)};`)
+    .join("\n");
 
 export const DESIGN_CSS = "shadcn/src/styles/ohmtools.css";
 const SOLID_CSS = "solid/src/styles/ohmtools.css";
@@ -58,11 +61,17 @@ export const shadcnCss = (t) =>
       '@import "tw-animate-css";',
       '@import "shadcn/tailwind.css";',
     ],
-    rootStays: ['html[data-transition="panel"]', 'html[data-transition^="view-"]'],
+    rootStays: [
+      'html[data-transition="panel"]',
+      'html[data-transition^="view-"]',
+    ],
     movements: pageAndViewMovements(t),
     motion: motionValues(t),
     reduced: ["*", "::before", "::after"],
-    noTransition: ["transition-duration: 0.01ms !important;", "transition-delay: 0ms !important;"],
+    noTransition: [
+      "transition-duration: 0.01ms !important;",
+      "transition-delay: 0ms !important;",
+    ],
   });
 
 function solidCss(t) {
@@ -128,7 +137,9 @@ function styleSheet(
   const withRadius = (list) =>
     list.flatMap((c) => {
       const line = `  --${c.name}: ${cssColor(c.value)};`;
-      return c.name === "chart-5" ? [line, `  --radius: ${cssDimension(t.radius)};`] : [line];
+      return c.name === "chart-5"
+        ? [line, `  --radius: ${cssDimension(t.radius)};`]
+        : [line];
     });
   const amber = cssColor(t.light.find((c) => c.name === "warning").value);
   return `${markerFor(file)}
@@ -277,7 +288,9 @@ ${movements}@media (prefers-reduced-motion: reduce) {
 `;
 }
 
-const pageAndViewMovements = (t) => `html[data-transition="forward"]::view-transition-old(root) {
+const pageAndViewMovements = (
+  t,
+) => `html[data-transition="forward"]::view-transition-old(root) {
   animation-name: ohm-out-left;
   animation-duration: ${cssDimension(t.durationOut)};
 }
@@ -334,7 +347,8 @@ ${decls(t.dark, "    ")}
 `;
 }
 
-const latexName = (name) => `ohm${name.replace(/(^|-)(\w)/g, (_, __, ch) => ch.toUpperCase())}`;
+const latexName = (name) =>
+  `ohm${name.replace(/(^|-)(\w)/g, (_, __, ch) => ch.toUpperCase())}`;
 
 function latexSty(t) {
   const list = t.light.filter((c) => !c.name.startsWith("sidebar"));
@@ -377,6 +391,11 @@ function colourTable(t) {
 function withColourTable(markdown, t) {
   const begin = markdown.indexOf(TABLE_BEGIN);
   const end = markdown.indexOf(TABLE_END);
-  if (begin < 0 || end < begin) throw new Error("DESIGN.md: colour table markers missing");
-  return markdown.slice(0, begin) + colourTable(t) + markdown.slice(end + TABLE_END.length);
+  if (begin < 0 || end < begin)
+    throw new Error("DESIGN.md: colour table markers missing");
+  return (
+    markdown.slice(0, begin) +
+    colourTable(t) +
+    markdown.slice(end + TABLE_END.length)
+  );
 }

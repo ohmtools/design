@@ -6,7 +6,8 @@ let observer: ResizeObserver | undefined;
 // Again whenever a page covers a bar or no longer does.
 export function publishBarHeight() {
   let height = 0;
-  for (const bar of bars) if (!bar.closest("[inert]")) height += bar.offsetHeight;
+  for (const bar of bars)
+    if (!bar.closest("[inert]")) height += bar.offsetHeight;
   document.documentElement.style.setProperty("--bottom-bar", `${height}px`);
 }
 

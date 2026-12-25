@@ -29,7 +29,12 @@ test("what an app gives a button reaches the element, together with the button's
   let element: HTMLButtonElement | undefined;
   const [variant, setVariant] = createSignal<"ghost" | "outline">("ghost");
   render(() => (
-    <Button ref={(button) => (element = button)} variant={variant()} class="px-9" type="submit" />
+    <Button
+      ref={(button) => (element = button)}
+      variant={variant()}
+      class="px-9"
+      type="submit"
+    />
   ));
   expect(element).toBe(screen.getByRole("button"));
   expect(element!.type).toBe("submit");

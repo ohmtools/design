@@ -12,7 +12,9 @@ function show(...first: string[]) {
     <Tabs value={picked()} onValueChange={setPicked}>
       <TabsList aria-label="Scale">
         <For each={labels()} keyed={false}>
-          {(label, index) => <TabsTrigger value={String(index)}>{label()}</TabsTrigger>}
+          {(label, index) => (
+            <TabsTrigger value={String(index)}>{label()}</TabsTrigger>
+          )}
         </For>
       </TabsList>
     </Tabs>
@@ -24,7 +26,8 @@ function show(...first: string[]) {
       screen.getAllByRole("tab")[index]!.click();
       flush();
     },
-    tab: (index: number) => screen.getAllByRole("tab")[index]!.getBoundingClientRect(),
+    tab: (index: number) =>
+      screen.getAllByRole("tab")[index]!.getBoundingClientRect(),
     /** Where the one visible mark is seen */
     mark: () => {
       const marks = [...list.querySelectorAll("[aria-hidden]")].filter(
@@ -36,7 +39,9 @@ function show(...first: string[]) {
     glides: () =>
       list
         .getAnimations({ subtree: true })
-        .filter(({ effect }) => (effect as KeyframeEffect).target?.role !== "tab"),
+        .filter(
+          ({ effect }) => (effect as KeyframeEffect).target?.role !== "tab",
+        ),
   };
 }
 
@@ -75,7 +80,9 @@ test("as labels change, come and go the mark is on its tab at once", () => {
 
 test("a pick makes nothing anew", async () => {
   const tabs = show("Linear", "Logarithmic", "Root", "Square");
-  const { artifact } = await captureArtifact(() => tabs.pick(2), { scenario: "tabs-pick" });
+  const { artifact } = await captureArtifact(() => tabs.pick(2), {
+    scenario: "tabs-pick",
+  });
   expect(tabs.glides()).toHaveLength(1);
   expect(artifact).toHaveNoDiagnostics();
   expect(artifact).toStayWithinRerunBudget(2, { scope: OWN_SCOPES });

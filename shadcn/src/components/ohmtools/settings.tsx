@@ -3,12 +3,21 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, X, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { KeptHere, type Keep } from "@/components/ohmtools/kept";
 import { Page } from "@/components/ohmtools/page";
 import { transition } from "@/lib/ohmtools/motion";
-import { focusAfter, onePopupPerEsc, unlessFocused } from "@/lib/ohmtools/page-focus";
+import {
+  focusAfter,
+  onePopupPerEsc,
+  unlessFocused,
+} from "@/lib/ohmtools/page-focus";
 import { useBack, type Opening } from "@/lib/ohmtools/use-back";
 
 export type SettingsSection = {
@@ -92,15 +101,24 @@ export function SettingsDialog({
                 onSectionChange?.(one);
               }}
             >
-              <Icon data-icon="inline-start" className="text-muted-foreground" />
+              <Icon
+                data-icon="inline-start"
+                className="text-muted-foreground"
+              />
               <span className="truncate">{label}</span>
             </Button>
           ))}
         </nav>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex shrink-0 items-center justify-between gap-2 pt-5 pr-4 pl-6 short:pt-3 short:pr-2 short:pl-5">
-            <h3 className="truncate pt-1.5 text-base leading-6 font-semibold">{section?.label}</h3>
-            <DialogClose render={<Button variant="ghost" size="icon" aria-label={closeLabel} />}>
+            <h3 className="truncate pt-1.5 text-base leading-6 font-semibold">
+              {section?.label}
+            </h3>
+            <DialogClose
+              render={
+                <Button variant="ghost" size="icon" aria-label={closeLabel} />
+              }
+            >
               <X />
             </DialogClose>
           </div>
@@ -174,7 +192,10 @@ export function SettingsPage({
                   className="flex h-14 w-full items-center gap-3.5 pl-4 text-left text-sm font-medium outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent compact:pl-6"
                   onClick={() => go(one)}
                 >
-                  <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+                  <Icon
+                    aria-hidden
+                    className="size-5 shrink-0 text-muted-foreground"
+                  />
                   <span className="flex h-full min-w-0 flex-1 items-center gap-2 border-b pr-4 group-last:border-b-0 compact:pr-6">
                     <span className="flex-1 truncate">{label}</span>
                     {value && (
@@ -182,7 +203,10 @@ export function SettingsPage({
                         {value}
                       </span>
                     )}
-                    <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                    <ChevronRight
+                      aria-hidden
+                      className="size-4 shrink-0 text-muted-foreground"
+                    />
                   </span>
                 </button>
               </li>
@@ -229,7 +253,9 @@ export function SettingsSectionBody({
     <div
       className={cn(
         "relative flex min-h-0 flex-1 flex-col divide-y overflow-y-auto",
-        page ? "px-4 pb-[env(safe-area-inset-bottom)] compact:px-6" : "px-6 short:px-5",
+        page
+          ? "px-4 pb-[env(safe-area-inset-bottom)] compact:px-6"
+          : "px-6 short:px-5",
       )}
     >
       {children}
@@ -268,5 +294,7 @@ export function LanguageTabs<Locale extends string>({
 }
 
 export function languageName(locale: string): string {
-  return new Intl.DisplayNames([locale], { type: "language" }).of(locale) ?? locale;
+  return (
+    new Intl.DisplayNames([locale], { type: "language" }).of(locale) ?? locale
+  );
 }

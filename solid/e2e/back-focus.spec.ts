@@ -4,12 +4,16 @@ import { settled } from "./look-checks";
 import { popup } from "./popup-help";
 import { button, expect, field, test } from "./test";
 
-const region = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
+const region = (page: Page, name: string) =>
+  page.getByRole("region", { name, exact: true });
 
 const expectFocusWithin = (element: Locator) =>
-  expect.poll(() => element.evaluate((one) => one.contains(document.activeElement))).toBe(true);
+  expect
+    .poll(() => element.evaluate((one) => one.contains(document.activeElement)))
+    .toBe(true);
 
-const showsRing = (element: Locator) => element.evaluate((one) => one.matches(":focus-visible"));
+const showsRing = (element: Locator) =>
+  element.evaluate((one) => one.matches(":focus-visible"));
 
 /** The key stays down: the browser repeats it */
 async function holdEscape(page: Page) {
@@ -87,10 +91,12 @@ test.describe("without motion", () => {
     await button(page, name).focus();
     await page.keyboard.press("Enter");
     await expect(region(page, name)).toBeFocused();
-    const { outlineStyle, boxShadow } = await region(page, name).evaluate((one) => {
-      const { outlineStyle, boxShadow } = getComputedStyle(one);
-      return { outlineStyle, boxShadow };
-    });
+    const { outlineStyle, boxShadow } = await region(page, name).evaluate(
+      (one) => {
+        const { outlineStyle, boxShadow } = getComputedStyle(one);
+        return { outlineStyle, boxShadow };
+      },
+    );
     expect([outlineStyle, boxShadow]).toEqual(["none", "none"]);
     await page.keyboard.press("Tab");
     await expect(button(page, "Back")).toBeFocused();
@@ -123,7 +129,9 @@ test.describe("without motion", () => {
       if (step === "wide" && name === "Help") continue;
       await button(page, "More").click();
       await page.getByText(item).click();
-      const container = page.getByRole(name === "Help" ? "region" : "dialog", { name });
+      const container = page.getByRole(name === "Help" ? "region" : "dialog", {
+        name,
+      });
       await expectFocusWithin(container);
       await page.keyboard.press("Escape");
       await expect(container).toBeHidden();
@@ -221,7 +229,10 @@ test.describe("without motion", () => {
     await expect(title(page, "General")).toBeVisible();
   });
 
-  test("of two pages only the one opened last can be reached", async ({ open, step }) => {
+  test("of two pages only the one opened last can be reached", async ({
+    open,
+    step,
+  }) => {
     test.skip(step !== "narrow", "only phones show a panel as a page");
     const page = await open("back");
     await button(page, "Groups").click();
@@ -233,7 +244,9 @@ test.describe("without motion", () => {
       reached.add(
         await page.evaluate(() => {
           const one = document.activeElement!;
-          return one === document.body ? "" : one.getAttribute("aria-label") || one.textContent;
+          return one === document.body
+            ? ""
+            : one.getAttribute("aria-label") || one.textContent;
         }),
       );
     }
@@ -276,7 +289,10 @@ test.describe("without motion", () => {
     open,
     step,
   }) => {
-    test.skip(step !== "compact", "only an iPad changes from a sheet to a sidebar");
+    test.skip(
+      step !== "compact",
+      "only an iPad changes from a sheet to a sidebar",
+    );
     const page = await open("back");
     await button(page, "Groups").click();
     await button(page, "Close").focus();

@@ -17,7 +17,8 @@ export function markerFor(file) {
   return file.endsWith(".css") ? `/* ${marker} */` : `// ${marker}`;
 }
 
-const marked = (text, file) => (MARKER.test(text) ? text : `${markerFor(file)}\n${text}`);
+const marked = (text, file) =>
+  MARKER.test(text) ? text : `${markerFor(file)}\n${text}`;
 
 const walk = (dir) =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -34,7 +35,8 @@ export const specifiers = (text) =>
     ),
   ].map((m) => m[1]);
 
-export const treeOf = (cwd) => ("solid-js" in installed(cwd) ? "solid" : "shadcn");
+export const treeOf = (cwd) =>
+  "solid-js" in installed(cwd) ? "solid" : "shadcn";
 
 export function components(tree = "shadcn") {
   const files = walk(path.join(root, tree, "src"))
@@ -56,17 +58,25 @@ export function components(tree = "shadcn") {
     const base = specifier.startsWith(ALIAS[tree])
       ? "src/" + specifier.slice(ALIAS[tree].length)
       : path.posix.join(path.posix.dirname(from), specifier);
-    return ["", ".tsx", ".ts"].map((end) => byTarget.get(base + end)).find(Boolean);
+    return ["", ".tsx", ".ts"]
+      .map((end) => byTarget.get(base + end))
+      .find(Boolean);
   };
   for (const c of list) {
     const all = specifiers(c.text);
     const own = all.filter(isInternal);
-    c.uses = [...new Set(own.map((s) => internal(s, c.target)?.name).filter(Boolean))];
+    c.uses = [
+      ...new Set(own.map((s) => internal(s, c.target)?.name).filter(Boolean)),
+    ];
     c.packages = [
       ...new Set(
         all
           .filter((s) => !isInternal(s))
-          .map((s) => (s.startsWith("@") ? s.split("/").slice(0, 2).join("/") : s.split("/")[0])),
+          .map((s) =>
+            s.startsWith("@")
+              ? s.split("/").slice(0, 2).join("/")
+              : s.split("/")[0],
+          ),
       ),
     ].sort();
     c.missing = own.filter((s) => !internal(s, c.target));
@@ -77,7 +87,8 @@ export function components(tree = "shadcn") {
 export function resolve(names, list = components()) {
   const byName = new Map(list.map((c) => [c.name, c]));
   const unknown = names.filter((name) => !byName.has(name));
-  if (unknown.length) throw new Error(`unknown component: ${unknown.join(", ")}`);
+  if (unknown.length)
+    throw new Error(`unknown component: ${unknown.join(", ")}`);
   const picked = new Set();
   const visit = (name) => {
     if (picked.has(name)) return;
@@ -92,8 +103,14 @@ function installed(cwd) {
   const manifest = path.join(cwd, "package.json");
   if (!fs.existsSync(manifest)) return {};
   try {
-    const pkg = JSON.parse(fs.readFileSync(manifest, "utf8").replace(/^\uFEFF/, ""));
-    return { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
+    const pkg = JSON.parse(
+      fs.readFileSync(manifest, "utf8").replace(/^\uFEFF/, ""),
+    );
+    return {
+      ...pkg.dependencies,
+      ...pkg.devDependencies,
+      ...pkg.peerDependencies,
+    };
   } catch (error) {
     throw new Error(`package.json: ${error.message}; nothing copied`);
   }
@@ -105,10 +122,15 @@ export function add(names, { cwd = process.cwd(), force = false } = {}) {
   const have = installed(cwd);
   const results = picked.map((c) => {
     const target = path.join(cwd, c.target);
-    const current = fs.existsSync(target) ? fs.readFileSync(target, "utf8") : null;
+    const current = fs.existsSync(target)
+      ? fs.readFileSync(target, "utf8")
+      : null;
     if (current === c.text) return { file: c.target, status: "unchanged" };
     if (current !== null && !MARKER.test(current) && !force) {
-      return { file: c.target, status: "kept (the app's own file; --force replaces it)" };
+      return {
+        file: c.target,
+        status: "kept (the app's own file; --force replaces it)",
+      };
     }
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, c.text);
@@ -131,7 +153,10 @@ export function checkCopy(text) {
     return [`names ${marker[1]}, which the design does not have`];
   }
   const normal = (s) => s.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
-  if (normal(text) === normal(marked(fs.readFileSync(source, "utf8"), marker[1]))) return [];
+  if (
+    normal(text) === normal(marked(fs.readFileSync(source, "utf8"), marker[1]))
+  )
+    return [];
   const name = path.basename(marker[1]).replace(/\.(tsx?|css)$/, "");
   return [
     `differs from the design's ${marker[1]}: do not edit a copied component, ` +

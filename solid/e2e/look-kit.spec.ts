@@ -6,13 +6,16 @@ test.use({ contextOptions: { reducedMotion: "reduce" } });
 /** The kit without transitions: a colour is there as soon as the pointer or the focus is */
 async function openKit(open: Open) {
   const page = await open("look-kit");
-  await page.addStyleTag({ content: "*, ::before, ::after { transition: none !important }" });
+  await page.addStyleTag({
+    content: "*, ::before, ::after { transition: none !important }",
+  });
   return page;
 }
 
 const GROUNDS = ["On the page", "On the glass"];
 const ground = (page: Page, name: string) => page.getByRole("region", { name });
-const checkbox = (within: Locator, name: string) => within.getByRole("checkbox", { name });
+const checkbox = (within: Locator, name: string) =>
+  within.getByRole("checkbox", { name });
 
 test("the keyboard's focus is seen on every control, on the page and on the glass", async ({
   open,
@@ -26,14 +29,21 @@ test("the keyboard's focus is seen on every control, on the page and on the glas
     const { unseen, count } = await page.evaluate(() => {
       const look = (one: Element) =>
         [one, one.parentElement!, ...one.children].map((part) => {
-          const { borderColor, boxShadow, outline, outlineStyle } = getComputedStyle(part);
-          return [borderColor, boxShadow, outlineStyle === "none" || outline].join();
+          const { borderColor, boxShadow, outline, outlineStyle } =
+            getComputedStyle(part);
+          return [
+            borderColor,
+            boxShadow,
+            outlineStyle === "none" || outline,
+          ].join();
         });
       // A red field shows its caret, WebKit marks the part of a date or time that is typed in.
       const marksItself = "[aria-invalid=true], [type=date], [type=time]";
       const others = `:disabled, [type=hidden], [aria-hidden=true], [role=grid] *, ${marksItself}`;
       const controls = [
-        ...document.querySelectorAll<HTMLElement>("button, input, textarea, [tabindex]"),
+        ...document.querySelectorAll<HTMLElement>(
+          "button, input, textarea, [tabindex]",
+        ),
       ].filter((one) => one.tabIndex >= 0 && !one.matches(others));
       const unseen = controls.filter((one) => {
         (document.activeElement as HTMLElement).blur();
@@ -42,7 +52,10 @@ test("the keyboard's focus is seen on every control, on the page and on the glas
         return look(one).join() === before;
       });
       return {
-        unseen: unseen.map((one) => one.getAttribute("aria-label") ?? (one.textContent || one.id)),
+        unseen: unseen.map(
+          (one) =>
+            one.getAttribute("aria-label") ?? (one.textContent || one.id),
+        ),
         count: controls.length,
       };
     });
@@ -90,14 +103,22 @@ test("a button's text keeps its contrast under the pointer, on the page and on t
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     for (const name of GROUNDS)
-      for (const text of ["Save", "Example", "Later", "Cancel", "Delete", "Help"]) {
+      for (const text of [
+        "Save",
+        "Example",
+        "Later",
+        "Cancel",
+        "Delete",
+        "Help",
+      ]) {
         const one = button(ground(page, name), text);
         const rest = await colours(one);
         await one.hover();
         const { ground: behind, text: ink } = await colours(one);
         const at = `${text}, ${name}, ${colorScheme}`;
         expect.soft(contrast(ink, behind), at).toBeGreaterThanOrEqual(4.5);
-        if (text !== "Help") expect.soft(behind, `${at} reacts`).not.toEqual(rest.ground);
+        if (text !== "Help")
+          expect.soft(behind, `${at} reacts`).not.toEqual(rest.ground);
         await page.mouse.move(0, 0);
       }
   }
@@ -112,13 +133,20 @@ test("an empty checkbox is seen on every ground, its outline is all there is of 
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     for (const name of GROUNDS) {
-      const { border, behind } = await colours(checkbox(ground(page, name), "Only on demand"));
-      expect.soft(contrast(border, behind), `${name}, ${colorScheme}`).toBeGreaterThanOrEqual(3);
+      const { border, behind } = await colours(
+        checkbox(ground(page, name), "Only on demand"),
+      );
+      expect
+        .soft(contrast(border, behind), `${name}, ${colorScheme}`)
+        .toBeGreaterThanOrEqual(3);
     }
   }
 });
 
-test("what is switched on looks different from what the pointer is on", async ({ open, step }) => {
+test("what is switched on looks different from what the pointer is on", async ({
+  open,
+  step,
+}) => {
   test.skip(step !== "wide", "a finger does not hover");
   const page = await openKit(open);
   for (const colorScheme of ["light", "dark"] as const) {
@@ -136,14 +164,21 @@ test("what is switched on looks different from what the pointer is on", async ({
         const hovered = await colours(button(kit, off));
         await button(kit, on).hover();
         const pressed = await colours(button(kit, on));
-        expect.soft(difference(pressed.ground, hovered.ground), at).toBeGreaterThan(3);
-        expect.soft(difference(pressed.ground, rest.ground), at).toBeGreaterThan(10);
+        expect
+          .soft(difference(pressed.ground, hovered.ground), at)
+          .toBeGreaterThan(3);
+        expect
+          .soft(difference(pressed.ground, rest.ground), at)
+          .toBeGreaterThan(10);
       }
     }
   }
 });
 
-test("a field with a mistake is red and says what is wrong with it", async ({ open, step }) => {
+test("a field with a mistake is red and says what is wrong with it", async ({
+  open,
+  step,
+}) => {
   test.skip(step !== "wide", "the same on every step");
   const page = await openKit(open);
   for (const colorScheme of ["light", "dark"] as const) {
@@ -151,13 +186,17 @@ test("a field with a mistake is red and says what is wrong with it", async ({ op
     for (const name of GROUNDS) {
       const kit = ground(page, name);
       const address = field(kit, "Address");
-      await expect(address).toHaveAccessibleDescription("That is not a web address.");
+      await expect(address).toHaveAccessibleDescription(
+        "That is not a web address.",
+      );
       const isRed = ([r, g, b]: Colour) => r - Math.max(g, b) > 40;
       const at = `${name}, ${colorScheme}`;
       expect.soft(isRed((await colours(address)).border), at).toBe(true);
       const message = kit.getByText("That is not a web address.");
       expect.soft(isRed((await colours(message)).text), at).toBe(true);
-      expect.soft(isRed((await colours(field(kit, "Name"))).border), at).toBe(false);
+      expect
+        .soft(isRed((await colours(field(kit, "Name"))).border), at)
+        .toBe(false);
     }
   }
 });
@@ -176,7 +215,10 @@ test("fields are as wide as their column, and 16px on phones, or iOS zooms in on
   ]) {
     await page.setViewportSize(size);
     const whole = (await field(kit, "Name").boundingBox())!;
-    const [left, right] = [(await day.boundingBox())!, (await start.boundingBox())!];
+    const [left, right] = [
+      (await day.boundingBox())!,
+      (await start.boundingBox())!,
+    ];
     expect(left.x).toBeCloseTo(whole.x, 0);
     expect(left.x + left.width).toBeLessThan(right.x);
     expect(right.x + right.width).toBeCloseTo(whole.x + whole.width, 0);
@@ -185,7 +227,10 @@ test("fields are as wide as their column, and 16px on phones, or iOS zooms in on
   }
 });
 
-test("a finger that misses a checkbox by a few pixels still hits it", async ({ open, step }) => {
+test("a finger that misses a checkbox by a few pixels still hits it", async ({
+  open,
+  step,
+}) => {
   test.skip(step !== "narrow", "needs a finger");
   const page = await openKit(open);
   const box = checkbox(ground(page, "On the page"), "Only on demand");
@@ -224,8 +269,11 @@ test("the calendar begins its weeks on Monday with their number, in the app's la
 }) => {
   test.skip(step !== "wide", "the same on every step");
   const page = await openKit(open);
-  const days = async () => (await page.getByRole("grid").innerText()).split(/\s+/).join(" ");
-  expect(await days()).toMatch(/Mon? Tue? Wed? Thu? Fri? Sat? Sun? 49 (30 )?1 2 3 4 5 6 50 7 8 9/);
+  const days = async () =>
+    (await page.getByRole("grid").innerText()).split(/\s+/).join(" ");
+  expect(await days()).toMatch(
+    /Mon? Tue? Wed? Thu? Fri? Sat? Sun? 49 (30 )?1 2 3 4 5 6 50 7 8 9/,
+  );
   await expect(page.getByText("December 2026").first()).toBeVisible();
   await page.getByRole("tab", { name: "Deutsch" }).click();
   await expect(page.getByText("Dezember 2026").first()).toBeVisible();
@@ -252,7 +300,9 @@ test("the picked day stands out, also under the pointer, on a calendar without a
     expect.soft(contrast(own, hovered.ground), colorScheme).toBeGreaterThan(3);
     expect.soft(contrast(text, own), colorScheme).toBeGreaterThanOrEqual(4.5);
     const around = await colours(grid.getByText(/^Mon?$/));
-    expect(around.ground).toEqual((await colours(glass.getByRole("heading"))).ground);
+    expect(around.ground).toEqual(
+      (await colours(glass.getByRole("heading"))).ground,
+    );
   }
   await day("17").click();
   await expect(picked).toHaveText("17");
@@ -260,11 +310,16 @@ test("the picked day stands out, also under the pointer, on a calendar without a
   const frame = (text: string) =>
     day(text).evaluate((one) => {
       const button = one.closest("button, [role=gridcell]")!;
-      return getComputedStyle(button).boxShadow + getComputedStyle(button).outlineStyle;
+      return (
+        getComputedStyle(button).boxShadow +
+        getComputedStyle(button).outlineStyle
+      );
     });
   const unfocused = await frame("18");
   await page.keyboard.press("ArrowRight");
-  await expect.poll(() => frame("18"), "the day with the focus is marked").not.toBe(unfocused);
+  await expect
+    .poll(() => frame("18"), "the day with the focus is marked")
+    .not.toBe(unfocused);
 });
 
 type Colour = [red: number, green: number, blue: number];
@@ -272,7 +327,9 @@ type Colour = [red: number, green: number, blue: number];
 /** The colours one sees, with everything see-through laid over what is behind it */
 const colours = (one: Locator) =>
   one.evaluate((element) => {
-    const pixel = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true })!;
+    const pixel = new OffscreenCanvas(1, 1).getContext("2d", {
+      willReadFrequently: true,
+    })!;
     const lay = (colour: string) => {
       pixel.fillStyle = colour;
       pixel.fillRect(0, 0, 1, 1);
@@ -283,10 +340,12 @@ const colours = (one: Locator) =>
       ];
     };
     const layers: Element[] = [];
-    for (let one = element.parentElement; one; one = one.parentElement) layers.unshift(one);
+    for (let one = element.parentElement; one; one = one.parentElement)
+      layers.unshift(one);
     const style = getComputedStyle(element);
     let behind = lay("white");
-    for (const layer of layers) behind = lay(getComputedStyle(layer).backgroundColor);
+    for (const layer of layers)
+      behind = lay(getComputedStyle(layer).backgroundColor);
     const ground = lay(style.backgroundColor);
     const text = lay(style.color);
     lay(`rgb(${ground.join()})`);
@@ -297,7 +356,9 @@ function contrast(a: Colour, b: Colour) {
   const light = (colour: Colour) => {
     const linear = (part: number) => {
       const value = part / 255;
-      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      return value <= 0.04045
+        ? value / 12.92
+        : ((value + 0.055) / 1.055) ** 2.4;
     };
     const [r, g, b] = colour;
     return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b) + 0.05;

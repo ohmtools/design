@@ -14,9 +14,13 @@ beforeEach(async () => {
   await page.viewport(...PHONE);
 });
 
-const button = (name: string) => page.getByRole("button", { name, exact: true });
-const region = (name: string) => page.getByRole("region", { name, exact: true });
-const lines = () => <For each={Array.from({ length: 60 }, (_, i) => i)}>{(i) => <p>{i}</p>}</For>;
+const button = (name: string) =>
+  page.getByRole("button", { name, exact: true });
+const region = (name: string) =>
+  page.getByRole("region", { name, exact: true });
+const lines = () => (
+  <For each={Array.from({ length: 60 }, (_, i) => i)}>{(i) => <p>{i}</p>}</For>
+);
 const inShell = (children: () => JSX.Element) =>
   render(() => (
     <AppShell locale="en" title="App" brand="App">
@@ -39,10 +43,17 @@ test.each(["page", "panel"])(
       kind === "page" ? (
         <Page {...props} open={open()} children={<Late />} />
       ) : (
-        <Panel {...props} open={open()} storageKey="test.late" children={<Late />} />
+        <Panel
+          {...props}
+          open={open()}
+          storageKey="test.late"
+          children={<Late />}
+        />
       ),
     );
-    await expect.element(region("Notes").getByRole("heading", { name: "Notes" })).toBeVisible();
+    await expect
+      .element(region("Notes").getByRole("heading", { name: "Notes" }))
+      .toBeVisible();
     expect(region("Notes").element()).not.toHaveTextContent("Here");
     arrive("Here");
     await expect.element(region("Notes").getByText("Here")).toBeVisible();

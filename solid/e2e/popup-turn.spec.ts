@@ -6,11 +6,16 @@ import { expectInWindow, popup, restingBox, select } from "./popup-help";
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 test.beforeEach(({ step }) => {
-  test.skip(step !== "narrow", "only a phone changes its step when it is turned");
+  test.skip(
+    step !== "narrow",
+    "only a phone changes its step when it is turned",
+  );
 });
 
-const upright = (page: Page) => page.setViewportSize({ width: 390, height: 844 });
-const onItsSide = (page: Page) => page.setViewportSize({ width: 844, height: 390 });
+const upright = (page: Page) =>
+  page.setViewportSize({ width: 390, height: 844 });
+const onItsSide = (page: Page) =>
+  page.setViewportSize({ width: 844, height: 390 });
 
 test("what is typed, marked and focused in a popup stays when the phone is turned there and back", async ({
   open,
@@ -23,7 +28,9 @@ test("what is typed, marked and focused in a popup stays when the phone is turne
     await button(page, opener).click();
     const typed = field(popup(page, name), label);
     await typed.fill("typed");
-    await typed.evaluate((one: HTMLInputElement) => one.setSelectionRange(1, 3));
+    await typed.evaluate((one: HTMLInputElement) =>
+      one.setSelectionRange(1, 3),
+    );
     for (const turn of [onItsSide, upright]) {
       await turn(page);
       await restingBox(typed);
@@ -38,7 +45,9 @@ test("what is typed, marked and focused in a popup stays when the phone is turne
   }
 });
 
-test("a popup is where it was scrolled to after the phone was turned", async ({ open }) => {
+test("a popup is where it was scrolled to after the phone was turned", async ({
+  open,
+}) => {
   const page = await open("popup-dialogs");
   await button(page, "Long dialog").click();
   await page
@@ -48,7 +57,9 @@ test("a popup is where it was scrolled to after the phone was turned", async ({ 
     await turn(page);
     await restingBox(page.getByRole("dialog"));
     await expect(page.getByText("Line 22", { exact: true })).toBeInViewport();
-    await expect(page.getByText("Line 1", { exact: true })).not.toBeInViewport();
+    await expect(
+      page.getByText("Line 1", { exact: true }),
+    ).not.toBeInViewport();
   }
 });
 
@@ -56,7 +67,10 @@ test("popups over each other keep their order when the phone is turned, and each
   open,
 }) => {
   const page = await open("popup-dialogs");
-  const [dialog, question] = [popup(page, "Edit item"), popup(page, "Delete the item?")];
+  const [dialog, question] = [
+    popup(page, "Edit item"),
+    popup(page, "Delete the item?"),
+  ];
   await button(page, "Edit item").click();
   await field(dialog, "Name").fill("Chair");
   await button(dialog, "Delete item").click();
@@ -88,7 +102,11 @@ test("a popup at a button far down comes to it after the turn, in the window and
   await button(lists, "More").click();
   await restingBox(popup(lists, "Entry"));
   await onItsSide(lists);
-  await expectAt(lists, "Entry", await restingBox(lists.locator("[aria-label=More]")));
+  await expectAt(
+    lists,
+    "Entry",
+    await restingBox(lists.locator("[aria-label=More]")),
+  );
 
   const page = await upright(lists).then(() => open("popup-dialogs"));
   await button(page, "Edit item").click();
@@ -103,7 +121,11 @@ test("a popup at a button far down comes to it after the turn, in the window and
   await expect(page.getByText("0 cancelled")).toBeVisible();
 });
 
-async function expectAt(page: Page, name: string, at: { y: number; height: number }) {
+async function expectAt(
+  page: Page,
+  name: string,
+  at: { y: number; height: number },
+) {
   const box = await restingBox(popup(page, name));
   await expectInWindow(page, box);
   const gap = Math.max(box.y - at.y - at.height, at.y - box.y - box.height);

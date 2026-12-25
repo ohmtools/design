@@ -39,7 +39,11 @@ test.each([
           <Inside />
         </PopupPopover>
       ) : (
-        <PopupDialog open={open()} title="Tools" onCancel={() => setOpen(false)}>
+        <PopupDialog
+          open={open()}
+          title="Tools"
+          onCancel={() => setOpen(false)}
+        >
           <Inside />
         </PopupDialog>
       ),
@@ -53,7 +57,9 @@ test.each([
     setAsks(true);
     flush();
     await expect.element(popup("New trip")).toBeVisible();
-    (page.getByRole("button", { name: "Leave all" }).element() as HTMLElement).click();
+    (
+      page.getByRole("button", { name: "Leave all" }).element() as HTMLElement
+    ).click();
     await expect.element(popup("New trip")).not.toBeInTheDocument();
     await expect.element(popup("Tools")).not.toBeInTheDocument();
     expect(cancel).toHaveBeenCalledOnce();

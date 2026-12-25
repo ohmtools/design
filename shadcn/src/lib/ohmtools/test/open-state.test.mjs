@@ -17,8 +17,13 @@ const render = (component) => {
 };
 mock.module("react", () => ({
   useState(initial) {
-    const [own, i] = slot(() => (typeof initial === "function" ? initial() : initial));
-    return [own[i], (next) => (own[i] = typeof next === "function" ? next(own[i]) : next)];
+    const [own, i] = slot(() =>
+      typeof initial === "function" ? initial() : initial,
+    );
+    return [
+      own[i],
+      (next) => (own[i] = typeof next === "function" ? next(own[i]) : next),
+    ];
   },
   useRef(current) {
     const [own, i] = slot(() => ({ current }));
@@ -38,7 +43,9 @@ for (const name of ["motion", "steps"])
 const { useArea, usePanels } = await import("../open-state.ts");
 
 let wide = true;
-globalThis.matchMedia = (query) => ({ matches: query.includes("reduce") ? false : wide });
+globalThis.matchMedia = (query) => ({
+  matches: query.includes("reduce") ? false : wide,
+});
 globalThis.document = {};
 globalThis.MutationObserver = class {
   observe() {}
@@ -78,9 +85,18 @@ for (const max of [1, 2]) {
   const use = () => usePanels({ max });
   const both = max === 2 ? ["notes", "map"] : ["map"];
   const cases = {
-    "two panels opened at once": [both, ({ show }) => (show("notes"), show("map"))],
-    "a panel opened and closed at once": [[], ({ show, hide }) => (show("notes"), hide("notes"))],
-    "a panel toggled twice at once": [[], ({ toggle }) => (toggle("notes"), toggle("notes"))],
+    "two panels opened at once": [
+      both,
+      ({ show }) => (show("notes"), show("map")),
+    ],
+    "a panel opened and closed at once": [
+      [],
+      ({ show, hide }) => (show("notes"), hide("notes")),
+    ],
+    "a panel toggled twice at once": [
+      [],
+      ({ toggle }) => (toggle("notes"), toggle("notes")),
+    ],
     "a panel closed at once without motion": [
       [],
       ({ show, hide }) => (show("notes"), hide("notes", { motion: false })),
@@ -128,7 +144,11 @@ test("a panel asked for twice at once still moves in", async () => {
     const { show } = render(usePanels);
     show("notes");
     show("notes");
-    assert.deepEqual(render(usePanels).open, [], "not before the browser has its shot");
+    assert.deepEqual(
+      render(usePanels).open,
+      [],
+      "not before the browser has its shot",
+    );
   });
   assert.deepEqual(render(usePanels).open, ["notes"]);
 });
@@ -184,7 +204,11 @@ test("of two panels opened at once the newer one is built after the older one, s
   const shown = (use) => ["notes", "map"].filter(render(use).isOpen);
   const initial = () => usePanels({ max: 2, initial: ["map", "notes"] });
   assert.deepEqual(shown(initial), ["map"]);
-  assert.deepEqual(shown(initial), ["map"], "the sidebar comes with the second render");
+  assert.deepEqual(
+    shown(initial),
+    ["map"],
+    "the sidebar comes with the second render",
+  );
   assert.deepEqual(shown(initial), ["notes", "map"]);
   render(initial).hideAll({ motion: false });
   shown(initial);

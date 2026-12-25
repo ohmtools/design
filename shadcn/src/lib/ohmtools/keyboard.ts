@@ -36,7 +36,9 @@ function fieldBoxes(): Box[] {
   if (!field || field.closest('[data-slot="drawer-popup"]')) return [];
   const alone = field.getBoundingClientRect();
   let { top, bottom } = alone;
-  for (const id of (field.getAttribute("aria-describedby") ?? "").split(/\s+/)) {
+  for (const id of (field.getAttribute("aria-describedby") ?? "").split(
+    /\s+/,
+  )) {
     const described = id ? document.getElementById(id) : null;
     if (!described) continue;
     const r = described.getBoundingClientRect();
@@ -56,8 +58,13 @@ function update() {
   if (viewport && viewport.scale === 1) {
     const top = viewport.offsetTop + GAP;
     const bottom = viewport.offsetTop + viewport.height - GAP;
-    const covered = document.documentElement.clientHeight - viewport.offsetTop - viewport.height;
-    const box = fieldBoxes().find((one) => one.bottom - one.top <= bottom - top);
+    const covered =
+      document.documentElement.clientHeight -
+      viewport.offsetTop -
+      viewport.height;
+    const box = fieldBoxes().find(
+      (one) => one.bottom - one.top <= bottom - top,
+    );
     if (box && box.bottom > bottom) {
       next = Math.max(0, Math.min(box.bottom - bottom, box.top - top, covered));
     }

@@ -13,4 +13,5 @@ function App(props: ParentProps) {
 }
 
 /** For a test without `AppShell`: gives a popup or a calendar what they need from it */
-export const renderInApp = (ui: () => JSX.Element) => render(ui, { wrapper: App });
+export const renderInApp = (ui: () => JSX.Element) =>
+  render(ui, { wrapper: App });

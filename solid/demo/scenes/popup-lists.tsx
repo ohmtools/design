@@ -13,8 +13,10 @@ import { PopupSelect } from "~/components/ohmtools/popup-select";
 import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 
-const numbered = (name: string) => Array.from({ length: 60 }, (_, i) => `${name} ${i + 1}`);
-const asOptions = (values: string[]) => values.map((value) => ({ value, label: value }));
+const numbered = (name: string) =>
+  Array.from({ length: 60 }, (_, i) => `${name} ${i + 1}`);
+const asOptions = (values: string[]) =>
+  values.map((value) => ({ value, label: value }));
 
 const COUNTRIES = numbered("Country");
 const DAYS = asOptions(numbered("Day"));
@@ -73,12 +75,20 @@ export default function PopupLists() {
           )}
         >
           <PopupChoice value={country()} onValueChange={setCountry}>
-            <For each={COUNTRIES}>{(one) => <PopupOption value={one}>{one}</PopupOption>}</For>
+            <For each={COUNTRIES}>
+              {(one) => <PopupOption value={one}>{one}</PopupOption>}
+            </For>
           </PopupChoice>
         </PopupMenu>
         <div class="flex w-40 flex-col gap-2">
           <Label for="day">Day</Label>
-          <PopupSelect id="day" title="Day" value={day()} onValueChange={setDay} options={DAYS} />
+          <PopupSelect
+            id="day"
+            title="Day"
+            value={day()}
+            onValueChange={setDay}
+            options={DAYS}
+          />
         </div>
         <PopupSelect
           title="Subject"
@@ -101,12 +111,19 @@ export default function PopupLists() {
             title="Entry"
             align="end"
             trigger={(trigger) => (
-              <Button variant="ghost" size="icon" aria-label="More" {...trigger}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="More"
+                {...trigger}
+              >
                 <EllipsisVertical />
               </Button>
             )}
           >
-            <PopupItem onSelect={choose("Move")}>Move to another timetable</PopupItem>
+            <PopupItem onSelect={choose("Move")}>
+              Move to another timetable
+            </PopupItem>
             <PopupItem onSelect={choose("Copy")}>Copy</PopupItem>
           </PopupMenu>
         </div>

@@ -1,4 +1,10 @@
-import { ArrowLeftRight, CalendarPlus, NotebookPen, Pencil, Trash2 } from "@lucide/solid";
+import {
+  ArrowLeftRight,
+  CalendarPlus,
+  NotebookPen,
+  Pencil,
+  Trash2,
+} from "@lucide/solid";
 import { createSignal, createUniqueId, For, type ParentProps } from "solid-js";
 import { LanguageTabs } from "~/components/ohmtools/language-tabs";
 import { PopupSelect } from "~/components/ohmtools/popup-select";
@@ -12,7 +18,12 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "~/components/ui/empty";
-import { Field, FieldDescription, FieldError, FieldLabel } from "~/components/ui/field";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Separator } from "~/components/ui/separator";
@@ -30,7 +41,11 @@ import { Textarea } from "~/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { WORDS } from "~/lib/ohmtools/words";
 import { WordsContext } from "~/lib/ohmtools/words-context";
-import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
 import { cn } from "~/lib/utils";
 
 const ENGLISH = {
@@ -175,8 +190,16 @@ export default function LookKit() {
         <div class="relative min-h-0 flex-1 overflow-y-auto">
           <div class="grid grid-cols-1 items-start gap-6 p-4 compact:grid-cols-2">
             <Kit title={texts().page} texts={texts()} />
-            <Kit title={texts().glass} texts={texts()} class="popup-glass rounded-lg">
-              <Calendar value={day()} onValueChange={setDay} class="w-full p-0" />
+            <Kit
+              title={texts().glass}
+              texts={texts()}
+              class="popup-glass rounded-lg"
+            >
+              <Calendar
+                value={day()}
+                onValueChange={setDay}
+                class="w-full p-0"
+              />
             </Kit>
           </div>
         </div>
@@ -185,7 +208,9 @@ export default function LookKit() {
   );
 }
 
-function Kit(props: ParentProps<{ title: string; texts: Texts; class?: string }>) {
+function Kit(
+  props: ParentProps<{ title: string; texts: Texts; class?: string }>,
+) {
   const id = createUniqueId();
   const [saved, setSaved] = createSignal(0);
   const [notes, setNotes] = createSignal(true);
@@ -196,7 +221,10 @@ function Kit(props: ParentProps<{ title: string; texts: Texts; class?: string }>
   const [time, setTime] = createSignal(3);
   const save = () => setSaved((count) => count + 1);
   return (
-    <section aria-labelledby={id} class={cn("flex flex-col gap-6 p-4", props.class)}>
+    <section
+      aria-labelledby={id}
+      class={cn("flex flex-col gap-6 p-4", props.class)}
+    >
       <h2 id={id} class="text-base font-medium">
         {props.title}
       </h2>
@@ -230,7 +258,12 @@ function Kit(props: ParentProps<{ title: string; texts: Texts; class?: string }>
         <Tooltip>
           <TooltipTrigger
             render={(trigger) => (
-              <Button {...trigger} variant="outline" size="icon" aria-label={props.texts.swap}>
+              <Button
+                {...trigger}
+                variant="outline"
+                size="icon"
+                aria-label={props.texts.swap}
+              >
                 <ArrowLeftRight />
               </Button>
             )}
@@ -303,16 +336,26 @@ function Kit(props: ParentProps<{ title: string; texts: Texts; class?: string }>
         </div>
       </div>
 
-      <ToggleGroup aria-label={props.texts.kinds} value={kinds()} onValueChange={setKinds}>
+      <ToggleGroup
+        aria-label={props.texts.kinds}
+        value={kinds()}
+        onValueChange={setKinds}
+      >
         <For each={KINDS}>
-          {(kind) => <ToggleGroupItem value={kind}>{props.texts.kind[kind]}</ToggleGroupItem>}
+          {(kind) => (
+            <ToggleGroupItem value={kind}>
+              {props.texts.kind[kind]}
+            </ToggleGroupItem>
+          )}
         </For>
       </ToggleGroup>
 
       <Tabs value={scale()} onValueChange={setScale}>
         <TabsList aria-label={props.texts.scale}>
           <TabsTrigger value="linear">{props.texts.linear}</TabsTrigger>
-          <TabsTrigger value="logarithmic">{props.texts.logarithmic}</TabsTrigger>
+          <TabsTrigger value="logarithmic">
+            {props.texts.logarithmic}
+          </TabsTrigger>
         </TabsList>
       </Tabs>
 
@@ -367,10 +410,14 @@ function Kit(props: ParentProps<{ title: string; texts: Texts; class?: string }>
         <TableBody>
           <TableRow>
             <TableCell class="font-mono text-xs">rect(t)</TableCell>
-            <TableCell class="whitespace-normal">{props.texts.rectangle}</TableCell>
+            <TableCell class="whitespace-normal">
+              {props.texts.rectangle}
+            </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell class="font-mono text-xs">sigma(t), u(t), step(t)</TableCell>
+            <TableCell class="font-mono text-xs">
+              sigma(t), u(t), step(t)
+            </TableCell>
             <TableCell class="whitespace-normal">{props.texts.step}</TableCell>
           </TableRow>
         </TableBody>

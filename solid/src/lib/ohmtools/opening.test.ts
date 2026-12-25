@@ -5,7 +5,9 @@ import { followFocus } from "./last-used";
 import { createOpening } from "./opening";
 
 const button = (name: string) =>
-  [...document.querySelectorAll("button")].find((one) => one.textContent === name)!;
+  [...document.querySelectorAll("button")].find(
+    (one) => one.textContent === name,
+  )!;
 
 let stop: () => void;
 beforeEach(() => {
@@ -25,7 +27,10 @@ afterEach(() => {
 function createExample() {
   const [open, setOpen] = createSignal<boolean | string>(false);
   const { result: opening } = renderHook(() => createOpening(open));
-  return { opening, set: (value: boolean | string) => (setOpen(value), flush()) };
+  return {
+    opening,
+    set: (value: boolean | string) => (setOpen(value), flush()),
+  };
 }
 
 test("each opening has a higher number than those before, and none once it is closed", () => {
@@ -62,5 +67,7 @@ test("showing something else in turn is the same opening, but the focus goes to 
   expect(opening()!.order).toBe(order);
   expect(opening()!.opener()).toBe(button("Switch"));
   button("Switch").remove();
-  expect(opening()!.opener(), "not what was merely used in between").toBe(button("Open"));
+  expect(opening()!.opener(), "not what was merely used in between").toBe(
+    button("Open"),
+  );
 });

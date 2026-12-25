@@ -4,7 +4,9 @@ import { test } from "node:test";
 // Fires the events in the order of the HTML standard: `currententrychange`,
 // `popstate`, `hashchange`.
 class Browser {
-  entries = [{ key: "before", url: "https://else.where/", state: null, doc: 0 }];
+  entries = [
+    { key: "before", url: "https://else.where/", state: null, doc: 0 },
+  ];
   index = 0;
   serial = 0;
   tapped = false;
@@ -20,7 +22,10 @@ class Browser {
     const doc = ++this.serial;
     const key = replace ? this.now.key : `doc${doc}`;
     if (!replace) this.index++;
-    this.entries = [...this.entries.slice(0, this.index), { key, url, state: null, doc }];
+    this.entries = [
+      ...this.entries.slice(0, this.index),
+      { key, url, state: null, doc },
+    ];
     return this.start();
   }
 
@@ -32,12 +37,15 @@ class Browser {
     const target = {
       addEventListener: (type, listener) => listeners.push({ type, listener }),
       removeEventListener: (type, listener) =>
-        (listeners = listeners.filter((one) => one.type !== type || one.listener !== listener)),
+        (listeners = listeners.filter(
+          (one) => one.type !== type || one.listener !== listener,
+        )),
     };
     this.fire = (type, event = {}) => {
       let stopped = false;
       event.stopImmediatePropagation = () => (stopped = true);
-      for (const one of listeners) if (one.type === type && !stopped) one.listener(event);
+      for (const one of listeners)
+        if (one.type === type && !stopped) one.listener(event);
     };
     const shown = (entry) => {
       const index = browser.entries.indexOf(entry);
@@ -57,11 +65,18 @@ class Browser {
         ...(replace ? browser.entries.slice(at + 1) : []),
       ];
       browser.index = at;
-      browser.fire("currententrychange", { navigationType: replace ? "replace" : "push", from });
+      browser.fire("currententrychange", {
+        navigationType: replace ? "replace" : "push",
+        from,
+      });
     };
     this.pushed = (url) => change(null, url, false);
     const define = (name, value) =>
-      Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+      Object.defineProperty(globalThis, name, {
+        value,
+        configurable: true,
+        writable: true,
+      });
     define("window", { ...target, navigation: undefined });
     define("history", {
       get state() {
@@ -105,11 +120,17 @@ class Browser {
         return { committed, finished: committed };
       },
     };
-    this.pages = await import(`../page-history.ts?${(Browser.runs = (Browser.runs ?? 0) + 1)}`);
+    this.pages = await import(
+      `../page-history.ts?${(Browser.runs = (Browser.runs ?? 0) + 1)}`
+    );
     this.loaded = [];
     this.heard = [];
-    window.addEventListener("hashchange", () => browser.loaded.push(location.href));
-    window.addEventListener("popstate", (event) => browser.heard.push(event.state));
+    window.addEventListener("hashchange", () =>
+      browser.loaded.push(location.href),
+    );
+    window.addEventListener("popstate", (event) =>
+      browser.heard.push(event.state),
+    );
     this.stop = this.pages.followHistory();
     await settled();
     return this;
@@ -159,7 +180,11 @@ class Browser {
   leave(navigationType) {
     this.reloading = true;
     const destination = { sameDocument: false };
-    this.fire("navigate", { destination, downloadRequest: null, navigationType });
+    this.fire("navigate", {
+      destination,
+      downloadRequest: null,
+      navigationType,
+    });
   }
 
   stopReload() {
@@ -211,7 +236,12 @@ async function settled() {
   for (let i = 0; i < 12; i++) await soon();
 }
 
-function page(browser, name, layer = "page", { cancel = true, instead, opening } = {}) {
+function page(
+  browser,
+  name,
+  layer = "page",
+  { cancel = true, instead, opening } = {},
+) {
   const it = { open: false, asked: 0, seen: undefined };
   it.show = () => {
     it.open = true;
@@ -243,7 +273,10 @@ test("back closes the page, the next one leaves the app", async () => {
   await browser.tap(notes.show);
   assert.equal(browser.depth, 1);
   await browser.back();
-  assert.deepEqual([notes.open, notes.asked, browser.depth, browser.gone], [false, 1, 0, false]);
+  assert.deepEqual(
+    [notes.open, notes.asked, browser.depth, browser.gone],
+    [false, 1, 0, false],
+  );
   await browser.back();
   assert.ok(browser.gone);
 });
@@ -273,7 +306,10 @@ test("a page and its sub view are two levels, whatever order they report in", as
   });
   assert.equal(browser.depth, 2);
   await browser.back();
-  assert.deepEqual([section.open, settings.open, browser.depth], [false, true, 1]);
+  assert.deepEqual(
+    [section.open, settings.open, browser.depth],
+    [false, true, 1],
+  );
   await browser.tap(section.show);
   // Both at once, by the app.
   await browser.tap(() => {
@@ -286,7 +322,10 @@ test("a page and its sub view are two levels, whatever order they report in", as
 
 test("back leaves the settings opened from a panel's sub view before the panel", async () => {
   const browser = await app();
-  const [panel, settings] = [browser.pages.nextOpening(), browser.pages.nextOpening()];
+  const [panel, settings] = [
+    browser.pages.nextOpening(),
+    browser.pages.nextOpening(),
+  ];
   const levels = [
     page(browser, "about", "sub", { opening: settings }),
     page(browser, "settings", "page", { opening: settings }),
@@ -345,7 +384,10 @@ test("another page in its place, and closing and opening at once, keep the entry
   await browser.tap(notes.show);
   assert.deepEqual([notes.open, notes.asked, browser.depth], [true, 0, 1]);
   await browser.back();
-  assert.deepEqual([notes.open, browser.depth, browser.gone], [false, 0, false]);
+  assert.deepEqual(
+    [notes.open, browser.depth, browser.gone],
+    [false, 0, false],
+  );
 });
 
 test("a page open from the start gets its entry with the first tap", async () => {
@@ -366,7 +408,10 @@ test("a page still waiting for its entry closes, too", async () => {
   const dialog = page(browser, "import", "dialog");
   dialog.show();
   await browser.back();
-  assert.deepEqual([dialog.open, browser.depth, browser.gone], [false, 0, false]);
+  assert.deepEqual(
+    [dialog.open, browser.depth, browser.gone],
+    [false, 0, false],
+  );
 });
 
 test("a page that stays gets a new entry, with the next tap", async () => {
@@ -384,8 +429,14 @@ test("a page that stays gets a new entry, with the next tap", async () => {
 
 test("back closes a popup over a page alone, nested ones one by one", async () => {
   const browser = await app();
-  const [groups, category] = [page(browser, "groups"), page(browser, "category", "sub")];
-  const [rename, sure] = [page(browser, "rename", "popup"), page(browser, "sure?", "popup")];
+  const [groups, category] = [
+    page(browser, "groups"),
+    page(browser, "category", "sub"),
+  ];
+  const [rename, sure] = [
+    page(browser, "rename", "popup"),
+    page(browser, "sure?", "popup"),
+  ];
   await browser.tap(groups.show);
   await browser.tap(category.show);
   await browser.tap(rename.show);
@@ -413,7 +464,10 @@ test("back closes a popup over a page alone, nested ones one by one", async () =
 
 test("a dialog the phone's turn reports again stays under the question asked over it", async () => {
   const browser = await app();
-  const [settings, dialog] = [browser.pages.nextOpening(), browser.pages.nextOpening()];
+  const [settings, dialog] = [
+    browser.pages.nextOpening(),
+    browser.pages.nextOpening(),
+  ];
   const opening = browser.pages.nextOpening();
   const list = page(browser, "settings", "page", { opening: settings });
   const asPage = page(browser, "dialog", "dialog", { opening: dialog });
@@ -434,7 +488,9 @@ test("a dialog the phone's turn reports again stays under the question asked ove
 
 test("a sheet a page covers keeps its level as a page's, so that back closes the page under both, too", async () => {
   const browser = await app();
-  const [first, second, third] = [1, 2, 3].map(() => browser.pages.nextOpening());
+  const [first, second, third] = [1, 2, 3].map(() =>
+    browser.pages.nextOpening(),
+  );
   const lower = page(browser, "lower", "page", { opening: first });
   const sheet = page(browser, "sheet", "popup", { opening: second });
   const covered = page(browser, "sheet", "page", { opening: second });
@@ -475,7 +531,10 @@ test("a popup without a Cancel stays, and so does the page under it", async () =
   assert.deepEqual([wait.open, groups.open, groups.asked], [true, true, 0]);
   await browser.tap(wait.close);
   await browser.back();
-  assert.deepEqual([groups.open, browser.depth, browser.gone], [false, 0, false]);
+  assert.deepEqual(
+    [groups.open, browser.depth, browser.gone],
+    [false, 0, false],
+  );
 });
 
 test("a dialog that asks instead of closing: back answers the question only", async () => {
@@ -487,12 +546,18 @@ test("a dialog that asks instead of closing: back answers the question only", as
   await browser.tap(edit.show);
   await browser.back();
   await browser.back();
-  assert.deepEqual([groups.open, edit.open, sure.open, sure.asked], [true, true, false, 1]);
+  assert.deepEqual(
+    [groups.open, edit.open, sure.open, sure.asked],
+    [true, true, false, 1],
+  );
 });
 
 test("a popup over the plain content gets no entry", async () => {
   const browser = await app();
-  const [menu, notes] = [page(browser, "menu", "popup"), page(browser, "notes")];
+  const [menu, notes] = [
+    page(browser, "menu", "popup"),
+    page(browser, "notes"),
+  ];
   await browser.tap(menu.show);
   assert.equal(browser.depth, 0);
   // A phone turned with a popup over the page: beside a sheet it is none.
@@ -589,7 +654,10 @@ test("the address stays the app's, however the page closes", async () => {
     if (way === "arrow") await browser.tap(measure.close);
     if (way === "back") await browser.back();
     if (way === "reload") await browser.start();
-    assert.deepEqual([way, browser.depth, location.href], [way, 0, "https://app/#new"]);
+    assert.deepEqual(
+      [way, browser.depth, location.href],
+      [way, 0, "https://app/#new"],
+    );
     assert.deepEqual([way, history.state], [way, { at: "new" }]);
     // The app never hears of the address and the state in between.
     assert.deepEqual([way, browser.loaded, browser.heard], [way, [], []]);
@@ -609,14 +677,20 @@ test("the address stays the app's, however the page closes", async () => {
 
 test("a busy app hears nothing of the moves either", async () => {
   const browser = await app("https://app/#old");
-  const [settings, section] = [page(browser, "settings"), page(browser, "section", "sub")];
+  const [settings, section] = [
+    page(browser, "settings"),
+    page(browser, "section", "sub"),
+  ];
   await browser.tap(settings.show);
   await browser.tap(section.show);
   history.replaceState({ at: "new" }, "", "#new");
   browser.busy = true;
   await browser.back();
   await browser.back();
-  assert.deepEqual([settings.open, section.open, browser.late.length], [false, false, 2]);
+  assert.deepEqual(
+    [settings.open, section.open, browser.late.length],
+    [false, false, 2],
+  );
   browser.idle();
   assert.deepEqual([location.href, browser.loaded], ["https://app/#new", []]);
   // The app's own move comes first, then ours over the closed page's entry.
@@ -628,7 +702,10 @@ test("a busy app hears nothing of the moves either", async () => {
   await browser.back();
   assert.deepEqual([browser.depth, browser.late.length], [0, 2]);
   browser.idle();
-  assert.deepEqual([location.href, browser.loaded], ["https://app/#newer", ["https://app/#newer"]]);
+  assert.deepEqual(
+    [location.href, browser.loaded],
+    ["https://app/#newer", ["https://app/#newer"]],
+  );
 });
 
 test("an address that changed in more than its hash leaves no later hashchange unheard", async () => {
@@ -657,7 +734,10 @@ test("an address typed or a link followed still reaches the app", async () => {
 
 test("a link that closes its page or its popup is followed", async () => {
   const browser = await app("https://app/#one");
-  const [notes, links] = [page(browser, "notes"), page(browser, "links", "popup")];
+  const [notes, links] = [
+    page(browser, "notes"),
+    page(browser, "links", "popup"),
+  ];
   await browser.tap(notes.show);
   await browser.tap(links.show);
   await browser.tap(links.close, { link: "#two" });
@@ -698,7 +778,10 @@ test("the app's own entries and states stay as they are", async () => {
   // An entry of the app's on top of the page's.
   history.pushState({ mine: 2 }, "", "#there");
   await browser.tap(notes.close);
-  assert.deepEqual([history.state, browser.now.url], [{ mine: 2 }, "https://app/#there"]);
+  assert.deepEqual(
+    [history.state, browser.now.url],
+    [{ mine: 2 }, "https://app/#there"],
+  );
   // Back from it: over the closed page's entry, too.
   await browser.back();
   assert.deepEqual([browser.depth, history.state], [0, { mine: 1 }]);
@@ -740,10 +823,16 @@ test("one with another query leaves no later hashchange unheard either", async (
   assert.deepEqual([location.href, browser.loaded], ["https://app/?v=2#b", []]);
   browser.follow("#c");
   browser.follow("#b");
-  assert.deepEqual(browser.loaded, ["https://app/?v=2#c", "https://app/?v=2#b"]);
+  assert.deepEqual(browser.loaded, [
+    "https://app/?v=2#c",
+    "https://app/?v=2#b",
+  ]);
 });
 
-for (const [kind, below] of Object.entries({ pushState: "#two", replaceState: "#one" })) {
+for (const [kind, below] of Object.entries({
+  pushState: "#two",
+  replaceState: "#one",
+})) {
   test(`${kind} on the way back to an entry just added acts on that entry`, async () => {
     const browser = await app("https://app/#one");
     const notes = page(browser, "notes");
@@ -763,7 +852,10 @@ for (const [kind, below] of Object.entries({ pushState: "#two", replaceState: "#
       return traverseTo(key);
     };
     await settled();
-    assert.deepEqual([location.href, history.state], ["https://app/#three", "three"]);
+    assert.deepEqual(
+      [location.href, history.state],
+      ["https://app/#three", "three"],
+    );
     assert.deepEqual([browser.heard, browser.loaded], [[], []]);
     await browser.back();
     assert.deepEqual([location.href, map.open], ["https://app/#three", false]);
@@ -778,7 +870,10 @@ for (const [kind, below] of Object.entries({ pushState: "#two", replaceState: "#
 test("forward over the entries of closed pages, each gets the newest address", async () => {
   const browser = await app();
   history.replaceState({ at: "old" }, "", "#old");
-  const [settings, section] = [page(browser, "settings"), page(browser, "section", "sub")];
+  const [settings, section] = [
+    page(browser, "settings"),
+    page(browser, "section", "sub"),
+  ];
   await browser.tap(settings.show);
   await browser.tap(section.show);
   history.pushState({ view: 2 }, "", "#view2");
@@ -809,7 +904,10 @@ test("a page that closed under the app's own entry counts no more", async () => 
   await browser.tap(notes.show);
   assert.equal(browser.depth, 3);
   await browser.back();
-  assert.deepEqual([notes.open, browser.depth, location.href], [false, 2, "https://app/#view2"]);
+  assert.deepEqual(
+    [notes.open, browser.depth, location.href],
+    [false, 2, "https://app/#view2"],
+  );
   await browser.back();
   assert.deepEqual([browser.depth, location.href], [0, "https://app/"]);
 });
@@ -823,7 +921,10 @@ test("nor does one an earlier document in the tab left", async () => {
   await browser.tap(settings.show);
   assert.equal(browser.depth, 3);
   await browser.back();
-  assert.deepEqual([settings.open, browser.depth, location.href], [false, 2, "https://app/s/"]);
+  assert.deepEqual(
+    [settings.open, browser.depth, location.href],
+    [false, 2, "https://app/s/"],
+  );
   // The older document starts on the page's entry, without the page.
   await browser.back();
   assert.deepEqual([browser.depth, location.href], [0, "https://app/"]);
@@ -835,7 +936,12 @@ test("a document the browser kept goes on where it was", async () => {
   const browser = await app();
   const groups = page(browser, "groups");
   await browser.tap(groups.show);
-  browser.entries.push({ key: "other", url: "https://app/other", state: null, doc: -1 });
+  browser.entries.push({
+    key: "other",
+    url: "https://app/other",
+    state: null,
+    doc: -1,
+  });
   await browser.tap(groups.close);
   browser.keepsLeftDocuments = true;
   await browser.forward();

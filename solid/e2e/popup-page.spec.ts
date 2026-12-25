@@ -23,7 +23,9 @@ test("a dialog with `page` fills a phone's screen, its buttons in sight, and sta
     return;
   }
   expect(box).toEqual({ x: 0, y: 0, width, height });
-  await expect(dialog).toHaveAccessibleDescription("Where it goes and what to take along.");
+  await expect(dialog).toHaveAccessibleDescription(
+    "Where it goes and what to take along.",
+  );
   await expect(field(dialog, "Destination")).not.toBeFocused();
   await page.keyboard.press("PageDown");
   await expect(page.getByText("Thing 1", { exact: true })).not.toBeInViewport();

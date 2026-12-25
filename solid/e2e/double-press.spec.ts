@@ -7,7 +7,8 @@ import { button, expect, field, type Step, test } from "./test";
 async function pressTwice(page: Page, step: Step, one: Locator, pause = 0) {
   const { x, y, width, height } = await restingBox(one);
   const at = [x + Math.min(width / 2, 60), y + height / 2] as const;
-  const press = () => (step === "wide" ? page.mouse.click(...at) : page.touchscreen.tap(...at));
+  const press = () =>
+    step === "wide" ? page.mouse.click(...at) : page.touchscreen.tap(...at);
   await press();
   await page.waitForTimeout(pause);
   await press();
@@ -35,7 +36,10 @@ test("a popover opened by two presses stays open", async ({ open, step }) => {
   await expect(popup(page, "Quick settings")).toBeVisible();
 });
 
-test("two presses on what opens the settings leave them open", async ({ open, step }) => {
+test("two presses on what opens the settings leave them open", async ({
+  open,
+  step,
+}) => {
   const page = await open("panels-area");
   await pressTwice(page, step, button(page, "Show the constants"));
   await expect(page.getByText("Constant 1", { exact: true })).toBeVisible();
@@ -50,7 +54,10 @@ test("two presses on a section in the settings' list change nothing in it", asyn
   await button(page, "Settings").click();
   await pressTwice(page, step, page.getByRole("button", { name: /^General/ }));
   await expect(page.getByRole("heading", { name: "General" })).toBeVisible();
-  await expect(page.getByRole("tab", { name: "English" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "English" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
 });
 
 test("two presses on a sheet's close button do not open the settings, whose button lies under it", async ({
@@ -65,7 +72,9 @@ test("two presses on a sheet's close button do not open the settings, whose butt
   await expect(demo.getByRole("heading", { name: "Settings" })).toBeHidden();
 });
 
-test("two presses beside a question do not leave the dialog under it, too", async ({ open }) => {
+test("two presses beside a question do not leave the dialog under it, too", async ({
+  open,
+}) => {
   const page = await open("popup-dialogs");
   await button(page, "Edit item").click();
   await button(page, "Delete item").click();

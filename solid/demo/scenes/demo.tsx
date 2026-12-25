@@ -28,7 +28,10 @@ import { createArea, createPanels } from "~/lib/ohmtools/open-state";
 import { toast } from "~/lib/ohmtools/toasts";
 
 const VIEWS = ["Popups", "Text"].map((label) => ({ value: label, label }));
-const SIZES = ["Small", "Medium", "Large"].map((label) => ({ value: label, label }));
+const SIZES = ["Small", "Medium", "Large"].map((label) => ({
+  value: label,
+  label,
+}));
 
 export default function Demo() {
   const [view, setView] = createSignal("Popups");
@@ -43,13 +46,30 @@ export default function Demo() {
       brand={<span class="font-heading text-base font-semibold">Demo</span>}
       actions={
         <>
-          <Action {...panels.button("groups")} aria-label="Groups" icon={Users} />
-          <Action {...panels.button("notes")} aria-label="Notes" icon={NotebookPen} />
-          <Action onClick={() => settings.toggle()} aria-label="Settings" icon={Settings} />
+          <Action
+            {...panels.button("groups")}
+            aria-label="Groups"
+            icon={Users}
+          />
+          <Action
+            {...panels.button("notes")}
+            aria-label="Notes"
+            icon={NotebookPen}
+          />
+          <Action
+            onClick={() => settings.toggle()}
+            aria-label="Settings"
+            icon={Settings}
+          />
         </>
       }
     >
-      <Views label="Views" views={VIEWS} value={view()} onValueChange={setView} />
+      <Views
+        label="Views"
+        views={VIEWS}
+        value={view()}
+        onValueChange={setView}
+      />
       <ViewControls>
         <span>{view() === "Text" ? "Thirty paragraphs" : "Seven groups"}</span>
       </ViewControls>
@@ -62,7 +82,11 @@ export default function Demo() {
         </Match>
       </Switch>
 
-      <Panel {...panels.panel("groups")} title="Groups" storageKey="demo.groups">
+      <Panel
+        {...panels.panel("groups")}
+        title="Groups"
+        storageKey="demo.groups"
+      >
         <PopupMenu
           title="Group actions"
           trigger={(trigger) => (
@@ -77,7 +101,9 @@ export default function Demo() {
             </Button>
           )}
         >
-          <PopupItem onSelect={() => toast.success("Group copied")}>Copy the group</PopupItem>
+          <PopupItem onSelect={() => toast.success("Group copied")}>
+            Copy the group
+          </PopupItem>
         </PopupMenu>
       </Panel>
       <Panel {...panels.panel("notes")} title="Notes" storageKey="demo.notes">
@@ -222,7 +248,11 @@ function Popups() {
 }
 
 const Text = () => (
-  <section aria-label="Long text" tabindex="0" class="min-h-0 flex-1 overflow-y-auto p-4">
+  <section
+    aria-label="Long text"
+    tabindex="0"
+    class="min-h-0 flex-1 overflow-y-auto p-4"
+  >
     <Repeat count={30}>{(i) => <p class="my-4">Paragraph {i + 1}</p>}</Repeat>
   </section>
 );

@@ -76,9 +76,12 @@ if (values.help) {
     const names = values.all ? [...shared().map((c) => c.name), ...args] : args;
     return add(names, { force: values.force });
   });
-  for (const { file, status } of outcome.results) console.log(`${status}: ${file}`);
+  for (const { file, status } of outcome.results)
+    console.log(`${status}: ${file}`);
   if (outcome.packages.length)
-    console.log(`\nstill to install: ${outcome.install} ${outcome.packages.join(" ")}`);
+    console.log(
+      `\nstill to install: ${outcome.install} ${outcome.packages.join(" ")}`,
+    );
 } else if (command === "list" && !args.length) {
   for (const c of orExit(shared)) {
     const uses = c.uses.length ? ` (uses ${c.uses.join(", ")})` : "";

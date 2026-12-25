@@ -11,14 +11,18 @@ test.use({ contextOptions: { reducedMotion: "reduce" } });
 const WIDE = { width: 1194, height: 834 }; // the iPad of the compact step, turned
 const COMPACT = { width: 834, height: 1194 };
 
-const popup = (page: Page) => page.getByRole("dialog", { name: "Functions", exact: true });
+const popup = (page: Page) =>
+  page.getByRole("dialog", { name: "Functions", exact: true });
 const formula = (page: Page) => field(page, "Formula");
 
 test("an editor stands in the page where it fits, else its summary does and Edit opens a drawer or a sheet from the right", async ({
   editor,
   step,
 }) => {
-  await expect(field(editor, "Name"), "the app says that this one fits everywhere").toBeVisible();
+  await expect(
+    field(editor, "Name"),
+    "the app says that this one fits everywhere",
+  ).toBeVisible();
   await expect(button(editor, "Edit the names")).toHaveCount(0);
   if (step === "wide") {
     await expect(formula(editor)).toBeVisible();
@@ -33,7 +37,9 @@ test("an editor stands in the page where it fits, else its summary does and Edit
   expect(box.y + box.height).toBeGreaterThanOrEqual(screen.height);
   if (step === "narrow") {
     expect(box.width).toBe(screen.width);
-    expect(box.y, "as tall as what is in it").toBeGreaterThan(screen.height / 2);
+    expect(box.y, "as tall as what is in it").toBeGreaterThan(
+      screen.height / 2,
+    );
   } else {
     expect(box).toMatchObject({ x: screen.width - 380, y: 0, width: 380 });
     await button(popup(editor), "Close").click();
@@ -52,7 +58,10 @@ test("a tap on Edit does not bring up the keyboard over what is to be edited", a
   await expect(formula(editor)).not.toBeFocused();
 });
 
-test("what is typed in an open editor stays as the phone is turned", async ({ editor, step }) => {
+test("what is typed in an open editor stays as the phone is turned", async ({
+  editor,
+  step,
+}) => {
   test.skip(step !== "narrow", "only a phone turns its drawer into a sheet");
   await button(editor, "Edit").click();
   await formula(editor).fill("cos(t)");
@@ -73,7 +82,10 @@ test("an open editor goes into the page as that grows wide enough, and opens aga
   await expect(popup(editor)).toBeHidden();
   await expect(formula(editor)).toHaveValue("sin(t)");
   await button(editor, "Add one").click();
-  await expect(editor.getByText("Count: 1"), "nothing is left lying over it").toBeVisible();
+  await expect(
+    editor.getByText("Count: 1"),
+    "nothing is left lying over it",
+  ).toBeVisible();
   await formula(editor).fill("cos(t)");
   await editor.setViewportSize(COMPACT);
   await expect(button(editor, "Edit")).toBeVisible();
@@ -82,7 +94,10 @@ test("an open editor goes into the page as that grows wide enough, and opens aga
   await expect(formula(editor)).toHaveValue("cos(t)");
 });
 
-test("the focus goes along with an open editor into the page", async ({ editor, step }) => {
+test("the focus goes along with an open editor into the page", async ({
+  editor,
+  step,
+}) => {
   test.skip(step !== "compact", "only an iPad is turned to a wide page");
   await button(editor, "Edit").click();
   await formula(editor).focus();

@@ -30,7 +30,9 @@ test("a finger pulls the drawer by a tick box and a button, not by what it moves
   swipeAway(drawer, { may: () => true, leave: () => false });
   const touch = (on: Element, type: string, y?: number) => {
     const touches = y === undefined ? [] : [{ clientX: 100, clientY: y }];
-    on.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { touches }));
+    on.dispatchEvent(
+      Object.assign(new Event(type, { bubbles: true }), { touches }),
+    );
   };
   const pulls = (selector: string) => {
     const on = drawer.querySelector(selector)!;

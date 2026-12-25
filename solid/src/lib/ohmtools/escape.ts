@@ -1,6 +1,7 @@
 /** Does this `keydown` leave the page? */
 export function goesBack(event: KeyboardEvent, page: Element): boolean {
-  if (event.key !== "Escape" || event.repeat || event.defaultPrevented) return false;
+  if (event.key !== "Escape" || event.repeat || event.defaultPrevented)
+    return false;
   // Safari ends the composition before the keydown, only 229 still tells (WebKit bug 165004).
   if (event.isComposing || event.keyCode === 229) return false;
   if (page.closest("[inert]")) return false;

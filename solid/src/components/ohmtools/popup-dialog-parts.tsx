@@ -55,12 +55,16 @@ export function PopupDialog(props: {
             popup={popup}
             class={cn(
               "flex flex-col gap-4 compact:grid compact:w-md compact:grid-cols-[minmax(0,1fr)] compact:gap-6 compact:p-6",
-              popup.page() && "narrow:scroll-pt-14 narrow:scroll-pb-32 narrow:pt-0 narrow:pb-0",
+              popup.page() &&
+                "narrow:scroll-pt-14 narrow:scroll-pb-32 narrow:pt-0 narrow:pb-0",
               props.class,
             )}
           >
             <DialogHeader
-              class={cn(popup.page() && "narrow:contents", popup.leavable() && "compact:pr-10")}
+              class={cn(
+                popup.page() && "narrow:contents",
+                popup.leavable() && "compact:pr-10",
+              )}
             >
               <div
                 class={cn(
@@ -80,7 +84,11 @@ export function PopupDialog(props: {
                     <ChevronLeft class="size-5" />
                   </Button>
                 </Show>
-                <DialogTitle class={popup.page() ? "narrow:truncate narrow:leading-14" : ""}>
+                <DialogTitle
+                  class={
+                    popup.page() ? "narrow:truncate narrow:leading-14" : ""
+                  }
+                >
                   {props.title}
                 </DialogTitle>
               </div>

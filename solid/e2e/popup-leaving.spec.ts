@@ -1,5 +1,12 @@
 import { button, expect, field, test } from "./test";
-import { entry, popup, pressBeside, pull, restingBox, select } from "./popup-help";
+import {
+  entry,
+  popup,
+  pressBeside,
+  pull,
+  restingBox,
+  select,
+} from "./popup-help";
 
 test("every way out of a dialog with Cancel closes it and runs Cancel once", async ({
   open,
@@ -15,7 +22,9 @@ test("every way out of a dialog with Cancel closes it and runs Cancel once", asy
     await expect(dialog).toBeVisible();
     await leave();
     await expect(dialog).toBeHidden();
-    await expect(page.getByText(`${i + 1} cancelled, 0 saved, 0 deleted`)).toBeVisible();
+    await expect(
+      page.getByText(`${i + 1} cancelled, 0 saved, 0 deleted`),
+    ).toBeVisible();
   }
 });
 
@@ -31,7 +40,8 @@ test("a dialog without Cancel waits for its buttons: nothing else leaves it or o
   const { y } = await restingBox(dialog);
   await pressBeside(page);
   await page.keyboard.press("Escape");
-  if (step === "narrow" && browserName === "chromium") await pull(page, y + 8, 300);
+  if (step === "narrow" && browserName === "chromium")
+    await pull(page, y + 8, 300);
   await expect(button(dialog, "Close")).toHaveCount(0);
   expect((await restingBox(dialog)).y).toBeCloseTo(y, 0);
   await button(dialog, "Agree").click();
@@ -43,7 +53,10 @@ test("a swipe down leaves a drawer and runs Cancel, a short pull does not", asyn
   step,
   browserName,
 }) => {
-  test.skip(step !== "narrow" || browserName !== "chromium", "needs a phone and real touches");
+  test.skip(
+    step !== "narrow" || browserName !== "chromium",
+    "needs a phone and real touches",
+  );
   const page = await open("popup-dialogs");
   await button(page, "Edit item").tap();
   const dialog = popup(page, "Edit item");
@@ -63,7 +76,10 @@ test("what lies under a question stays with what is typed, and a second press on
   test.skip(step === "compact", "the same as on wide screens");
   const page = await open("popup-dialogs");
   await button(page, "Edit item").click();
-  const [dialog, question] = [popup(page, "Edit item"), popup(page, "Delete the item?")];
+  const [dialog, question] = [
+    popup(page, "Edit item"),
+    popup(page, "Delete the item?"),
+  ];
   await field(dialog, "Name").fill("Chair");
   await button(dialog, "Delete item").click();
   await expect(question).toBeVisible();
@@ -84,7 +100,10 @@ test("Esc leaves only the popup on top, held down as well as with nothing in foc
 }) => {
   test.skip(step !== "wide", "the rule is the same on every step");
   const page = await open("popup-dialogs");
-  const [dialog, question] = [popup(page, "Edit item"), popup(page, "Delete the item?")];
+  const [dialog, question] = [
+    popup(page, "Edit item"),
+    popup(page, "Delete the item?"),
+  ];
   await button(page, "Edit item").click();
   await button(dialog, "Delete item").click();
   await expect(question).toBeVisible();

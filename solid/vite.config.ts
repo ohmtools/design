@@ -16,7 +16,10 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   // Bundled apart from @ui-sdk/solid it would exist twice, and its components throw.
   // The tests import the diagnostics late: found only then, they would reload the page.
-  optimizeDeps: { exclude: ["@ui-sdk/core"], include: ["@solidjs/diagnostics"] },
+  optimizeDeps: {
+    exclude: ["@ui-sdk/core"],
+    include: ["@solidjs/diagnostics"],
+  },
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["test/setup.ts"],

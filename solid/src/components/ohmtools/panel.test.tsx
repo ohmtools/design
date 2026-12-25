@@ -18,7 +18,8 @@ beforeEach(async () => {
 
 const panel = (name: string) => page.getByRole("region", { name, exact: true });
 const sheet = (name: string) => page.getByRole("dialog", { name, exact: true });
-const widthOf = (one: { element: () => Element }) => one.element().getBoundingClientRect().width;
+const widthOf = (one: { element: () => Element }) =>
+  one.element().getBoundingClientRect().width;
 const change = (how: () => void) => {
   how();
   flush();
@@ -40,7 +41,10 @@ function showInTurn() {
             : { min: 200, max: 400, initial: 300 }
         }
       >
-        <Show when={shown() === "details"} fallback={<input aria-label="Search" />}>
+        <Show
+          when={shown() === "details"}
+          fallback={<input aria-label="Search" />}
+        >
           <button type="button">Edit</button>
         </Show>
       </Panel>
@@ -99,7 +103,8 @@ test("two panels open from the start stand in the order the app names them", asy
   await page.viewport(1920, 900);
   render(() => <App />);
   await expect.element(panel("A")).toBeVisible();
-  const left = (name: string) => panel(name).element().getBoundingClientRect().left;
+  const left = (name: string) =>
+    panel(name).element().getBoundingClientRect().left;
   expect(left("B")).toBeLessThan(left("A"));
 });
 
@@ -132,7 +137,10 @@ test("the header's button of a panel shows whether it is open and gets the focus
   await expect.element(button).toHaveAttribute("aria-pressed", "false");
   await button.click();
   await expect.element(panel("Notes")).toBeVisible();
-  expect(document.querySelector("[aria-pressed]")).toHaveAttribute("aria-pressed", "true");
+  expect(document.querySelector("[aria-pressed]")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 });
 
 test("a sub view that focuses or scrolls to something of its own keeps that", async () => {
@@ -157,15 +165,22 @@ test("a sub view that focuses or scrolls to something of its own keeps that", as
         title={sub() ? "Sub" : "Main"}
         storageKey="test.sub"
       >
-        <Show when={sub()} fallback={<button onClick={() => setSub(true)}>Go in</button>}>
+        <Show
+          when={sub()}
+          fallback={<button onClick={() => setSub(true)}>Go in</button>}
+        >
           <Sub />
         </Show>
       </Panel>
     </AppShell>
   ));
   await page.getByRole("button", { name: "Go in" }).click();
-  await expect.element(page.getByRole("textbox", { name: "Name" })).toHaveFocus();
-  await expect.element(page.getByRole("textbox", { name: "Name" })).toBeInViewport();
+  await expect
+    .element(page.getByRole("textbox", { name: "Name" }))
+    .toHaveFocus();
+  await expect
+    .element(page.getByRole("textbox", { name: "Name" }))
+    .toBeInViewport();
 });
 
 test("a step of the edge runs again only what shows the width", async () => {
@@ -179,7 +194,9 @@ test("a step of the edge runs again only what shows the width", async () => {
       change(() =>
         edge
           .element()
-          .dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })),
+          .dispatchEvent(
+            new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }),
+          ),
       ),
     { scenario: "resize" },
   );

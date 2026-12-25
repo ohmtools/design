@@ -20,9 +20,11 @@ beforeEach(async () => {
   document.documentElement.classList.remove("dark");
 });
 
-const button = (name: string) => page.getByRole("button", { name, exact: true });
+const button = (name: string) =>
+  page.getByRole("button", { name, exact: true });
 const popup = (name: string) => page.getByRole("dialog", { name, exact: true });
-const scrim = (one: Element) => getComputedStyle(one, "::backdrop").backgroundColor;
+const scrim = (one: Element) =>
+  getComputedStyle(one, "::backdrop").backgroundColor;
 const CLEAR = "rgba(0, 0, 0, 0)";
 
 /** Is it what a press in its middle hits? */
@@ -38,10 +40,17 @@ test.each(["light", "dark"])(
     const [open, setOpen] = createSignal(false);
     renderInApp(() => (
       <>
-        <PopupMenu title="Actions" trigger={(trigger) => <Button {...trigger}>Act</Button>}>
+        <PopupMenu
+          title="Actions"
+          trigger={(trigger) => <Button {...trigger}>Act</Button>}
+        >
           <PopupItem onSelect={() => setOpen(true)}>Rename</PopupItem>
         </PopupMenu>
-        <PopupDialog open={open()} title="Name" onCancel={() => setOpen(false)} />
+        <PopupDialog
+          open={open()}
+          title="Name"
+          onCancel={() => setOpen(false)}
+        />
       </>
     ));
     await button("Act").click();
@@ -141,7 +150,9 @@ test("options written in place keep their entries as one of them changes in the 
   const before = page.getByRole("option").elements();
   expect(before).toHaveLength(2);
   setName("Three");
-  await expect.element(page.getByRole("option", { name: "Three" })).toBeVisible();
+  await expect
+    .element(page.getByRole("option", { name: "Three" }))
+    .toBeVisible();
   expect(page.getByRole("option").elements()).toEqual(before);
 });
 
@@ -190,7 +201,9 @@ test("the app's own handler on the trigger runs, too, and the state may be the a
   setFollows(true);
   flush();
   await button("Act").click();
-  await expect.element(page.getByRole("menu", { name: "Actions" })).toBeVisible();
+  await expect
+    .element(page.getByRole("menu", { name: "Actions" }))
+    .toBeVisible();
   setOpen(false);
   await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
 });
@@ -209,7 +222,9 @@ test("what a popup shows and is called follows the app while it is open", async 
   ));
   await expect.element(popup("Edit Lamp")).toBeVisible();
   setName("Chair");
-  await expect.element(popup("Edit Chair")).toHaveAccessibleDescription("All about Chair");
+  await expect
+    .element(popup("Edit Chair"))
+    .toHaveAccessibleDescription("All about Chair");
   await expect.element(page.getByText("Chair is a thing.")).toBeVisible();
 });
 
@@ -217,7 +232,9 @@ test("a dialog stays open if the app does not follow Cancel, and closes with the
   const [open, setOpen] = createSignal(true);
   let refuses = true;
   const cancel = vi.fn(() => void (refuses || setOpen(false)));
-  renderInApp(() => <PopupDialog open={open()} title="Edit" onCancel={cancel} />);
+  renderInApp(() => (
+    <PopupDialog open={open()} title="Edit" onCancel={cancel} />
+  ));
   await expect.element(popup("Edit")).toBeVisible();
   await userEvent.keyboard("{Escape}");
   expect(cancel).toHaveBeenCalledTimes(1);
@@ -231,12 +248,25 @@ test("a dialog stays open if the app does not follow Cancel, and closes with the
 test("a popover may hang beside any element, leaves the focus outside and goes over to another one", async () => {
   const [shown, setShown] = createSignal<HTMLElement>();
   const lessons = ["Maths", "Physics"];
-  const pressed = (event: { currentTarget: HTMLElement }) => setShown(event.currentTarget);
+  const pressed = (event: { currentTarget: HTMLElement }) =>
+    setShown(event.currentTarget);
   renderInApp(() => (
-    <div style={{ display: "flex", "flex-direction": "column", gap: "200px", padding: "40px" }}>
+    <div
+      style={{
+        display: "flex",
+        "flex-direction": "column",
+        gap: "200px",
+        padding: "40px",
+      }}
+    >
       <For each={lessons}>
         {(lesson) => (
-          <button type="button" data-lesson="" style={{ width: "80px" }} onClick={pressed}>
+          <button
+            type="button"
+            data-lesson=""
+            style={{ width: "80px" }}
+            onClick={pressed}
+          >
             {lesson}
           </button>
         )}
@@ -246,7 +276,9 @@ test("a popover may hang beside any element, leaves the focus outside and goes o
         title="Lesson"
         open={shown() !== undefined}
         onOpenChange={(open, event) => {
-          const on = (event?.target as Element | null)?.closest("[data-lesson]");
+          const on = (event?.target as Element | null)?.closest(
+            "[data-lesson]",
+          );
           if (!open && !on) setShown(undefined);
         }}
         anchor={shown()}
@@ -260,7 +292,9 @@ test("a popover may hang beside any element, leaves the focus outside and goes o
   ));
   for (const lesson of lessons) {
     await button(lesson).click();
-    await expect.element(popup("Lesson").getByText(`${lesson} in room 101`)).toBeVisible();
+    await expect
+      .element(popup("Lesson").getByText(`${lesson} in room 101`))
+      .toBeVisible();
     const at = button(lesson).element().getBoundingClientRect();
     await expect
       .poll(() => {
@@ -268,7 +302,9 @@ test("a popover may hang beside any element, leaves the focus outside and goes o
         return Math.hypot(x - at.right - 8, y - at.y);
       })
       .toBeLessThan(0.5);
-    expect(popup("Lesson").element().contains(document.activeElement)).toBe(false);
+    expect(popup("Lesson").element().contains(document.activeElement)).toBe(
+      false,
+    );
   }
   await button("Elsewhere").click();
   await expect.element(popup("Lesson")).not.toBeInTheDocument();
@@ -278,7 +314,10 @@ test("a popover that becomes a drawer stays under the question opened from it", 
   await page.viewport(844, 390);
   const [asks, setAsks] = createSignal(false);
   renderInApp(() => (
-    <PopupPopover title="Settings" trigger={(trigger) => <Button {...trigger}>Set</Button>}>
+    <PopupPopover
+      title="Settings"
+      trigger={(trigger) => <Button {...trigger}>Set</Button>}
+    >
       <Button onClick={() => setAsks(true)}>Reset</Button>
       <PopupQuestion
         open={asks()}
@@ -312,7 +351,10 @@ test("a popover stays open while something in it goes away with the focus or the
       if (now === 0) field.focus();
     });
     return (
-      <PopupPopover title="Rows" trigger={(trigger) => <Button {...trigger}>Open</Button>}>
+      <PopupPopover
+        title="Rows"
+        trigger={(trigger) => <Button {...trigger}>Open</Button>}
+      >
         <Show when={rows() > 0}>
           <Button onClick={() => setRows(0)}>Remove</Button>
         </Show>
@@ -331,7 +373,10 @@ test("closed, a menu, a list and a popover give the focus back to their trigger,
   renderInApp(() => (
     <>
       <Button>First</Button>
-      <PopupMenu title="Actions" trigger={(trigger) => <Button {...trigger}>Menu</Button>}>
+      <PopupMenu
+        title="Actions"
+        trigger={(trigger) => <Button {...trigger}>Menu</Button>}
+      >
         <PopupItem onSelect={() => {}}>Rename</PopupItem>
       </PopupMenu>
       <PopupSelect
@@ -343,12 +388,16 @@ test("closed, a menu, a list and a popover give the focus back to their trigger,
           { value: "b", label: "Two" },
         ]}
       />
-      <PopupPopover title="Rows" trigger={(trigger) => <Button {...trigger}>Popover</Button>}>
+      <PopupPopover
+        title="Rows"
+        trigger={(trigger) => <Button {...trigger}>Popover</Button>}
+      >
         <Button>Inside</Button>
       </PopupPopover>
     </>
   ));
-  const isOpen = () => document.querySelector("[data-popup]:popover-open") !== null;
+  const isOpen = () =>
+    document.querySelector("[data-popup]:popover-open") !== null;
   const list = page.getByRole("combobox");
   for (const [trigger, leave] of [
     [button("Menu"), () => page.getByRole("menuitem").click()],
@@ -374,7 +423,10 @@ test("a popover closes without a word when an effect of the app moves the focus 
     return (
       <>
         <input ref={outside} aria-label="Outside" />
-        <PopupPopover title="Rows" trigger={(trigger) => <Button {...trigger}>Open</Button>}>
+        <PopupPopover
+          title="Rows"
+          trigger={(trigger) => <Button {...trigger}>Open</Button>}
+        >
           <Button>Inside</Button>
         </PopupPopover>
       </>
@@ -420,9 +472,13 @@ test("a list shows labels that are more than text in the field, too", async () =
   const field = page.getByRole("combobox", { name: "Fold" });
   await field.click();
   await page.getByRole("option", { name: ">>>" }).click();
-  await expect.poll(() => field.element().querySelector("code")?.textContent).toBe(">>>");
+  await expect
+    .poll(() => field.element().querySelector("code")?.textContent)
+    .toBe(">>>");
   setValue("a");
-  await expect.poll(() => field.element().querySelector("code")?.textContent).toBe("<<<");
+  await expect
+    .poll(() => field.element().querySelector("code")?.textContent)
+    .toBe("<<<");
 });
 
 test("a popup that goes with what it was built in leaves nothing behind", async () => {
@@ -450,18 +506,29 @@ test("choosing in a menu is quiet", async () => {
   const [value, setValue] = createSignal("Entry 4");
   const all = Array.from({ length: 5 }, (_, i) => `Entry ${i + 1}`);
   renderInApp(() => (
-    <PopupMenu title="Entry" trigger={(trigger) => <Button {...trigger}>{value()}</Button>}>
+    <PopupMenu
+      title="Entry"
+      trigger={(trigger) => <Button {...trigger}>{value()}</Button>}
+    >
       <PopupChoice value={value()} onValueChange={setValue}>
-        <For each={all}>{(one) => <PopupOption value={one}>{one}</PopupOption>}</For>
+        <For each={all}>
+          {(one) => <PopupOption value={one}>{one}</PopupOption>}
+        </For>
       </PopupChoice>
     </PopupMenu>
   ));
   await button("Entry 4").click();
-  const next = page.getByRole("menuitemradio", { name: "Entry 5", exact: true });
-  await expect.element(next).toBeVisible();
-  const { artifact } = await captureArtifact(() => (next.element() as HTMLElement).click(), {
-    scenario: "choose",
+  const next = page.getByRole("menuitemradio", {
+    name: "Entry 5",
+    exact: true,
   });
+  await expect.element(next).toBeVisible();
+  const { artifact } = await captureArtifact(
+    () => (next.element() as HTMLElement).click(),
+    {
+      scenario: "choose",
+    },
+  );
   await expect.element(button("Entry 5")).toBeVisible();
   expect(artifact).toHaveNoDiagnostics();
   expect(artifact).toStayWithinRerunBudget(7, { scope: OWN_SCOPES });

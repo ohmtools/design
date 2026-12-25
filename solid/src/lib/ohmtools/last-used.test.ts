@@ -50,7 +50,9 @@ test("a pressed button counts though Safari does not focus it, a press on plain 
 test("a mouse uses a button as it goes down on it, where a menu opens; a finger may only begin to scroll", () => {
   byId("other").focus();
   const press = (pointerType: string) =>
-    byId("icon").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType }));
+    byId("icon").dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, pointerType }),
+    );
   press("touch");
   expect(lastUsed()[0]).toBe(byId("other"));
   press("mouse");
@@ -58,13 +60,15 @@ test("a mouse uses a button as it goes down on it, where a menu opens; a finger 
 });
 
 test("only the last few are remembered, so that what is gone is not kept in memory", () => {
-  for (let i = 0; i < 20; i++) document.body.append(document.createElement("button"));
+  for (let i = 0; i < 20; i++)
+    document.body.append(document.createElement("button"));
   document.querySelectorAll("button").forEach((one) => one.focus());
   expect(lastUsed()).toHaveLength(8);
 });
 
 test("the focus goes to no field that opens a phone's keyboard and to nothing that is gone or cannot take it", () => {
-  const taking = () => ["open", "link", "search", "check"].filter((id) => takesFocus(byId(id)));
+  const taking = () =>
+    ["open", "link", "search", "check"].filter((id) => takesFocus(byId(id)));
   expect(taking()).toEqual(["open", "link", "check"]);
   byId("open").hidden = true;
   byId("link").inert = true;
@@ -92,8 +96,10 @@ test("the focus is lost on nothing and on what has just become inert or hidden",
   }
 });
 
-const show = (html: string) => document.body.insertAdjacentHTML("beforeend", html);
-const hasFocus = (id: string) => expect.poll(() => document.activeElement?.id).toBe(id);
+const show = (html: string) =>
+  document.body.insertAdjacentHTML("beforeend", html);
+const hasFocus = (id: string) =>
+  expect.poll(() => document.activeElement?.id).toBe(id);
 const staysOnNothing = async () => {
   await new Promise((done) => setTimeout(done, 200));
   expect(document.activeElement).toBe(document.body);
@@ -161,7 +167,9 @@ test("what covers the rest keeps the focus though a press beside it takes that a
 });
 
 test("in the plain content and in a column a press on plain text leaves the focus on nothing, and there a control may go with it", async () => {
-  show(`<div id="column" data-cover="column" tabindex="-1"><button id="one">One</button></div>`);
+  show(
+    `<div id="column" data-cover="column" tabindex="-1"><button id="one">One</button></div>`,
+  );
   for (const id of ["one", "open"]) {
     byId(id).focus();
     byId(id).blur();
@@ -173,7 +181,9 @@ test("in the plain content and in a column a press on plain text leaves the focu
 });
 
 test("where the app puts the focus meanwhile, it stays", async () => {
-  show(`<div id="dialog" data-popup tabindex="-1"><button id="one">One</button></div>`);
+  show(
+    `<div id="dialog" data-popup tabindex="-1"><button id="one">One</button></div>`,
+  );
   byId("one").focus();
   byId("one").remove();
   byId("search").focus();
@@ -198,7 +208,10 @@ test("after a touch a focus set by script shows no ring, though something was ty
 });
 
 test("the focus is given without scrolling", () => {
-  document.body.insertAdjacentHTML("beforeend", `<div style="height: 5000px"></div>`);
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    `<div style="height: 5000px"></div>`,
+  );
   const far = document.body.appendChild(document.createElement("button"));
   focusQuietly(far);
   expect(document.activeElement).toBe(far);

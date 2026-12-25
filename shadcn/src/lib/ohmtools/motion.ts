@@ -23,7 +23,9 @@ const POPUP_AGAIN = "[data-slot=select-content][data-open]";
 const opensPopup = ({ type, target, addedNodes }: MutationRecord) =>
   type === "attributes"
     ? (target as Element).matches(POPUP_AGAIN)
-    : [...addedNodes].some((one) => one instanceof Element && one.matches(POPUP));
+    : [...addedNodes].some(
+        (one) => one instanceof Element && one.matches(POPUP),
+      );
 
 // The browser paints what moves over everything else, a popup opened meanwhile too.
 function endAsPopupOpens(shown: ViewTransition) {
@@ -38,7 +40,11 @@ function endAsPopupOpens(shown: ViewTransition) {
   void shown.finished.finally(() => observer.disconnect());
 }
 
-export function transition(kind: string, update: () => void, ready?: () => boolean): void {
+export function transition(
+  kind: string,
+  update: () => void,
+  ready?: () => boolean,
+): void {
   if (
     still ||
     typeof document.startViewTransition !== "function" ||
@@ -108,7 +114,12 @@ export function slideIn(
   );
 }
 
-export function cubicBezier(x1: number, y1: number, x2: number, y2: number): (x: number) => number {
+export function cubicBezier(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+): (x: number) => number {
   // The curve's coordinate at parameter s (Bernstein form, P0 = 0, P3 = 1).
   const at = (s: number, p1: number, p2: number) =>
     3 * (1 - s) ** 2 * s * p1 + 3 * (1 - s) * s ** 2 * p2 + s ** 3;
@@ -141,4 +152,5 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number): (x:
 
 export const ease = cubicBezier(0.2, 0, 0, 1);
 
-export const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+export const easeInOut = (x: number) =>
+  x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;

@@ -39,7 +39,10 @@ export function PopupQuestion(props: {
   let cancel: HTMLButtonElement | undefined;
   return (
     // A press beside it cancels, which UI SDK refuses an alert dialog.
-    <AlertDialog {...popup.root} onDismissAttempt={({ event }) => popup.leave(event)}>
+    <AlertDialog
+      {...popup.root}
+      onDismissAttempt={({ event }) => popup.leave(event)}
+    >
       <PopupPlace popup={popup}>
         <AlertDialogContent
           {...popup.content}
@@ -55,7 +58,9 @@ export function PopupQuestion(props: {
             <AlertDialogHeader>
               <AlertDialogTitle>{props.title}</AlertDialogTitle>
               <Show when={props.description}>
-                <AlertDialogDescription>{props.description}</AlertDialogDescription>
+                <AlertDialogDescription>
+                  {props.description}
+                </AlertDialogDescription>
               </Show>
             </AlertDialogHeader>
             <Loading>{props.children}</Loading>

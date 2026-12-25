@@ -33,7 +33,8 @@ export function Views<Value extends string>({
       onValueChange={(next) => {
         const item = items.find((one) => one.value === next);
         if (!item || item.value === value) return;
-        const kind = index(item.value) > index(value) ? "view-next" : "view-previous";
+        const kind =
+          index(item.value) > index(value) ? "view-next" : "view-previous";
         transition(kind, () => onValueChange(item.value));
       }}
     >
@@ -52,7 +53,11 @@ export function Views<Value extends string>({
             value={item.value}
             className="group-data-crowded/tabs-list:*:truncate"
           >
-            {typeof item.label === "string" ? <span>{item.label}</span> : item.label}
+            {typeof item.label === "string" ? (
+              <span>{item.label}</span>
+            ) : (
+              item.label
+            )}
           </TabsTrigger>
         ))}
       </TabsList>
@@ -77,7 +82,13 @@ function shareWidth(list: HTMLElement) {
   };
 }
 
-export function ViewControls({ children, narrow }: { children?: ReactNode; narrow?: ReactNode }) {
+export function ViewControls({
+  children,
+  narrow,
+}: {
+  children?: ReactNode;
+  narrow?: ReactNode;
+}) {
   const isNarrow = useStep() === "narrow";
   const target = useShell().slots.views;
   if (!target) return null;

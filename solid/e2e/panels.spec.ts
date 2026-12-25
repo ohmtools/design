@@ -13,7 +13,8 @@ const panel = (page: Page, name: string) =>
   page
     .getByRole("region", { name, exact: true })
     .or(page.getByRole("dialog", { name, exact: true }));
-const width = async (element: Locator) => Math.round((await restingBox(element)).width);
+const width = async (element: Locator) =>
+  Math.round((await restingBox(element)).width);
 const top = async (element: Locator) => (await restingBox(element)).y;
 const edge = (page: Page, name: string) =>
   panel(page, name).getByRole("separator", { name: "Width" });
@@ -21,7 +22,9 @@ const edge = (page: Page, name: string) =>
 const liesOnTop = (element: Locator) =>
   element.evaluate((one) => {
     const { left, top, width, height } = one.getBoundingClientRect();
-    return one.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    return one.contains(
+      document.elementFromPoint(left + width / 2, top + height / 2),
+    );
   });
 const hasFocus = (element: Locator) =>
   element.evaluate((one) => one.contains(document.activeElement));
@@ -161,7 +164,8 @@ test("a sidebar takes the width its edge is dragged to within its range, remembe
 }) => {
   test.skip(step !== "wide", "only a sidebar is resized");
   const groups = panel(panels, "Groups");
-  const stored = () => panels.evaluate(() => localStorage.getItem("demo.panels.groups"));
+  const stored = () =>
+    panels.evaluate(() => localStorage.getItem("demo.panels.groups"));
   await button(panels, "Groups").click();
   await dragBy(panels, edge(panels, "Groups"), -100);
   expect(await width(groups)).toBe(500);
@@ -170,7 +174,9 @@ test("a sidebar takes the width its edge is dragged to within its range, remembe
   await button(panels, "Groups").click();
   expect(await width(groups)).toBe(500);
   await button(panels, "Notes").click();
-  expect(await width(panel(panels, "Notes")), "another panel has its own").toBe(340);
+  expect(await width(panel(panels, "Notes")), "another panel has its own").toBe(
+    340,
+  );
 
   await button(panels, "Groups").click();
   await dragBy(panels, edge(panels, "Groups"), -300);
@@ -179,7 +185,9 @@ test("a sidebar takes the width its edge is dragged to within its range, remembe
   expect(await width(groups)).toBe(300);
   await edge(panels, "Groups").dblclick();
   expect(await width(groups)).toBe(400);
-  expect(await stored(), "a later version may start with another one").toBe(null);
+  expect(await stored(), "a later version may start with another one").toBe(
+    null,
+  );
 });
 
 test("a sidebar that goes while its edge is dragged ends the drag: text can be selected again, the width reached stays", async ({
@@ -194,7 +202,9 @@ test("a sidebar that goes while its edge is dragged ends the drag: text can be s
   await panels.mouse.move(x - 49, y + 300, { steps: 2 });
   const page = () =>
     panels.evaluate(() => {
-      const { cursor, userSelect, webkitUserSelect } = getComputedStyle(document.documentElement);
+      const { cursor, userSelect, webkitUserSelect } = getComputedStyle(
+        document.documentElement,
+      );
       return [cursor, userSelect ?? webkitUserSelect];
     });
   await expect.poll(page).toEqual(["col-resize", "none"]);
@@ -276,11 +286,17 @@ test("a third panel closes the one opened first, the newest stands on the right,
   test.skip(step !== "wide", "two panels need a wide window");
   await panels.setViewportSize(WIDE_FOR_TWO);
   await button(panels, "Notes, then groups").click();
-  const [groups, notes, map] = ["Groups", "Notes", "Map"].map((name) => panel(panels, name));
-  expect((await restingBox(groups!)).x).toBeGreaterThan((await restingBox(notes!)).x);
+  const [groups, notes, map] = ["Groups", "Notes", "Map"].map((name) =>
+    panel(panels, name),
+  );
+  expect((await restingBox(groups!)).x).toBeGreaterThan(
+    (await restingBox(notes!)).x,
+  );
   await button(panels, "Map").click();
   await expect(notes!).toBeHidden();
-  expect((await restingBox(map!)).x).toBeGreaterThan((await restingBox(groups!)).x);
+  expect((await restingBox(map!)).x).toBeGreaterThan(
+    (await restingBox(groups!)).x,
+  );
   await panels.setViewportSize({ width: 1590, height: 900 });
   await expect(groups!).toBeHidden();
   await expect(map!).toBeVisible();
@@ -320,7 +336,10 @@ test("what is typed, focused and scrolled in a panel stays as another element sh
 }) => {
   test.skip(step === "wide", "devices are turned from the other steps");
   const upright = panels.viewportSize()!;
-  const turned = step === "narrow" ? { width: 844, height: 390 } : { width: 1194, height: 834 };
+  const turned =
+    step === "narrow"
+      ? { width: 844, height: 390 }
+      : { width: 1194, height: 834 };
   await button(panels, "Notes").click();
   const note = field(panels, "Note");
   const heading = panels.getByRole("heading", { name: "Notes" });
@@ -351,9 +370,12 @@ test("nothing in a sidebar lies over the settings, whatever `z-index` an app giv
   const legend = panels.getByText("Where everything is");
   const { x, y, height } = await restingBox(legend);
   await button(panels, "Settings").click();
-  const box = await restingBox(panels.getByRole("dialog", { name: "Settings" }));
+  const box = await restingBox(
+    panels.getByRole("dialog", { name: "Settings" }),
+  );
   expect(box.x + box.width).toBeGreaterThan(x + 60);
-  const seen = () => panels.screenshot({ clip: { x: x + 4, y, width: 50, height } });
+  const seen = () =>
+    panels.screenshot({ clip: { x: x + 4, y, width: 50, height } });
   const before = await seen();
   await legend.evaluate((one) => (one.style.zIndex = "auto"));
   expect((await seen()).equals(before)).toBe(true);
@@ -363,7 +385,10 @@ test("the settings opened from a panel cover it, and it is back where it was as 
   panels,
   step,
 }) => {
-  test.skip(step === "wide", "the settings are a dialog over the sidebar there");
+  test.skip(
+    step === "wide",
+    "the settings are a dialog over the sidebar there",
+  );
   await button(panels, "Groups").click();
   const opener = button(panels, "Show the constants");
   await opener.scrollIntoViewIfNeeded();

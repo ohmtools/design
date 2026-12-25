@@ -10,11 +10,16 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 
-const SIZES = ["Small", "Medium", "Large"].map((value) => ({ value, label: value }));
+const SIZES = ["Small", "Medium", "Large"].map((value) => ({
+  value,
+  label: value,
+}));
 
 const Lines = () => (
   <div class="flex flex-col gap-4">
-    <For each={Array.from({ length: 40 }, (_, i) => i + 1)}>{(n) => <p>Line {n}</p>}</For>
+    <For each={Array.from({ length: 40 }, (_, i) => i + 1)}>
+      {(n) => <p>Line {n}</p>}
+    </For>
   </div>
 );
 
@@ -126,7 +131,10 @@ export default function PopupDialogs() {
           )}
         >
           <Field id="nickname" label="Nickname" />
-          <Button variant="outline" onClick={() => setLocked((before) => !before)}>
+          <Button
+            variant="outline"
+            onClick={() => setLocked((before) => !before)}
+          >
             {locked() ? "Unlock" : "Lock"}
           </Button>
           <Button variant="outline" onClick={() => setResets(true)}>
@@ -151,7 +159,12 @@ export default function PopupDialogs() {
         footer={<CancelAndSave />}
       >
         <Field id="name" label="Name" value="Lamp" />
-        <PopupSelect title="Size" value={size()} onValueChange={setSize} options={SIZES} />
+        <PopupSelect
+          title="Size"
+          value={size()}
+          onValueChange={setSize}
+          options={SIZES}
+        />
         <PopupMenu
           title="More"
           trigger={(trigger) => (
@@ -160,7 +173,9 @@ export default function PopupDialogs() {
             </Button>
           )}
         >
-          <PopupItem onSelect={() => setSaved((count) => count + 1)}>Save a copy</PopupItem>
+          <PopupItem onSelect={() => setSaved((count) => count + 1)}>
+            Save a copy
+          </PopupItem>
         </PopupMenu>
         <PopupPopover
           title="Colour"
@@ -178,7 +193,11 @@ export default function PopupDialogs() {
         <Button variant="outline" onClick={() => setNested("Delete")}>
           Delete item
         </Button>
-        <PopupDialog open={nested() === "Explanation"} title="Explanation" onCancel={cancelNested}>
+        <PopupDialog
+          open={nested() === "Explanation"}
+          title="Explanation"
+          onCancel={cancelNested}
+        >
           <p>An item is a thing.</p>
         </PopupDialog>
         <PopupQuestion
@@ -216,7 +235,11 @@ export default function PopupDialogs() {
         footer={<CancelAndSave />}
       >
         <Field id="first-name" label="First name" />
-        <Field id="second-name" label="Second name" ref={(field) => (secondName = field)} />
+        <Field
+          id="second-name"
+          label="Second name"
+          ref={(field) => (secondName = field)}
+        />
       </PopupDialog>
       <PopupQuestion
         open={shown() === "Long question"}

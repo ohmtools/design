@@ -1,7 +1,13 @@
 import { vi } from "vitest";
 import { followBack, type OpenLevel } from "../page-history";
 
-type Entry = { key: string; url: string; state: unknown; mark: unknown; doc: number };
+type Entry = {
+  key: string;
+  url: string;
+  state: unknown;
+  mark: unknown;
+  doc: number;
+};
 type Listener = (event: object) => void;
 
 export const settled = () => vi.runAllTimersAsync();
@@ -12,7 +18,13 @@ export const settled = () => vi.runAllTimersAsync();
  */
 export class FakeBrowser {
   entries: Entry[] = [
-    { key: "before", url: "https://else.where/", state: null, mark: undefined, doc: 0 },
+    {
+      key: "before",
+      url: "https://else.where/",
+      state: null,
+      mark: undefined,
+      doc: 0,
+    },
   ];
   index = 0;
   tapped = false;
@@ -94,8 +106,11 @@ export class FakeBrowser {
     };
     this.fire = (type, event = {}) => {
       let stopped = false;
-      Object.assign(event, { stopImmediatePropagation: () => (stopped = true) });
-      for (const one of listeners) if (one.type === type && !stopped) one.listener(event);
+      Object.assign(event, {
+        stopImmediatePropagation: () => (stopped = true),
+      });
+      for (const one of listeners)
+        if (one.type === type && !stopped) one.listener(event);
     };
     const now = () => this.now;
     const shown = (entry: Entry) => this.shown(entry);
@@ -107,7 +122,8 @@ export class FakeBrowser {
         get state() {
           return now().state;
         },
-        pushState: (state: unknown, _: string, url?: string) => this.change("push", state, url),
+        pushState: (state: unknown, _: string, url?: string) =>
+          this.change("push", state, url),
         replaceState: (state: unknown, _: string, url?: string) =>
           this.change("replace", state, url),
       },
@@ -131,7 +147,10 @@ export class FakeBrowser {
         entries: () => this.entries.slice(1).map(shown),
         updateCurrentEntry: ({ state }: { state: unknown }) => {
           this.now.mark = structuredClone(state);
-          this.fire("currententrychange", { navigationType: null, from: this.shown(this.now) });
+          this.fire("currententrychange", {
+            navigationType: null,
+            from: this.shown(this.now),
+          });
         },
         traverseTo: (key: string) => this.traverseTo(key),
       },
@@ -139,8 +158,12 @@ export class FakeBrowser {
     this.openLevel = followBack(this.window);
     this.loaded = [];
     this.heard = [];
-    this.window.addEventListener("hashchange", () => this.loaded.push(this.location.href));
-    this.window.addEventListener("popstate", ({ state }) => this.heard.push(state));
+    this.window.addEventListener("hashchange", () =>
+      this.loaded.push(this.location.href),
+    );
+    this.window.addEventListener("popstate", ({ state }) =>
+      this.heard.push(state),
+    );
   }
 
   /** Leaves the entry as it is now: a replaced one is in the list no more. */
@@ -220,7 +243,10 @@ export class FakeBrowser {
       return;
     }
     const newURL = this.now.url;
-    this.fire("currententrychange", { navigationType: "traverse", from: this.shown(from) });
+    this.fire("currententrychange", {
+      navigationType: "traverse",
+      from: this.shown(from),
+    });
     this.fire("popstate", { state: this.now.state, hasUAVisualTransition });
     const [before, after] = [from.url, newURL].map((url) => url.split("#")[0]);
     if (before === after && from.url !== newURL) {
@@ -253,8 +279,10 @@ export class FakeBrowser {
 
   /** Until the browser is on its way for the shell */
   async untilTravelling() {
-    while (!this.travelling && vi.getTimerCount() > 0) await vi.advanceTimersToNextTimerAsync();
-    if (!this.travelling) throw new Error("the browser has not been sent anywhere");
+    while (!this.travelling && vi.getTimerCount() > 0)
+      await vi.advanceTimersToNextTimerAsync();
+    if (!this.travelling)
+      throw new Error("the browser has not been sent anywhere");
   }
 
   /** The browser follows a link after the handlers and their microtasks. */

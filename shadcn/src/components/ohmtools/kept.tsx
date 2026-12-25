@@ -1,5 +1,11 @@
 // ohmtools/design: shadcn/src/components/ohmtools/kept.tsx (copied by `ohmtools-design add`, do not edit)
-import { Component, useEffectEvent, useState, type ReactNode, type SyntheticEvent } from "react";
+import {
+  Component,
+  useEffectEvent,
+  useState,
+  type ReactNode,
+  type SyntheticEvent,
+} from "react";
 import { createPortal } from "react-dom";
 import { builtAnew, focusedOrHidden } from "@/lib/ohmtools/page-focus";
 import { ScrimContext, type Scrim } from "@/lib/ohmtools/scrim";
@@ -87,12 +93,15 @@ function KeptContent({ keep, scrim, inPlace = false, children }: KeptProps) {
   const element = keep.element();
   // React hands an event on from here and from `KeptHere`: around the group it would count twice.
   const once = (event: SyntheticEvent) => {
-    if (!inPlace && element.contains(event.target as Node)) event.isPropagationStopped = () => true;
+    if (!inPlace && element.contains(event.target as Node))
+      event.isPropagationStopped = () => true;
   };
   return createPortal(
     <div
       className="contents"
-      {...Object.fromEntries(BUBBLING.split(" ").map((name) => [`on${name}`, once]))}
+      {...Object.fromEntries(
+        BUBBLING.split(" ").map((name) => [`on${name}`, once]),
+      )}
     >
       <ScrimContext value={scrim}>{children}</ScrimContext>
     </div>,
@@ -100,20 +109,27 @@ function KeptContent({ keep, scrim, inPlace = false, children }: KeptProps) {
   );
 }
 
-type Moves = { entered: (name: string) => void; left: (moving: boolean) => void };
+type Moves = {
+  entered: (name: string) => void;
+  left: (moving: boolean) => void;
+};
 
 type Selected = readonly [anchor: Node, from: number, focus: Node, to: number];
 
 // A field keeps its own, an element that is edited in place does not.
 function selectedIn(edited: HTMLElement | null): Selected | null {
-  const { anchorNode, anchorOffset, focusNode, focusOffset } = document.getSelection() ?? {};
+  const { anchorNode, anchorOffset, focusNode, focusOffset } =
+    document.getSelection() ?? {};
   if (!edited?.isContentEditable || !anchorNode || !focusNode) return null;
   return [anchorNode, anchorOffset ?? 0, focusNode, focusOffset ?? 0];
 }
 
 type ScrollPlace = readonly [left: number, top: number];
 
-const scrollPlace = (one: HTMLElement): ScrollPlace => [one.scrollLeft, one.scrollTop];
+const scrollPlace = (one: HTMLElement): ScrollPlace => [
+  one.scrollLeft,
+  one.scrollTop,
+];
 
 // What a move loses. Each frame has a scroller of its own around the content.
 type Lost = {
@@ -139,7 +155,11 @@ function createHolder({ entered, left }: Moves): Holder {
       own.className = "contents";
       own.addEventListener(
         "scroll",
-        ({ target }) => scrolled.set(target as HTMLElement, scrollPlace(target as HTMLElement)),
+        ({ target }) =>
+          scrolled.set(
+            target as HTMLElement,
+            scrollPlace(target as HTMLElement),
+          ),
         true,
       );
     }
@@ -150,7 +170,8 @@ function createHolder({ entered, left }: Moves): Holder {
     // Strict mode comes here twice, and a second time would lose the scroll position.
     if (content.parentNode !== place) place.append(content);
     at = { name, place };
-    if (lost?.name === name && lost.content === content.firstChild) restore(lost, place);
+    if (lost?.name === name && lost.content === content.firstChild)
+      restore(lost, place);
     lost = undefined;
     entered(name);
   };
@@ -183,7 +204,8 @@ function createHolder({ entered, left }: Moves): Holder {
       const last = focusedOrHidden();
       const focused = content.contains(last) ? last : null;
       const around = scrollerAround(at.place);
-      for (const one of scrolled.keys()) if (!content.contains(one)) scrolled.delete(one);
+      for (const one of scrolled.keys())
+        if (!content.contains(one)) scrolled.delete(one);
       lost = {
         name: at.name,
         content: content.firstChild,
@@ -219,10 +241,14 @@ function createHolder({ entered, left }: Moves): Holder {
   };
 }
 
-function restore({ focused, selected, scrolled, around }: Lost, place: HTMLElement) {
+function restore(
+  { focused, selected, scrolled, around }: Lost,
+  place: HTMLElement,
+) {
   const scroller = around && scrollerAround(place);
   const all = scroller ? [...scrolled, [scroller, around] as const] : scrolled;
-  for (const [one, [left, top]] of all) one.scrollTo({ left, top, behavior: "instant" });
+  for (const [one, [left, top]] of all)
+    one.scrollTo({ left, top, behavior: "instant" });
   const refocus = () => {
     const now = focused && builtAnew(focused);
     if (!now || document.activeElement === now) return;
@@ -240,6 +266,9 @@ function restore({ focused, selected, scrolled, around }: Lost, place: HTMLEleme
 
 function scrollerAround(place: HTMLElement): HTMLElement | null {
   let one = place.parentElement;
-  while (one && getComputedStyle(one).display === "contents") one = one.parentElement;
-  return one && /auto|scroll/.test(getComputedStyle(one).overflowY) ? one : null;
+  while (one && getComputedStyle(one).display === "contents")
+    one = one.parentElement;
+  return one && /auto|scroll/.test(getComputedStyle(one).overflowY)
+    ? one
+    : null;
 }

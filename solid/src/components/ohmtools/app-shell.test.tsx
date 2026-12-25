@@ -23,8 +23,10 @@ const change = (how: () => void) => {
   how();
   flush();
 };
-const box = (one: { element: () => Element }) => one.element().getBoundingClientRect();
-const named = (...labels: string[]): View[] => labels.map((label) => ({ value: label, label }));
+const box = (one: { element: () => Element }) =>
+  one.element().getBoundingClientRect();
+const named = (...labels: string[]): View[] =>
+  labels.map((label) => ({ value: label, label }));
 const tab = (name: string) => page.getByRole("tab", { name, exact: true });
 
 test("the shell's title and its toasts follow the app's language", async () => {
@@ -45,18 +47,27 @@ test("the shell's title and its toasts follow the app's language", async () => {
   await expect.element(close("Notifications", "Close")).toBeVisible();
 
   change(() => setLocale("de"));
-  await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Stundenplan");
-  await expect.element(page.getByRole("banner").getByText("Plan", { exact: true })).toBeVisible();
+  await expect
+    .element(page.getByRole("heading", { level: 1 }))
+    .toHaveTextContent("Stundenplan");
+  await expect
+    .element(page.getByRole("banner").getByText("Plan", { exact: true }))
+    .toBeVisible();
   await userEvent.click(close("Benachrichtigungen", "Schließen"));
   await expect.element(page.getByText("Offline")).not.toBeInTheDocument();
 });
 
 test("a message about the whole app stands in the middle of its edge", async () => {
-  render(() => <AppShell locale="en" title="App" brand="App" children={<p>Content</p>} />);
+  render(() => (
+    <AppShell locale="en" title="App" brand="App" children={<p>Content</p>} />
+  ));
   const above = centeredToast.top("Read only", { duration: Infinity });
   const below = centeredToast.bottom("Update ready", { duration: Infinity });
-  const place = (text: string) => box(page.getByRole("region").filter({ hasText: text }));
-  await expect.element(page.getByRole("button", { name: "Close" })).toHaveLength(2);
+  const place = (text: string) =>
+    box(page.getByRole("region").filter({ hasText: text }));
+  await expect
+    .element(page.getByRole("button", { name: "Close" }))
+    .toHaveLength(2);
   expect(place("Read only").top).toBe(24);
   expect(place("Update ready").bottom).toBe(WIDE[1] - 24);
   for (const { left, width } of [place("Read only"), place("Update ready")])
@@ -128,7 +139,9 @@ const comesFrom = () => {
   const moves = document
     .querySelector("main")!
     .getAnimations()
-    .map(({ effect }) => String((effect as KeyframeEffect).getKeyframes()[0]!["transform"]));
+    .map(({ effect }) =>
+      String((effect as KeyframeEffect).getKeyframes()[0]!["transform"]),
+    );
   return moves.at(-1);
 };
 
@@ -165,7 +178,8 @@ test("tabs that fit a phone's bar fill it, all grown alike", async () => {
   const [first, last] = [box(tab("Day")), box(tab("All the weeks"))];
   expect(first.left - list.left).toBeCloseTo(3, 1);
   expect(list.right - last.right).toBeCloseTo(3, 1);
-  const beside = (name: string) => box(tab(name)).width - box(tab(name).getByText(name)).width;
+  const beside = (name: string) =>
+    box(tab(name)).width - box(tab(name).getByText(name)).width;
   expect(beside("Day")).toBeCloseTo(beside("All the weeks"), 1);
 });
 
@@ -196,7 +210,9 @@ test("a label that is an element is made once, not again with each pick", async 
 
 test("a closed app listens to nothing any more", async () => {
   const outside = document.body.appendChild(document.createElement("button"));
-  const app = render(() => <AppShell locale="en" title="App" brand="App" children={<p>App</p>} />);
+  const app = render(() => (
+    <AppShell locale="en" title="App" brand="App" children={<p>App</p>} />
+  ));
   outside.focus();
   expect(lastUsed()).toEqual([outside]);
   app.unmount();
@@ -228,7 +244,12 @@ test("an app without views has no bar, one that gets views does", async () => {
   render(() => (
     <AppShell locale="en" title="App" brand="App">
       <Show when={views()}>
-        <Views label="Views" views={named("Day", "Week")} value="Day" onValueChange={() => {}} />
+        <Views
+          label="Views"
+          views={named("Day", "Week")}
+          value="Day"
+          onValueChange={() => {}}
+        />
       </Show>
       <p>Content</p>
     </AppShell>
@@ -259,7 +280,9 @@ test("what is unfolded stays as it is while the title changes, and is in the pag
 test("picking a view makes nothing anew", async () => {
   showViews(named("Day", "Week", "Month"));
   const week = tab("Week").element() as HTMLElement;
-  const { artifact } = await captureArtifact(() => week.click(), { scenario: "views-pick" });
+  const { artifact } = await captureArtifact(() => week.click(), {
+    scenario: "views-pick",
+  });
   expect(tab("Week").element()).toBe(week);
   expect(artifact).toHaveNoDiagnostics();
   expect(artifact).toStayWithinRerunBudget(3, { scope: OWN_SCOPES });

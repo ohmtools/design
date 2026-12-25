@@ -4,7 +4,8 @@ import { useEffect, type ReactNode } from "react";
 export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const query = matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => document.documentElement.classList.toggle("dark", query.matches);
+    const apply = () =>
+      document.documentElement.classList.toggle("dark", query.matches);
 
     apply();
     query.addEventListener("change", apply);

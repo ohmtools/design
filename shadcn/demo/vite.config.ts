@@ -6,6 +6,10 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   // With the compiler, as in the apps.
-  plugins: [react(), tailwindcss(), babel({ presets: [reactCompilerPreset()] })],
+  plugins: [
+    react(),
+    tailwindcss(),
+    babel({ presets: [reactCompilerPreset()] }),
+  ],
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
 });

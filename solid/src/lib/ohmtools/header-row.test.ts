@@ -14,9 +14,13 @@ test("where no tab fits beside a long name, the views leave the row on short scr
 });
 
 test("one tab that is narrower than the least room needs no more than itself", () => {
-  expect(fitsOneRow({ ...phone, brand: 240, views: 50, short: true })).toBe(true);
+  expect(fitsOneRow({ ...phone, brand: 240, views: 50, short: true })).toBe(
+    true,
+  );
 });
 
 test("a header without views has one row", () => {
-  expect(fitsOneRow({ ...phone, brand: 424, views: 0, short: false })).toBe(true);
+  expect(fitsOneRow({ ...phone, brand: 424, views: 0, short: false })).toBe(
+    true,
+  );
 });

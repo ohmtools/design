@@ -5,14 +5,21 @@ import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-function Tabs({ className, orientation = "horizontal", ...props }: TabsPrimitive.Root.Props) {
+function Tabs({
+  className,
+  orientation = "horizontal",
+  ...props
+}: TabsPrimitive.Root.Props) {
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
       data-orientation={orientation}
       // shadcn's only styles with it; Base UI needs it for the up and down keys.
       orientation={orientation}
-      className={cn("gap-2 group/tabs flex data-horizontal:flex-col", className)}
+      className={cn(
+        "gap-2 group/tabs flex data-horizontal:flex-col",
+        className,
+      )}
       {...props}
     />
   );
@@ -58,7 +65,9 @@ function TabsList({
     const list = ref.current;
     if (!list || variant !== "default") return;
     const measure = (picked: boolean) => {
-      const tab = list.querySelector<HTMLElement>("[data-slot=tabs-trigger][data-active]");
+      const tab = list.querySelector<HTMLElement>(
+        "[data-slot=tabs-trigger][data-active]",
+      );
       if (!tab) return setActive(null);
       const vertical = list.dataset.orientation === "vertical";
       const left = tab.offsetLeft;
@@ -77,7 +86,9 @@ function TabsList({
     measure(false);
     const sizes = new ResizeObserver(() => flushSync(() => measure(false)));
     const observeTabs = () => {
-      const tabs = list.querySelectorAll(":scope > :not([data-slot=tabs-indicator])");
+      const tabs = list.querySelectorAll(
+        ":scope > :not([data-slot=tabs-indicator])",
+      );
       for (const tab of tabs) sizes.observe(tab);
     };
     sizes.observe(list);

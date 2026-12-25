@@ -195,7 +195,10 @@ test.describe("without motion", () => {
     await expectNextBackToLeaveTheApp(page);
   });
 
-  test("forward brings no closed page back and stays where it was", async ({ open, step }) => {
+  test("forward brings no closed page back and stays where it was", async ({
+    open,
+    step,
+  }) => {
     test.skip(step !== "narrow", "the same wherever there are pages");
     const page = await open("back");
     await button(page, "Help").click();
@@ -208,7 +211,10 @@ test.describe("without motion", () => {
     await expectNextBackToLeaveTheApp(page);
   });
 
-  test("a reload with a page open leaves none of its entries behind", async ({ open, step }) => {
+  test("a reload with a page open leaves none of its entries behind", async ({
+    open,
+    step,
+  }) => {
     test.skip(step !== "narrow", "the same wherever there are pages");
     const page = await open("back");
     await button(page, "Groups").click();
@@ -284,7 +290,10 @@ test.describe("without motion", () => {
     for (const way of ["arrow", "back"]) {
       await button(page, "Help").click();
       await expectDepth(page, 1);
-      await page.evaluate((to) => history.replaceState({ at: to }, "", `#${to}`), way);
+      await page.evaluate(
+        (to) => history.replaceState({ at: to }, "", `#${to}`),
+        way,
+      );
       if (way === "back") await page.goBack();
       else await button(page, "Back").click();
       await expect(title(page, "Help")).toBeHidden();

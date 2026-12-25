@@ -15,5 +15,8 @@ test("where no tab fits beside a long name, the views leave the row on short scr
 });
 
 test("a header without views has one row", () => {
-  assert.equal(fitsOneRow({ ...phone, brand: 400, views: 0, short: false }), true);
+  assert.equal(
+    fitsOneRow({ ...phone, brand: 400, views: 0, short: false }),
+    true,
+  );
 });

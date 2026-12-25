@@ -7,7 +7,8 @@ async function toastBox(page: Page, text: string) {
   await restingBox(title);
   return title.evaluate((element) => {
     let box = element;
-    while (parseFloat(getComputedStyle(box).borderTopWidth) === 0) box = box.parentElement!;
+    while (parseFloat(getComputedStyle(box).borderTopWidth) === 0)
+      box = box.parentElement!;
     const { left, right, top, bottom } = box.getBoundingClientRect();
     return { left, right, top, bottom };
   });
@@ -97,13 +98,19 @@ test("a screen reader finds the app's name as the one heading of the first level
   const page = await open("shell");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(["Planner"]);
   await button(page, "Copy link").click();
-  const region = page.getByRole("region", { name: /^(Messages|Notifications)/ });
+  const region = page.getByRole("region", {
+    name: /^(Messages|Notifications)/,
+  });
   await expect(region.getByText("Link copied")).toBeVisible();
   const spoken = page.locator("[aria-live], [role=status], [role=alert]");
   await expect(spoken.filter({ hasText: "Link copied" })).toBeAttached();
 });
 
-test("a toast goes by itself, but not while the pointer is on it", async ({ page, open, step }) => {
+test("a toast goes by itself, but not while the pointer is on it", async ({
+  page,
+  open,
+  step,
+}) => {
   test.skip(step !== "wide", "only a mouse rests on something");
   await page.clock.install({ time: 0 });
   await open("shell");
@@ -119,7 +126,10 @@ test("a toast goes by itself, but not while the pointer is on it", async ({ page
   await expect(message).toBeHidden();
 });
 
-test("a toast with the id of one in sight takes its place", async ({ open, step }) => {
+test("a toast with the id of one in sight takes its place", async ({
+  open,
+  step,
+}) => {
   test.skip(step !== "wide", "the same on every step");
   const page = await open("shell");
   await button(page, "Fail").click();
@@ -181,13 +191,17 @@ test("a toast's button works with the keyboard, which goes on where it was", asy
   await page.keyboard.press("Enter");
   await expect(toast(page, "New version")).toBeVisible();
   const reload = button(page, "Reload");
-  const reached = () => reload.evaluate((element) => element === document.activeElement);
-  for (let tabs = 0; tabs < 20 && !(await reached()); tabs++) await page.keyboard.press("Tab");
+  const reached = () =>
+    reload.evaluate((element) => element === document.activeElement);
+  for (let tabs = 0; tabs < 20 && !(await reached()); tabs++)
+    await page.keyboard.press("Tab");
   await expect(reload).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByText("Update done")).toBeVisible();
   await expect(reload).toBeHidden();
-  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
+  expect(
+    await page.evaluate(() => document.activeElement === document.body),
+  ).toBe(false);
 });
 
 test("over a dialog, where Tab goes round, F6 leads to a toast and back, and a screen reader hears so with the toast", async ({
@@ -197,9 +211,12 @@ test("over a dialog, where Tab goes round, F6 leads to a toast and back, and a s
   const page = await open("shell");
   await button(page, "New entry").click();
   await button(page, "Check entry").click();
-  const heard = page.locator("[data-ui-sdk-announcer]").filter({ hasText: "Entry checked" });
+  const heard = page
+    .locator("[data-ui-sdk-announcer]")
+    .filter({ hasText: "Entry checked" });
   await expect(heard).toContainText(step === "wide" ? "F6" : "Entry checked");
-  if (step === "narrow") await expect(heard, "a phone has no F6").not.toContainText("F6");
+  if (step === "narrow")
+    await expect(heard, "a phone has no F6").not.toContainText("F6");
   if (step !== "wide") return;
   const check = button(page, "Check entry");
   await check.focus();
@@ -215,15 +232,24 @@ test("over a dialog, where Tab goes round, F6 leads to a toast and back, and a s
   await expect(check).toBeFocused();
 });
 
-test("a toast is set in the app's type, not in the system's", async ({ open, step }) => {
+test("a toast is set in the app's type, not in the system's", async ({
+  open,
+  step,
+}) => {
   test.skip(step !== "wide", "the same on every step");
   const page = await open("shell");
   await button(page, "Copy link").click();
   const type = (text: string) =>
     toast(page, text).evaluate((element) => {
       const { fontFamily, fontSize } = getComputedStyle(element);
-      return { app: fontFamily === getComputedStyle(document.body).fontFamily, fontSize };
+      return {
+        app: fontFamily === getComputedStyle(document.body).fontFamily,
+        fontSize,
+      };
     });
   expect(await type("Link copied")).toEqual({ app: true, fontSize: "14px" });
-  expect(await type("Paste it anywhere")).toEqual({ app: true, fontSize: "12px" });
+  expect(await type("Paste it anywhere")).toEqual({
+    app: true,
+    fontSize: "12px",
+  });
 });

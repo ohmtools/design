@@ -29,7 +29,13 @@ test("the controls of a region are those that can be used, in their order", () =
     <div id="own" tabindex="0">12</div>
     <button id="button">13</button>
   `);
-  expect(ids(controlsIn(region))).toEqual(["link", "editable", "summary", "own", "button"]);
+  expect(ids(controlsIn(region))).toEqual([
+    "link",
+    "editable",
+    "summary",
+    "own",
+    "button",
+  ]);
 });
 
 test("a control that explains why it does nothing can have the focus, one that is gone cannot", () => {

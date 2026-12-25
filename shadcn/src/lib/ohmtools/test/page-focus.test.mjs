@@ -130,7 +130,9 @@ test("no text field gets it, which would open the keyboard", () => {
 
 test("a sheet that comes back gives the focus to the button in it that opened the page, not to a field or to what lies outside", () => {
   const seen = { tabIndex: 0, getClientRects: () => [{}] };
-  const [outside, first, opener] = [1, 2, 3].map(() => Object.assign(new Element(), seen));
+  const [outside, first, opener] = [1, 2, 3].map(() =>
+    Object.assign(new Element(), seen),
+  );
   const field = Object.assign(new Element({ typed: true }), seen);
   const inside = [first, opener, field];
   const popup = { contains: (one) => inside.includes(one) };
@@ -138,7 +140,11 @@ test("a sheet that comes back gives the focus to the button in it that opened th
   assert.equal(document.activeElement, body);
   assert.equal(focusLastIn(popup, [first, opener, field, outside]), true);
   assert.equal(document.activeElement, opener);
-  assert.equal(opener.scrolledTo, false, "the sheet stays where it was scrolled to");
+  assert.equal(
+    opener.scrolledTo,
+    false,
+    "the sheet stays where it was scrolled to",
+  );
   let scrolled = 0;
   opener.getBoundingClientRect = () => ({ top: 600, bottom: 640 });
   opener.parentElement = {
@@ -168,7 +174,11 @@ test("a panel open since the page loaded has no opener: its button in the header
   const item = Object.assign(new Element(), { closing: true });
   item.focus();
   item.gone = true;
-  assert.equal(closePage([item]), toggle, "a popup in it that closes along gives it back first");
+  assert.equal(
+    closePage([item]),
+    toggle,
+    "a popup in it that closes along gives it back first",
+  );
   toggle.gone = true;
   toggle.getClientRects = () => [];
 });
@@ -189,10 +199,14 @@ test("a panel that shows another content still knows what opened it, however muc
   const inside = Array.from({ length: 9 }, () => new Element());
   for (const one of inside) one.focus();
   const since = focusTrailSince(opened);
-  for (const one of inside) Object.assign(one, { gone: true, isConnected: false });
+  for (const one of inside)
+    Object.assign(one, { gone: true, isConnected: false });
   assert.equal(closePage(since), opener);
   const later = Array.from({ length: 20 }).reduce(focusTrailSince, since);
-  assert.ok(later.length <= since.length, "the list does not grow with every switch");
+  assert.ok(
+    later.length <= since.length,
+    "the list does not grow with every switch",
+  );
 });
 
 test("what the app has focused meanwhile keeps it", () => {
@@ -218,23 +232,34 @@ test("after a touch no ring shows, not even when the phone's keyboard was used",
 });
 
 // None is marked by Base UI.
-const queried = (controls) => (selector) => (selector.includes("data-tabindex") ? [] : controls);
+const queried = (controls) => (selector) =>
+  selector.includes("data-tabindex") ? [] : controls;
 
 const shown = (one, rects = [{}]) =>
   Object.assign(one, { getClientRects: () => rects, tabIndex: 0 });
 
 test("after a turn of the phone the sheet, too, gives the focus to what opened the page", () => {
   const opener = shown(new Element());
-  const [field, gone] = [shown(new Element({ typed: true })), shown(new Element(), [])];
+  const [field, gone] = [
+    shown(new Element({ typed: true })),
+    shown(new Element(), []),
+  ];
   const focusBefore = [opener, field, gone];
   open = [];
   assert.equal(focusAfter({ turned: true, focusBefore })(), opener);
   // Base UI's own choice.
   assert.equal(focusAfter({ turned: false, focusBefore })(), true);
-  assert.equal(focusAfter({ turned: false, hidden: true, focusBefore })(), opener);
+  assert.equal(
+    focusAfter({ turned: false, hidden: true, focusBefore })(),
+    opener,
+  );
   assert.equal(focusAfter({ turned: true, focusBefore: [gone] })(), true);
   const turning = () => true;
-  assert.equal(focusAfter({ turned: true, turning, focusBefore })(), false, "it is not closing");
+  assert.equal(
+    focusAfter({ turned: true, turning, focusBefore })(),
+    false,
+    "it is not closing",
+  );
 });
 
 test("after a touch the focus goes there without the ring Base UI would show, closed by a key it is left to Base UI", () => {
@@ -257,7 +282,10 @@ test("after a turn a question gives the focus to the dialog under it, not to a b
     focus: () => {},
   };
   open = [dialog];
-  assert.equal(focusAfter({ turned: true, focusBefore: [behind] })(), controls[1]);
+  assert.equal(
+    focusAfter({ turned: true, focusBefore: [behind] })(),
+    controls[1],
+  );
   controls.length = 0;
   assert.equal(focusAfter({ turned: true, focusBefore: [behind] })(), dialog);
 });
@@ -267,7 +295,10 @@ test("after a turn, too, what the app has focused meanwhile keeps the focus", ()
   const chosen = new Element();
   chosen.closest = () => null;
   document.activeElement = chosen;
-  assert.equal(focusAfter({ turned: true, focusBefore: [shown(new Element())] })(), false);
+  assert.equal(
+    focusAfter({ turned: true, focusBefore: [shown(new Element())] })(),
+    false,
+  );
 });
 
 const page = (role) => ({ inert: false, getAttribute: () => role });
@@ -326,7 +357,11 @@ test("the settings opened from a panel cover it, in whatever order a turned phon
 });
 
 const field = {};
-const under = { ownerDocument: { body }, contains: (one) => one === field, closest: () => null };
+const under = {
+  ownerDocument: { body },
+  contains: (one) => one === field,
+  closest: () => null,
+};
 const press = (change) => ({
   key: "Escape",
   repeat: false,
@@ -345,7 +380,9 @@ test("Esc goes back from anywhere on the page, also when nothing has the focus",
 
 test("Esc in a popup or with a page over this one is not for this one", () => {
   assert.ok(!goesBack(press({ target: {} }), under));
-  assert.ok(!goesBack(press({ target: body }), { ...under, closest: () => ({}) }));
+  assert.ok(
+    !goesBack(press({ target: body }), { ...under, closest: () => ({}) }),
+  );
 });
 
 test("Esc that a field has used to restore its value does not also leave the page", () => {
@@ -380,12 +417,14 @@ test("Esc held to leave a question does not close the dialog under it, too", () 
 const popupWith = (...controls) => ({
   getBoundingClientRect: () => ({ bottom: 600 }),
   querySelectorAll: () =>
-    controls.map(({ bottom, tabIndex = 0, disabled = false, shown = true }) => ({
-      tabIndex,
-      matches: () => disabled,
-      getClientRects: () => (shown ? [{}] : []),
-      getBoundingClientRect: () => ({ bottom }),
-    })),
+    controls.map(
+      ({ bottom, tabIndex = 0, disabled = false, shown = true }) => ({
+        tabIndex,
+        matches: () => disabled,
+        getClientRects: () => (shown ? [{}] : []),
+        getBoundingClientRect: () => ({ bottom }),
+      }),
+    ),
 });
 
 test("a long text opens at its beginning, its only button is out of sight", () => {
@@ -485,12 +524,16 @@ test("a field that focuses itself keeps the focus, whatever the popup would focu
   assert.equal(unlessFocused(popup, { current: other })("keyboard"), false);
   document.activeElement = body;
   assert.equal(unlessFocused(popup, { current: other })("keyboard"), other);
-  assert.equal(unlessFocused(popup, (openedBy) => openedBy === "touch")("touch"), true);
+  assert.equal(
+    unlessFocused(popup, (openedBy) => openedBy === "touch")("touch"),
+    true,
+  );
   assert.equal(unlessFocused(popup, true)(""), true);
 });
 
 test("a press that began beside a list or a popover does not close the dialog under it, too", () => {
-  const inPopup = (popup) => Object.assign(new Element(), { closest: () => popup });
+  const inPopup = (popup) =>
+    Object.assign(new Element(), { closest: () => popup });
   let open = true;
   const change = onePopupPerEsc((next) => (open = next));
   const click = (popup) => {
@@ -528,7 +571,12 @@ test("a sidebar takes over the focus the page or the sheet had, but none that is
 
 test("a trigger out of sight after a turn is scrolled to in its own scroller, the page around stays", () => {
   const box = (top, bottom) => ({ top, bottom, height: bottom - top });
-  const around = (parentElement, overflowY, rect, offsetHeight = rect.height) => ({
+  const around = (
+    parentElement,
+    overflowY,
+    rect,
+    offsetHeight = rect.height,
+  ) => ({
     parentElement,
     overflowY,
     offsetHeight,
@@ -553,7 +601,11 @@ test("a trigger out of sight after a turn is scrolled to in its own scroller, th
   assert.equal(scroller.by, 220);
   const comingIn = around(shell, "auto", box(0, 95), 100);
   bringIntoSight(trigger(box(180, 190), comingIn));
-  assert.equal(Math.round(comingIn.by), 100, "of a dialog that is still a little smaller");
+  assert.equal(
+    Math.round(comingIn.by),
+    100,
+    "of a dialog that is still a little smaller",
+  );
 });
 
 test("Tab reaches what stands in a popover again as the focus comes back from a question that is gone", () => {
@@ -572,7 +624,11 @@ test("Tab reaches what stands in a popover again as the focus comes back from a 
   const opener = Object.assign(new Element(), { closest: () => popup });
   opener.focus();
   const left = controls.map((one) => one.attributes);
-  assert.deepEqual(left, [{}, { tabindex: "0" }, { tabindex: "-1", "data-tabindex": "-1" }]);
+  assert.deepEqual(left, [
+    {},
+    { tabindex: "0" },
+    { tabindex: "-1", "data-tabindex": "-1" },
+  ]);
 });
 
 test("a field that focused itself is gone with the popup: what opened it gets the focus, unless Base UI or the app has given it on", async () => {
@@ -598,7 +654,10 @@ test("an entry deleted by its own menu gives the focus to the control used last 
   const behind = shown(new Element());
   const field = shown(new Element({ typed: true }));
   const [used, first] = [shown(new Element()), shown(new Element())];
-  const deleted = Object.assign(shown(new Element(), []), { isConnected: false, gone: true });
+  const deleted = Object.assign(shown(new Element(), []), {
+    isConnected: false,
+    gone: true,
+  });
   const dialog = Object.assign(new Element(), {
     inside: [first, used, field],
     contains: (one) => dialog.inside.includes(one),
@@ -615,7 +674,11 @@ test("an entry deleted by its own menu gives the focus to the control used last 
   };
   assert.equal(await close([behind, used, field, deleted]), used);
   assert.equal(await close([behind, field, deleted]), dialog);
-  assert.equal(await close([behind, used, deleted], first), first, "the app's choice");
+  assert.equal(
+    await close([behind, used, deleted], first),
+    first,
+    "the app's choice",
+  );
   open = [];
   assert.equal(await close([behind, field, deleted]), behind);
 });
@@ -674,8 +737,15 @@ test("Esc with the focus nowhere goes to the popup on top alone, or a popover wo
     [0, 1, 0, 0],
   );
   assert.equal(popover.got[0].repeat, true, "held, it still closes one only");
-  assert.deepEqual(pressEsc([popup({ uses: false })]), { stopped: true, prevented: false });
+  assert.deepEqual(pressEsc([popup({ uses: false })]), {
+    stopped: true,
+    prevented: false,
+  });
   const untouched = { stopped: false, prevented: false };
-  assert.deepEqual(pressEsc([dialog], new Element()), untouched, "the popup has the focus");
+  assert.deepEqual(
+    pressEsc([dialog], new Element()),
+    untouched,
+    "the popup has the focus",
+  );
   assert.deepEqual(pressEsc([]), untouched, "a page takes it itself");
 });

@@ -7,7 +7,8 @@ test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 const LONG_ENTRY =
   "Electromagnetic fields and waves in matter, with exercises, a laboratory and an excursion";
-const LONG_WORD = "Electromagneticfieldsandwavesinmatterwithexercisesalaboratoryandanexcursion";
+const LONG_WORD =
+  "Electromagneticfieldsandwavesinmatterwithexercisesalaboratoryandanexcursion";
 
 test("the main button is on top, full width and high enough for a finger on phones, else on the right", async ({
   open,
@@ -61,7 +62,9 @@ test("a dialog's close button stays in its corner while the dialog scrolls, clea
   await page.getByText("Line 40", { exact: true }).scrollIntoViewIfNeeded();
   await expect(title).not.toBeInViewport();
   const after = (await close.boundingBox())!;
-  expect([after.x, after.y].map(Math.round)).toEqual([before.x, before.y].map(Math.round));
+  expect([after.x, after.y].map(Math.round)).toEqual(
+    [before.x, before.y].map(Math.round),
+  );
   await close.click();
   await expect(page.getByText("1 cancelled")).toBeVisible();
 });
@@ -78,18 +81,26 @@ test("long entries wrap in a drawer, on the left and high enough for a finger, t
     await opener.click();
     const list = popup(page, "Subject");
     await restingBox(list);
-    const starts = await Promise.all(["Maths", name].map((one) => textStart(list, one)));
-    expect(starts[0]).toBeCloseTo(starts[1]!, 0);
-    expect((await entry(list, "Maths").boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    await expectInWindow(page, (await entry(list, name).boundingBox())!);
-    expect(await entry(list, name).evaluate((one) => one.scrollWidth <= one.clientWidth)).toBe(
-      true,
+    const starts = await Promise.all(
+      ["Maths", name].map((one) => textStart(list, one)),
     );
+    expect(starts[0]).toBeCloseTo(starts[1]!, 0);
+    expect(
+      (await entry(list, "Maths").boundingBox())!.height,
+    ).toBeGreaterThanOrEqual(44);
+    await expectInWindow(page, (await entry(list, name).boundingBox())!);
+    expect(
+      await entry(list, name).evaluate(
+        (one) => one.scrollWidth <= one.clientWidth,
+      ),
+    ).toBe(true);
     await entry(list, name).click();
     await expect(list).toBeHidden();
     expect(await restingBox(opener)).toEqual(before);
     const text = opener.getByText(name, { exact: true });
-    expect(await text.evaluate((one) => getComputedStyle(one).textOverflow)).toBe("ellipsis");
+    expect(
+      await text.evaluate((one) => getComputedStyle(one).textOverflow),
+    ).toBe("ellipsis");
   }
 });
 
@@ -125,8 +136,13 @@ test("a menu hangs at its button, as wide as its longest row and never out of th
     await page.keyboard.press("Escape");
   }
   await button(page, "More").click();
-  const [long, short] = [entry(page, "Move to another timetable"), entry(page, "Copy")];
-  expect((await restingBox(long)).height).toBe((await restingBox(short)).height);
+  const [long, short] = [
+    entry(page, "Move to another timetable"),
+    entry(page, "Copy"),
+  ];
+  expect((await restingBox(long)).height).toBe(
+    (await restingBox(short)).height,
+  );
 });
 
 test("on a phone on its side popups fit the window, and their last button can be reached", async ({
@@ -158,7 +174,9 @@ test("every popup is frosted glass", async ({ open, step }) => {
     popup.evaluate((one: Element | null) => {
       for (; one; one = one.parentElement) {
         const { backdropFilter, backgroundColor } = getComputedStyle(one);
-        const alpha = Number(/[/,] (0?\.\d+)\)$/.exec(backgroundColor)?.[1] ?? 1);
+        const alpha = Number(
+          /[/,] (0?\.\d+)\)$/.exec(backgroundColor)?.[1] ?? 1,
+        );
         if (/blur/.test(backdropFilter)) return alpha > 0.5 && alpha < 0.95;
       }
       return false;
@@ -184,7 +202,12 @@ test("every popup is frosted glass", async ({ open, step }) => {
 
 /** 255 is white, the ground in light mode */
 async function groundBeside(page: Page) {
-  const clip = { x: page.viewportSize()!.width - 4, y: 70, width: 1, height: 1 };
+  const clip = {
+    x: page.viewportSize()!.width - 4,
+    y: 70,
+    width: 1,
+    height: 1,
+  };
   const shot = (await page.screenshot({ clip })).toString("base64");
   return page.evaluate(async (data) => {
     const image = new Image();
@@ -224,8 +247,12 @@ async function watchMotion(page: Page) {
     const seen = { longest: 0, tops: [] as number[] };
     const look = () => {
       for (const { effect } of document.getAnimations()) {
-        if ((effect as KeyframeEffect).target?.matches("button, input")) continue;
-        seen.longest = Math.max(seen.longest, Number(effect!.getComputedTiming().duration));
+        if ((effect as KeyframeEffect).target?.matches("button, input"))
+          continue;
+        seen.longest = Math.max(
+          seen.longest,
+          Number(effect!.getComputedTiming().duration),
+        );
       }
       const popup = document.querySelector("[role=dialog]");
       if (popup) seen.tops.push(popup.getBoundingClientRect().top);
@@ -236,14 +263,20 @@ async function watchMotion(page: Page) {
   });
   return () =>
     page.evaluate(() => {
-      const { seen } = window as unknown as { seen: { longest: number; tops: number[] } };
+      const { seen } = window as unknown as {
+        seen: { longest: number; tops: number[] };
+      };
       const { longest, tops } = seen;
       Object.assign(seen, { longest: 0, tops: [] });
       return { longest, from: Math.max(...tops) - Math.min(...tops) };
     });
 }
 
-test("popups come and go with a movement, a drawer from below", async ({ open, page, step }) => {
+test("popups come and go with a movement, a drawer from below", async ({
+  open,
+  page,
+  step,
+}) => {
   test.skip(step === "compact", "the same as on wide screens");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open("popup-dialogs");
@@ -282,7 +315,9 @@ test("text in a popup is 14px, its title 16px", async ({ open, step }) => {
   test.skip(step === "compact", "the same as on wide screens");
   const page = await open("popup-dialogs");
   const size = (text: string) =>
-    page.getByText(text, { exact: true }).evaluate((one) => getComputedStyle(one).fontSize);
+    page
+      .getByText(text, { exact: true })
+      .evaluate((one) => getComputedStyle(one).fontSize);
   await button(page, "Long question").click();
   expect(await size("Delete all of it?")).toBe("16px");
   expect(await size("Line 1")).toBe("14px");

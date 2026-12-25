@@ -8,7 +8,9 @@ import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { Button } from "~/components/ui/button";
 import { createPanels } from "~/lib/ohmtools/open-state";
 
-const Outlined = (props: ComponentProps<"button">) => <Button variant="outline" {...props} />;
+const Outlined = (props: ComponentProps<"button">) => (
+  <Button variant="outline" {...props} />
+);
 
 /** What the app takes away while it is open or has the focus */
 export default function Vanishing() {
@@ -21,13 +23,21 @@ export default function Vanishing() {
       title="Vanishing"
       brand="Vanishing"
       actions={
-        <Button {...panels.button("notes")} variant="ghost" size="icon" aria-label="Notes">
+        <Button
+          {...panels.button("notes")}
+          variant="ghost"
+          size="icon"
+          aria-label="Notes"
+        >
           <Bell />
         </Button>
       }
     >
       <div class="p-4">
-        <PopupPopover title="Items" trigger={(trigger) => <Outlined {...trigger}>Items</Outlined>}>
+        <PopupPopover
+          title="Items"
+          trigger={(trigger) => <Outlined {...trigger}>Items</Outlined>}
+        >
           <For each={items()} fallback={<p>Nothing left</p>}>
             {(item) => (
               <PopupMenu
@@ -41,7 +51,11 @@ export default function Vanishing() {
         </PopupPopover>
       </div>
       <Show when={hasPanel()}>
-        <Panel {...panels.panel("notes")} title="Notes" storageKey="demo.vanishing.notes">
+        <Panel
+          {...panels.panel("notes")}
+          title="Notes"
+          storageKey="demo.vanishing.notes"
+        >
           <Outlined class="self-start" onClick={() => setHasPanel(false)}>
             Remove the panel
           </Outlined>

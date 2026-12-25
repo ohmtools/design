@@ -105,20 +105,29 @@ test("components.json: another style is reported", () => {
 });
 
 test("uppercase is found per file type", () => {
-  assert.deepEqual(checkUppercase('<p className="text-xs uppercase">', "a.tsx"), [
+  assert.deepEqual(
+    checkUppercase('<p className="text-xs uppercase">', "a.tsx"),
+    ["line 1: uppercase text"],
+  );
+  assert.deepEqual(
+    checkUppercase("a {\n  text-transform: uppercase;\n}", "a.css"),
+    ["line 2: uppercase text"],
+  );
+  assert.deepEqual(checkUppercase("\\MakeUppercase{Gegeben}", "a.cls"), [
     "line 1: uppercase text",
   ]);
-  assert.deepEqual(checkUppercase("a {\n  text-transform: uppercase;\n}", "a.css"), [
-    "line 2: uppercase text",
-  ]);
-  assert.deepEqual(checkUppercase("\\MakeUppercase{Gegeben}", "a.cls"), ["line 1: uppercase text"]);
   assert.deepEqual(checkUppercase("s.toUpperCase()", "a.ts"), []);
-  assert.deepEqual(checkUppercase('<p className="tracking-wider">', "a.tsx"), []);
+  assert.deepEqual(
+    checkUppercase('<p className="tracking-wider">', "a.tsx"),
+    [],
+  );
 });
 
 test("reduced motion also stills the view transitions an app starts itself, which `*` does not match", () => {
   const css = read(DESIGN_CSS);
-  const rule = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+  const rule = css.slice(
+    css.indexOf("@media (prefers-reduced-motion: reduce)"),
+  );
   for (const part of ["group", "image-pair", "old", "new"]) {
     assert.match(
       rule,

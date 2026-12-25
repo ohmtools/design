@@ -10,7 +10,10 @@ const Tooltip = (props: ComponentProps<typeof TooltipPrimitive.Tooltip>) => (
 
 const TooltipTrigger = TooltipPrimitive.TooltipTrigger;
 
-type TooltipContentProps = Omit<ComponentProps<typeof TooltipPrimitive.TooltipContent>, "class"> & {
+type TooltipContentProps = Omit<
+  ComponentProps<typeof TooltipPrimitive.TooltipContent>,
+  "class"
+> & {
   class?: string;
 };
 

@@ -33,9 +33,15 @@ globalThis.document = {
 };
 globalThis.window = {
   addEventListener() {},
-  visualViewport: { scale: 1, offsetTop: 0, height: HEIGHT, addEventListener() {} },
+  visualViewport: {
+    scale: 1,
+    offsetTop: 0,
+    height: HEIGHT,
+    addEventListener() {},
+  },
 };
-const lift = () => Math.abs(/^0 (-?\d+)px$/.exec(document.body.style.translate)?.[1] ?? 0);
+const lift = () =>
+  Math.abs(/^0 (-?\d+)px$/.exec(document.body.style.translate)?.[1] ?? 0);
 
 const { keepFieldsAboveKeyboard } = await import("../keyboard.ts");
 keepFieldsAboveKeyboard();

@@ -11,7 +11,11 @@ import {
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@/lib/utils";
 import { Drawer } from "@/components/ui/drawer";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Kept, KeptHere, useKept } from "@/components/ohmtools/kept";
 import {
   PhoneDrawerContent,
@@ -22,7 +26,12 @@ import {
   useTriggerInSight,
   type PopupActions,
 } from "@/components/ohmtools/phone-drawer";
-import { focusAfter, focusInSight, onePopupPerEsc, unlessFocused } from "@/lib/ohmtools/page-focus";
+import {
+  focusAfter,
+  focusInSight,
+  onePopupPerEsc,
+  unlessFocused,
+} from "@/lib/ohmtools/page-focus";
 import { useScrim } from "@/lib/ohmtools/scrim";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useInTurn, usePopupOpen } from "@/lib/ohmtools/use-back";
@@ -82,7 +91,11 @@ export function ResponsivePopover({
       // Else a press outside closes the dialog, too.
       modal={inDialog}
       onOpenChange={onePopupPerEsc((next, details) => {
-        if (!next && details.reason === "outside-press" && isOver(popup.current, details.event)) {
+        if (
+          !next &&
+          details.reason === "outside-press" &&
+          isOver(popup.current, details.event)
+        ) {
           details.cancel();
           return;
         }
@@ -121,7 +134,10 @@ export function ResponsivePopover({
           align={align}
           side={side}
           aria-label={title}
-          className={cn("max-h-(--available-height) overflow-y-auto", className)}
+          className={cn(
+            "max-h-(--available-height) overflow-y-auto",
+            className,
+          )}
         >
           {place}
         </PopoverContent>
@@ -163,6 +179,8 @@ function isOver(popup: HTMLElement | null, { target }: Event): boolean {
   return (
     other !== null &&
     popup !== null &&
-    (popup.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+    (popup.compareDocumentPosition(other) &
+      Node.DOCUMENT_POSITION_FOLLOWING) !==
+      0
   );
 }

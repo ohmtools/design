@@ -5,8 +5,10 @@ const PHONE = { width: 390, height: 844 };
 const PHONE_SIDEWAYS = { width: 844, height: 390 };
 const SMALL_PHONE_SIDEWAYS = { width: 568, height: 320 };
 
-const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
-const boxOf = async (page: Page, name: string) => (await button(page, name).boundingBox())!;
+const tab = (page: Page, name: string) =>
+  page.getByRole("tab", { name, exact: true });
+const boxOf = async (page: Page, name: string) =>
+  (await button(page, name).boundingBox())!;
 
 /** Resolves with how many rows the header has once a resize has settled */
 async function rows(page: Page) {
@@ -58,13 +60,18 @@ test("what is typed in the view's controls and its focus stay when the phone is 
   open,
   step,
 }) => {
-  test.skip(step !== "narrow", "the views change their place only where the step changes");
+  test.skip(
+    step !== "narrow",
+    "the views change their place only where the step changes",
+  );
   const page = await open("shell");
   const filter = field(page, "Filter");
   await filter.fill("exam");
   for (const turned of [PHONE_SIDEWAYS, PHONE]) {
     await page.setViewportSize(turned);
-    await expect(button(page, "Today")).toBeVisible({ visible: turned === PHONE });
+    await expect(button(page, "Today")).toBeVisible({
+      visible: turned === PHONE,
+    });
     await expect(filter).toBeFocused();
     await expect(filter).toHaveValue("exam");
   }
@@ -74,7 +81,10 @@ test("a field left before the turn does not get the focus back, it would open th
   open,
   step,
 }) => {
-  test.skip(step !== "narrow", "the views change their place only where the step changes");
+  test.skip(
+    step !== "narrow",
+    "the views change their place only where the step changes",
+  );
   const page = await open("shell");
   const filter = field(page, "Filter");
   await filter.focus();
@@ -115,10 +125,18 @@ test("a short screen keeps one row, the views scroll in it with the picked tab i
   expect(await taps(page, "All")).toBe(false);
 });
 
-test("on a phone a long name gives way to the buttons", async ({ open, step }) => {
-  test.skip(step !== "narrow", "from compact on the app shortens its name itself");
+test("on a phone a long name gives way to the buttons", async ({
+  open,
+  step,
+}) => {
+  test.skip(
+    step !== "narrow",
+    "from compact on the app shortens its name itself",
+  );
   const page = await open("shell-crowded");
-  const name = await restingBox(page.getByText("Semiconductors in the winter semester"));
+  const name = await restingBox(
+    page.getByText("Semiconductors in the winter semester"),
+  );
   const first = await boxOf(page, "Language");
   const last = await boxOf(page, "Settings");
   expect(name.x + name.width).toBeLessThanOrEqual(first.x);
@@ -141,7 +159,8 @@ test("tabs too long for a phone's bar share its width: the short one is whole, t
     const text = await tab(page, name).getByText(name).boundingBox();
     const whole = await page.evaluate((name) => {
       const probe = document.body.appendChild(document.createElement("span"));
-      probe.style.cssText = "position:fixed;white-space:nowrap;font-size:14px;font-weight:500";
+      probe.style.cssText =
+        "position:fixed;white-space:nowrap;font-size:14px;font-weight:500";
       probe.textContent = name;
       const { width } = probe.getBoundingClientRect();
       probe.remove();
@@ -164,13 +183,17 @@ test("the mark lies on the picked tab, also after other labels have moved it", a
     page.getByRole("tablist").evaluate(async (list) => {
       await new Promise(requestAnimationFrame);
       await new Promise(requestAnimationFrame);
-      const picked = list.querySelector("[role=tab][aria-selected=true]")!.getBoundingClientRect();
+      const picked = list
+        .querySelector("[role=tab][aria-selected=true]")!
+        .getBoundingClientRect();
       const filled = [...list.querySelectorAll("*")].filter(
         (one) => getComputedStyle(one).backgroundColor !== "rgba(0, 0, 0, 0)",
       );
       return filled.map((one) => {
         const { x, width } = one.getBoundingClientRect();
-        return Math.abs(x - picked.x) <= 1 && Math.abs(width - picked.width) <= 1;
+        return (
+          Math.abs(x - picked.x) <= 1 && Math.abs(width - picked.width) <= 1
+        );
       });
     });
   await expect.poll(marked).toEqual([true]);
@@ -193,9 +216,12 @@ test("a view comes in from the side its tab lies on, clicks count meanwhile, and
       for (const { effect } of document.getAnimations()) {
         const movement = effect as KeyframeEffect;
         if (tabs.contains(movement.target)) continue;
-        const { transform = "none", translate = "" }: Partial<ComputedKeyframe> =
-          movement.getKeyframes()[0] ?? {};
-        const x = parseFloat(String(translate)) || new DOMMatrix(String(transform)).m41;
+        const {
+          transform = "none",
+          translate = "",
+        }: Partial<ComputedKeyframe> = movement.getKeyframes()[0] ?? {};
+        const x =
+          parseFloat(String(translate)) || new DOMMatrix(String(transform)).m41;
         if (x) return x > 0 ? "right" : "left";
       }
     });
@@ -205,18 +231,25 @@ test("a view comes in from the side its tab lies on, clicks count meanwhile, and
   await page.mouse.click(x + 10, y + 10);
   await expect(page.getByText("1 searches")).toBeVisible();
   expect(await comesFrom()).toBe("right");
-  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await expect
+    .poll(() => page.evaluate(() => document.getAnimations().length))
+    .toBe(0);
   await tab(page, "Day").click();
   await expect.poll(comesFrom).toBe("left");
 
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await expect
+    .poll(() => page.evaluate(() => document.getAnimations().length))
+    .toBe(0);
   const longest = page.evaluate(async () => {
     let longest = 0;
     const until = performance.now() + 500;
     while (performance.now() < until) {
       for (const { effect } of document.getAnimations())
-        longest = Math.max(longest, Number(effect!.getComputedTiming().endTime));
+        longest = Math.max(
+          longest,
+          Number(effect!.getComputedTiming().endTime),
+        );
       await new Promise(requestAnimationFrame);
     }
     return longest;
@@ -231,24 +264,34 @@ test("header, bar and toasts keep clear of the camera, the corners and the home 
   step,
   browserName,
 }) => {
-  test.skip(browserName !== "chromium", "only Chromium can pretend to have safe areas");
+  test.skip(
+    browserName !== "chromium",
+    "only Chromium can pretend to have safe areas",
+  );
   test.skip(step !== "narrow", "only phones have them");
   const page = await open("shell");
   const cdp = await page.context().newCDPSession(page);
-  const cutOff = (insets: Record<"top" | "bottom" | "left" | "right", number>) =>
-    cdp.send("Emulation.setSafeAreaInsetsOverride", { insets });
+  const cutOff = (
+    insets: Record<"top" | "bottom" | "left" | "right", number>,
+  ) => cdp.send("Emulation.setSafeAreaInsetsOverride", { insets });
 
   await cutOff({ top: 60, bottom: 40, left: 0, right: 0 });
-  await expect.poll(async () => (await boxOf(page, "Settings")).y).toBeGreaterThanOrEqual(60);
+  await expect
+    .poll(async () => (await boxOf(page, "Settings")).y)
+    .toBeGreaterThanOrEqual(60);
   const today = await restingBox(button(page, "Today"));
   expect(today.y + today.height).toBeLessThanOrEqual(PHONE.height - 40);
 
   await page.setViewportSize(PHONE_SIDEWAYS);
   await cutOff({ top: 0, bottom: 40, left: 60, right: 60 });
-  await expect.poll(async () => (await page.getByText("Planner").last().boundingBox())!.x).toBe(60);
+  await expect
+    .poll(async () => (await page.getByText("Planner").last().boundingBox())!.x)
+    .toBe(60);
   await button(page, "Copy link").click();
   const copied = await restingBox(toast(page, "Link copied"));
   expect(copied.y + copied.height).toBeLessThan(PHONE_SIDEWAYS.height - 40);
   const settings = await boxOf(page, "Settings");
-  expect(settings.x + settings.width / 2).toBeLessThanOrEqual(PHONE_SIDEWAYS.width - 60);
+  expect(settings.x + settings.width / 2).toBeLessThanOrEqual(
+    PHONE_SIDEWAYS.width - 60,
+  );
 });

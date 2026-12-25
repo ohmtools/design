@@ -13,9 +13,13 @@ const PAGE = [400, 800] as const;
 beforeEach(() => page.viewport(...PAGE));
 
 const row = (name: string) =>
-  page.getByRole("navigation", { name: "Settings" }).getByRole("button", { name });
-const region = (name: string) => page.getByRole("region", { name, exact: true });
-const button = (name: string) => page.getByRole("button", { name, exact: true });
+  page
+    .getByRole("navigation", { name: "Settings" })
+    .getByRole("button", { name });
+const region = (name: string) =>
+  page.getByRole("region", { name, exact: true });
+const button = (name: string) =>
+  page.getByRole("button", { name, exact: true });
 const change = (how: () => void) => {
   how();
   flush();
@@ -62,7 +66,10 @@ function show() {
             icon: Info,
             label: "About",
             content: () => (
-              <input aria-label="Search" ref={(field) => queueMicrotask(() => field.focus())} />
+              <input
+                aria-label="Search"
+                ref={(field) => queueMicrotask(() => field.focus())}
+              />
             ),
           },
           { value: "late", icon: Info, label: "Late", content: () => <Late /> },
@@ -84,7 +91,9 @@ test("a section that focuses a field of its own as it opens keeps the focus ther
   const { settings } = show();
   change(() => settings.show());
   await row("About").click();
-  await expect.element(page.getByRole("textbox", { name: "Search" })).toHaveFocus();
+  await expect
+    .element(page.getByRole("textbox", { name: "Search" }))
+    .toHaveFocus();
 });
 
 test("without the section it shows a page is the list, a dialog shows the first section", async () => {
@@ -96,7 +105,9 @@ test("without the section it shows a page is the list, a dialog shows the first 
   change(() => setConstants(true));
   await page.viewport(...DIALOG);
   change(() => settings.show("constants"));
-  await expect.element(row("Constants")).toHaveAttribute("aria-current", "page");
+  await expect
+    .element(row("Constants"))
+    .toHaveAttribute("aria-current", "page");
   change(() => setConstants(false));
   await expect.element(row("General")).toHaveAttribute("aria-current", "page");
 });
@@ -106,10 +117,15 @@ test("a note that changes changes the list, the open section stays as it is, wit
   change(() => settings.show("general"));
   const name = page.getByRole("textbox", { name: "Name" });
   await name.fill("Ada");
-  const { artifact } = await captureArtifact(() => change(() => setLanguage("Deutsch")), {
-    scenario: "another note",
-  });
-  await expect.element(page.getByText("The language is Deutsch.")).toBeVisible();
+  const { artifact } = await captureArtifact(
+    () => change(() => setLanguage("Deutsch")),
+    {
+      scenario: "another note",
+    },
+  );
+  await expect
+    .element(page.getByText("The language is Deutsch."))
+    .toBeVisible();
   await expect.element(name).toHaveValue("Ada");
   await expect.element(name).toHaveFocus();
   expect(artifact).toHaveNoDiagnostics();
@@ -126,9 +142,13 @@ test.each([
     await page.viewport(width, height);
     const { settings } = show();
     change(() => settings.show("late"));
-    await expect.element(page.getByRole("heading", { name: "Late" })).toBeVisible();
+    await expect
+      .element(page.getByRole("heading", { name: "Late" }))
+      .toBeVisible();
     await button(wayOut).click();
-    await expect.element(page.getByRole("heading", { name: "Late" })).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("heading", { name: "Late" }))
+      .not.toBeInTheDocument();
   },
 );
 
@@ -136,6 +156,8 @@ test("the head of the dialog is no second banner of the document", async () => {
   await page.viewport(...DIALOG);
   const { settings } = show();
   change(() => settings.show());
-  await expect.element(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
+  await expect
+    .element(page.getByRole("dialog", { name: "Settings" }))
+    .toBeVisible();
   expect(page.getByRole("banner").elements()).toHaveLength(1);
 });

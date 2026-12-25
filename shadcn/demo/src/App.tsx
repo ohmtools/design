@@ -21,7 +21,10 @@ const VIEWS = [
 ] as const;
 type View = (typeof VIEWS)[number]["value"];
 
-const SIZES = ["Small", "Medium", "Large"].map((size) => ({ value: size, label: size }));
+const SIZES = ["Small", "Medium", "Large"].map((size) => ({
+  value: size,
+  label: size,
+}));
 const LOCALES = ["de", "en"] as const;
 const PARAGRAPHS = Array.from({ length: 30 }, (_, i) => `Paragraph ${i + 1}`);
 
@@ -40,7 +43,12 @@ export function App() {
       value: languageName(locale),
       content: (
         <div className="py-6">
-          <LanguageTabs locales={LOCALES} value={locale} onChange={setLocale} label="Language" />
+          <LanguageTabs
+            locales={LOCALES}
+            value={locale}
+            onChange={setLocale}
+            label="Language"
+          />
         </div>
       ),
     },
@@ -50,7 +58,10 @@ export function App() {
       label: "About",
       content: (
         <div className="py-6">
-          <GitHubLink href="https://github.com/ohmtools/design" label="Source code" />
+          <GitHubLink
+            href="https://github.com/ohmtools/design"
+            label="Source code"
+          />
         </div>
       ),
     },
@@ -81,10 +92,18 @@ export function App() {
 
       {view === "popups" ? (
         <div className="relative flex min-h-0 flex-1 flex-col items-start gap-4 overflow-y-auto p-4">
-          <PageEditor title="Edit the name" editLabel="Edit" summary={<span>Hello {name}</span>}>
+          <PageEditor
+            title="Edit the name"
+            editLabel="Edit"
+            summary={<span>Hello {name}</span>}
+          >
             <div className="flex flex-col gap-2">
               <Label htmlFor="name">Name</Label>
-              <Input id="name" value={name} onChange={(event) => setName(event.target.value)} />
+              <Input
+                id="name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+              />
             </div>
           </PageEditor>
           <Popups />
@@ -112,8 +131,14 @@ export function App() {
         onClose={() => panels.hide("groups")}
       >
         <div className="p-4">
-          <Popup kind="menu" title="Group actions" trigger={<Button>Group actions</Button>}>
-            <PopupItem onSelect={() => void toast("Group copied")}>Copy the group</PopupItem>
+          <Popup
+            kind="menu"
+            title="Group actions"
+            trigger={<Button>Group actions</Button>}
+          >
+            <PopupItem onSelect={() => void toast("Group copied")}>
+              Copy the group
+            </PopupItem>
           </Popup>
         </div>
       </Panel>
@@ -141,18 +166,34 @@ function Popups() {
   const [items, setItems] = useState(3);
   const remove = () => {
     setItems(items - 1);
-    toast("Item deleted", { action: { label: "Undo", onClick: () => setItems(items) } });
+    toast("Item deleted", {
+      action: { label: "Undo", onClick: () => setItems(items) },
+    });
   };
 
   return (
     <div className="flex flex-col items-start gap-4">
       <p>{items} items</p>
-      <Popup kind="menu" title="Actions" trigger={<Button variant="outline">Actions</Button>}>
+      <Popup
+        kind="menu"
+        title="Actions"
+        trigger={<Button variant="outline">Actions</Button>}
+      >
         <PopupItem onSelect={remove}>Delete an item</PopupItem>
         <PopupItem onSelect={() => setQuestion(true)}>Delete all</PopupItem>
       </Popup>
-      <Popup kind="select" title="Size" value={size} onValueChange={setSize} items={SIZES} />
-      <Popup kind="popover" title="Details" trigger={<Button variant="outline">Details</Button>}>
+      <Popup
+        kind="select"
+        title="Size"
+        value={size}
+        onValueChange={setSize}
+        items={SIZES}
+      />
+      <Popup
+        kind="popover"
+        title="Details"
+        trigger={<Button variant="outline">Details</Button>}
+      >
         <p>Room 101</p>
       </Popup>
       <Button variant="outline" onClick={() => setDialog(true)}>

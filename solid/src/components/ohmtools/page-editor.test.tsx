@@ -14,7 +14,8 @@ const PHONE = [390, 844] as const;
 const COMPACT = [834, 1194] as const;
 beforeEach(() => page.viewport(...PHONE));
 
-const button = (name: string) => page.getByRole("button", { name, exact: true });
+const button = (name: string) =>
+  page.getByRole("button", { name, exact: true });
 const popup = (name: string) => page.getByRole("dialog", { name, exact: true });
 const formula = page.getByRole("textbox", { name: "Formula" });
 
@@ -45,7 +46,11 @@ function show() {
     how();
     flush();
   };
-  return { setTitle, fit: (now: boolean) => change(() => setFits(now)), change };
+  return {
+    setTitle,
+    fit: (now: boolean) => change(() => setFits(now)),
+    change,
+  };
 }
 
 test("content that comes to fit is an ordinary part of the page: no dialog, nothing out of reach", async () => {
@@ -103,9 +108,12 @@ test("a menu in the open editor works and leaves it open", async () => {
 test("a new title names the open editor, and only what shows it runs again", async () => {
   const { setTitle, change } = show();
   await button("Edit").click();
-  const { artifact } = await captureArtifact(() => change(() => setTitle("Formulas")), {
-    scenario: "rename",
-  });
+  const { artifact } = await captureArtifact(
+    () => change(() => setTitle("Formulas")),
+    {
+      scenario: "rename",
+    },
+  );
   await expect.element(popup("Formulas")).toBeVisible();
   expect(artifact).toHaveNoDiagnostics();
   expect(artifact).toStayWithinRerunBudget(5);
@@ -113,8 +121,12 @@ test("a new title names the open editor, and only what shows it runs again", asy
 
 test("its button says that it opens a dialog, and whether that is open", async () => {
   show();
-  await expect.element(button("Edit")).toHaveAttribute("aria-haspopup", "dialog");
-  await expect.element(button("Edit")).toHaveAttribute("aria-expanded", "false");
+  await expect
+    .element(button("Edit"))
+    .toHaveAttribute("aria-haspopup", "dialog");
+  await expect
+    .element(button("Edit"))
+    .toHaveAttribute("aria-expanded", "false");
   const edit = button("Edit").element();
   await button("Edit").click();
   await expect.element(popup("Functions")).toBeVisible();
@@ -154,5 +166,7 @@ test("each opening moves as the first one, however the last one was left", async
   await reopen();
   const drawer = surface();
   await userEvent.keyboard("{Escape}");
-  await expect.poll(() => getComputedStyle(drawer).transitionDuration).toBe("0.4s");
+  await expect
+    .poll(() => getComputedStyle(drawer).transitionDuration)
+    .toBe("0.4s");
 });

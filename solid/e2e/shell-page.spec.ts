@@ -7,7 +7,9 @@ test("an app can ask for the step and the input, and the style sheet gives the s
 }) => {
   const page = await open("shell-steps");
   if (step !== "wide") {
-    await expect(page.getByText(/^Script/)).toHaveText(`Script: ${step}, coarse`);
+    await expect(page.getByText(/^Script/)).toHaveText(
+      `Script: ${step}, coarse`,
+    );
     return;
   }
   for (const [width, height, script, styles] of [
@@ -23,8 +25,12 @@ test("an app can ask for the step and the input, and the style sheet gives the s
     const [first, ...rest] = script.split(", ");
     const short = rest.includes("short") ? ", short" : "";
     const two = rest.includes("two panels") ? ", two panels" : "";
-    await expect(page.getByText(/^Script/)).toHaveText(`Script: ${first}${short}, hover${two}`);
-    expect(await page.getByText(/^Style sheet/).innerText()).toBe(`Style sheet: ${styles}`);
+    await expect(page.getByText(/^Script/)).toHaveText(
+      `Script: ${first}${short}, hover${two}`,
+    );
+    expect(await page.getByText(/^Style sheet/).innerText()).toBe(
+      `Style sheet: ${styles}`,
+    );
   }
 });
 
@@ -34,15 +40,19 @@ test("dark mode never flashes white: the page is dark before the app has loaded"
 }) => {
   test.skip(step !== "wide", "the same on every step");
   await page.route(/\.[jt]sx?(\?|$)|@vite/, (route) =>
-    route.request().url().endsWith("/dark.js") ? route.continue() : route.abort(),
+    route.request().url().endsWith("/dark.js")
+      ? route.continue()
+      : route.abort(),
   );
   const ground = async () => {
-    const shot = (await page.screenshot({ clip: { x: 0, y: 0, width: 8, height: 8 } })).toString(
-      "base64",
-    );
+    const shot = (
+      await page.screenshot({ clip: { x: 0, y: 0, width: 8, height: 8 } })
+    ).toString("base64");
     return page.evaluate(async (shot) => {
       const bytes = Uint8Array.from(atob(shot), (one) => one.charCodeAt(0));
-      const picture = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+      const picture = await createImageBitmap(
+        new Blob([bytes], { type: "image/png" }),
+      );
       const canvas = new OffscreenCanvas(8, 8).getContext("2d")!;
       canvas.drawImage(picture, 0, 0);
       return canvas.getImageData(4, 4, 1, 1).data[0];
@@ -65,12 +75,15 @@ test("the browser's own bars have the colour of the ground, in both modes", asyn
   await open("shell");
   const colours = () =>
     page.evaluate(() => {
-      const wanted = [...document.querySelectorAll<HTMLMetaElement>("meta[name=theme-color]")].find(
-        ({ media }) => !media || matchMedia(media).matches,
-      );
+      const wanted = [
+        ...document.querySelectorAll<HTMLMetaElement>("meta[name=theme-color]"),
+      ].find(({ media }) => !media || matchMedia(media).matches);
       const probe = document.createElement("i");
       probe.style.color = wanted?.content ?? "";
-      return [probe.style.color, getComputedStyle(document.body).backgroundColor];
+      return [
+        probe.style.color,
+        getComputedStyle(document.body).backgroundColor,
+      ];
     });
   for (const [colorScheme, ground] of [
     ["light", "rgb(255, 255, 255)"],
@@ -123,7 +136,9 @@ test("a field the on-screen keyboard covers is lifted above it, in the page and 
   expect(before).toBeGreaterThan(height - KEYBOARD);
   await field(page, "Comment").focus();
   await showKeyboard(page, KEYBOARD);
-  await expect.poll(() => bottom("Comment")).toBeLessThanOrEqual(height - KEYBOARD);
+  await expect
+    .poll(() => bottom("Comment"))
+    .toBeLessThanOrEqual(height - KEYBOARD);
   await field(page, "Comment").blur();
   await showKeyboard(page, 0);
   await expect.poll(() => bottom("Comment")).toBe(before);
@@ -154,7 +169,9 @@ test("what is folded away says so, opens with the keyboard and goes at once", as
     () =>
       new Promise((done) =>
         requestAnimationFrame(() =>
-          requestAnimationFrame(() => done(document.body.innerText.includes("Everything in"))),
+          requestAnimationFrame(() =>
+            done(document.body.innerText.includes("Everything in")),
+          ),
         ),
       ),
   );
@@ -162,11 +179,17 @@ test("what is folded away says so, opens with the keyboard and goes at once", as
   await expect(details).toBeFocused();
 });
 
-test("the link to the source code names itself and leaves the app open", async ({ open, step }) => {
+test("the link to the source code names itself and leaves the app open", async ({
+  open,
+  step,
+}) => {
   test.skip(step !== "wide", "the same on every step");
   const page = await open("shell");
   const link = page.getByRole("link", { name: "Source code" });
-  await expect(link).toHaveAttribute("href", "https://github.com/ohmtools/design");
+  await expect(link).toHaveAttribute(
+    "href",
+    "https://github.com/ohmtools/design",
+  );
   await expect(link).toHaveAttribute("target", "_blank");
 });
 

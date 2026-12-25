@@ -2,10 +2,22 @@ import { expect, test } from "vitest";
 import { liftAbove } from "./keyboard";
 
 const WINDOW = 800;
-const lifted = (keyboard: number, field: [number, number], description?: [number, number]) => {
-  const span = ([top, height]: [number, number]) => ({ top, bottom: top + height });
+const lifted = (
+  keyboard: number,
+  field: [number, number],
+  description?: [number, number],
+) => {
+  const span = ([top, height]: [number, number]) => ({
+    top,
+    bottom: top + height,
+  });
   const seen = { top: 0, bottom: WINDOW - keyboard };
-  return liftAbove(seen, keyboard, span(field), description && span(description));
+  return liftAbove(
+    seen,
+    keyboard,
+    span(field),
+    description && span(description),
+  );
 };
 
 test("a field under the keyboard is lifted just above it, one in sight stays", () => {
@@ -34,6 +46,10 @@ test("a field taller than what the keyboard leaves is not lifted", () => {
 });
 
 test("a window Safari has already moved up counts as it is seen", () => {
-  expect(liftAbove({ top: 200, bottom: 700 }, 100, { top: 600, bottom: 640 })).toBe(0);
-  expect(liftAbove({ top: 200, bottom: 700 }, 100, { top: 700, bottom: 740 })).toBe(52);
+  expect(
+    liftAbove({ top: 200, bottom: 700 }, 100, { top: 600, bottom: 640 }),
+  ).toBe(0);
+  expect(
+    liftAbove({ top: 200, bottom: 700 }, 100, { top: 700, bottom: 740 }),
+  ).toBe(52);
 });

@@ -13,12 +13,16 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { createArea, createPanels } from "~/lib/ohmtools/open-state";
 
-const Outlined = (props: ComponentProps<"button">) => <Button variant="outline" {...props} />;
+const Outlined = (props: ComponentProps<"button">) => (
+  <Button variant="outline" {...props} />
+);
 
 export default function Back() {
   const panels = createPanels<"groups">();
   const settings = createArea<"general" | "about">();
-  const [help, setHelp] = createSignal(new URLSearchParams(location.search).has("help"));
+  const [help, setHelp] = createSignal(
+    new URLSearchParams(location.search).has("help"),
+  );
   const [toured, setToured] = createSignal(false);
   const [imports, setImports] = createSignal(false);
   const [cancelled, setCancelled] = createSignal(0);
@@ -34,10 +38,20 @@ export default function Back() {
       brand="Back"
       actions={
         <>
-          <Button {...panels.button("groups")} variant="ghost" size="icon" aria-label="Groups">
+          <Button
+            {...panels.button("groups")}
+            variant="ghost"
+            size="icon"
+            aria-label="Groups"
+          >
             <Users />
           </Button>
-          <Button variant="ghost" size="icon" aria-label="Settings" onClick={settings.toggle}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Settings"
+            onClick={settings.toggle}
+          >
             <Settings />
           </Button>
         </>
@@ -62,7 +76,10 @@ export default function Back() {
             Start the tour
           </Outlined>
         </Show>
-        <PopupMenu title="More" trigger={(trigger) => <Outlined {...trigger}>More</Outlined>}>
+        <PopupMenu
+          title="More"
+          trigger={(trigger) => <Outlined {...trigger}>More</Outlined>}
+        >
           <PopupItem onSelect={() => setHelp(true)}>Open the help</PopupItem>
           <PopupItem onSelect={() => setImports(true)}>Import a file</PopupItem>
         </PopupMenu>
@@ -150,12 +167,19 @@ export default function Back() {
       >
         <p>Pick what to import.</p>
       </PopupDialog>
-      <Subjects open={listsSubjects()} onClose={() => setListsSubjects(false)} />
+      <Subjects
+        open={listsSubjects()}
+        onClose={() => setListsSubjects(false)}
+      />
     </AppShell>
   );
 }
 
-function Help(props: { open: boolean; onClose: () => void; onSearch: () => void }) {
+function Help(props: {
+  open: boolean;
+  onClose: () => void;
+  onSearch: () => void;
+}) {
   const [contacting, setContacting] = createSignal(false);
   return (
     <Page
@@ -211,14 +235,20 @@ function Groups(props: {
     >
       <Show when={!showsRobotics()} fallback={<Robotics />}>
         <div class="flex flex-col items-start gap-4">
-          <Outlined onClick={() => setShowsRobotics(true)}>Show Robotics</Outlined>
+          <Outlined onClick={() => setShowsRobotics(true)}>
+            Show Robotics
+          </Outlined>
           <PopupPopover
             title="Share"
             open={shares()}
             onOpenChange={setShares}
             trigger={(trigger) => <Outlined {...trigger}>Share</Outlined>}
           >
-            <a href="#shared" class="underline" onClick={() => setShares(false)}>
+            <a
+              href="#shared"
+              class="underline"
+              onClick={() => setShares(false)}
+            >
               Shared groups
             </a>
           </PopupPopover>
@@ -248,7 +278,9 @@ function Robotics() {
         }}
         footer={<Button onClick={() => setOpen(undefined)}>Save</Button>}
       >
-        <Outlined onClick={() => setAsksToDelete(true)}>Delete it instead</Outlined>
+        <Outlined onClick={() => setAsksToDelete(true)}>
+          Delete it instead
+        </Outlined>
         <PopupQuestion
           open={asksToDelete()}
           title="Delete Robotics?"
@@ -284,7 +316,9 @@ function Subjects(props: { open: boolean; onClose: () => void }) {
             trigger={(trigger) => <Outlined {...trigger}>{subject}</Outlined>}
           >
             <PopupItem
-              onSelect={() => setSubjects((all) => all.filter((other) => other !== subject))}
+              onSelect={() =>
+                setSubjects((all) => all.filter((other) => other !== subject))
+              }
             >
               Delete {subject}
             </PopupItem>

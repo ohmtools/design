@@ -18,7 +18,10 @@ export function GitHubLink({
       rel="noreferrer"
       aria-label={label}
       title={label}
-      className={cn(buttonVariants({ variant: "ghost", size: "icon-xs" }), className)}
+      className={cn(
+        buttonVariants({ variant: "ghost", size: "icon-xs" }),
+        className,
+      )}
     >
       {/* lucide-react no longer ships brand marks. */}
       <svg viewBox="0 0 24 24" aria-hidden fill="currentColor">

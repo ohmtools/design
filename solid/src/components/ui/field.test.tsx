@@ -25,9 +25,13 @@ test("a field ties its control to label, hint and error by itself, and shows the
 
   flush(() => void setError("No web address."));
   await expect.element(input).toBeInvalid();
-  await expect.element(input).toHaveAccessibleDescription("Of the course. No web address.");
+  await expect
+    .element(input)
+    .toHaveAccessibleDescription("Of the course. No web address.");
   flush(() => void setError("Too long."));
-  await expect.element(input).toHaveAccessibleDescription("Of the course. Too long.");
+  await expect
+    .element(input)
+    .toHaveAccessibleDescription("Of the course. Too long.");
   flush(() => void setError(""));
   await expect.element(input).toHaveAccessibleDescription("Of the course.");
 
@@ -42,12 +46,16 @@ test("a field names a textarea, too", async () => {
       <Textarea />
     </Field>
   ));
-  await expect.element(page.getByRole("textbox", { name: "Remark" })).toBeVisible();
+  await expect
+    .element(page.getByRole("textbox", { name: "Remark" }))
+    .toBeVisible();
 });
 
 test("a textarea grows with its text", () => {
   const [text, setText] = createSignal("");
-  render(() => <Textarea aria-label="Remark" value={text()} onValueChange={setText} />);
+  render(() => (
+    <Textarea aria-label="Remark" value={text()} onValueChange={setText} />
+  ));
   const area = screen.getByRole("textbox");
   const { height } = area.getBoundingClientRect();
   flush(() => void setText("One\nTwo\nThree\nFour\nFive"));
@@ -60,7 +68,11 @@ test("a label dims with the disabled control inside it, once and nothing beside 
   render(() => (
     <div>
       <Label>
-        <Checkbox checked={checked()} onCheckedChange={setChecked} disabled={disabled()} />
+        <Checkbox
+          checked={checked()}
+          onCheckedChange={setChecked}
+          disabled={disabled()}
+        />
         Exam
       </Label>
       <Label>Later</Label>
@@ -68,11 +80,11 @@ test("a label dims with the disabled control inside it, once and nothing beside 
   ));
   const opacity = (element: Element) => getComputedStyle(element).opacity;
   const box = screen.getByRole("checkbox", { name: "Exam" });
-  expect([opacity(box.parentElement!), opacity(box), opacity(screen.getByText("Later"))]).toEqual([
-    "0.5",
-    "1",
-    "1",
-  ]);
+  expect([
+    opacity(box.parentElement!),
+    opacity(box),
+    opacity(screen.getByText("Later")),
+  ]).toEqual(["0.5", "1", "1"]);
   screen.getByText("Exam").click();
   flush();
   expect(box.ariaChecked).toBe("false");

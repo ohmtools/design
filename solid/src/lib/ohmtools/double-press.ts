@@ -41,7 +41,8 @@ export function watchPresses() {
   const follow = (event: Event) => {
     if (event.type === "pointerdown") {
       const now = at(event as PointerEvent);
-      ignored = first !== undefined && isSecondOf(first, now) && !isOnSame(first, now);
+      ignored =
+        first !== undefined && isSecondOf(first, now) && !isOnSame(first, now);
       if (!ignored) first = now;
     }
     // A key makes a click, too.
@@ -56,7 +57,16 @@ export function watchPresses() {
     }
   };
   const stop = new AbortController();
-  for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"])
-    window.addEventListener(type, follow, { capture: true, signal: stop.signal });
+  for (const type of [
+    "pointerdown",
+    "mousedown",
+    "pointerup",
+    "mouseup",
+    "click",
+  ])
+    window.addEventListener(type, follow, {
+      capture: true,
+      signal: stop.signal,
+    });
   return () => stop.abort();
 }

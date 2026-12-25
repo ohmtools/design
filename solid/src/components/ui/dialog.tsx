@@ -15,7 +15,10 @@ const DialogHeader = (props: ComponentProps<"div">) => (
   />
 );
 
-type DialogTitleProps = Omit<ComponentProps<typeof DialogPrimitive.DialogTitle>, "class"> & {
+type DialogTitleProps = Omit<
+  ComponentProps<typeof DialogPrimitive.DialogTitle>,
+  "class"
+> & {
   class?: string;
 };
 const DialogTitle = (props: DialogTitleProps) => (
@@ -53,4 +56,11 @@ const DialogFooter = (props: ComponentProps<"div">) => (
   />
 );
 
-export { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle };
+export {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+};

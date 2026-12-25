@@ -11,10 +11,18 @@ import { Field, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { toast } from "~/lib/ohmtools/toasts";
 
-const VIEWS = ["Day", "Week", "Month"].map((label) => ({ value: label, label }));
+const VIEWS = ["Day", "Week", "Month"].map((label) => ({
+  value: label,
+  label,
+}));
 
 /** A dialog long enough for its field to lie behind a keyboard */
-function Entry(props: { title: string; open: boolean; onClose: () => void; page?: boolean }) {
+function Entry(props: {
+  title: string;
+  open: boolean;
+  onClose: () => void;
+  page?: boolean;
+}) {
   const check = () =>
     toast.success("Entry checked", {
       duration: Infinity,
@@ -44,7 +52,10 @@ export default function Shell() {
   const [entry, setEntry] = createSignal<"dialog" | "page">();
   let failures = 0;
   const fail = () =>
-    toast.error(`Failed ${++failures} times`, { id: "failure", duration: Infinity });
+    toast.error(`Failed ${++failures} times`, {
+      id: "failure",
+      duration: Infinity,
+    });
   const lookForUpdates = () =>
     toast("New version", {
       duration: Infinity,
@@ -71,7 +82,12 @@ export default function Shell() {
         </>
       }
     >
-      <Views label="Period" views={VIEWS} value={view()} onValueChange={setView} />
+      <Views
+        label="Period"
+        views={VIEWS}
+        value={view()}
+        onValueChange={setView}
+      />
       <ViewControls>
         <Input aria-label="Filter" class="compact:w-40" />
         <Button variant="outline" class="compact:hidden">
@@ -83,11 +99,16 @@ export default function Shell() {
         <p>{searches()} searches</p>
         <Button
           variant="outline"
-          onClick={() => toast.success("Link copied", { description: "Paste it anywhere" })}
+          onClick={() =>
+            toast.success("Link copied", { description: "Paste it anywhere" })
+          }
         >
           Copy link
         </Button>
-        <Button variant="outline" onClick={() => toast("Gone soon", { duration: 1000 })}>
+        <Button
+          variant="outline"
+          onClick={() => toast("Gone soon", { duration: 1000 })}
+        >
           Short message
         </Button>
         <Button variant="outline" onClick={fail}>
@@ -107,11 +128,23 @@ export default function Shell() {
         <Expand title="Notes" defaultOpen>
           Written down
         </Expand>
-        <GitHubLink href="https://github.com/ohmtools/design" label="Source code" />
+        <GitHubLink
+          href="https://github.com/ohmtools/design"
+          label="Source code"
+        />
         <Input aria-label="Comment" class="mt-auto shrink-0" />
       </div>
-      <Entry title="New entry" open={entry() === "dialog"} onClose={() => setEntry(undefined)} />
-      <Entry title="Long form" page open={entry() === "page"} onClose={() => setEntry(undefined)} />
+      <Entry
+        title="New entry"
+        open={entry() === "dialog"}
+        onClose={() => setEntry(undefined)}
+      />
+      <Entry
+        title="Long form"
+        page
+        open={entry() === "page"}
+        onClose={() => setEntry(undefined)}
+      />
     </AppShell>
   );
 }

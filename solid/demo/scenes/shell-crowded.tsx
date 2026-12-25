@@ -53,7 +53,12 @@ export default function ShellCrowded() {
         </>
       }
     >
-      <Views label="Components" views={views()} value={picked()} onValueChange={setPicked} />
+      <Views
+        label="Components"
+        views={views()}
+        value={picked()}
+        onValueChange={setPicked}
+      />
       <p class="p-4">Content</p>
     </AppShell>
   );

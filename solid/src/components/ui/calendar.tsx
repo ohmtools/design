@@ -10,8 +10,16 @@ import { cn } from "~/lib/utils";
 
 /** Days are written like `2026-12-10`, months like `2026-12` */
 type CalendarProps = (
-  | { mode?: "single"; value: string | null; onValueChange: (day: string) => void }
-  | { mode: "multiple"; value: string[]; onValueChange: (days: string[]) => void }
+  | {
+      mode?: "single";
+      value: string | null;
+      onValueChange: (day: string) => void;
+    }
+  | {
+      mode: "multiple";
+      value: string[];
+      onValueChange: (days: string[]) => void;
+    }
 ) & {
   /** The month shown first; without it that of the picked day, or today's */
   defaultMonth?: string;
@@ -26,7 +34,9 @@ const Calendar = (props: CalendarProps) => {
     <CalendarPrimitive.Calendar
       mode={props.mode}
       value={props.value}
-      onValueChange={(value) => (props.onValueChange as (value: unknown) => void)(value)}
+      onValueChange={(value) =>
+        (props.onValueChange as (value: unknown) => void)(value)
+      }
       defaultMonth={props.defaultMonth}
       locale={words().locale}
       weekStartsOn={1}
@@ -99,7 +109,9 @@ const dayLook = (day: CalendarPrimitive.CalendarDayState, own?: string) =>
     day.today && "bg-muted text-foreground",
     day.selected && "bg-primary text-primary-foreground",
     day.disabled && "opacity-50",
-    own ?? (!day.selected && "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50"),
+    own ??
+      (!day.selected &&
+        "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50"),
   );
 
 export { Calendar, type CalendarProps };

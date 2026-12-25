@@ -61,8 +61,16 @@ for (const kind of ["forward", "back"]) {
 test("a select's list, in the page since it was first opened, ends the movement again, a closing dialog does not", async () => {
   const element = (slot, open) =>
     new Element(false, (selector) =>
-      open ? selector.includes(`[data-slot=${slot}]`) : selector.endsWith("[role=dialog]"),
+      open
+        ? selector.includes(`[data-slot=${slot}]`)
+        : selector.endsWith("[role=dialog]"),
     );
-  assert.equal(await during("panel", changes(element("select-content", true))), "ended");
-  assert.equal(await during("panel", changes(element("dialog-content", false))), "goes on");
+  assert.equal(
+    await during("panel", changes(element("select-content", true))),
+    "ended",
+  );
+  assert.equal(
+    await during("panel", changes(element("dialog-content", false))),
+    "goes on",
+  );
 });

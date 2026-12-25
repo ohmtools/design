@@ -28,7 +28,10 @@ function createExample(title: string, initial: Form = "page") {
   const [open, setOpen] = createSignal(false);
   const [form, setForm] = createSignal<Form>(initial);
   const close = vi.fn(() => void setOpen(false));
-  function Example(props: { children?: JSX.Element; onBack?: (() => void) | undefined }) {
+  function Example(props: {
+    children?: JSX.Element;
+    onBack?: (() => void) | undefined;
+  }) {
     const opening = createOpening(open);
     return (
       <>
@@ -64,11 +67,15 @@ function createExample(title: string, initial: Form = "page") {
   };
 }
 
-const named = (name: string) => document.querySelector<HTMLElement>(`[aria-label="${name}"]`);
+const named = (name: string) =>
+  document.querySelector<HTMLElement>(`[aria-label="${name}"]`);
 const button = (name: string) =>
-  [...document.querySelectorAll("button")].find((one) => one.textContent === name)!;
+  [...document.querySelectorAll("button")].find(
+    (one) => one.textContent === name,
+  )!;
 const main = () => document.querySelector("main")!;
-const painted = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+const painted = () =>
+  new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
 const arrive = (name: string) =>
   named(name)!
     .getAnimations()
@@ -105,7 +112,9 @@ test("of several covers only the one opened last can be used, wherever it stands
   two.setOpen(true);
   expect([named("One")!.inert, named("Two")!.inert]).toEqual([true, false]);
   const box = named("Two")!.getBoundingClientRect();
-  expect(named("Two")!.contains(document.elementFromPoint(box.x + 5, box.y + 5))).toBe(true);
+  expect(
+    named("Two")!.contains(document.elementFromPoint(box.x + 5, box.y + 5)),
+  ).toBe(true);
   two.setOpen(false);
   expect(named("One")!.inert).toBe(false);
 });
@@ -124,7 +133,10 @@ test("a sidebar covers nothing: a region, the content stays usable, and Esc leav
   await userEvent.keyboard("{Escape}");
   expect(close).not.toHaveBeenCalled();
   setOpen(false);
-  expect(named("Notes"), "gone at once, for the picture of a view transition").toBeNull();
+  expect(
+    named("Notes"),
+    "gone at once, for the picture of a view transition",
+  ).toBeNull();
 });
 
 test("through every turn it stays the same element with what is typed, marked, focused and scrolled in it", async () => {
@@ -159,9 +171,16 @@ test("through every turn it stays the same element with what is typed, marked, f
     expect(named("Notes")).toBe(element);
     expect(element.role).toBe(role);
     expect(document.activeElement).toBe(field);
-    expect([field.value, field.selectionStart, field.selectionEnd]).toEqual(["Maths", 1, 3]);
+    expect([field.value, field.selectionStart, field.selectionEnd]).toEqual([
+      "Maths",
+      1,
+      3,
+    ]);
     expect(scroller.scrollTop).toBe(120);
-    expect(element.getAnimations(), `nothing moves by the turn to a ${form}`).toEqual([]);
+    expect(
+      element.getAnimations(),
+      `nothing moves by the turn to a ${form}`,
+    ).toEqual([]);
   }
 });
 
@@ -175,7 +194,9 @@ test("a sheet comes and goes by itself, and opened again on its way out it turns
   setOpen(true);
   const element = named("Notes")!;
   const durations = () =>
-    element.getAnimations().map(({ effect }) => effect!.getTiming().duration as number);
+    element
+      .getAnimations()
+      .map(({ effect }) => effect!.getTiming().duration as number);
   expect(durations()).toEqual([560, 560]);
   arrive("Notes");
   setOpen(false);
@@ -189,7 +210,10 @@ test("a sheet comes and goes by itself, and opened again on its way out it turns
 });
 
 test("a sheet in place of another stands there at once, the other one is gone: they never pass each other", async () => {
-  const [one, two] = [createExample("One", "sheet"), createExample("Two", "sheet")];
+  const [one, two] = [
+    createExample("One", "sheet"),
+    createExample("Two", "sheet"),
+  ];
   render(() => (
     <Frame>
       <one.Example />
@@ -204,14 +228,19 @@ test("a sheet in place of another stands there at once, the other one is gone: t
   expect(named("Two")!.getAnimations()).toEqual([]);
   await painted();
   two.setOpen(false);
-  expect(named("Two")!.getAnimations().length, "it moves out as any other").toBeGreaterThan(0);
+  expect(
+    named("Two")!.getAnimations().length,
+    "it moves out as any other",
+  ).toBeGreaterThan(0);
   one.setOpen(true);
   expect(named("Two"), "nor while it is still on its way").toBeNull();
 });
 
 /** What the browser's back runs for the level opened last */
 const browserBack = (layer: Level["layer"], shownByBrowser: boolean) => {
-  const [level] = vi.mocked(openLevel).mock.calls.findLast(([one]) => one.layer === layer)!;
+  const [level] = vi
+    .mocked(openLevel)
+    .mock.calls.findLast(([one]) => one.layer === layer)!;
   return level.back(shownByBrowser);
 };
 
@@ -238,7 +267,10 @@ test("gone at once where the browser has shown a swipe back itself, but only tha
   close.mockImplementationOnce(() => {});
   setOpen(true);
   arrive("Notes");
-  expect(browserBack("cover", true), "refused: it stays open and gets its entry again").toBe(false);
+  expect(
+    browserBack("cover", true),
+    "refused: it stays open and gets its entry again",
+  ).toBe(false);
   expect(leavesAtOnce(), "closed in another way after that").toBe(false);
 });
 
@@ -338,7 +370,10 @@ test("closed, it gives the focus back to what opened it, unless the app has put 
 });
 
 test("a cover that comes to light again has the focus on what opened the one over it, or as if newly opened", async () => {
-  const [below, above] = [createExample("Below", "sheet"), createExample("Above")];
+  const [below, above] = [
+    createExample("Below", "sheet"),
+    createExample("Above"),
+  ];
   const [offered, setOffered] = createSignal(true);
   render(() => (
     <Frame>
@@ -366,14 +401,25 @@ test("a cover that comes to light again has the focus on what opened the one ove
 });
 
 test("turned while covered, a cover shows what opened the one over it; else it stays scrolled as it was", async () => {
-  const [below, above] = [createExample("Below", "sheet"), createExample("Above")];
+  const [below, above] = [
+    createExample("Below", "sheet"),
+    createExample("Above"),
+  ];
   const [space, setSpace] = createSignal(900);
   render(() => (
     <Frame>
       <below.Example>
-        <div data-scroller class="h-40 overflow-y-auto" style={{ "overflow-anchor": "none" }}>
+        <div
+          data-scroller
+          class="h-40 overflow-y-auto"
+          style={{ "overflow-anchor": "none" }}
+        >
           <div style={{ height: `${space()}px` }} />
-          <button type="button" class="block h-10" onClick={() => above.setOpen(true)}>
+          <button
+            type="button"
+            class="block h-10"
+            onClick={() => above.setOpen(true)}
+          >
             Further
           </button>
           <div class="h-400" />
@@ -417,13 +463,19 @@ test("a press beside a sheet closes it and does nothing else", async () => {
   ));
   await userEvent.click(button("Open Notes"));
   const { x, y } = button("In the content").getBoundingClientRect();
-  await userEvent.click(document.body, { position: { x: x + 2, y: y + 2 }, force: true });
+  await userEvent.click(document.body, {
+    position: { x: x + 2, y: y + 2 },
+    force: true,
+  });
   expect(close).toHaveBeenCalledOnce();
   expect(pressed).not.toHaveBeenCalled();
 });
 
 test("opening, a turn and closing run only what they concern, and Solid finds nothing to say", async () => {
-  const [notes, other] = [createExample("Notes", "sheet"), createExample("Other")];
+  const [notes, other] = [
+    createExample("Notes", "sheet"),
+    createExample("Other"),
+  ];
   render(() => (
     <Frame>
       <notes.Example />

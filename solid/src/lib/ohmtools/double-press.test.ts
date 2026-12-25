@@ -22,7 +22,8 @@ function createApp() {
     </div>
     <div data-popup=""><button>Delete</button></div>`;
   const clicks: Record<string, number> = {};
-  const [Settings, Next, Close, Row, Delete] = document.querySelectorAll("button");
+  const [Settings, Next, Close, Row, Delete] =
+    document.querySelectorAll("button");
   for (const button of [Settings, Next, Close, Row, Delete])
     button!.addEventListener("click", ({ target }) => {
       const name = (target as Element).textContent;
@@ -60,7 +61,10 @@ test("the second half of a double press does not count on what lay under what th
 test("nor on what it has opened, nor beside that, which is not `inert` at once", async () => {
   const { popup, clicks, Settings, Delete } = createApp();
   const beside = vi.fn();
-  document.body.addEventListener("click", ({ target }) => target === document.body && beside());
+  document.body.addEventListener(
+    "click",
+    ({ target }) => target === document.body && beside(),
+  );
   await press(Settings);
   popup.dataset.open = "";
   await press(Delete, { after: 100 });
@@ -101,7 +105,9 @@ test("it counts on what stood there all along, somewhere else, later or by a key
   await press(Next);
   delete popup.dataset.open;
   for (let i = 0; i < 2; i++) await press(Next);
-  expect(clicks, "the first press closes a popover beside it").toEqual({ Next: 3 });
+  expect(clicks, "the first press closes a popover beside it").toEqual({
+    Next: 3,
+  });
   await press(Close, { x: 90 });
   await press(Next, { x: 90, after: 600 });
   await press(Close, { x: 90, detail: 0 });

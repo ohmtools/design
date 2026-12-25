@@ -9,7 +9,10 @@ export default function ShellSteps() {
     coarse: createMediaQuery(QUERIES.coarse),
     "two panels": createMediaQuery(QUERIES.twoPanels),
   };
-  const holds = () => Object.entries(others).flatMap(([name, matches]) => (matches() ? name : []));
+  const holds = () =>
+    Object.entries(others).flatMap(([name, matches]) =>
+      matches() ? name : [],
+    );
   return (
     <main class="p-4">
       <p>Script: {[step(), ...holds()].join(", ")}</p>

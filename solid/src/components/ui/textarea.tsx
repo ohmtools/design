@@ -3,7 +3,10 @@ import * as TextareaPrimitive from "@ui-sdk/solid/textarea";
 
 import { cn } from "~/lib/utils";
 
-type TextareaProps = Omit<ComponentProps<typeof TextareaPrimitive.Textarea>, "class"> & {
+type TextareaProps = Omit<
+  ComponentProps<typeof TextareaPrimitive.Textarea>,
+  "class"
+> & {
   class?: string;
 };
 

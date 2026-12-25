@@ -3,7 +3,13 @@ import path from "node:path";
 import { CSS_TOKEN, stripComments } from "./comments.mjs";
 import { checkCopy } from "./components.mjs";
 import { DESIGN_CSS } from "./outputs.mjs";
-import { cssColor, cssDimension, cssFont, loadTokens, root } from "./tokens.mjs";
+import {
+  cssColor,
+  cssDimension,
+  cssFont,
+  loadTokens,
+  root,
+} from "./tokens.mjs";
 
 const CONDITION = /^@(?:media|supports|container|variant)\b/;
 const COLOR_SCHEME =
@@ -14,7 +20,8 @@ const DARK = new Set([".dark", ":root.dark", ".dark:root", "html.dark"]);
 
 const isCondition = (rule) =>
   CONDITION.test(rule) && !COLOR_SCHEME.test(rule) && !DARK_VARIANT.test(rule);
-const setsDark = (rule) => /prefers-color-scheme\s*:\s*dark/.test(rule) || DARK_VARIANT.test(rule);
+const setsDark = (rule) =>
+  /prefers-color-scheme\s*:\s*dark/.test(rule) || DARK_VARIANT.test(rule);
 
 const tokens = (css) => css.match(CSS_TOKEN) ?? [];
 
@@ -37,7 +44,9 @@ function nestedSelectors(rules) {
     const own = rule.startsWith("@") ? [] : selectorList(rule);
     const nest = (parent) =>
       own.map((part) =>
-        part.includes("&") ? part.replaceAll("&", () => parent) : `${parent} ${part}`,
+        part.includes("&")
+          ? part.replaceAll("&", () => parent)
+          : `${parent} ${part}`,
       );
     outer = own.length && outer.length ? outer.flatMap(nest) : own;
   }
@@ -71,8 +80,10 @@ export function themeDeclarations(css) {
       return true;
     };
     const setsFont = inTheme || /^@theme\b/.test(stack.at(-1) ?? "");
-    if (name === "font-sans" && applies(name, setsFont)) found.font = value.trim();
-    if (name === "font-mono" && applies(name, setsFont)) found.mono = value.trim();
+    if (name === "font-sans" && applies(name, setsFont))
+      found.font = value.trim();
+    if (name === "font-mono" && applies(name, setsFont))
+      found.mono = value.trim();
     const darkMode = stack.some(setsDark);
     if (!inTheme) return;
     const modes = new Set([
@@ -120,11 +131,15 @@ function parseSrgb(value) {
   const named = NAMED[value.toLowerCase()];
   if (named) return named;
   const rgb = value.match(RGB);
-  if (rgb) return [...[rgb[1], rgb[3], rgb[4]].map(Number), alphaOf(rgb[5], rgb[6])];
+  if (rgb)
+    return [...[rgb[1], rgb[3], rgb[4]].map(Number), alphaOf(rgb[5], rgb[6])];
   const hex = value.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
   if (!hex) return null;
-  const digits = hex[1].length <= 4 ? [...hex[1]].map((d) => d + d).join("") : hex[1];
-  const [r, g, b, alpha = 255] = digits.match(/../g).map((byte) => parseInt(byte, 16));
+  const digits =
+    hex[1].length <= 4 ? [...hex[1]].map((d) => d + d).join("") : hex[1];
+  const [r, g, b, alpha = 255] = digits
+    .match(/../g)
+    .map((byte) => parseInt(byte, 16));
   return [r, g, b, alpha / 255];
 }
 
@@ -164,7 +179,13 @@ export function checkCss(css, t = loadTokens(), { partial = false } = {}) {
     }
   };
   const expect = (mode, name, expected, optional) =>
-    compare(`${mode}: --${name}`, `${mode} ${name}`, found[mode].get(name), expected, optional);
+    compare(
+      `${mode}: --${name}`,
+      `${mode} ${name}`,
+      found[mode].get(name),
+      expected,
+      optional,
+    );
   for (const c of t.light) expect("light", c.name, cssColor(c.value));
   for (const c of t.dark) expect("dark", c.name, cssColor(c.value));
   expect("light", "radius", cssDimension(t.radius));
@@ -182,7 +203,9 @@ const SHELL = [
 ];
 
 function statement(text, head) {
-  const pattern = head.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+");
+  const pattern = head
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/ /g, "\\s+");
   const start = text.search(new RegExp(pattern + "(?![\\w-])"));
   if (start < 0) return null;
   let depth = 0;
@@ -202,7 +225,10 @@ const squash = (text) =>
 
 export function checkShell(css) {
   const app = stripComments(css, ".css");
-  const design = stripComments(fs.readFileSync(path.join(root, DESIGN_CSS), "utf8"), ".css");
+  const design = stripComments(
+    fs.readFileSync(path.join(root, DESIGN_CSS), "utf8"),
+    ".css",
+  );
   return SHELL.flatMap((head) => {
     const actual = statement(app, head);
     if (actual === null) return [`${head} missing, copy it from ${DESIGN_CSS}`];
@@ -223,7 +249,10 @@ const REACT_STYLE = {
     "menuAccent",
   ],
 };
-const SOLID_STYLE = { file: "solid/components.json", keys: ["style", "menuColor", "menuAccent"] };
+const SOLID_STYLE = {
+  file: "solid/components.json",
+  keys: ["style", "menuColor", "menuAccent"],
+};
 
 const at = (object, key) => key.split(".").reduce((o, k) => o?.[k], object);
 
@@ -245,12 +274,15 @@ export function checkComponentsJson(text) {
     );
 }
 
-const positions = (pattern) => (text) => [...text.matchAll(pattern)].map((m) => m.index);
+const positions = (pattern) => (text) =>
+  [...text.matchAll(pattern)].map((m) => m.index);
 
 const appliedUppercase = (css) =>
   [...css.matchAll(/@apply\s((?:\[[^\]]*\]|[^;{}[])*)/g)].flatMap((rule) => {
     const start = rule.index + rule[0].length - rule[1].length;
-    return positions(/(?<![^\s:!])uppercase(?![^\s!\]])/g)(rule[1]).map((i) => start + i);
+    return positions(/(?<![^\s:!])uppercase(?![^\s!\]])/g)(rule[1]).map(
+      (i) => start + i,
+    );
   });
 
 const TEXT_END = /["`<>{}()=;:]|(?<![a-z])'|'(?![a-z])/i;
@@ -276,7 +308,9 @@ function inSentence(code, index) {
 }
 
 const uppercaseInCode = (code) => [
-  ...positions(/\buppercase\b/g)(code).filter((index) => !inSentence(code, index)),
+  ...positions(/\buppercase\b/g)(code).filter(
+    (index) => !inSentence(code, index),
+  ),
   ...positions(/text-?transform["']?\s*[:=]\s*["'`]?uppercase\b/gi)(code),
 ];
 
@@ -295,7 +329,10 @@ const UPPERCASE = [
     ],
     find: uppercaseInCode,
   },
-  { ext: [".tex", ".cls", ".sty"], find: positions(/\\(?:MakeUppercase|uppercase)\b/g) },
+  {
+    ext: [".tex", ".cls", ".sty"],
+    find: positions(/\\(?:MakeUppercase|uppercase)\b/g),
+  },
 ];
 
 export function checkUppercase(text, file) {
@@ -312,15 +349,23 @@ export function checkUppercase(text, file) {
   return [...new Set(lines)].map((n) => `line ${n}: uppercase text`);
 }
 
-const READ_ERRORS = { ENOENT: "no such file", EISDIR: "a directory, name the files in it" };
+const READ_ERRORS = {
+  ENOENT: "no such file",
+  EISDIR: "a directory, name the files in it",
+};
 
 function checkStylesheet(text) {
   const css = stripComments(text, ".css");
   const { unconditional } = themeDeclarations(text);
-  if (!unconditional.has("light primary") && !unconditional.has("dark primary")) {
+  if (
+    !unconditional.has("light primary") &&
+    !unconditional.has("dark primary")
+  ) {
     return checkCss(text, undefined, { partial: true });
   }
-  const shell = /@import\s+["']tailwindcss["']/.test(css) ? checkShell(text) : [];
+  const shell = /@import\s+["']tailwindcss["']/.test(css)
+    ? checkShell(text)
+    : [];
   return [...checkCss(text), ...shell];
 }
 
@@ -332,8 +377,10 @@ export function checkFile(file) {
     return [`cannot be read: ${READ_ERRORS[error.code] ?? error.message}`];
   }
   const problems = [];
-  if (path.basename(file) === "components.json") problems.push(...checkComponentsJson(text));
-  else if (path.extname(file) === ".css") problems.push(...checkStylesheet(text));
+  if (path.basename(file) === "components.json")
+    problems.push(...checkComponentsJson(text));
+  else if (path.extname(file) === ".css")
+    problems.push(...checkStylesheet(text));
   problems.push(...checkCopy(text));
   problems.push(...checkUppercase(text, file));
   return problems;

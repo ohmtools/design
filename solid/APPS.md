@@ -75,10 +75,8 @@ test: `bun test` has no browser mode.
   take over the rules of `eslint-plugin-solid`.
 - `bun test` and `bun build` are Bun's own commands. The scripts of that name
   run with `bun run`.
-- `run.bun` in `bunfig.toml` keeps the scripts on Bun where Node is installed,
-  too.
-- With `printWidth = 100` the design's copies pass the app's formatter and
-  linter as they come.
+- No `bunfig.toml`: the defaults hold, and with them the design's copies pass the
+  app's formatter and linter as they come.
 - `tsconfig.json` names only what differs from TypeScript's defaults.
 - `packageManager` in `package.json` is the version of Bun, also for the CI.
 

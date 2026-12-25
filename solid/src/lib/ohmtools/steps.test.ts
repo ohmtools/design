@@ -26,7 +26,10 @@ test("at every width script and style sheet say the same step", async () => {
     await expect.poll(() => (flush(), step())).toBe(expected);
     expect(currentStep()).toBe(expected);
     const { order, opacity, rotate } = getComputedStyle(said);
-    expect(["narrow", "compact", "wide"][Number(order) - 1], `${width} × ${height}`).toBe(expected);
+    expect(
+      ["narrow", "compact", "wide"][Number(order) - 1],
+      `${width} × ${height}`,
+    ).toBe(expected);
     expect(opacity === "0.1").toBe(expected === "narrow");
     expect(rotate === "90deg").toBe(matchMedia(QUERIES.short).matches);
   }

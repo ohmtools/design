@@ -8,8 +8,18 @@ import { PopupQuestion } from "~/components/ohmtools/popup-question";
 import { PopupSelect } from "~/components/ohmtools/popup-select";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "~/components/ui/empty";
-import { Field, FieldDescription, FieldError, FieldLabel } from "~/components/ui/field";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "~/components/ui/empty";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
@@ -17,7 +27,8 @@ import { createArea } from "~/lib/ohmtools/open-state";
 import { toast } from "~/lib/ohmtools/toasts";
 
 const WORD = "Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz";
-const LINE = "Alle Termine des Wintersemesters unwiderruflich aus dem Stundenplan löschen";
+const LINE =
+  "Alle Termine des Wintersemesters unwiderruflich aus dem Stundenplan löschen";
 
 /** German at its worst, wherever an app can put a text */
 export default function LongWords() {
@@ -31,7 +42,12 @@ export default function LongWords() {
       title="Lange Wörter"
       brand={<span class="truncate">{WORD}</span>}
       actions={
-        <Button variant="ghost" size="icon" aria-label="Einstellungen" onClick={settings.toggle}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Einstellungen"
+          onClick={settings.toggle}
+        >
           <SlidersHorizontal />
         </Button>
       }

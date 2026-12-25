@@ -13,7 +13,11 @@ const panel = (page: Page, name: string) =>
 
 const still = (page: Page) =>
   page.evaluate(async () => {
-    for (let frames = 0; frames < 3; frames = document.getAnimations().length ? 0 : frames + 1)
+    for (
+      let frames = 0;
+      frames < 3;
+      frames = document.getAnimations().length ? 0 : frames + 1
+    )
       await new Promise(requestAnimationFrame);
   });
 
@@ -26,27 +30,39 @@ const held = (page: Page, at: "start" | "end") =>
         const duration = Number(animation.effect!.getTiming().duration);
         animation.pause();
         animation.currentTime = at === "start" ? 0 : duration - 0.01;
-        const { transform, translate } = getComputedStyle(target!, pseudoElement);
+        const { transform, translate } = getComputedStyle(
+          target!,
+          pseudoElement,
+        );
         const by = new DOMMatrix(transform).e + (parseFloat(translate) || 0);
         return { by: Math.round(by), duration };
       }),
     at,
   );
 const goOn = (page: Page) =>
-  page.evaluate(() => document.getAnimations().forEach((animation) => animation.finish()));
+  page.evaluate(() =>
+    document.getAnimations().forEach((animation) => animation.finish()),
+  );
 
 test("a panel comes in from the right in 560 ms and goes back to the right in 400", async ({
   panels,
   step,
 }) => {
   const fromTheRight = (at: "start" | "end") => async () => [
-    ...new Set((await held(panels, at)).flatMap(({ by, duration }) => (by > 0 ? duration : []))),
+    ...new Set(
+      (await held(panels, at)).flatMap(({ by, duration }) =>
+        by > 0 ? duration : [],
+      ),
+    ),
   ];
   await button(panels, "Groups").click();
   await expect.poll(fromTheRight("start")).toEqual([560]);
   await goOn(panels);
   await still(panels);
-  await button(panel(panels, "Groups"), step === "narrow" ? "Back" : "Close").click();
+  await button(
+    panel(panels, "Groups"),
+    step === "narrow" ? "Back" : "Close",
+  ).click();
   await expect.poll(fromTheRight("end")).toEqual([400]);
 });
 
@@ -56,10 +72,15 @@ test("the content takes clicks while a sidebar comes in beside it, and a popup o
 }) => {
   test.skip(step !== "wide", "only a sidebar leaves the content in sight");
   await button(panels, "Groups").click();
-  await expect.poll(async () => (await held(panels, "start")).length).toBeGreaterThan(0);
+  await expect
+    .poll(async () => (await held(panels, "start")).length)
+    .toBeGreaterThan(0);
   await button(panels, "Add one").click();
   await expect(panels.getByText("Count: 1")).toBeVisible();
-  expect((await held(panels, "start")).length, "still on its way").toBeGreaterThan(0);
+  expect(
+    (await held(panels, "start")).length,
+    "still on its way",
+  ).toBeGreaterThan(0);
   await button(panels, "Actions").click();
   await expect(panels.getByText("Add ten")).toBeVisible();
   const overThePage = () =>
@@ -67,8 +88,9 @@ test("the content takes clicks while a sidebar comes in beside it, and a popup o
       () =>
         document
           .getAnimations()
-          .filter(({ effect }) => /view-transition/.test((effect as KeyframeEffect).pseudoElement!))
-          .length,
+          .filter(({ effect }) =>
+            /view-transition/.test((effect as KeyframeEffect).pseudoElement!),
+          ).length,
     );
   await expect.poll(overThePage).toBe(0);
 });
@@ -79,20 +101,30 @@ test("a panel's button pressed again while the panel still comes in closes it", 
 }) => {
   test.skip(step !== "wide", "the panel covers its button elsewhere");
   await button(panels, "Groups").click();
-  await expect.poll(async () => (await held(panels, "start")).length).toBeGreaterThan(0);
+  await expect
+    .poll(async () => (await held(panels, "start")).length)
+    .toBeGreaterThan(0);
   await button(panels, "Groups").click();
   await expect(panel(panels, "Groups")).toBeHidden();
   await goOn(panels);
   await still(panels);
   await expect(panel(panels, "Groups")).toBeHidden();
-  await expect(button(panels, "Groups")).toHaveAttribute("aria-pressed", "false");
+  await expect(button(panels, "Groups")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
 });
 
-test("nothing moves for a person who asked for less motion", async ({ panels, step }) => {
+test("nothing moves for a person who asked for less motion", async ({
+  panels,
+  step,
+}) => {
   await panels.emulateMedia({ reducedMotion: "reduce" });
   const longest = (name: string) =>
     panels.evaluate(async (name) => {
-      const press = [...document.querySelectorAll("button")].find((one) => one.ariaLabel === name)!;
+      const press = [...document.querySelectorAll("button")].find(
+        (one) => one.ariaLabel === name,
+      )!;
       press.click();
       let longest = 0;
       for (let frame = 0; frame < 8; frame++) {

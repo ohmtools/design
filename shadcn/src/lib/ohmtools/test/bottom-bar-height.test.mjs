@@ -4,7 +4,9 @@ import { bottomBar, publishBarHeight } from "../bottom-bar-height.ts";
 
 let published;
 globalThis.document = {
-  documentElement: { style: { setProperty: (_, value) => (published = value) } },
+  documentElement: {
+    style: { setProperty: (_, value) => (published = value) },
+  },
 };
 globalThis.ResizeObserver = class {
   observe() {}

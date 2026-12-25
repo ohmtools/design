@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { comeAnewAbove, overPopup, popupOpen, showInTurn, whileOpen } from "../in-turn.ts";
+import {
+  comeAnewAbove,
+  overPopup,
+  popupOpen,
+  showInTurn,
+  whileOpen,
+} from "../in-turn.ts";
 
 test("popups a turned phone shows anew come in the order they were opened, whichever asks first", async () => {
   const frames = [];

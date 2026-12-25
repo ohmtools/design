@@ -1,6 +1,10 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-const anyOf = (inside: Page | Locator, roles: Parameters<Page["getByRole"]>[0][], name: string) =>
+const anyOf = (
+  inside: Page | Locator,
+  roles: Parameters<Page["getByRole"]>[0][],
+  name: string,
+) =>
   roles
     .map((role) => inside.getByRole(role, { name, exact: true }))
     .reduce((all, one) => all.or(one))
@@ -26,7 +30,10 @@ export async function restingBox(one: Locator) {
         let [last, same] = ["", 0];
         const look = () => {
           const box = JSON.stringify(element.getBoundingClientRect());
-          same = box === last && document.getAnimations().length === 0 ? same + 1 : 0;
+          same =
+            box === last && document.getAnimations().length === 0
+              ? same + 1
+              : 0;
           last = box;
           if (same > 2) rests();
           else requestAnimationFrame(look);
@@ -50,7 +57,12 @@ export async function expectInWindow(page: Page, { x, y, width, height }: Box) {
 type Box = { x: number; y: number; width: number; height: number };
 
 /** One finger down the screen, in Chromium: WebKit takes no real touches from Playwright */
-export async function pull(page: Page, from: number, by: number, { rests = false } = {}) {
+export async function pull(
+  page: Page,
+  from: number,
+  by: number,
+  { rests = false } = {},
+) {
   const client = await page.context().newCDPSession(page);
   const send = (type: "touchStart" | "touchMove" | "touchEnd", y?: number) =>
     client.send("Input.dispatchTouchEvent", {

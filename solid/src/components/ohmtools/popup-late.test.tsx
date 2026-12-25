@@ -1,4 +1,11 @@
-import { type Component, createMemo, createSignal, lazy, Loading, Show } from "solid-js";
+import {
+  type Component,
+  createMemo,
+  createSignal,
+  lazy,
+  Loading,
+  Show,
+} from "solid-js";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "~/components/ui/button";
@@ -15,11 +22,15 @@ function later<T>() {
   return { promise, resolve };
 }
 
-const button = (name: string) => page.getByRole("button", { name, exact: true });
+const button = (name: string) =>
+  page.getByRole("button", { name, exact: true });
 
 const KINDS: Record<
   string,
-  { role: "dialog" | "alertdialog" | "menu"; show: Component<{ Late: Component }> }
+  {
+    role: "dialog" | "alertdialog" | "menu";
+    show: Component<{ Late: Component }>;
+  }
 > = {
   dialog: {
     role: "dialog",
@@ -64,7 +75,10 @@ const KINDS: Record<
   popover: {
     role: "dialog",
     show: (props) => (
-      <PopupPopover title="Late" trigger={(trigger) => <Button {...trigger}>Open</Button>}>
+      <PopupPopover
+        title="Late"
+        trigger={(trigger) => <Button {...trigger}>Open</Button>}
+      >
         <props.Late />
       </PopupPopover>
     ),
@@ -72,7 +86,10 @@ const KINDS: Record<
   menu: {
     role: "menu",
     show: (props) => (
-      <PopupMenu title="Late" trigger={(trigger) => <Button {...trigger}>Open</Button>}>
+      <PopupMenu
+        title="Late"
+        trigger={(trigger) => <Button {...trigger}>Open</Button>}
+      >
         <props.Late />
       </PopupMenu>
     ),
@@ -88,15 +105,23 @@ const KINDS: Record<
 };
 
 const Entry = (props: { kind: string; children: string }) => (
-  <Show when={props.kind === "menu"} fallback={<Button>{props.children}</Button>}>
+  <Show
+    when={props.kind === "menu"}
+    fallback={<Button>{props.children}</Button>}
+  >
     <PopupItem onSelect={() => {}}>{props.children}</PopupItem>
   </Show>
 );
 
-const WAYS: Record<string, (kind: string, arrival: Promise<string>) => Component> = {
+const WAYS: Record<
+  string,
+  (kind: string, arrival: Promise<string>) => Component
+> = {
   "an async memo": (kind, arrival) => () => {
     const text = createMemo(() => arrival);
-    return <Show when={text()}>{(text) => <Entry kind={kind}>{text()}</Entry>}</Show>;
+    return (
+      <Show when={text()}>{(text) => <Entry kind={kind}>{text()}</Entry>}</Show>
+    );
   },
   "a lazy component": (kind, arrival) =>
     lazy(async () => {
@@ -110,33 +135,38 @@ const CASES = Object.keys(KINDS).flatMap((kind) => [
   [kind, "a lazy component", 390, 844] as const,
 ]);
 
-test.each(CASES)("a %s that waits for %s is open at once", async (kind, way, width, height) => {
-  await page.viewport(width, height);
-  const { role, show: Kind } = KINDS[kind]!;
-  const { promise, resolve } = later<string>();
-  const opener = button(kind === "page editor" ? "Edit" : "Open");
-  const Late = WAYS[way]!(kind, promise);
-  renderInApp(() => (
-    <Loading>
-      <Kind Late={Late} />
-    </Loading>
-  ));
-  await opener.click();
-  const popup = page.getByRole(role, { name: "Late", exact: true });
-  await expect.element(popup).toBeVisible();
-  await expect.poll(() => popup.element().contains(document.activeElement)).toBe(true);
-  const isInWindow = () => {
-    const { bottom, right } = popup.element().getBoundingClientRect();
-    return bottom <= height && right <= width;
-  };
-  await expect.poll(isInWindow).toBe(true);
-  resolve("Arrived");
-  await expect.element(popup.getByText("Arrived")).toBeVisible();
-  expect(popup.element().contains(document.activeElement)).toBe(true);
-  await userEvent.keyboard("{Escape}");
-  await expect.element(popup).not.toBeInTheDocument();
-  await expect.element(opener).toHaveFocus();
-});
+test.each(CASES)(
+  "a %s that waits for %s is open at once",
+  async (kind, way, width, height) => {
+    await page.viewport(width, height);
+    const { role, show: Kind } = KINDS[kind]!;
+    const { promise, resolve } = later<string>();
+    const opener = button(kind === "page editor" ? "Edit" : "Open");
+    const Late = WAYS[way]!(kind, promise);
+    renderInApp(() => (
+      <Loading>
+        <Kind Late={Late} />
+      </Loading>
+    ));
+    await opener.click();
+    const popup = page.getByRole(role, { name: "Late", exact: true });
+    await expect.element(popup).toBeVisible();
+    await expect
+      .poll(() => popup.element().contains(document.activeElement))
+      .toBe(true);
+    const isInWindow = () => {
+      const { bottom, right } = popup.element().getBoundingClientRect();
+      return bottom <= height && right <= width;
+    };
+    await expect.poll(isInWindow).toBe(true);
+    resolve("Arrived");
+    await expect.element(popup.getByText("Arrived")).toBeVisible();
+    expect(popup.element().contains(document.activeElement)).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    await expect.element(popup).not.toBeInTheDocument();
+    await expect.element(opener).toHaveFocus();
+  },
+);
 
 test("a popover whose content turns out higher than the room under its trigger moves above it", async () => {
   await page.viewport(1280, 800);
@@ -147,7 +177,10 @@ test("a popover whose content turns out higher than the room under its trigger m
   };
   renderInApp(() => (
     <div style={{ position: "fixed", bottom: "150px", left: "40px" }}>
-      <PopupPopover title="Late" trigger={(trigger) => <Button {...trigger}>Open</Button>}>
+      <PopupPopover
+        title="Late"
+        trigger={(trigger) => <Button {...trigger}>Open</Button>}
+      >
         <Late />
       </PopupPopover>
     </div>

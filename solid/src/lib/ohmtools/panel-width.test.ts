@@ -29,7 +29,9 @@ function column(range?: WidthRange, key = freshKey()) {
   const [shown, setShown] = createSignal(true);
   const [storageKey, setStorageKey] = createSignal(key);
   const [bounds, setBounds] = createSignal(range);
-  const made = inRoot(() => shell.createColumn({ shown, storageKey, range: bounds }));
+  const made = inRoot(() =>
+    shell.createColumn({ shown, storageKey, range: bounds }),
+  );
   flush();
   return { ...made, key, setShown, setStorageKey, setBounds };
 }
@@ -71,7 +73,9 @@ test("without storage a width lasts until the page closes, also of a panel that 
   const refuse = () => {
     throw new DOMException("no", "SecurityError");
   };
-  const blocked = vi.spyOn(window, "localStorage", "get").mockImplementation(refuse);
+  const blocked = vi
+    .spyOn(window, "localStorage", "get")
+    .mockImplementation(refuse);
   const { width, resize, reset, setStorageKey, key } = column();
   resize(400);
   flush();

@@ -27,7 +27,10 @@ type AlertDialogTitleProps = Omit<
 const AlertDialogTitle = (props: AlertDialogTitleProps) => (
   <AlertDialogPrimitive.AlertDialogTitle
     {...props}
-    class={cn("text-base font-semibold wrap-anywhere compact:font-medium", props.class)}
+    class={cn(
+      "text-base font-semibold wrap-anywhere compact:font-medium",
+      props.class,
+    )}
   />
 );
 

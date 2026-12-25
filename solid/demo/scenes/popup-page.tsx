@@ -82,7 +82,9 @@ export default function PopupPage() {
           <Label for="destination">Destination</Label>
           <Input id="destination" />
         </div>
-        <For each={Array.from({ length: 40 }, (_, i) => i + 1)}>{(n) => <p>Thing {n}</p>}</For>
+        <For each={Array.from({ length: 40 }, (_, i) => i + 1)}>
+          {(n) => <p>Thing {n}</p>}
+        </For>
       </PopupDialog>
     </AppShell>
   );

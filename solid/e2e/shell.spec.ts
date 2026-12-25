@@ -6,7 +6,8 @@ test("the tabs switch the view: in the bar at the bottom on phones, in the heade
 }) => {
   const tab = demo.getByRole("tab", { name: "Text" });
   const { y } = await restingBox(tab);
-  if (step === "narrow") expect(y).toBeGreaterThan(demo.viewportSize()!.height - 100);
+  if (step === "narrow")
+    expect(y).toBeGreaterThan(demo.viewportSize()!.height - 100);
   else expect(y).toBeLessThan(120);
   await tab.click();
   await expect(demo.getByText("Paragraph 1", { exact: true })).toBeVisible();
@@ -18,10 +19,9 @@ test("the content scrolls in itself, never the page", async ({ demo }) => {
   await demo.getByRole("tab", { name: "Text" }).click();
   await demo.getByText("Paragraph 30").scrollIntoViewIfNeeded();
   await expect(demo.getByText("Paragraph 30")).toBeInViewport();
-  expect(await demo.evaluate(() => [scrollY, document.documentElement.scrollHeight])).toEqual([
-    0,
-    demo.viewportSize()!.height,
-  ]);
+  expect(
+    await demo.evaluate(() => [scrollY, document.documentElement.scrollHeight]),
+  ).toEqual([0, demo.viewportSize()!.height]);
 });
 
 test("a panel stands beside the content on wide screens and covers it elsewhere", async ({
@@ -32,15 +32,23 @@ test("a panel stands beside the content on wide screens and covers it elsewhere"
   await expect(demo.getByRole("heading", { name: "Groups" })).toBeVisible();
   await expect(button(demo, "Group actions")).toBeVisible();
   const covered = await demo.evaluate(() => {
-    const text = [...document.querySelectorAll("p")].find((p) => p.textContent === "3 items")!;
+    const text = [...document.querySelectorAll("p")].find(
+      (p) => p.textContent === "3 items",
+    )!;
     const { left, top } = text.getBoundingClientRect();
     return !text.contains(document.elementFromPoint(left + 2, top + 2));
   });
   expect(covered).toBe(step !== "wide");
 });
 
-test("on a phone the browser's back closes a panel's page, not the app", async ({ demo, step }) => {
-  test.skip(step !== "narrow", "only phones have pages of their own for panels");
+test("on a phone the browser's back closes a panel's page, not the app", async ({
+  demo,
+  step,
+}) => {
+  test.skip(
+    step !== "narrow",
+    "only phones have pages of their own for panels",
+  );
   await button(demo, "Notes").click();
   const heading = demo.getByRole("heading", { name: "Notes" });
   await expect(heading).toBeVisible();
@@ -58,7 +66,9 @@ test("two panels stand side by side where the window holds them, the newer one o
   await button(demo, "Notes").click();
   await expect(demo.getByRole("heading", { name: "Notes" })).toBeVisible();
   await button(demo, "Groups").click();
-  const groups = await restingBox(demo.getByRole("heading", { name: "Groups" }));
+  const groups = await restingBox(
+    demo.getByRole("heading", { name: "Groups" }),
+  );
   const notes = await restingBox(demo.getByRole("heading", { name: "Notes" }));
   expect(groups.x).toBeGreaterThan(notes.x);
 });
@@ -77,14 +87,19 @@ test("the settings are a dialog on wide screens, elsewhere a page with a list of
     await demo.getByRole("button", { name: /^General/ }).click();
     await german.click();
     await demo.goBack();
-    await expect(demo.getByRole("button", { name: /General.*Deutsch/ })).toBeVisible();
+    await expect(
+      demo.getByRole("button", { name: /General.*Deutsch/ }),
+    ).toBeVisible();
     await demo.goBack();
   }
   await expect(demo.getByRole("heading", { name: "Settings" })).toBeHidden();
   await expect(demo.getByText("3 items")).toBeVisible();
 });
 
-test("editing takes effect at once, in the page or over it", async ({ demo, step }) => {
+test("editing takes effect at once, in the page or over it", async ({
+  demo,
+  step,
+}) => {
   if (step !== "wide") {
     await button(demo, "Edit").click();
     await field(demo, "Name").fill("Grace");
@@ -102,8 +117,14 @@ test("what is folded away unfolds in the page", async ({ demo }) => {
   await expect(demo.getByText("What was folded away")).toBeVisible();
 });
 
-test("turning the phone keeps what is open and typed", async ({ demo, step }) => {
-  test.skip(step !== "narrow", "only a phone changes its step when it is turned");
+test("turning the phone keeps what is open and typed", async ({
+  demo,
+  step,
+}) => {
+  test.skip(
+    step !== "narrow",
+    "only a phone changes its step when it is turned",
+  );
   await button(demo, "New item").click();
   await field(demo, "Item").fill("Lamp");
   await demo.setViewportSize({ width: 844, height: 390 });
@@ -112,8 +133,11 @@ test("turning the phone keeps what is open and typed", async ({ demo, step }) =>
   await expect(field(demo, "Item")).toHaveValue("Lamp");
 });
 
-test("the device decides between light and dark, also while the app is open", async ({ demo }) => {
-  const ground = () => demo.evaluate(() => getComputedStyle(document.body).backgroundColor);
+test("the device decides between light and dark, also while the app is open", async ({
+  demo,
+}) => {
+  const ground = () =>
+    demo.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await demo.emulateMedia({ colorScheme: "light" });
   await expect.poll(ground).toBe("rgb(255, 255, 255)");
   await demo.emulateMedia({ colorScheme: "dark" });

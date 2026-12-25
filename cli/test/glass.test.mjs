@@ -10,8 +10,12 @@ const percent = (pattern) => Number(glass.match(pattern)[1]) / 100;
 const POPOVER = percent(/var\(--popover\) (\d+)%/);
 const MUTED = percent(/--muted: .*?(\d+)%/);
 const ACCENT = percent(/--accent: .*?(\d+)%/);
-const MUTED_TEXT = percent(/--muted-foreground: .*var\(--foreground\) (\d+)%, transparent/);
-const RED_TEXT = percent(/--destructive: .*var\(--accent-red\) (\d+)%, var\(--foreground\)/);
+const MUTED_TEXT = percent(
+  /--muted-foreground: .*var\(--foreground\) (\d+)%, transparent/,
+);
+const RED_TEXT = percent(
+  /--destructive: .*var\(--accent-red\) (\d+)%, var\(--foreground\)/,
+);
 const [, AMBER, amberShare] = glass.match(
   /--warning: color-mix\(in oklab, (#[0-9a-f]{6}) (\d+)%, var\(--foreground\)\)/,
 );
@@ -23,12 +27,16 @@ const SCRIM = { light: 0.4, dark: 0.7 };
 const MENU_FOCUS = { light: 0.1, dark: 0.2 };
 const PAGES = ["#ffffff", "#000000", "#2563eb", "#f59e0b", "#16a34a"];
 
-const rgb = (value) => [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16) / 255);
+const rgb = (value) =>
+  [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16) / 255);
 const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const encoded = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
+const encoded = (v) =>
+  v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
 const clip = (v) => Math.min(1, Math.max(0, v));
-const over = (top, ground, alpha) => top.map((v, i) => v * alpha + ground[i] * (1 - alpha));
-const times = (matrix, v) => matrix.map((row) => row.reduce((sum, m, i) => sum + m * v[i], 0));
+const over = (top, ground, alpha) =>
+  top.map((v, i) => v * alpha + ground[i] * (1 - alpha));
+const times = (matrix, v) =>
+  matrix.map((row) => row.reduce((sum, m, i) => sum + m * v[i], 0));
 
 const LUMA = [0.213, 0.715, 0.072];
 const saturated = (c) => {
@@ -88,9 +96,12 @@ test("the glass darkens amber in light mode only, no more specific than its othe
 });
 
 for (const mode of ["light", "dark"]) {
-  const token = (name) => rgb(hex(tokens[mode].find((c) => c.name === name).value));
+  const token = (name) =>
+    rgb(hex(tokens[mode].find((c) => c.name === name).value));
   const text = token("foreground");
-  const red = fromOklab(over(oklab(token("accent-red")), oklab(text), RED_TEXT));
+  const red = fromOklab(
+    over(oklab(token("accent-red")), oklab(text), RED_TEXT),
+  );
   const amber =
     mode === "light"
       ? fromOklab(over(oklab(rgb(AMBER)), oklab(text), AMBER_TEXT))
@@ -107,7 +118,11 @@ for (const mode of ["light", "dark"]) {
       const ground = glassOver(rgb(page), SCRIM[mode]);
       for (const tint of [0, MUTED, ACCENT]) {
         const surface = over(text, ground, tint);
-        readable(over(text, surface, MUTED_TEXT), surface, `${page}, tint ${tint}`);
+        readable(
+          over(text, surface, MUTED_TEXT),
+          surface,
+          `${page}, tint ${tint}`,
+        );
       }
     }
   });
@@ -115,22 +130,35 @@ for (const mode of ["light", "dark"]) {
   test(`${mode}: a pressed toggle differs from a hovered one on the glass`, () => {
     for (const scrim of [0, SCRIM[mode]]) {
       const ground = glassOver(token("background"), scrim);
-      const ratio = contrast(over(text, ground, ACCENT), over(text, ground, MUTED));
+      const ratio = contrast(
+        over(text, ground, ACCENT),
+        over(text, ground, MUTED),
+      );
       assert.ok(ratio >= 1.09, `scrim ${scrim}: ${ratio.toFixed(3)}:1`);
     }
   });
 
   // Over solid black in light mode a red dark enough would look brown everywhere else.
-  const behindRed = mode === "light" ? PAGES.filter((page) => page !== "#000000") : PAGES;
+  const behindRed =
+    mode === "light" ? PAGES.filter((page) => page !== "#000000") : PAGES;
 
   test(`${mode}: red text on the glass over a scrim is readable, also over coloured content`, () => {
-    for (const page of behindRed) readable(red, glassOver(rgb(page), SCRIM[mode]), page);
+    for (const page of behindRed)
+      readable(red, glassOver(rgb(page), SCRIM[mode]), page);
   });
 
   test(`${mode}: red text stays readable under the pointer over the app's own ground`, () => {
     const page = token("background");
-    readable(red, over(text, glassOver(page, SCRIM[mode]), MUTED), "a row in a drawer");
-    readable(red, over(red, glassOver(page, 0), MENU_FOCUS[mode]), "a row in a menu");
+    readable(
+      red,
+      over(text, glassOver(page, SCRIM[mode]), MUTED),
+      "a row in a drawer",
+    );
+    readable(
+      red,
+      over(red, glassOver(page, 0), MENU_FOCUS[mode]),
+      "a row in a menu",
+    );
   });
 
   // Over a scrim with black or a strong colour behind it, light mode's falls to 3.1 to 4.2:1.

@@ -22,7 +22,9 @@ test("for less motion nothing moves and no view transition runs: popups, panels,
     await goOver(page, ALL);
   }
   const { moves, viewTransitions } = await seen();
-  expect(moves.filter(({ duration, turns }) => duration * turns > 1)).toEqual([]);
+  expect(moves.filter(({ duration, turns }) => duration * turns > 1)).toEqual(
+    [],
+  );
   expect(viewTransitions).toBe(0);
 });
 
@@ -30,13 +32,18 @@ for (const [where, size, states] of [
   ["a phone", PHONE, PHONE_KINDS],
   ["a desktop", DESKTOP, ALL],
 ] as const)
-  test(`on ${where} nothing moves longer than 560 ms or in a loop`, async ({ page, open }) => {
+  test(`on ${where} nothing moves longer than 560 ms or in a loop`, async ({
+    page,
+    open,
+  }) => {
     const seen = await watchMovement(page);
     await open();
     await resize(page, size);
     await goOver(page, states);
     const { moves } = await seen();
-    expect(moves.filter(({ duration, turns }) => duration * turns > 560)).toEqual([]);
+    expect(
+      moves.filter(({ duration, turns }) => duration * turns > 560),
+    ).toEqual([]);
     expect(moves.some(({ duration }) => duration === 560)).toBe(true);
   });
 
@@ -79,7 +86,12 @@ async function watchMovement(page: Page) {
         const { target, pseudoElement } = effect as KeyframeEffect;
         const { duration, iterations: turns } = effect!.getComputedTiming();
         const text = target?.textContent?.trim().slice(0, 40);
-        const move = { duration, turns, part: pseudoElement ?? target?.localName, text };
+        const move = {
+          duration,
+          turns,
+          part: pseudoElement ?? target?.localName,
+          text,
+        };
         seen.moves.set(JSON.stringify(move), move);
       }
       requestAnimationFrame(look);
@@ -88,9 +100,16 @@ async function watchMovement(page: Page) {
   });
   return () =>
     page.evaluate(() => {
-      type Move = { duration: number; turns: number; part: string; text: string };
+      type Move = {
+        duration: number;
+        turns: number;
+        part: string;
+        text: string;
+      };
       const { moves, viewTransitions } = (
-        window as unknown as { seen: { moves: Map<string, Move>; viewTransitions: number } }
+        window as unknown as {
+          seen: { moves: Map<string, Move>; viewTransitions: number };
+        }
       ).seen;
       return { moves: [...moves.values()], viewTransitions };
     });

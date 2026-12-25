@@ -12,7 +12,9 @@ export default function ShellBare() {
       brand={<span class="truncate text-base font-semibold">Reader</span>}
     >
       <ViewControls>{undefined}</ViewControls>
-      <div class="relative min-h-0 flex-1 overflow-y-auto p-4">Nothing to switch</div>
+      <div class="relative min-h-0 flex-1 overflow-y-auto p-4">
+        Nothing to switch
+      </div>
     </AppShell>
   );
 }

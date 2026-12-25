@@ -1,5 +1,12 @@
 import { createMediaQuery } from "@solid-primitives/media";
-import { CircleCheck, Info, LoaderCircle, OctagonX, TriangleAlert, X } from "@lucide/solid";
+import {
+  CircleCheck,
+  Info,
+  LoaderCircle,
+  OctagonX,
+  TriangleAlert,
+  X,
+} from "@lucide/solid";
 import { type ComponentProps, Dynamic } from "@solidjs/web";
 import * as ToastPrimitive from "@ui-sdk/solid/toast";
 import { Show, useContext } from "solid-js";
@@ -18,7 +25,10 @@ const ICONS = {
 
 /** Shows the toasts of one queue at one place. */
 export function Toaster(
-  props: Pick<ComponentProps<typeof ToastPrimitive.ToastRegion>, "toaster" | "side" | "align">,
+  props: Pick<
+    ComponentProps<typeof ToastPrimitive.ToastRegion>,
+    "toaster" | "side" | "align"
+  >,
 ) {
   const words = useContext(WordsContext);
   const hover = createMediaQuery(QUERIES.hover);
@@ -49,7 +59,9 @@ export function Toaster(
               </ToastPrimitive.ToastDescription>
             </Show>
           </div>
-          <ToastPrimitive.ToastAction render={(part) => <Button {...part} size="xs" />} />
+          <ToastPrimitive.ToastAction
+            render={(part) => <Button {...part} size="xs" />}
+          />
           {item.duration === Infinity && (
             <ToastPrimitive.ToastClose
               aria-label={words().close}

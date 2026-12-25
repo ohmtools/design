@@ -1,7 +1,12 @@
 // ohmtools/design: shadcn/src/lib/ohmtools/open-state.ts (copied by `ohmtools-design add`, do not edit)
 import { useLayoutEffect, useRef, useState } from "react";
 import { change, type Change } from "@/lib/ohmtools/motion";
-import { currentStep, useMedia, useStep, TWO_PANELS_QUERY } from "@/lib/ohmtools/steps";
+import {
+  currentStep,
+  useMedia,
+  useStep,
+  TWO_PANELS_QUERY,
+} from "@/lib/ohmtools/steps";
 
 export type PanelsState<Key extends string> = {
   // Oldest first.
@@ -42,11 +47,13 @@ export function usePanels<Key extends string>({
   useLayoutEffect(() => {
     if (room === 2) setStood(first ? [] : keys);
   }, [room, first, keys]);
-  const comes = (key: Key) => key === open[0] || (!!stood?.includes(open[0]) && stood[0] !== key);
+  const comes = (key: Key) =>
+    key === open[0] || (!!stood?.includes(open[0]) && stood[0] !== key);
 
   const set = (next: readonly Key[], how?: Change) => {
     const open = asked();
-    const same = next.length === open.length && next.every((key, i) => key === open[i]);
+    const same =
+      next.length === open.length && next.every((key, i) => key === open[i]);
     const now = currentStep();
     const kind = same
       ? null
@@ -72,7 +79,8 @@ export function usePanels<Key extends string>({
     isOpen: (key) => open.includes(key) && comes(key),
     show,
     hide,
-    toggle: (key, how) => (asked().includes(key) ? hide(key, how) : show(key, how)),
+    toggle: (key, how) =>
+      asked().includes(key) ? hide(key, how) : show(key, how),
     hideAll: (how) => set([], how),
   };
 }
@@ -89,11 +97,15 @@ export type AreaState = {
 };
 
 export function useArea(initial = false): AreaState {
-  const [state, setState] = useState<{ open: boolean; section?: string }>({ open: initial });
+  const [state, setState] = useState<{ open: boolean; section?: string }>({
+    open: initial,
+  });
   const latest = useRef(state);
   const set = (open: boolean, section: string | undefined, how?: Change) => {
-    const same = open === latest.current.open && section === latest.current.section;
-    const kind = same || currentStep() === "wide" ? null : open ? "forward" : "back";
+    const same =
+      open === latest.current.open && section === latest.current.section;
+    const kind =
+      same || currentStep() === "wide" ? null : open ? "forward" : "back";
     if (!same) latest.current = { open, section };
     change(kind, () => !same && setState(latest.current), how);
   };

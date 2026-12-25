@@ -22,7 +22,12 @@ export default function PanelsArea() {
       title="Area"
       brand="Area"
       actions={
-        <Button variant="ghost" size="icon" aria-label="Settings" onClick={settings.toggle}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Settings"
+          onClick={settings.toggle}
+        >
           <Settings />
         </Button>
       }
@@ -52,7 +57,10 @@ export default function PanelsArea() {
                   />
                 </div>
                 <div class="py-6">
-                  <Button variant="outline" onClick={() => settings.show("constants")}>
+                  <Button
+                    variant="outline"
+                    onClick={() => settings.show("constants")}
+                  >
                     Go to the constants
                   </Button>
                 </div>

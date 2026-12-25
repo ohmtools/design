@@ -20,7 +20,10 @@ import { focusAfter } from "@/lib/ohmtools/page-focus";
 import { useStep } from "@/lib/ohmtools/steps";
 import { useInTurn } from "@/lib/ohmtools/use-back";
 
-export type ResponsiveSelectItem<Value extends string> = { value: Value; label: ReactNode };
+export type ResponsiveSelectItem<Value extends string> = {
+  value: Value;
+  label: ReactNode;
+};
 
 export function ResponsiveSelect<Value extends string>({
   id,
@@ -101,7 +104,9 @@ export function ResponsiveSelect<Value extends string>({
           onOpenChange={setShown}
           dismiss="close"
           title={title}
-          initialFocus={items.some((item) => item.value === value) ? chosen : undefined}
+          initialFocus={
+            items.some((item) => item.value === value) ? chosen : undefined
+          }
           finalFocus={finalFocus}
           className="gap-2"
         >

@@ -1,4 +1,10 @@
-import { Map as MapIcon, NotebookPen, Plus, Settings, Users } from "@lucide/solid";
+import {
+  Map as MapIcon,
+  NotebookPen,
+  Plus,
+  Settings,
+  Users,
+} from "@lucide/solid";
 import { createSignal, For, Repeat, Show } from "solid-js";
 import { AppShell } from "~/components/ohmtools/app-shell";
 import { Area } from "~/components/ohmtools/area";
@@ -23,13 +29,19 @@ export default function Panels() {
   let note: HTMLTextAreaElement | undefined;
 
   const Group = (props: { number: number }) => (
-    <Button variant="ghost" class="h-11 shrink-0" onClick={() => setGroup(props.number)}>
+    <Button
+      variant="ghost"
+      class="h-11 shrink-0"
+      onClick={() => setGroup(props.number)}
+    >
       Group {props.number}
     </Button>
   );
   const Lines = (props: { from: number; to: number }) => (
     <Repeat count={props.to - props.from + 1}>
-      {(i) => <p class="flex h-11 shrink-0 items-center">Line {props.from + i}</p>}
+      {(i) => (
+        <p class="flex h-11 shrink-0 items-center">Line {props.from + i}</p>
+      )}
     </Repeat>
   );
 
@@ -42,12 +54,22 @@ export default function Panels() {
         <>
           <For each={PANELS}>
             {({ key, label, icon: Icon }) => (
-              <Button {...panels.button(key)} variant="ghost" size="icon" aria-label={label}>
+              <Button
+                {...panels.button(key)}
+                variant="ghost"
+                size="icon"
+                aria-label={label}
+              >
                 <Icon />
               </Button>
             )}
           </For>
-          <Button variant="ghost" size="icon" aria-label="Settings" onClick={settings.toggle}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Settings"
+            onClick={settings.toggle}
+          >
             <Settings />
           </Button>
         </>
@@ -55,7 +77,10 @@ export default function Panels() {
     >
       <div class="flex flex-col items-start gap-4 p-4">
         <p>Count: {count()}</p>
-        <Button variant="outline" onClick={() => setCount((count) => count + 1)}>
+        <Button
+          variant="outline"
+          onClick={() => setCount((count) => count + 1)}
+        >
           Add one
         </Button>
         <PopupMenu
@@ -66,7 +91,9 @@ export default function Panels() {
             </Button>
           )}
         >
-          <PopupItem onSelect={() => setCount((count) => count + 10)}>Add ten</PopupItem>
+          <PopupItem onSelect={() => setCount((count) => count + 10)}>
+            Add ten
+          </PopupItem>
         </PopupMenu>
         <Button
           variant="outline"
@@ -111,12 +138,18 @@ export default function Panels() {
           when={group() === undefined}
           fallback={
             <Repeat count={40}>
-              {(i) => <p class="flex h-11 shrink-0 items-center">Member {i + 1}</p>}
+              {(i) => (
+                <p class="flex h-11 shrink-0 items-center">Member {i + 1}</p>
+              )}
             </Repeat>
           }
         >
           <Repeat count={20}>{(i) => <Group number={i + 1} />}</Repeat>
-          <Button variant="outline" class="h-11 shrink-0" onClick={() => panels.show("notes")}>
+          <Button
+            variant="outline"
+            class="h-11 shrink-0"
+            onClick={() => panels.show("notes")}
+          >
             Show the notes
           </Button>
           <Button
@@ -126,10 +159,16 @@ export default function Panels() {
           >
             Show the constants
           </Button>
-          <Repeat count={groups() - 20}>{(i) => <Group number={i + 21} />}</Repeat>
+          <Repeat count={groups() - 20}>
+            {(i) => <Group number={i + 21} />}
+          </Repeat>
         </Show>
       </Panel>
-      <Panel {...panels.panel("notes")} title="Notes" storageKey="demo.panels.notes">
+      <Panel
+        {...panels.panel("notes")}
+        title="Notes"
+        storageKey="demo.panels.notes"
+      >
         <Lines from={1} to={20} />
         <label class="flex flex-col gap-2">
           Note

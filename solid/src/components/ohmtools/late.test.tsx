@@ -12,12 +12,16 @@ import { renderInApp } from "../../../test/render-in-app";
 
 /** The code of all of them comes when a test says so. */
 const [arrived, setArrived] = vi.hoisted(() => {
-  const state = { set: (() => {}) as (now: boolean) => void, get: () => true as boolean };
+  const state = {
+    set: (() => {}) as (now: boolean) => void,
+    get: () => true as boolean,
+  };
   return [state, (now: boolean) => state.set(now)] as const;
 });
 
 vi.mock("~/lib/ohmtools/late", async (original) => {
-  const { late, everythingLate } = await original<typeof import("~/lib/ohmtools/late")>();
+  const { late, everythingLate } =
+    await original<typeof import("~/lib/ohmtools/late")>();
   const [there, setThere] = createSignal(true, { ownedWrite: true });
   Object.assign(arrived, { get: there, set: setThere });
   return {
@@ -41,12 +45,18 @@ const arrive = () => {
 
 const KINDS = {
   menu: () => (
-    <PopupMenu title="Things" trigger={(trigger) => <Button {...trigger}>Open</Button>}>
+    <PopupMenu
+      title="Things"
+      trigger={(trigger) => <Button {...trigger}>Open</Button>}
+    >
       <PopupItem onSelect={() => {}}>Entry</PopupItem>
     </PopupMenu>
   ),
   popover: () => (
-    <PopupPopover title="Things" trigger={(trigger) => <Button {...trigger}>Open</Button>}>
+    <PopupPopover
+      title="Things"
+      trigger={(trigger) => <Button {...trigger}>Open</Button>}
+    >
       <p>Entry</p>
     </PopupPopover>
   ),
@@ -78,7 +88,10 @@ const KINDS = {
 };
 const nameOf = (kind: string) => (kind === "page editor" ? "Edit" : "Open");
 const control = (kind: string) =>
-  page.getByRole(kind === "select" ? "combobox" : "button", { name: nameOf(kind), exact: true });
+  page.getByRole(kind === "select" ? "combobox" : "button", {
+    name: nameOf(kind),
+    exact: true,
+  });
 
 test.each(Object.entries(KINDS))(
   "%s: its button stands before its code, and stays the same element",
@@ -86,14 +99,18 @@ test.each(Object.entries(KINDS))(
     renderInApp(() => <div class="p-24">{show()}</div>);
     const before = control(kind).element() as HTMLElement;
     expect(before.ariaExpanded).toBe("false");
-    expect(before.ariaHasPopup).toBe({ menu: "menu", select: "listbox" }[kind] ?? "dialog");
+    expect(before.ariaHasPopup).toBe(
+      { menu: "menu", select: "listbox" }[kind] ?? "dialog",
+    );
     before.focus();
     arrive();
     expect(control(kind).element()).toBe(before);
     expect(document.activeElement).toBe(before);
     expect(before.ariaExpanded).toBe("false");
     await control(kind).click();
-    await expect.element(page.getByText("Entry", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByText("Entry", { exact: true }))
+      .toBeVisible();
     expect(before.ariaExpanded).toBe("true");
   },
 );
@@ -103,9 +120,13 @@ test.each(Object.entries(KINDS))(
   async (kind, show) => {
     renderInApp(() => <div class="p-24">{show()}</div>);
     await control(kind).click();
-    await expect.element(page.getByText("Entry", { exact: true })).not.toBeInTheDocument();
+    await expect
+      .element(page.getByText("Entry", { exact: true }))
+      .not.toBeInTheDocument();
     arrive();
-    await expect.element(page.getByText("Entry", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByText("Entry", { exact: true }))
+      .toBeVisible();
     await expect.poll(() => control(kind).element().ariaExpanded).toBe("true");
   },
 );

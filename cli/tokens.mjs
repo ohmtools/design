@@ -5,21 +5,29 @@ export const root = path.resolve(import.meta.dirname, "..");
 
 // Design Tokens Community Group, format 2025.10.
 const read = (name) =>
-  JSON.parse(fs.readFileSync(path.join(root, "tokens", `${name}.tokens.json`), "utf8"));
+  JSON.parse(
+    fs.readFileSync(path.join(root, "tokens", `${name}.tokens.json`), "utf8"),
+  );
 
-const entries = (group) => Object.entries(group).filter(([key]) => !key.startsWith("$"));
+const entries = (group) =>
+  Object.entries(group).filter(([key]) => !key.startsWith("$"));
 
 export function checkColour(value, where) {
   if (value?.colorSpace === "oklch" && value.components?.length === 3) return;
   if (value?.colorSpace === "srgb" && /^#[0-9a-f]{6}$/.test(value.hex ?? "")) {
     if ((value.alpha ?? 1) !== 1) {
-      throw new Error(`${where}: an srgb colour is written as its hex, without alpha; use oklch`);
+      throw new Error(
+        `${where}: an srgb colour is written as its hex, without alpha; use oklch`,
+      );
     }
     const rgb = value.components?.map((c) => Math.round(c * 255));
-    if (rgb?.length === 3 && rgb.map(hex2).join("") === value.hex.slice(1)) return;
+    if (rgb?.length === 3 && rgb.map(hex2).join("") === value.hex.slice(1))
+      return;
     throw new Error(`${where}: components do not match hex ${value.hex}`);
   }
-  throw new Error(`${where}: not an oklch colour or an srgb colour with a lower-case #rrggbb hex`);
+  throw new Error(
+    `${where}: not an oklch colour or an srgb colour with a lower-case #rrggbb hex`,
+  );
 }
 
 function colors(file, mode) {
@@ -42,7 +50,9 @@ export function loadTokens() {
   const dark = colors(read("dark"), "dark");
   const names = (list) => list.map((c) => c.name).join();
   if (names(light) !== names(dark)) {
-    throw new Error("tokens: light and dark must name the same colours in the same order");
+    throw new Error(
+      "tokens: light and dark must name the same colours in the same order",
+    );
   }
   return {
     light,

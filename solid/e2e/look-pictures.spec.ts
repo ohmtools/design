@@ -20,9 +20,14 @@ async function show(page: Page, size: typeof PHONE, colorScheme: Scheme) {
 
 // Fonts are drawn a little differently from machine to machine.
 const picture = (page: Page, name: string) =>
-  expect.soft(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio: 0.005 });
+  expect
+    .soft(page)
+    .toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio: 0.005 });
 
-test("the controls look as they did, on the page and on the glass", async ({ page, open }) => {
+test("the controls look as they did, on the page and on the glass", async ({
+  page,
+  open,
+}) => {
   await page.clock.setFixedTime(new Date("2026-12-24T12:00:00"));
   await open("look-kit");
   await show(page, { width: 1440, height: 1900 }, "light");
@@ -33,7 +38,9 @@ test("the controls look as they did, on the page and on the glass", async ({ pag
   await picture(page, "kit-phone-dark");
 });
 
-test("what opens over the page looks as it did, on phones and on desktops", async ({ demo }) => {
+test("what opens over the page looks as it did, on phones and on desktops", async ({
+  demo,
+}) => {
   for (const [name, size, colorScheme] of [
     ["menu", PHONE, "light"],
     ["question", PHONE, "dark"],
@@ -46,7 +53,10 @@ test("what opens over the page looks as it did, on phones and on desktops", asyn
   ] as const) {
     await show(demo, size, colorScheme);
     await enter(demo, OPEN[name]);
-    await picture(demo, `${name}-${size === PHONE ? "phone" : "desktop"}-${colorScheme}`);
+    await picture(
+      demo,
+      `${name}-${size === PHONE ? "phone" : "desktop"}-${colorScheme}`,
+    );
     await leave(demo, OPEN[name]);
   }
 });

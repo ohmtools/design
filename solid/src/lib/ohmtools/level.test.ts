@@ -19,7 +19,10 @@ function createExample() {
   const [level, setLevel] = createSignal<Level>();
   const { cleanup } = renderHook(() => createLevel(level));
   const opening = { order: 7, opener: () => undefined };
-  const set = (as: "page" | "sheet" | undefined, back: Level["back"] = () => true) => {
+  const set = (
+    as: "page" | "sheet" | undefined,
+    back: Level["back"] = () => true,
+  ) => {
     setLevel(as && { layer: "cover", isPage: as === "page", opening, back });
     flush();
   };
@@ -33,7 +36,12 @@ test("a level is open for as long as there is one, a component that goes takes i
   set(undefined);
   set("page");
   cleanup();
-  expect(said).toEqual(["open sheet 7", "close sheet 7", "open page 7", "close page 7"]);
+  expect(said).toEqual([
+    "open sheet 7",
+    "close sheet 7",
+    "open page 7",
+    "close page 7",
+  ]);
 });
 
 test("a turn that makes a sheet of a page closes and opens in the same task, so that the entry in the history stays", () => {

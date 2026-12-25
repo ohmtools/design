@@ -1,6 +1,12 @@
 import type { JSX } from "@solidjs/web";
 import { X } from "@lucide/solid";
-import { createEffect, createMemo, createSignal, Show, useContext } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Show,
+  useContext,
+} from "solid-js";
 import { Button } from "~/components/ui/button";
 import { createOpening } from "~/lib/ohmtools/opening";
 import { widthByKey } from "~/lib/ohmtools/panel-rules";
@@ -47,7 +53,9 @@ export function Panel(props: {
     <Cover
       opening={opening()}
       host="aside"
-      as={({ narrow: "page", compact: "sheet", wide: "column" } as const)[step()]}
+      as={
+        ({ narrow: "page", compact: "sheet", wide: "column" } as const)[step()]
+      }
       title={props.title}
       onClose={() => props.onClose()}
       onBack={props.onBack && (() => props.onBack?.())}
@@ -60,7 +68,8 @@ export function Panel(props: {
       }
       class={cn(
         "flex flex-col",
-        isColumn() && "isolate shrink-0 border-l pr-[env(safe-area-inset-right)]",
+        isColumn() &&
+          "isolate shrink-0 border-l pr-[env(safe-area-inset-right)]",
         props.order === 0 && "order-first",
       )}
     >
@@ -71,7 +80,9 @@ export function Panel(props: {
         title={props.title}
         subtitle={props.subtitle}
         onBack={
-          step() === "narrow" || props.onBack ? () => (props.onBack ?? props.onClose)() : undefined
+          step() === "narrow" || props.onBack
+            ? () => (props.onBack ?? props.onClose)()
+            : undefined
         }
         actions={
           <>
@@ -131,7 +142,11 @@ function Edge(props: { column: PanelColumn }) {
       onDblClick={() => props.column.reset()}
       onKeyDown={(event) => {
         const { min, max } = props.column.bounds();
-        const width = widthByKey(event, { width: props.column.width(), min, max });
+        const width = widthByKey(event, {
+          width: props.column.width(),
+          min,
+          max,
+        });
         if (width === undefined) return;
         event.preventDefault();
         props.column.resize(width);

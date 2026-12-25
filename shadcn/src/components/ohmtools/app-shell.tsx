@@ -17,7 +17,12 @@ import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { bottomBar, publishBarHeight } from "@/lib/ohmtools/bottom-bar-height";
 import { fitsOneRow, showPicked } from "@/lib/ohmtools/header-row";
-import { coverPages, focusedOrHidden, followFocus, returnFocus } from "@/lib/ohmtools/page-focus";
+import {
+  coverPages,
+  focusedOrHidden,
+  followFocus,
+  returnFocus,
+} from "@/lib/ohmtools/page-focus";
 import { followHistory } from "@/lib/ohmtools/page-history";
 import { SHORT_QUERY, useMedia, useStep } from "@/lib/ohmtools/steps";
 import { useBack, useOpening, type Opening } from "@/lib/ohmtools/use-back";
@@ -37,7 +42,8 @@ const ShellContext = createContext<Shell | null>(null);
 
 export function useShell(): Shell {
   const shell = useContext(ShellContext);
-  if (!shell) throw new Error("An element group needs an <AppShell> around it.");
+  if (!shell)
+    throw new Error("An element group needs an <AppShell> around it.");
   return shell;
 }
 
@@ -64,7 +70,11 @@ function useAddedPage(
 }
 
 // `Page` needs what it returns: it tells which of several pages lies on top.
-export function usePage(active: boolean, onBack?: () => void, opening?: Opening): Opening {
+export function usePage(
+  active: boolean,
+  onBack?: () => void,
+  opening?: Opening,
+): Opening {
   const shown = useAddedPage(active, useShell().addPage, opening);
   useBack(active && onBack !== undefined, "page", onBack, shown);
   return shown;
@@ -167,21 +177,25 @@ export function AppShell({
     };
   }, []);
   const focusBefore = useRef<readonly HTMLElement[] | null>(null);
-  const addPage = useCallback(({ order, focusBefore: before }: Omit<Opening, "turned">) => {
-    const page = { order, focusBefore: before };
-    focusBefore.current = null;
-    setPages((open) => [...open, page]);
-    // Not closed: another step shows it as a sheet, a sidebar or a dialog.
-    return (closed: boolean) => {
-      if (closed) focusBefore.current = before;
-      setPages((open) => open.filter((one) => one !== page));
-    };
-  }, []);
+  const addPage = useCallback(
+    ({ order, focusBefore: before }: Omit<Opening, "turned">) => {
+      const page = { order, focusBefore: before };
+      focusBefore.current = null;
+      setPages((open) => [...open, page]);
+      // Not closed: another step shows it as a sheet, a sidebar or a dialog.
+      return (closed: boolean) => {
+        if (closed) focusBefore.current = before;
+        setPages((open) => open.filter((one) => one !== page));
+      };
+    },
+    [],
+  );
   const pageSlot = slots.page;
   // After the render without the page: until then the rest is inert.
   useLayoutEffect(() => {
     const top = cover(pageSlot);
-    if (focusBefore.current) returnFocus([...(top ? [top] : []), ...focusBefore.current]);
+    if (focusBefore.current)
+      returnFocus([...(top ? [top] : []), ...focusBefore.current]);
     focusBefore.current = null;
   }, [pages, pageSlot]);
   // A page that loads lazily or is replaced comes without a change of `pages`.
@@ -192,7 +206,10 @@ export function AppShell({
     return () => observer.disconnect();
   }, [pageSlot]);
   const lastPage = pages.toSorted((a, b) => a.order - b.order).at(-1);
-  const shell = useMemo(() => ({ slots, lastPage, addPage }), [slots, lastPage, addPage]);
+  const shell = useMemo(
+    () => ({ slots, lastPage, addPage }),
+    [slots, lastPage, addPage],
+  );
   useEffect(followHistory, []);
   useEffect(() => followFocus(header.current), []);
 
@@ -201,7 +218,12 @@ export function AppShell({
   const [sizes, resized] = useReducer((count: number) => count + 1, 0);
   useLayoutEffect(() => {
     const observer = new ResizeObserver(() => resized());
-    for (const element of [header.current, brandRef.current, actionsRef.current, viewsSlot]) {
+    for (const element of [
+      header.current,
+      brandRef.current,
+      actionsRef.current,
+      viewsSlot,
+    ]) {
       if (element) observer.observe(element);
     }
     return () => observer.disconnect();
@@ -212,7 +234,10 @@ export function AppShell({
     if (!row || step === "narrow") return true;
     const style = getComputedStyle(row);
     return fitsOneRow({
-      room: row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+      room:
+        row.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight),
       brand: brandRef.current?.offsetWidth ?? 0,
       views: viewsSlot?.offsetWidth ?? 0,
       actions: actionsRef.current?.offsetWidth ?? 0,
@@ -231,12 +256,19 @@ export function AppShell({
   // The padding leaves room for the focus ring, which the scroller would cut off.
   const scrolling =
     "-m-1 min-w-0 overflow-x-auto p-1 [scrollbar-width:none] has-[>div:empty]:hidden";
-  const views = <div ref={refs.views} className={short ? scrolling : "contents"} />;
+  const views = (
+    <div ref={refs.views} className={short ? scrolling : "contents"} />
+  );
 
   return (
     <ShellContext value={shell}>
       <ThemeProvider>
-        <div className={cn("relative flex h-dvh flex-col overflow-hidden text-sm", className)}>
+        <div
+          className={cn(
+            "relative flex h-dvh flex-col overflow-hidden text-sm",
+            className,
+          )}
+        >
           <h1 className="sr-only">{title}</h1>
           <header
             inert={inert}
@@ -246,7 +278,10 @@ export function AppShell({
               ref={header}
               className="flex h-14 items-center gap-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] short:h-12 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pl-[max(1.5rem,env(safe-area-inset-left))]"
             >
-              <div ref={brandRef} className="flex min-w-0 items-center gap-2 compact:shrink-0">
+              <div
+                ref={brandRef}
+                className="flex min-w-0 items-center gap-2 compact:shrink-0"
+              >
                 {brand}
               </div>
               {step !== "narrow" && !wrap && (
@@ -259,7 +294,10 @@ export function AppShell({
                 </>
               )}
               {/* `ml-auto`, not a spacer: an empty item would cost a second gap. */}
-              <div ref={actionsRef} className="-mr-2 ml-auto flex shrink-0 items-center gap-2">
+              <div
+                ref={actionsRef}
+                className="-mr-2 ml-auto flex shrink-0 items-center gap-2"
+              >
                 {actions}
               </div>
             </div>

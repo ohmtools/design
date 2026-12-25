@@ -3,7 +3,10 @@ import * as SeparatorPrimitive from "@ui-sdk/solid/separator";
 import { merge, omit } from "solid-js";
 
 import { cn } from "~/lib/utils";
-type SeparatorProps = Omit<ComponentProps<typeof SeparatorPrimitive.Separator>, "class"> & {
+type SeparatorProps = Omit<
+  ComponentProps<typeof SeparatorPrimitive.Separator>,
+  "class"
+> & {
   class?: string;
   "data-slot"?: string;
 };
@@ -13,7 +16,11 @@ const Separator = (props: SeparatorProps) => {
     const attributes = merge(part, () => ({
       "data-slot": props["data-slot"] ?? "separator",
     }));
-    return props.render ? props.render(attributes, state) : <div {...attributes} />;
+    return props.render ? (
+      props.render(attributes, state)
+    ) : (
+      <div {...attributes} />
+    );
   };
   return (
     <SeparatorPrimitive.Separator

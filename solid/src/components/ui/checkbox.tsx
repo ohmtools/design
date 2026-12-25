@@ -4,7 +4,10 @@ import * as CheckboxPrimitive from "@ui-sdk/solid/checkbox";
 import { omit } from "solid-js";
 
 import { cn } from "~/lib/utils";
-type CheckboxProps = Omit<ComponentProps<typeof CheckboxPrimitive.Checkbox>, "class"> & {
+type CheckboxProps = Omit<
+  ComponentProps<typeof CheckboxPrimitive.Checkbox>,
+  "class"
+> & {
   class?: string;
 };
 const Checkbox = (props: CheckboxProps) => {
