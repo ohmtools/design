@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/views.tsx (copied by `ohmtools-design add`, do not edit)
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";

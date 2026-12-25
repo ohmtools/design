@@ -1,5 +1,3 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/bottom-bar-height.ts (copied by `ohmtools-design add`, do not edit)
-
 const bars = new Set<HTMLElement>();
 let observer: ResizeObserver | undefined;
 

@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/theme-provider.tsx (copied by `ohmtools-design add`, do not edit)
 import { useEffect, type ReactNode } from "react";
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

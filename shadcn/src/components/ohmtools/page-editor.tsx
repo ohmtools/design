@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/page-editor.tsx (copied by `ohmtools-design add`, do not edit)
 import { useState, type ReactNode } from "react";
 import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";

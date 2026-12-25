@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ui/label.tsx (copied by `ohmtools-design add`, do not edit)
 import * as React from "react";
 import { cn } from "@/lib/utils";
 

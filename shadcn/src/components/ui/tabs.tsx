@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ui/tabs.tsx (copied by `ohmtools-design add`, do not edit)
 import * as React from "react";
 import { flushSync } from "react-dom";
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";

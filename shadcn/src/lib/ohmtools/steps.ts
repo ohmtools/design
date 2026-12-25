@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/steps.ts (copied by `ohmtools-design add`, do not edit)
 import { useSyncExternalStore } from "react";
 
 export const COMPACT_QUERY =

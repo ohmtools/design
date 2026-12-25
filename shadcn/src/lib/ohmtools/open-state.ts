@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/open-state.ts (copied by `ohmtools-design add`, do not edit)
 import { useLayoutEffect, useRef, useState } from "react";
 import { change, type Change } from "@/lib/ohmtools/motion";
 import {

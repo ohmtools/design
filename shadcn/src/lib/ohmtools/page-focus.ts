@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/page-focus.ts (copied by `ohmtools-design add`, do not edit)
 const LENGTH = 8;
 const FOCUSABLE =
   "a[href], button, input, select, textarea, [tabindex]:not([aria-hidden])";

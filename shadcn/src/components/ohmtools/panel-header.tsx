@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/panel-header.tsx (copied by `ohmtools-design add`, do not edit)
 import type { ReactNode } from "react";
 import { ChevronLeft, X } from "lucide-react";
 import { Button } from "@/components/ui/button";

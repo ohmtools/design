@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ui/dialog.tsx (copied by `ohmtools-design add`, do not edit)
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "@/lib/utils";

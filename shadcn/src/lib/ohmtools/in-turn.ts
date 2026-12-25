@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/in-turn.ts (copied by `ohmtools-design add`, do not edit)
 type Waiting = { order: number; show: (overAnother: boolean) => boolean };
 
 type Open = { order: number; comeAnew: () => void };

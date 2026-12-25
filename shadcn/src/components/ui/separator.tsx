@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ui/separator.tsx (copied by `ohmtools-design add`, do not edit)
 import { Separator as SeparatorPrimitive } from "@base-ui/react/separator";
 import { cn } from "@/lib/utils";
 

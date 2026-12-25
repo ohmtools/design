@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/use-back.ts (copied by `ohmtools-design add`, do not edit)
 import {
   useEffect,
   useEffectEvent,

@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/github-link.tsx (copied by `ohmtools-design add`, do not edit)
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 

@@ -1,5 +1,3 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/header-row.ts (copied by `ohmtools-design add`, do not edit)
-
 // Three 16px gaps and the 1px divider, less the 8px the actions reach into the padding.
 const BETWEEN = 41;
 // On short screens the views scroll in what is left of the row, down to about one tab.

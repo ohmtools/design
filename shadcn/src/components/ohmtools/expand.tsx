@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/expand.tsx (copied by `ohmtools-design add`, do not edit)
 import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";

@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/kept.tsx (copied by `ohmtools-design add`, do not edit)
 import {
   Component,
   useEffectEvent,

@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/editor-sheet.tsx (copied by `ohmtools-design add`, do not edit)
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Drawer } from "@/components/ui/drawer";
 import { SheetContent, SheetTitle } from "@/components/ui/sheet";

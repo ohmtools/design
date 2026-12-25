@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/bottom-bar.tsx (copied by `ohmtools-design add`, do not edit)
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { bottomBar } from "@/lib/ohmtools/bottom-bar-height";

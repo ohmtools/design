@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/responsive-alert-dialog.tsx (copied by `ohmtools-design add`, do not edit)
 import { useRef, type ReactNode } from "react";
 import {
   AlertDialogCancel,

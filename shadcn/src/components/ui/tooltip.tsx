@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ui/tooltip.tsx (copied by `ohmtools-design add`, do not edit)
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { cn } from "@/lib/utils";
 

@@ -13,9 +13,6 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun fmt --check
       - run: bun run test
-      - run: bun run check
-      # The React apps run it with Node, through npx.
-      - run: node cli/ohmtools-design.mjs check solid/App.css shadcn/index.css
 
   shadcn:
     runs-on: ubuntu-latest

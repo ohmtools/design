@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/area.tsx (copied by `ohmtools-design add`, do not edit)
 import { createPortal } from "react-dom";
 import { usePage, useShell } from "@/components/ohmtools/app-shell";
 import { Kept, useKept } from "@/components/ohmtools/kept";

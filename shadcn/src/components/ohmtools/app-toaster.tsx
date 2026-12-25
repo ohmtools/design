@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ohmtools/app-toaster.tsx (copied by `ohmtools-design add`, do not edit)
 import type { ComponentProps } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { useStep } from "@/lib/ohmtools/steps";

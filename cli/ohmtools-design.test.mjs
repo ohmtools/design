@@ -1,0 +1,136 @@
+import { afterEach, beforeEach, expect, test } from "bun:test";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const design = path.resolve(import.meta.dirname, "..");
+const BUTTON = "src/components/ui/button.tsx";
+const COLORS = "src/styles/colors.css";
+
+let app;
+beforeEach(() => {
+  app = fs.mkdtempSync(path.join(os.tmpdir(), "ohmtools-design-"));
+});
+afterEach(() => fs.rmSync(app, { recursive: true }));
+
+const file = (name) => path.join(app, name);
+const read = (name) => fs.readFileSync(file(name), "utf8");
+const manifest = (dependencies) =>
+  fs.writeFileSync(file("package.json"), JSON.stringify({ dependencies }));
+
+function run(...args) {
+  const script = path.join(design, "cli/ohmtools-design.mjs");
+  const result = spawnSync("node", [script, ...args], {
+    cwd: app,
+    encoding: "utf8",
+  });
+  return { code: result.status, text: result.stdout + result.stderr };
+}
+
+for (const [kind, dependencies] of [
+  ["shadcn", { react: "^19.0.0" }],
+  ["solid", { "solid-js": "^2.0.0" }],
+]) {
+  test(`${kind}: everything is copied, every import resolves, nothing of a test comes along`, () => {
+    manifest(dependencies);
+    expect(run("add", "--all").code).toBe(0);
+    expect(run("check")).toMatchObject({ code: 0 });
+
+    const copies = fs
+      .readdirSync(file("src"), { recursive: true })
+      .filter((name) => path.extname(name));
+    expect(copies.filter((name) => /test/.test(name))).toEqual([]);
+    expect(copies).not.toContain("lib/utils.ts");
+    const unresolved = copies.flatMap((name) =>
+      [...read(`src/${name}`).matchAll(/from "((?:[@~]|\.\.?)\/[^"]+)"/g)]
+        .map(([, specifier]) =>
+          /^[@~]/.test(specifier)
+            ? specifier.slice(2)
+            : path.join(path.dirname(name), specifier),
+        )
+        .filter((base) => base !== "lib/utils")
+        .filter((base) =>
+          [base, `${base}.ts`, `${base}.tsx`].every(
+            (target) => !copies.includes(target),
+          ),
+        ),
+    );
+    expect(unresolved).toEqual([]);
+
+    const names = copies.map((name) => path.parse(name).name);
+    expect(names).toHaveLength(new Set(names).size);
+  });
+}
+
+test("a component brings what it imports, the colours and the names of missing packages", () => {
+  manifest({ "solid-js": "^2.0.0" });
+  const { text } = run("add", "app-shell");
+  expect(text).toContain(`added: ${COLORS}`);
+  expect(text).toContain(`added: ${BUTTON}`);
+  expect(text).toMatch(/still to install: .*@ui-sdk\/solid@\d/);
+  expect(text).not.toMatch(/still to install: .*solid-js@/);
+  expect(read(BUTTON)).toStartWith(
+    "// ohmtools/design: solid/src/components/ui/button.tsx",
+  );
+  expect(run("add", "app-shell").text).not.toContain("added");
+});
+
+test("an app's own file stays unless --force", () => {
+  fs.mkdirSync(path.dirname(file(BUTTON)), { recursive: true });
+  fs.writeFileSync(file(BUTTON), "export const Button = 1;\n");
+  expect(run("add", "button").text).toContain("kept");
+  expect(read(BUTTON)).toBe("export const Button = 1;\n");
+  run("add", "--force", "button");
+  expect(read(BUTTON)).toStartWith("// ohmtools/design: shadcn/");
+});
+
+test("the check finds an edited copy, and add repairs it", () => {
+  run("add", "button");
+  fs.appendFileSync(file(BUTTON), "// mine\n");
+  expect(run("check")).toMatchObject({
+    code: 1,
+    text: expect.stringContaining(BUTTON),
+  });
+  run("add", "button");
+  expect(run("check").code).toBe(0);
+});
+
+test("the check finds a copy of what the design no longer has, and an app without copies", () => {
+  expect(run("check").code).toBe(1);
+  run("add", "button");
+  fs.writeFileSync(
+    file("src/gone.ts"),
+    "// ohmtools/design: solid/src/gone.ts\n",
+  );
+  expect(run("check")).toMatchObject({
+    code: 1,
+    text: expect.stringContaining("src/gone.ts"),
+  });
+});
+
+test("a file from a Windows editor is the same copy", () => {
+  run("add", "button");
+  fs.writeFileSync(
+    file(BUTTON),
+    `\uFEFF${read(BUTTON).replaceAll("\n", "\r\n")}`,
+  );
+  expect(run("check").code).toBe(0);
+});
+
+test("wrong use and unknown names end with 2 and copy nothing", () => {
+  for (const args of [[], ["add"], ["new"], ["add", "--what"], ["add", "nope"]])
+    expect(run(...args).code).toBe(2);
+  expect(fs.readdirSync(app)).toEqual([]);
+});
+
+test("light and dark name the same colours", () => {
+  const css = fs.readFileSync(path.join(design, "colors.css"), "utf8");
+  const [light, dark] = css
+    .split("\n.dark {")
+    .map((block) =>
+      [...block.matchAll(/--[\w-]+(?=:)/g)].map(([name]) => name),
+    );
+  expect(light.length).toBeGreaterThan(40);
+  expect(dark).toEqual(light);
+});

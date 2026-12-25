@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/lib/ohmtools/motion.ts (copied by `ohmtools-design add`, do not edit)
 import { flushSync } from "react-dom";
 
 export function reducedMotion(): boolean {

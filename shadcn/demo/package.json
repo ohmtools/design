@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "copies": "bun scripts/copies.mjs",
+    "copies": "bun ../../cli/ohmtools-design.mjs add --all --force",
     "dev": "bun run copies && vite",
     "build": "bun run copies && bun check && vite build",
     "test:e2e": "playwright test"

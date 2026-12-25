@@ -1,4 +1,3 @@
-// ohmtools/design: shadcn/src/components/ui/field.tsx (copied by `ohmtools-design add`, do not edit)
 import { useMemo } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
