@@ -322,3 +322,27 @@ test("text in a popup is 14px, its title 16px", async ({ open, step }) => {
   expect(await size("Delete all of it?")).toBe("16px");
   expect(await size("Line 1")).toBe("14px");
 });
+
+test("in forced colours a popup has a border, and only the entry with the focus an outline", async ({
+  open,
+}) => {
+  const page = await open("popup-lists");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.getByRole("button", { name: "Actions" }).click();
+  const entries = page.getByRole("menuitem");
+  await entries.nth(1).waitFor();
+  await page.keyboard.press("ArrowDown");
+  const styled = await entries.evaluateAll((all) =>
+    all.map((one) => ({
+      isFocused: one === document.activeElement,
+      isOutlined: getComputedStyle(one).outlineStyle !== "none",
+    })),
+  );
+  expect(styled.some(({ isFocused }) => isFocused)).toBe(true);
+  for (const { isFocused, isOutlined } of styled)
+    expect(isOutlined).toBe(isFocused);
+  await expect(page.locator("[data-popup]:popover-open").first()).toHaveCSS(
+    "border-top-width",
+    "1px",
+  );
+});
