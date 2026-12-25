@@ -170,6 +170,45 @@ test("a field the on-screen keyboard covers is lifted above it, in the page and 
   await expect.poll(() => bottom("Room")).toBeLessThanOrEqual(height - taller);
 });
 
+test("what scrolls to the end of a phone's screen ends above the home indicator", async ({
+  open,
+  step,
+  browserName,
+}) => {
+  test.skip(
+    step !== "narrow" || browserName !== "chromium",
+    "only phones have one, and only Chromium can pretend to",
+  );
+  // Far higher than a real one: then everything here has to scroll.
+  const INDICATOR = 700;
+  for (const [scene, press, last] of [
+    ["panels-area", "Settings", "About v1.2.3"],
+    ["panels-area", "Show the constants", "Constant 40"],
+    ["back", "Groups", "Show on the map"],
+    ["back", "Help", "Search instead"],
+    ["popup-dialogs", "Edit item", "Cancel"],
+    ["popup-page", "Plan a trip", "Cancel"],
+  ] as const) {
+    const page = await open(scene);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", {
+      insets: { bottom: INDICATOR },
+    });
+    await button(page, press).click();
+    const end = button(page, last).or(page.getByText(last, { exact: true }));
+    await expect(end).toBeVisible();
+    const room = () =>
+      end.evaluate((one) => {
+        let box = one;
+        while (!/auto|scroll/.test(getComputedStyle(box).overflowY))
+          box = box.parentElement!;
+        box.scrollTop = box.scrollHeight;
+        return innerHeight - one.getBoundingClientRect().bottom;
+      });
+    await expect.poll(room, last).toBeGreaterThanOrEqual(INDICATOR);
+  }
+});
+
 test("what is folded away says so, opens with the keyboard and goes at once", async ({
   open,
   step,

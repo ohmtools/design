@@ -36,6 +36,17 @@ export default function LongWords() {
   const [asks, setAsks] = createSignal(false);
   const [edits, setEdits] = createSignal(false);
   const [room, setRoom] = createSignal("long");
+  const Room = () => (
+    <PopupSelect
+      title="Raum"
+      value={room()}
+      onValueChange={setRoom}
+      options={[
+        { value: "long", label: WORD },
+        { value: "line", label: LINE },
+      ]}
+    />
+  );
   return (
     <AppShell
       locale="de"
@@ -103,15 +114,7 @@ export default function LongWords() {
           <FieldDescription>{WORD}</FieldDescription>
           <FieldError>{WORD}</FieldError>
         </Field>
-        <PopupSelect
-          title="Raum"
-          value={room()}
-          onValueChange={setRoom}
-          options={[
-            { value: "long", label: WORD },
-            { value: "line", label: LINE },
-          ]}
-        />
+        <Room />
         <Empty class="p-0">
           <EmptyHeader>
             <EmptyTitle>{WORD}</EmptyTitle>
@@ -127,6 +130,7 @@ export default function LongWords() {
         footer={<Button onClick={() => setEdits(false)}>{LINE}</Button>}
       >
         <p>{WORD}</p>
+        <Room />
       </PopupDialog>
       <PopupQuestion
         open={asks()}

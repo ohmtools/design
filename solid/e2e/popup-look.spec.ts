@@ -289,6 +289,15 @@ test("popups come and go with a movement, a drawer from below", async ({
   await page.keyboard.press("Escape");
   await expect(popup(page, "Edit item")).toBeHidden();
   expect((await seen()).longest).toBeGreaterThanOrEqual(150);
+
+  await open("popup-lists");
+  const seenOfList = await watchMotion(page);
+  await select(page, "Day").click();
+  await restingBox(popup(page, "Day"));
+  expect((await seenOfList()).longest).toBeGreaterThanOrEqual(150);
+  await page.keyboard.press("Escape");
+  await expect(popup(page, "Day")).toBeHidden();
+  expect((await seenOfList()).longest).toBeGreaterThanOrEqual(150);
 });
 
 test("with reduced motion nothing moves, popups are there and gone at once", async ({
