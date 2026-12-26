@@ -117,15 +117,14 @@ function check() {
     .map((file) => ({ file: `src/${file}`, text: read(`src/${file}`) }))
     .filter(({ text }) => MARKER.test(text));
   if (!copies.length) fail(1, "no copied component in src/");
-  const wrong = copies.filter(({ text }) => {
+  const wrong = copies.flatMap(({ file, text }) => {
     const [, source] = text.match(MARKER);
-    return !fs.existsSync(path.join(design, source)) || text !== copyOf(source);
+    if (!fs.existsSync(path.join(design, source)))
+      return `${file}: the design no longer has it, delete it`;
+    if (text === copyOf(source)) return [];
+    return `${file} differs from the design: \`add ${nameOf(file)}\` copies it again`;
   });
-  for (const { file } of wrong)
-    console.error(
-      `${file} differs from the design: \`add ${nameOf(file)}\` copies it again`,
-    );
-  if (wrong.length) process.exit(1);
+  if (wrong.length) fail(1, wrong.join("\n"));
   console.log(`${copies.length} copies equal the design`);
 }
 

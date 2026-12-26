@@ -112,9 +112,9 @@ test("the check finds a copy of what the design no longer has, and an app withou
     file("src/gone.ts"),
     "// ohmtools/design: solid/src/gone.ts\n",
   );
-  expect(run("check")).toMatchObject({
+  expect(run("check")).toEqual({
     code: 1,
-    text: expect.stringContaining("src/gone.ts"),
+    text: "src/gone.ts: the design no longer has it, delete it\n",
   });
 });
 
