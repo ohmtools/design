@@ -12,8 +12,8 @@ Run it in the app's folder. With solid-js in the package.json it takes the
 components in solid/, else those in shadcn/.
 
 list   the shared components and what each one imports
-add    copies components, what they import and the colours into src/;
-       a file of the app's own stays unless --force
+add    copies components, what they import and the colours into src/, and names
+       the packages to install; a file of the app's own stays unless --force
 check  fails when a copy in src/ differs from the design`;
 
 const design = path.resolve(import.meta.dirname, "..");
@@ -105,8 +105,12 @@ function add(names, kind, force) {
   }
   const installed = dependencies(".");
   const versions = dependencies(path.join(design, kind));
+  // A copy is written for exactly the version of a package that the design pins, such as a beta.
+  const fits = (name) =>
+    name in installed &&
+    (!/^\d/.test(versions[name]) || installed[name] === versions[name]);
   const missing = [...new Set(picked.flatMap((c) => c.packages))]
-    .filter((name) => !(name in installed))
+    .filter((name) => !fits(name))
     .map((name) => (versions[name] ? `${name}@${versions[name]}` : name));
   if (missing.length)
     console.log(`\nstill to install: ${missing.sort().join(" ")}`);

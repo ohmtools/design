@@ -76,6 +76,18 @@ test("a component brings what it imports, the colours and the names of missing p
   expect(run("add", "app-shell").text).not.toContain("added");
 });
 
+test("a package the design pins is named if the app has another version of it, others are not", () => {
+  const { dependencies } = JSON.parse(
+    fs.readFileSync(path.join(design, "solid/package.json"), "utf8"),
+  );
+  manifest({ ...dependencies, "@ui-sdk/solid": "0.1.0-beta.1" });
+  expect(run("add", "slider").text).toEndWith(
+    `\nstill to install: @ui-sdk/solid@${dependencies["@ui-sdk/solid"]}\n`,
+  );
+  manifest({ ...dependencies, "solid-js": "^2.0.0" });
+  expect(run("add", "slider").text).not.toContain("still to install");
+});
+
 test("an app's own file stays unless --force", () => {
   fs.mkdirSync(path.dirname(file(BUTTON)), { recursive: true });
   fs.writeFileSync(file(BUTTON), "export const Button = 1;\n");
