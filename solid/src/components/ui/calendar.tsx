@@ -1,7 +1,6 @@
 import { ChevronLeft, ChevronRight } from "@lucide/solid";
 import * as CalendarPrimitive from "@ui-sdk/solid/calendar";
-import { weekday } from "@ui-sdk/solid/date";
-import { Show, useContext } from "solid-js";
+import { For, Show, useContext } from "solid-js";
 
 import { buttonVariants } from "~/components/ui/button";
 import { isoWeek } from "~/lib/ohmtools/iso-week";
@@ -65,42 +64,56 @@ const Calendar = (props: CalendarProps) => {
         </CalendarPrimitive.CalendarNext>
       </div>
       <CalendarPrimitive.CalendarGrid class="-mb-2 w-full min-w-[calc(8*var(--cell-size))] table-fixed border-separate border-spacing-x-0 border-spacing-y-2">
-        <CalendarPrimitive.CalendarWeekdays>
-          {(index) => (
-            <>
-              <Show when={index === 0}>
-                <td />
-              </Show>
-              <CalendarPrimitive.CalendarWeekday
-                index={index}
-                class="text-center text-xs font-normal text-muted-foreground"
-              />
-            </>
-          )}
-        </CalendarPrimitive.CalendarWeekdays>
-        <CalendarPrimitive.CalendarWeeks>
-          {(cell) => (
-            <>
-              <Show when={weekday(cell.date) === 1}>
-                <th
-                  scope="row"
-                  aria-label={`${words().week} ${isoWeek(cell.date)}`}
-                  class="text-center text-xs font-normal text-muted-foreground"
-                >
-                  {isoWeek(cell.date)}
-                </th>
-              </Show>
-              <CalendarPrimitive.CalendarDay
-                value={cell.date}
-                class={(day) => dayLook(day, props.dayClass?.(cell.date))}
-              />
-            </>
-          )}
-        </CalendarPrimitive.CalendarWeeks>
+        {(month) => (
+          <>
+            <CalendarPrimitive.CalendarWeekdays>
+              {(index) => (
+                <>
+                  <Show when={index === 0}>
+                    <td />
+                  </Show>
+                  <CalendarPrimitive.CalendarWeekday
+                    index={index}
+                    class="text-center text-xs font-normal text-muted-foreground"
+                  />
+                </>
+              )}
+            </CalendarPrimitive.CalendarWeekdays>
+            {/* UI SDK's `CalendarWeeks` warns of its own rows as the month before comes in. */}
+            <tbody>
+              <For each={month.weeks} keyed={mondayOf}>
+                {(week) => (
+                  <tr>
+                    <th
+                      scope="row"
+                      aria-label={`${words().week} ${isoWeek(mondayOf(week()))}`}
+                      class="text-center text-xs font-normal text-muted-foreground"
+                    >
+                      {isoWeek(mondayOf(week()))}
+                    </th>
+                    <For each={week()} keyed={(day) => day.date}>
+                      {(cell) => (
+                        <CalendarPrimitive.CalendarDay
+                          value={cell().date}
+                          class={(day) =>
+                            dayLook(day, props.dayClass?.(cell().date))
+                          }
+                        />
+                      )}
+                    </For>
+                  </tr>
+                )}
+              </For>
+            </tbody>
+          </>
+        )}
       </CalendarPrimitive.CalendarGrid>
     </CalendarPrimitive.Calendar>
   );
 };
+
+const mondayOf = (week: readonly CalendarPrimitive.CalendarGridCell[]) =>
+  week[0]!.date;
 
 const dayLook = (day: CalendarPrimitive.CalendarDayState, own?: string) =>
   cn(

@@ -111,6 +111,20 @@ test("the arrow keys go on into the next month, paging leaves the focus on its b
   await expect.element(next).toHaveFocus();
 });
 
+test("paging back is silent, and a week that both months show is one row", async () => {
+  renderInApp(() => <Calendar value="2026-12-10" onValueChange={() => {}} />);
+  const back = page.getByRole("button", { name: "Previous month" });
+  for (const month of ["November", "October", "September", "August"]) {
+    await userEvent.click(back);
+    await expect.element(page.getByText(`${month} 2026`)).toBeVisible();
+  }
+  const weeks = screen
+    .getAllByRole("rowheader")
+    .map((week) => week.textContent);
+  expect(weeks).toEqual(["31", "32", "33", "34", "35", "36"]);
+  expect(screen.getAllByRole("row").at(1)).toHaveTextContent("31272829303112");
+});
+
 test("a pick makes nothing anew", async () => {
   const [picked, setPicked] = createSignal("2026-12-10");
   renderInApp(() => <Calendar value={picked()} onValueChange={setPicked} />);
