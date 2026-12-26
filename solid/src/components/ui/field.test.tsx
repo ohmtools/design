@@ -7,6 +7,7 @@ import { Checkbox } from "./checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "./field";
 import { Input } from "./input";
 import { Label } from "./label";
+import { Switch } from "./switch";
 import { Textarea } from "./textarea";
 
 test("a field ties its control to label, hint and error by itself, and shows the error while it is invalid", async () => {
@@ -110,4 +111,18 @@ test("a label dims with the disabled control inside it, once and nothing beside 
   screen.getByText("Exam").click();
   flush();
   expect(box.ariaChecked).toBe("true");
+});
+
+test("a switch or a checkbox keeps its size in a field, everything else is as wide as that", () => {
+  render(() => (
+    <Field class="w-60">
+      <FieldLabel>Wifi</FieldLabel>
+      <Switch />
+      <Checkbox />
+      <Input />
+    </Field>
+  ));
+  const width = (role: string) =>
+    screen.getByRole(role).getBoundingClientRect().width;
+  expect(["switch", "checkbox", "textbox"].map(width)).toEqual([32, 16, 240]);
 });
