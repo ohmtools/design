@@ -99,32 +99,49 @@ test("a view comes in from the side its tab lies on, clicks count meanwhile, and
 }) => {
   test.skip(step !== "wide", "the same on every step");
   const page = await open("shell");
-  const comesFrom = () =>
-    page.evaluate(() => {
+  /** Looks out for the next view, holds it on its way and says from where it comes */
+  const lookOut = () =>
+    page.evaluateHandle(() => {
       const tabs = document.querySelector("[role=tablist]")!;
-      for (const { effect } of document.getAnimations()) {
-        const movement = effect as KeyframeEffect;
-        if (tabs.contains(movement.target)) continue;
-        const {
-          transform = "none",
-          translate = "",
-        }: Partial<ComputedKeyframe> = movement.getKeyframes()[0] ?? {};
-        const x =
-          parseFloat(String(translate)) || new DOMMatrix(String(transform)).m41;
-        if (x) return x > 0 ? "right" : "left";
-      }
+      const look = async () => {
+        for (;;) {
+          for (const animation of document.getAnimations()) {
+            const movement = animation.effect as KeyframeEffect;
+            if (tabs.contains(movement.target)) continue;
+            const {
+              transform = "none",
+              translate = "",
+            }: Partial<ComputedKeyframe> = movement.getKeyframes()[0] ?? {};
+            const x =
+              parseFloat(String(translate)) ||
+              new DOMMatrix(String(transform)).m41;
+            if (!x) continue;
+            animation.pause();
+            return x > 0 ? "right" : "left";
+          }
+          await new Promise(requestAnimationFrame);
+        }
+      };
+      const side = look();
+      return { side };
     });
+  const goOn = () =>
+    page.evaluate(() => document.getAnimations().forEach((one) => one.play()));
+
+  const week = await lookOut();
   await tab(page, "Week").click();
-  await expect.poll(comesFrom).toBe("right");
+  expect(await week.evaluate(({ side }) => side)).toBe("right");
   const { x, y } = await boxOf(page, "Search");
   await page.mouse.click(x + 10, y + 10);
   await expect(page.getByText("1 searches")).toBeVisible();
-  expect(await comesFrom()).toBe("right");
+  await goOn();
   await expect
     .poll(() => page.evaluate(() => document.getAnimations().length))
     .toBe(0);
+  const day = await lookOut();
   await tab(page, "Day").click();
-  await expect.poll(comesFrom).toBe("left");
+  expect(await day.evaluate(({ side }) => side)).toBe("left");
+  await goOn();
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect
