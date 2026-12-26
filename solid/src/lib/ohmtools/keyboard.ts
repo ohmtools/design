@@ -57,6 +57,8 @@ export function keepFieldsAboveKeyboard(): () => void {
     // Nothing moves what is in the top layer but itself.
     const holder =
       field.closest<HTMLElement>(":popover-open, :modal") ?? document.body;
+    // It is measured where it comes to rest.
+    if (holder.getAnimations().length > 0) return;
     const by = lifted?.element === holder ? lifted.by : 0;
     const unlifted = (element: Element): Span => {
       const { top, bottom } = element.getBoundingClientRect();
@@ -91,7 +93,13 @@ export function keepFieldsAboveKeyboard(): () => void {
   const { signal } = stop;
   for (const type of ["resize", "scroll"])
     viewport.addEventListener(type, soon, { signal });
-  for (const type of ["focusin", "focusout", "input", "scroll"])
+  for (const type of [
+    "focusin",
+    "focusout",
+    "input",
+    "scroll",
+    "transitionend",
+  ])
     document.addEventListener(type, soon, { signal, capture: true });
   return () => {
     stop.abort();

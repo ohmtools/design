@@ -96,6 +96,23 @@ test("a popup on the keyboard stays there while its field is scrolled out of sig
   expect(lifted).toEqual(["", "", ""]);
 });
 
+test("a popup is lifted from where it comes to rest, not from where it is on its way in", async () => {
+  showKeyboard();
+  const { popup, field } = openPopup();
+  const lifted = new Set<string>();
+  popup.style.translate = "0 200px";
+  popup.getBoundingClientRect();
+  popup.style.transition = "translate 200ms";
+  popup.style.translate = "";
+  field.focus();
+  while (popup.getAnimations().length > 0) {
+    lifted.add(popup.style.translate);
+    await frame();
+  }
+  for (let i = 0; i < 3; i++) await frame();
+  expect([...lifted, popup.style.translate]).toEqual(["", ""]);
+});
+
 test("an error below a field's hint is lifted into sight with both", async () => {
   showKeyboard();
   const form = document.body.appendChild(document.createElement("form"));
