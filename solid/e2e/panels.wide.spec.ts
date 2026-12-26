@@ -6,7 +6,7 @@ import { test, panel, width, hasFocus } from "./panels-help";
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 const edge = (page: Page, name: string) =>
-  panel(page, name).getByRole("separator", { name: "Width" });
+  panel(page, name).getByRole("separator", { name: "Sidebar width" });
 
 const WIDE_FOR_TWO = { width: 1600, height: 900 };
 

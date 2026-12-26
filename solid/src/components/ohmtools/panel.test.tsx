@@ -186,7 +186,7 @@ test("a sub view that focuses or scrolls to something of its own keeps that", as
 test("a step of the edge runs again only what shows the width", async () => {
   const show = showInTurn();
   change(() => show("list"));
-  const edge = page.getByRole("separator", { name: "Width" });
+  const edge = page.getByRole("separator", { name: "Sidebar width" });
   await expect.element(edge).toHaveAttribute("aria-valuenow", "300");
   (edge.element() as HTMLElement).focus();
   const { artifact } = await captureArtifact(

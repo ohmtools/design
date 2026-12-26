@@ -53,7 +53,7 @@ test("the shell's title and its toasts follow the app's language", async () => {
   await expect
     .element(page.getByRole("banner").getByText("Plan", { exact: true }))
     .toBeVisible();
-  await userEvent.click(close("Benachrichtigungen", "Schließen"));
+  await userEvent.click(close("Meldungen", "Schließen"));
   await expect.element(page.getByText("Offline")).not.toBeInTheDocument();
 });
 

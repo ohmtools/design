@@ -64,7 +64,7 @@ test("a toast's text ends before its button, however long its words", async ({
   const page = await open("look-long-words");
   await button(page, "Melden").click();
   const texts = page
-    .getByRole("region", { name: "Benachrichtigungen" })
+    .getByRole("region", { name: "Meldungen" })
     .getByText(WORD);
   await expect(texts).toHaveCount(2);
   for (const size of [SMALL, ...SIZES]) {
