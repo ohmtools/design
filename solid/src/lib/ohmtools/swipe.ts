@@ -4,7 +4,8 @@ import { DURATION_OUT } from "./motion";
 
 /** In px/ms: faster than this the finger throws the drawer. */
 const THROWN = 0.5;
-const HELD = "[type=range], [role=slider], [data-no-swipe]";
+const HELD =
+  "[type=range], [role=slider], [data-slot=slider-control], [data-no-swipe]";
 /** Does a finger move or pick something in it itself? */
 const holdsFinger = (target: Element) => {
   const control = controlAt(target);

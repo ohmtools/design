@@ -4,6 +4,7 @@ import { createSignal, flush } from "solid-js";
 import { beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { openLevel } from "~/lib/ohmtools/page-history";
+import { Slider } from "~/components/ui/slider";
 import { AppShell } from "./app-shell";
 import { PageEditor } from "./page-editor";
 import { PopupItem, PopupMenu } from "./popup-menu";
@@ -169,4 +170,41 @@ test("each opening moves as the first one, however the last one was left", async
   await expect
     .poll(() => getComputedStyle(drawer).transitionDuration)
     .toBe("0.4s");
+});
+
+test("a finger that moves a slider in the drawer does not pull the drawer along", async () => {
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <PageEditor title="Functions" summary="t = 3 s">
+        <Slider
+          aria-label="Time"
+          max={10}
+          defaultValue={3}
+          format={(value) => `t = ${value} s`}
+        />
+      </PageEditor>
+    </AppShell>
+  ));
+  await button("Edit").click();
+  await expect.element(popup("Functions")).toBeVisible();
+  const drawer = popup("Functions").element() as HTMLElement;
+  await expect.poll(() => getComputedStyle(drawer).translate).toBe("none");
+  const box = page
+    .getByRole("slider", { name: "Time" })
+    .element()
+    .getBoundingClientRect();
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  const pressed = document.elementFromPoint(x, y)!;
+  expect(pressed.closest("[data-slot=slider-control]")).not.toBeNull();
+  // Fingers seldom go quite level: at its start this one goes down a little more than across.
+  const touch = (type: string, dx: number, dy: number) =>
+    pressed.dispatchEvent(
+      Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
+        touches: [{ clientX: x + dx, clientY: y + dy }],
+      }),
+    );
+  touch("touchstart", 0, 0);
+  touch("touchmove", 5, 6);
+  touch("touchmove", 60, 15);
+  expect(drawer.style.translate).toBe("");
 });
