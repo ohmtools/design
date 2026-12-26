@@ -37,6 +37,31 @@ test("the views take a second row where one does not hold them, never lie over t
   expect(seen).toEqual({ 1100: [1, 1], 900: [2, 2], 800: [2] });
 });
 
+test("with a larger font no tab is cut off either before the views take a row of their own", async ({
+  open,
+  step,
+}) => {
+  test.skip(step !== "wide", "the width alone decides");
+  const page = await open("shell-crowded");
+  await page.addStyleTag({ content: "html { font-size: 24px }" });
+  const seen = new Set<number>();
+  for (let width = 1340; width <= 1440; width += 6) {
+    await page.setViewportSize({ width, height: 900 });
+    seen.add(await rows(page));
+    const cutOff = await tab(page, "Field-effect transistor").evaluate(
+      (last) => {
+        const row = last.closest("[role=tablist]")!.parentElement!;
+        let scroller: Element = row;
+        while (getComputedStyle(scroller).overflowX !== "auto")
+          scroller = scroller.parentElement!;
+        return scroller.scrollWidth - scroller.clientWidth;
+      },
+    );
+    expect(cutOff, `${width}px`).toBeLessThanOrEqual(0);
+  }
+  expect([...seen], "the widths reach from two rows to one").toEqual([2, 1]);
+});
+
 test("the mark lies on the picked tab, also after other labels have moved it", async ({
   open,
   step,

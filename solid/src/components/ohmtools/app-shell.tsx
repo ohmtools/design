@@ -46,6 +46,7 @@ export function AppShell(props: {
     brand: 0,
     views: 0,
     actions: 0,
+    rem: 16,
   });
   const width = (element: HTMLElement | undefined) => element?.offsetWidth ?? 0;
   createResizeObserver(
@@ -56,6 +57,7 @@ export function AppShell(props: {
         brand: width(brand()),
         views: width(views()),
         actions: width(actions()),
+        rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
       }),
   );
   const short = createMediaQuery(QUERIES.short);

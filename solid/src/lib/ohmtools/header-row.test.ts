@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { fitsOneRow } from "./header-row";
 
 // A small phone on its side (568 × 320) with four tabs and five buttons.
-const phone = { header: 568, brand: 52, views: 244, actions: 228 };
+const phone = { header: 568, brand: 52, views: 244, actions: 228, rem: 16 };
 
 test("on a short screen the views stay in the one row, a second one would cost the content its height", () => {
   expect(fitsOneRow({ ...phone, short: true })).toBe(true);
@@ -23,4 +23,11 @@ test("a header without views has one row", () => {
   expect(fitsOneRow({ ...phone, brand: 424, views: 0, short: false })).toBe(
     true,
   );
+});
+
+test("the gaps between grow with the browser's font size", () => {
+  const widths = { header: 549, brand: 100, views: 300, actions: 100 };
+  const fits = (rem: number, header = widths.header) =>
+    fitsOneRow({ ...widths, header, rem, short: false });
+  expect([fits(16), fits(24), fits(24, 573)]).toEqual([true, false, true]);
 });
