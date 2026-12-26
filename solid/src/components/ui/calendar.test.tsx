@@ -1,7 +1,7 @@
 import { captureArtifact } from "../../../test/capture";
 import { render, screen } from "@solidjs/testing-library";
-import { createSignal, flush } from "solid-js";
-import { expect, test } from "vitest";
+import { createSignal, flush, For } from "solid-js";
+import { expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { type Locale, WORDS } from "~/lib/ohmtools/words";
 import { WordsContext } from "~/lib/ohmtools/words-context";
@@ -47,6 +47,40 @@ test("a finger hits the buttons for the months: they are as high as wide", () =>
       .getByRole("button", { name })
       .getBoundingClientRect();
     expect([width, height]).toEqual([32, 32]);
+  }
+});
+
+test("the whole week and both buttons are there with a larger font too, and no column is narrower than high where there is room", () => {
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  renderInApp(() => (
+    <For each={[320, 900]}>
+      {(width) => (
+        <div data-testid={width} style={{ width: `${width}px` }}>
+          <div class="flex flex-col overflow-auto">
+            <Calendar
+              class="p-0"
+              value={null}
+              onValueChange={() => {}}
+              defaultMonth="2026-12"
+            />
+          </div>
+        </div>
+      )}
+    </For>
+  ));
+  for (const size of [16, 24, 32]) {
+    document.documentElement.style.fontSize = `${size}px`;
+    const scroller = screen.getByTestId("320").firstElementChild!;
+    expect(scroller.scrollWidth, `${size}px`).toBe(scroller.clientWidth);
+    const { right } = scroller.getBoundingClientRect();
+    for (const one of scroller.querySelectorAll("button, td, th"))
+      expect(one.getBoundingClientRect().right).toBeLessThanOrEqual(
+        right + 0.5,
+      );
+    const roomy = screen.getByTestId("900").querySelector("table")!;
+    expect(roomy.offsetWidth, `${size}px`).toBeGreaterThanOrEqual(8 * 2 * size);
   }
 });
 

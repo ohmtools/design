@@ -41,11 +41,12 @@ const Calendar = (props: CalendarProps) => {
       weekStartsOn={1}
       weekdayFormat="two-letter"
       class={cn(
-        "p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)] w-fit",
+        "p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)] w-fit max-w-full",
         props.class,
       )}
     >
-      <div class="flex items-center">
+      {/* Eight cells wide where there is room; with a larger font on a phone only as wide as that */}
+      <div class="flex w-[calc(8*var(--cell-size))] max-w-full min-w-full items-center">
         <CalendarPrimitive.CalendarPrevious
           aria-label={words().previousMonth}
           class={buttonVariants({ variant: "ghost", size: "icon-sm" })}
@@ -63,7 +64,7 @@ const Calendar = (props: CalendarProps) => {
           <ChevronRight />
         </CalendarPrimitive.CalendarNext>
       </div>
-      <CalendarPrimitive.CalendarGrid class="-mb-2 w-full min-w-[calc(8*var(--cell-size))] table-fixed border-separate border-spacing-x-0 border-spacing-y-2">
+      <CalendarPrimitive.CalendarGrid class="-mb-2 w-full table-fixed border-separate border-spacing-x-0 border-spacing-y-2">
         {(month) => (
           <>
             <CalendarPrimitive.CalendarWeekdays>
