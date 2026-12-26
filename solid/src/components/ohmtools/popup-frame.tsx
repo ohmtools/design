@@ -89,6 +89,7 @@ export function PopupPlace(props: {
 export function PopupFrame(props: {
   popup: PopupState;
   list?: boolean;
+  onScroll?: ((top: number) => void) | undefined;
   class?: string | undefined;
   children: JSX.Element;
 }) {
@@ -101,6 +102,7 @@ export function PopupFrame(props: {
       <div
         data-popup-scroller=""
         tabindex={props.list ? undefined : -1}
+        onScroll={(event) => props.onScroll?.(event.currentTarget.scrollTop)}
         class={cn(
           "narrow:p-4 narrow:pb-[max(1rem,env(safe-area-inset-bottom))]",
           props.class,

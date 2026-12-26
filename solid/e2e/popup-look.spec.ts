@@ -69,6 +69,35 @@ test("a dialog's close button stays in its corner while the dialog scrolls, clea
   await expect(page.getByText("1 cancelled")).toBeVisible();
 });
 
+test("what scrolls under a dialog's close button is blurred there, at its beginning the button has no ground", async ({
+  open,
+  step,
+}) => {
+  test.skip(step !== "wide", "a drawer has none");
+  const page = await open("popup-dialogs");
+  const blurs = () =>
+    button(page, "Close").evaluate((one) => {
+      const popup = one.closest("[data-popup]")!;
+      let ground: Element = one;
+      while (ground !== popup) {
+        const { backdropFilter, backgroundColor } = getComputedStyle(ground);
+        if (backdropFilter.includes("blur")) return backgroundColor;
+        ground = ground.parentElement!;
+      }
+      return "none";
+    });
+  const scroller = page.locator("[data-popup-scroller]");
+  for (const _ of ["opened", "opened again"]) {
+    await button(page, "Long dialog").click();
+    await expect(page.getByText(/^A long title/)).toBeVisible();
+    expect(await blurs()).toBe("none");
+    await scroller.evaluate((one) => (one.scrollTop = 200));
+    await expect.poll(blurs).not.toBe("none");
+    await page.keyboard.press("Escape");
+    await expect(page.getByText(/^A long title/)).toBeHidden();
+  }
+});
+
 test("long entries wrap in a drawer, on the left and high enough for a finger, the field shortens them", async ({
   open,
   step,
