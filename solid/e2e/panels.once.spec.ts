@@ -33,3 +33,29 @@ test("a panel that is closed is let go: opening it often does not fill the memor
   // The controls used last are remembered, and with them what they were in.
   expect(kept[1]).toBeLessThan(10);
 });
+
+test("a text the keyboard could scroll is let go as it leaves the page", async ({
+  panels: page,
+}) => {
+  await page.evaluate(() => {
+    const text = document.createElement("div");
+    text.dataset.coverScroller = "";
+    text.style.cssText = "height: 50px; overflow: auto; position: relative";
+    text.textContent = "Line ".repeat(9999);
+    document.body.append(text);
+    Object.assign(window, { text: new WeakRef(text) });
+  });
+  await button(page, "Groups").focus();
+  await page.keyboard.press("Tab");
+  await expect(button(page, "Notes")).toBeFocused();
+  await page.evaluate(() =>
+    document.querySelector("body > [data-cover-scroller]")!.remove(),
+  );
+  await page.keyboard.press("Tab");
+  await page.requestGC();
+  const isKept = await page.evaluate(() => {
+    const { text } = window as unknown as { text: WeakRef<Element> };
+    return text.deref() !== undefined;
+  });
+  expect(isKept).toBe(false);
+});
