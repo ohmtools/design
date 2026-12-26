@@ -98,6 +98,47 @@ test("what scrolls under a dialog's close button is blurred there, at its beginn
   }
 });
 
+test("on a phone on its side popups keep clear of the camera and the corners, at both sides or one, and lose no height", async ({
+  open,
+  step,
+  browserName,
+}) => {
+  test.skip(
+    step !== "wide" || browserName !== "chromium",
+    "only Chromium can pretend to have safe areas",
+  );
+  const page = await open("popup-dialogs");
+  const cdp = await page.context().newCDPSession(page);
+  const [width, height] = [600, 390];
+  await page.setViewportSize({ width, height });
+  for (const [left, right] of [
+    [60, 60],
+    [60, 0],
+    [0, 60],
+  ] as const) {
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", {
+      insets: { left, right, top: 0, bottom: 20 },
+    });
+    for (const [opener, name] of [
+      ["Edit item", "Edit item"],
+      ["Read", "Lines"],
+      ["Find", "Find"],
+    ] as const) {
+      await button(page, opener).click();
+      const box = await restingBox(popup(page, name));
+      const at = `${name} between ${left} and ${right}`;
+      expect.soft(box.x, at).toBeGreaterThanOrEqual(left);
+      expect.soft(box.x + box.width, at).toBeLessThanOrEqual(width - right);
+      if (name === "Lines")
+        expect
+          .soft(Math.min(box.y, height - box.y - box.height), at)
+          .toBeLessThan(12);
+      await page.keyboard.press("Escape");
+      await expect(popup(page, name)).toBeHidden();
+    }
+  }
+});
+
 test("long entries wrap in a drawer, on the left and high enough for a finger, the field shortens them", async ({
   open,
   step,
@@ -355,6 +396,7 @@ test("in forced colours a popup has a border, and only the entry with the focus 
     "1px",
   );
 });
+
 test("in forced colours a line, a drawer's handle and a tooltip's edge are still drawn", async ({
   open,
   step,
