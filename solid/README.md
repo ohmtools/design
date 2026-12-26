@@ -79,7 +79,9 @@ focus: lost to nothing, it goes to what was used last in there (`last-used.ts`).
 **Late code:** what only a press shows is in `*-parts.tsx` and loads after the
 first paint (`late.ts`). The button stands from the start, and a press before
 that counts. A light file puts the late part in a `LatePlace` and imports from
-`*-parts` or UI SDK's popups only with `import type`.
+`*-parts` or UI SDK's popups only with `import type`. What does not load is
+asked for again until it is there. A part that fails although the server answers
+(`lost`) comes only with the page loaded anew: `createOffline` offers that.
 
 **Not used:** UI SDK's `presentation` and Solid UI's `Drawer` do not follow a
 turned phone; `styles/popup.css` holds both looks instead. `@solidjs/router`:

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { askHourly, followUpdates, takeWaiting } from "./updates";
+import { takeWaiting } from "./newest";
+import { askHourly, followUpdates } from "./updates";
 
 type State = ServiceWorkerState;
 
