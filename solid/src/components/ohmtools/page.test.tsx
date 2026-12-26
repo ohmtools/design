@@ -63,10 +63,13 @@ test.each(["page", "panel"])(
 );
 
 /** What scrolls in the open page or panel has the focus, so that the arrow keys scroll it. */
-const expectFocusedContent = () => {
-  const { overflowY } = getComputedStyle(document.activeElement!);
-  expect([document.activeElement!.tagName, overflowY]).toEqual(["DIV", "auto"]);
-};
+const expectFocusedContent = () =>
+  expect
+    .poll(() => {
+      const now = document.activeElement!;
+      return [now.tagName, getComputedStyle(now).overflowY];
+    })
+    .toEqual(["DIV", "auto"]);
 
 test("a view that takes the focused control along leaves the focus on the content, two levels deep, too", async () => {
   const [depth, setDepth] = createSignal(0);
@@ -88,9 +91,9 @@ test("a view that takes the focused control along leaves the focus on the conten
     </Page>
   ));
   await button("To the group").click();
-  expectFocusedContent();
+  await expectFocusedContent();
   await button("To the member").click();
-  expectFocusedContent();
+  await expectFocusedContent();
 });
 
 test("what a panel shows in turn begins at its beginning, with the focus of what it replaces", async () => {
@@ -111,6 +114,6 @@ test("what a panel shows in turn begins at its beginning, with the focus of what
   ));
   await button("To the details").click();
   await expect.element(region("Details")).toBeVisible();
-  expectFocusedContent();
+  await expectFocusedContent();
   expect(document.activeElement!.scrollTop).toBe(0);
 });
