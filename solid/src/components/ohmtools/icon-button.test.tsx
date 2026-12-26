@@ -37,6 +37,7 @@ test("an icon that is off can be reached and says its name, but does nothing", a
   await icon.click();
   expect(onClick).toHaveBeenCalledOnce();
 });
+
 test("an icon that is off opens no menu either, neither by the mouse nor by the arrow keys", async () => {
   const [isOff, setIsOff] = createSignal(true);
   renderInApp(() => (
@@ -69,3 +70,27 @@ test("an icon that is off opens no menu either, neither by the mouse nor by the 
   await expect.element(menu).toBeVisible();
 });
 
+test("an icon made before it is in the document has its tooltip at its side as well", async () => {
+  const bench = document.createElement("div");
+  bench.className = "p-40";
+  renderInApp(() => (
+    <Portal mount={bench}>
+      <IconButton name="Setup">x</IconButton>
+    </Portal>
+  ));
+  await everythingLate();
+  flush();
+  await new Promise((done) => setTimeout(done, 50));
+  document.body.append(bench);
+  onTestFinished(() => bench.remove());
+
+  const icon = page.getByRole("button", { name: "Setup" });
+  const before = icon.element().getBoundingClientRect();
+  await icon.hover();
+  const tip = page.getByRole("tooltip");
+  await expect.element(tip).toBeVisible();
+  expect(tip.element().matches(":popover-open")).toBe(true);
+  const { bottom, top } = tip.element().getBoundingClientRect();
+  expect(bottom <= before.top || top >= before.bottom).toBe(true);
+  expect(icon.element().getBoundingClientRect()).toEqual(before);
+});
