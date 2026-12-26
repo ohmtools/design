@@ -77,6 +77,21 @@ test("a toast stands above a phone's drawer, and the buttons of both can be pres
   expect((await toastBox(page, "Entry checked")).top).toBeGreaterThanOrEqual(0);
 });
 
+test("a drawer that opens under a toast pushes it up, and its buttons can be pressed", async ({
+  open,
+  step,
+}) => {
+  test.skip(step !== "narrow", "elsewhere no popup is at the edge");
+  const page = await open("shell");
+  await button(page, "Look for updates").click();
+  await toastBox(page, "New version");
+  await button(page, "New entry").click();
+  const check = await restingBox(button(page, "Check entry"));
+  await expect
+    .poll(async () => (await toastBox(page, "New version")).bottom)
+    .toBeLessThan(check.y);
+});
+
 test("a toast raised in a dialog lies over it, and pressing its button leaves the dialog open", async ({
   open,
 }) => {

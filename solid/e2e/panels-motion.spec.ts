@@ -139,3 +139,27 @@ test("nothing moves for a person who asked for less motion", async ({
   expect(await longest(step === "narrow" ? "Back" : "Close")).toBeLessThan(1);
   await expect(panel(panels, "Groups")).toBeHidden();
 });
+
+test("for less motion a panel is at its place in each frame it is seen in", async ({
+  panels,
+  step,
+}) => {
+  await panels.emulateMedia({ reducedMotion: "reduce" });
+  const placesAfter = (name: string) =>
+    panels.evaluate(async (name) => {
+      [...document.querySelectorAll("button")]
+        .find((one) => one.ariaLabel === name)!
+        .click();
+      const places = new Set<number>();
+      for (let frame = 0; frame < 20; frame++) {
+        await new Promise(requestAnimationFrame);
+        const shown = document.querySelector("[data-cover]");
+        if (shown) places.add(shown.getBoundingClientRect().right);
+      }
+      return [...places];
+    }, name);
+  const { width } = panels.viewportSize()!;
+  expect(await placesAfter("Groups")).toEqual([width]);
+  for (const place of await placesAfter(step === "narrow" ? "Back" : "Close"))
+    expect(place).toBe(width);
+});
