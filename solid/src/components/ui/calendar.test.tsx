@@ -27,6 +27,19 @@ test("several days are picked and given back in their order", async () => {
   expect(picked()).toEqual(["10"]);
 });
 
+test("weekdays and week numbers stand over their column in a popup, whose text begins at the left", () => {
+  renderInApp(() => (
+    <div class="text-left">
+      <Calendar value={null} onValueChange={() => {}} defaultMonth="2026-12" />
+    </div>
+  ));
+  const heads = [...document.querySelectorAll("th")];
+  expect(heads.length).toBeGreaterThan(7);
+  expect(
+    new Set(heads.map((head) => getComputedStyle(head).textAlign)),
+  ).toEqual(new Set(["center"]));
+});
+
 test("an app marks a week by its days, and the mark stays under the pointer", async () => {
   const [marked, setMarked] = createSignal("2026-12-07");
   const pressed: string[] = [];
