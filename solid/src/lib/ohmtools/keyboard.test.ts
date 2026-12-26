@@ -1,4 +1,4 @@
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { keepFieldsAboveKeyboard, liftAbove } from "./keyboard";
 
 const WINDOW = 800;
@@ -49,22 +49,65 @@ test("a window Safari has already moved up counts as it is seen", () => {
   ).toBe(52);
 });
 
+test("a field that its own scroller cuts off is lifted no further than that scroller", () => {
+  const seen = { top: 0, bottom: 500 };
+  const field = { top: 700, bottom: 740 };
+  const lift = (end: number) => liftAbove(seen, 300, field, [], end);
+  expect([400, 500, 560, 800].map(lift)).toEqual([0, 0, 60, 252]);
+});
+
+const viewport = { scale: 1, offsetTop: 0, height: 300 };
+/** All that lies lower is under the keyboard. */
+const showKeyboard = () =>
+  vi
+    .spyOn(window, "visualViewport", "get")
+    .mockReturnValue(
+      Object.assign(new EventTarget(), viewport) as VisualViewport,
+    );
+
+const frame = () => new Promise(requestAnimationFrame);
+
+/** A popup that ends where the keyboard begins and scrolls, its field far below */
+function openPopup() {
+  const popup = document.body.appendChild(document.createElement("div"));
+  popup.popover = "manual";
+  popup.style.cssText = `inset: 100px 0 auto; height: 200px; padding: 0; border: 0`;
+  popup.innerHTML = `
+    <div data-popup-scroller style="height: 200px; overflow-y: auto">
+      <input style="display: block; margin: 300px 0; height: 40px" />
+    </div>`;
+  popup.showPopover();
+  onTestFinished(() => popup.remove());
+  onTestFinished(keepFieldsAboveKeyboard());
+  const field = popup.querySelector("input")!;
+  return { popup, field, scroller: popup.firstElementChild! };
+}
+
+test("a popup on the keyboard stays there while its field is scrolled out of sight", async () => {
+  showKeyboard();
+  const { popup, field, scroller } = openPopup();
+  const lifted: string[] = [];
+  field.focus();
+  for (const top of [300, 150, 0]) {
+    scroller.scrollTop = top;
+    for (let i = 0; i < 3; i++) await frame();
+    lifted.push(popup.style.translate);
+  }
+  expect(lifted).toEqual(["", "", ""]);
+});
+
 test("an error below a field's hint is lifted into sight with both", async () => {
-  const viewport = { scale: 1, offsetTop: 0, height: 300 };
-  vi.spyOn(window, "visualViewport", "get").mockReturnValue(
-    Object.assign(new EventTarget(), viewport) as VisualViewport,
-  );
+  showKeyboard();
   const form = document.body.appendChild(document.createElement("form"));
+  onTestFinished(() => form.remove());
   form.style.cssText = "position: absolute; top: 250px";
   form.innerHTML = `
     <input aria-describedby="hint error" style="display: block" />
     <p id="hint">Of the course.</p>
     <p id="error">No web address.</p>`;
-  const stop = keepFieldsAboveKeyboard();
+  onTestFinished(keepFieldsAboveKeyboard());
   form.querySelector("input")!.focus();
   const bottom = () =>
     form.querySelector("#error")!.getBoundingClientRect().bottom;
   await expect.poll(bottom).toBeLessThan(viewport.height);
-  stop();
-  form.remove();
 });

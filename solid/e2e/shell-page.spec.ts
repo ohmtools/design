@@ -128,6 +128,24 @@ test("a field the on-screen keyboard covers is lifted above it, in the page and 
   await expect.poll(() => bottom("Room")).toBeLessThanOrEqual(height - taller);
 });
 
+test("a dialog above the keyboard stays there while its field is scrolled out of sight", async ({
+  open,
+  step,
+}) => {
+  test.skip(step === "wide", "only touch screens have such a keyboard");
+  const page = await open("popup-dialogs");
+  await button(page, "Long dialog").click();
+  const dialog = page.getByRole("dialog");
+  await field(dialog, "Comment").focus();
+  await showKeyboard(page, step === "narrow" ? KEYBOARD : 640);
+  const at = await restingBox(dialog);
+  expect(at.y).toBeGreaterThanOrEqual(0);
+  const scroller = dialog.locator("[data-popup-scroller]");
+  await scroller.evaluate((one) => (one.scrollTop = 0));
+  await expect(field(dialog, "Comment")).not.toBeInViewport();
+  expect(await restingBox(dialog)).toEqual(at);
+});
+
 test("what scrolls to the end of a phone's screen ends above the home indicator", async ({
   open,
   step,
