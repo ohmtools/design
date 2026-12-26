@@ -20,7 +20,7 @@ const projects = (["chromium", "webkit", "firefox"] as const).flatMap(
       if (name !== "chromium-wide") testIgnore.push("**/*.once.spec.ts");
       // Popups are there what they are on wide screens.
       if (step === "compact") testIgnore.push(/popup[\w-]*\.spec/);
-      // Playwright has no such thing for Firefox.
+      // In Firefox it leaves out the pointer events of a mouse and hangs when turned.
       const isMobile = STEPS[step].hasTouch && browserName !== "firefox";
       return {
         name,

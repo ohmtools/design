@@ -43,6 +43,8 @@ What an app sees to itself:
   taller, and the page scrolls.
 - A swipe reads touch events, not pointer events: iOS cancels those as soon as
   it takes the movement for scrolling.
+- No text stands right in an element with `contents`: Firefox sends no touch
+  events for it.
 - A moving picture stays smooth if what changes with every frame is read only
   where it is drawn. Text and what screen readers hear follow about ten times a
   second, and what stands still lies on a canvas of its own.
