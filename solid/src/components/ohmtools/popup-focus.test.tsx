@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, onSettled, Show } from "solid-js";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "~/components/ui/button";
 import { PopupDialog } from "./popup-dialog";
@@ -150,11 +150,56 @@ test("Tab goes on behind a popover, also after a question asked from it and a tu
   await expect.poll(isDrawer).toBe(true);
   await page.viewport(1280, 800);
   await expect.poll(isDrawer).toBe(false);
+  const behind = () => page.getByText("Behind").element();
+  await expect.poll(() => behind().closest("[inert]")).toBeNull();
   await expect.element(button("Clear")).toHaveFocus();
   await userEvent.keyboard("{Tab}");
   await expect.element(button("Behind")).toHaveFocus();
   await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
 });
+
+test.each(["with", "without"])(
+  "%s motion a dialog whose button has gone gives the focus to what was used before",
+  async (motion) => {
+    const still = document.createElement("style");
+    still.textContent =
+      "* { animation: none !important; transition: none !important }";
+    if (motion === "without") document.head.append(still);
+    onTestFinished(() => still.remove());
+    const [open, setOpen] = createSignal(false);
+    const [there, setThere] = createSignal(true);
+    renderInApp(() => (
+      <>
+        <Button>Row</Button>
+        <Show when={there()}>
+          <Button onClick={() => setOpen(true)}>Edit</Button>
+        </Show>
+        <Button>Neighbour</Button>
+        <PopupDialog
+          open={open()}
+          title="Entry"
+          onCancel={() => setOpen(false)}
+        >
+          <Button
+            onClick={() => {
+              setThere(false);
+              setOpen(false);
+            }}
+          >
+            Delete
+          </Button>
+        </PopupDialog>
+      </>
+    ));
+    await userEvent.click(button("Row"));
+    (button("Edit").element() as HTMLElement).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(button("Delete")).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    await expect.element(button("Row")).toHaveFocus();
+  },
+);
 
 test.each([
   ["a phone turned to wide", [390, 1280]],
