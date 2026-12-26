@@ -40,9 +40,17 @@ const buttonVariants = cva(
 type ButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants>;
 
+/** The ways a button is pressed or opens a menu */
+const PRESSES = ["click", "pointerdown", "keydown"];
 const refuse = (event: Event) => {
   if ((event.currentTarget as Element).ariaDisabled !== "true") return;
-  event.preventDefault();
+  // Enter and Space end in a click, Tab and Esc are not for the button.
+  if (
+    event instanceof KeyboardEvent &&
+    !["ArrowDown", "ArrowUp"].includes(event.key)
+  )
+    return;
+  if (event.type === "click") event.preventDefault();
   event.stopImmediatePropagation();
 };
 
@@ -57,7 +65,10 @@ const Button = (props: ButtonProps) => {
       data-size={props.size ?? "default"}
       {...rest}
       ref={[
-        (button) => button.addEventListener("click", refuse, { capture: true }),
+        (button) => {
+          for (const type of PRESSES)
+            button.addEventListener(type, refuse, { capture: true });
+        },
         props.ref,
       ]}
       class={cn(

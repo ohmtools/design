@@ -1,10 +1,12 @@
+import { Portal } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
-import { expect, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "~/components/ui/button";
 import { everythingLate } from "~/lib/ohmtools/late";
 import { renderInApp } from "../../../test/render-in-app";
 import { IconButton } from "./icon-button";
+import { PopupItem, PopupMenu } from "./popup-menu";
 
 test("an icon that is off can be reached and says its name, but does nothing", async () => {
   const [isOff, setIsOff] = createSignal(true);
@@ -35,3 +37,35 @@ test("an icon that is off can be reached and says its name, but does nothing", a
   await icon.click();
   expect(onClick).toHaveBeenCalledOnce();
 });
+test("an icon that is off opens no menu either, neither by the mouse nor by the arrow keys", async () => {
+  const [isOff, setIsOff] = createSignal(true);
+  renderInApp(() => (
+    <PopupMenu
+      title="More"
+      trigger={(trigger) => (
+        <IconButton {...trigger} name="More" disabled={isOff()}>
+          x
+        </IconButton>
+      )}
+    >
+      <PopupItem onSelect={() => {}}>Delete</PopupItem>
+    </PopupMenu>
+  ));
+  await everythingLate();
+  flush();
+  const icon = page.getByRole("button", { name: "More" });
+  const menu = page.getByRole("menu");
+  await userEvent.click(icon, { force: true });
+  await expect.element(menu).not.toBeInTheDocument();
+  (icon.element() as HTMLElement).focus();
+  for (const key of ["{ArrowDown}", "{ArrowUp}", "{Enter}", " "]) {
+    await userEvent.keyboard(key);
+    await expect.element(menu).not.toBeInTheDocument();
+  }
+
+  setIsOff(false);
+  flush();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(menu).toBeVisible();
+});
+
