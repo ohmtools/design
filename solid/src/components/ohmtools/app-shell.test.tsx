@@ -336,3 +336,27 @@ test("F6 leads to the newest toast wherever it stands, back, and to the one befo
   expect(focused()).toContain("Update");
   centeredToast.bottom.dismiss();
 });
+
+test("F6 leads to the newest toast also when that came while another one was in use", async () => {
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <p>Text</p>
+    </AppShell>
+  ));
+  toast("Update", {
+    duration: Infinity,
+    action: { label: "Look", dismiss: false, onAction: () => {} },
+  });
+  const look = page.getByRole("button", { name: "Look" });
+  await userEvent.click(look);
+  (look.element() as HTMLElement).focus();
+  centeredToast.bottom("Offline", { duration: Infinity });
+  await expect.element(page.getByText("Offline")).toBeVisible();
+  await userEvent.click(page.getByText("Text"));
+  await userEvent.keyboard("{F6}");
+  await expect
+    .poll(() => document.activeElement?.textContent)
+    .toContain("Offline");
+  centeredToast.bottom.dismiss();
+  toast.dismiss();
+});

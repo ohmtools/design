@@ -53,13 +53,18 @@ export function Toasters() {
     const [first] = PLACES.toSorted((a, b) => newestIn(b) - newestIn(a));
     setNewest(() => first?.toaster);
   };
+  // Without a `focusin` after it. The focus has gone only once the event is over.
+  const lookIfLost = ({ relatedTarget }: FocusEvent) =>
+    relatedTarget ?? queueMicrotask(look);
   onSettled(() => {
     look();
     const stop = PLACES.map(({ toaster }) => toaster.subscribe(look));
     document.addEventListener("focusin", look);
+    document.addEventListener("focusout", lookIfLost);
     return () => {
       stop.forEach((one) => one());
       document.removeEventListener("focusin", look);
+      document.removeEventListener("focusout", lookIfLost);
     };
   });
   return (
