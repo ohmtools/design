@@ -39,3 +39,18 @@ test("a finger that misses a checkbox by a few pixels still hits it", async ({
   await page.touchscreen.tap(x + 4, y - 5);
   await expect(box).not.toBeChecked();
 });
+
+test("a finger that misses a slider by a few pixels still moves it", async ({
+  open,
+}) => {
+  const page = await openKit(open);
+  const kit = ground(page, "On the page");
+  const slider = kit.getByRole("slider", { name: "Time" });
+  await expect(slider).toHaveAttribute("aria-valuetext", "t = 0.3 T");
+  const track = kit.locator("[data-slot=slider-track]");
+  await track.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = (await track.boundingBox())!;
+  // As far off as a finger may be from a checkbox
+  await page.touchscreen.tap(x + width - 9, y + height / 2 + 10);
+  await expect(slider).toHaveAttribute("aria-valuetext", "t = 1 T");
+});
