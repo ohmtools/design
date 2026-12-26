@@ -128,3 +128,20 @@ test("header, bar and toasts keep clear of the camera, the corners and the home 
     PHONE_SIDEWAYS.width - 60,
   );
 });
+
+test("with a font twice as large all buttons and tabs are within a phone's screen, or can be scrolled to", async ({
+  open,
+}) => {
+  const page = await open("shell-crowded");
+  await page.addStyleTag({ content: "html { font-size: 32px }" });
+  const { width } = page.viewportSize()!;
+  for (const one of [
+    page.getByRole("button", { name: "Settings", exact: true }),
+    tab(page, "Field-effect transistor"),
+  ]) {
+    await restingBox(one);
+    await one.scrollIntoViewIfNeeded();
+    const box = await restingBox(one);
+    expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
+  }
+});

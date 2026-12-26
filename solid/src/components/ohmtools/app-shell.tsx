@@ -88,7 +88,7 @@ export function AppShell(props: {
         <div
           ref={setRoot}
           class={[
-            "relative isolate grid h-dvh overflow-clip pt-(--safe-top) text-sm [--safe-top:env(safe-area-inset-top,0px)] [grid-template:'brand_actions'_auto_'content_content'_minmax(0,1fr)_'views_views'_auto_/_minmax(0,1fr)_max-content]",
+            "relative isolate grid h-dvh overflow-clip pt-(--safe-top) text-sm [--safe-top:env(safe-area-inset-top,0px)] [grid-template:'brand_actions'_auto_'content_content'_minmax(0,1fr)_'views_views'_auto_/_minmax(0,1fr)_minmax(0,max-content)]",
             oneRow()
               ? "compact:[grid-template:'brand_views_actions'_auto_'content_content_content'_minmax(0,1fr)_/_max-content_minmax(0,1fr)_max-content]"
               : "compact:[grid-template:'brand_._actions'_auto_'views_views_views'_auto_'content_content_content'_minmax(0,1fr)_/_max-content_minmax(0,1fr)_max-content]",
@@ -128,7 +128,7 @@ export function AppShell(props: {
             </div>
             <div
               ref={setActions}
-              class="isolate flex items-center gap-2 pr-[max(0.5rem,env(safe-area-inset-right)-0.5rem)] [grid-area:actions] compact:pr-[max(1rem,env(safe-area-inset-right)-0.5rem)]"
+              class="isolate flex min-w-0 items-center gap-2 pr-[max(0.5rem,env(safe-area-inset-right)-0.5rem)] [grid-area:actions] narrow:-ml-1 narrow:overflow-x-auto narrow:pl-1 narrow:[scrollbar-width:none] compact:pr-[max(1rem,env(safe-area-inset-right)-0.5rem)]"
             >
               {props.actions}
             </div>
