@@ -12,7 +12,7 @@ import { BOTTOM_BAR } from "~/lib/ohmtools/bottom-bar";
 import { watchPresses } from "~/lib/ohmtools/double-press";
 import { fitsOneRow } from "~/lib/ohmtools/header-row";
 import { followFocus } from "~/lib/ohmtools/last-used";
-import { late } from "~/lib/ohmtools/late";
+import { late, lost } from "~/lib/ohmtools/late";
 import { createColumns } from "~/lib/ohmtools/panel-width";
 import { QUERIES } from "~/lib/ohmtools/steps";
 import { type Locale, WORDS } from "~/lib/ohmtools/words";
@@ -162,6 +162,19 @@ export function AppShell(props: {
           />
         </div>
         <Dynamic component={parts()?.Toasters} />
+        {/* A toast offers it, but not where the toasts themselves are what is lost. */}
+        <Show when={lost() && !parts()}>
+          {/* No `Button`: with it come 11 kB that the first picture does without. */}
+          <div role="alert">
+            <button
+              type="button"
+              class="fixed inset-x-0 bottom-24 mx-auto w-fit rounded-md bg-primary px-4 py-2 text-primary-foreground"
+              onClick={() => location.reload()}
+            >
+              {WORDS[props.locale].reload}
+            </button>
+          </div>
+        </Show>
       </ShellContext>
     </WordsContext>
   );
