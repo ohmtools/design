@@ -6,6 +6,7 @@ import { page, userEvent } from "vitest/browser";
 import { type Locale, WORDS } from "~/lib/ohmtools/words";
 import { WordsContext } from "~/lib/ohmtools/words-context";
 import { Calendar } from "./calendar";
+import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { OWN_SCOPES } from "../../../test/own-scopes";
 import { renderInApp } from "../../../test/render-in-app";
 
@@ -171,4 +172,30 @@ test("a pick makes nothing anew", async () => {
   expect(day("Thursday, December 17, 2026").ariaSelected).toBe("true");
   expect(artifact).toHaveNoDiagnostics();
   expect(artifact).toStayWithinRerunBudget(0, { scope: OWN_SCOPES });
+});
+
+test("a day of the month stays on one line in a narrow phone's drawer with a larger font", async () => {
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  document.documentElement.style.fontSize = "32px";
+  await page.viewport(360, 800);
+  renderInApp(() => (
+    <PopupPopover title="Week" open onOpenChange={() => {}} anchor={undefined}>
+      <Calendar
+        class="p-0"
+        value={null}
+        onValueChange={() => {}}
+        defaultMonth="2026-12"
+      />
+    </PopupPopover>
+  ));
+  await expect.element(page.getByRole("dialog")).toBeVisible();
+  const broken = screen.getAllByRole("gridcell").filter((one) => {
+    const text = document.createRange();
+    text.selectNodeContents(one);
+    const lines = [...text.getClientRects()].map(({ top }) => Math.round(top));
+    return new Set(lines).size > 1;
+  });
+  expect(broken.map((one) => one.textContent)).toEqual([]);
 });

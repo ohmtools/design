@@ -64,7 +64,7 @@ const Calendar = (props: CalendarProps) => {
           <ChevronRight />
         </CalendarPrimitive.CalendarNext>
       </div>
-      <CalendarPrimitive.CalendarGrid class="-mb-2 w-full table-fixed border-separate border-spacing-x-0 border-spacing-y-2">
+      <CalendarPrimitive.CalendarGrid class="-mb-2 w-full table-fixed border-separate border-spacing-x-0 border-spacing-y-2 whitespace-nowrap">
         {(month) => (
           <>
             <CalendarPrimitive.CalendarWeekdays>
