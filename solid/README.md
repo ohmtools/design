@@ -35,11 +35,17 @@ What an app sees to itself:
 - In the `<head>`, as in [`demo/Document.tsx`](demo/Document.tsx): `/dark.js`
   before the first paint, a `theme-color` for each scheme and a viewport with
   `viewport-fit=cover, interactive-widget=resizes-visual`.
-- `followColorScheme()` once at the start.
+- `followColorScheme()` once at the start, likewise `catchOffer()`
+  (`installing.ts`) and `keepOffline(registerSW, text)` (`updates.ts`) where it
+  can be installed. The language is `createLanguage(<storage key>)`
+  (`language.ts`).
 - A region that scrolls is `relative`; else hidden text in it makes the document
   taller, and the page scrolls.
 - A swipe reads touch events, not pointer events: iOS cancels those as soon as
   it takes the movement for scrolling.
+- A moving picture stays smooth if what changes with every frame is read only
+  where it is drawn. Text and what screen readers hear follow about ten times a
+  second, and what stands still lies on a canvas of its own.
 
 ## How the components are built
 
