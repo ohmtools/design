@@ -253,3 +253,26 @@ test.each([
     }
   },
 );
+
+test("a dialog opened by a key in a field gives the focus back to the field, not to a button used before", async () => {
+  const [open, setOpen] = createSignal(false);
+  renderInApp(() => (
+    <>
+      <Button>Other</Button>
+      <input
+        aria-label="Note"
+        onKeyDown={(event) => event.key === "F2" && setOpen(true)}
+      />
+      <PopupDialog open={open()} title="Entry" onCancel={() => setOpen(false)}>
+        <Button>Inside</Button>
+      </PopupDialog>
+    </>
+  ));
+  await button("Other").click();
+  await page.getByLabelText("Note").click();
+  await userEvent.keyboard("{F2}");
+  await expect.element(button("Inside")).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  await expect.element(page.getByLabelText("Note")).toHaveFocus();
+});

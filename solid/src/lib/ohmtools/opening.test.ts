@@ -18,6 +18,7 @@ beforeEach(() => {
   document.body.innerHTML = ["More", "Open", "Switch", "Close", "Later"]
     .map((name) => `<button>${name}</button>`)
     .join("");
+  document.body.insertAdjacentHTML("beforeend", `<input />`);
 });
 afterEach(() => {
   stop();
@@ -70,4 +71,26 @@ test("showing something else in turn is the same opening, but the focus goes to 
   expect(opening()!.opener(), "not what was merely used in between").toBe(
     button("Open"),
   );
+});
+
+test("a field gets the focus back only if it opened it, and not on a phone, where that opens the keyboard", () => {
+  const { opening, set } = createExample();
+  const field = document.querySelector("input")!;
+  const press = (pointerType: string) =>
+    document.body.dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, pointerType }),
+    );
+  press("mouse");
+  button("More").focus();
+  field.focus();
+  set(true);
+  expect(opening()!.opener()).toBe(field);
+  press("touch");
+  expect(opening()!.opener()).toBe(button("More"));
+  press("mouse");
+  set(false);
+  button("Open").focus();
+  set(true);
+  button("Open").remove();
+  expect(opening()!.opener(), "not one used before").toBe(button("More"));
 });

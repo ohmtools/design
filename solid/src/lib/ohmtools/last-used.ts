@@ -133,8 +133,11 @@ export const lastUsedIn = (
   place: HTMLElement | undefined,
   wanted?: HTMLElement,
 ) =>
-  [...(wanted ? [wanted] : []), ...used].find(
-    (one) => takesFocus(one) && (place?.contains(one) ?? true),
+  [wanted, ...used].find(
+    (one) =>
+      one &&
+      (one === wanted ? takesFocusBack(one) : takesFocus(one)) &&
+      (place?.contains(one) ?? true),
   );
 
 /**
@@ -150,6 +153,10 @@ export const lastUsed = () => used;
 /** Can it be focused now, and without opening a phone's keyboard? */
 export const takesFocus = (one: HTMLElement) =>
   canHaveFocus(one) && !opensKeyboard(one);
+
+/** The same for what was left for something else, where a field is fine without a touch */
+export const takesFocusBack = (one: HTMLElement) =>
+  touched ? takesFocus(one) : canHaveFocus(one);
 
 /** Focuses without scrolling and, after a touch, without a ring: after typing browsers would show one. */
 export function focusQuietly(element: HTMLElement) {
