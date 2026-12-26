@@ -3,6 +3,7 @@ import { render, screen } from "@solidjs/testing-library";
 import { createSignal, flush, For } from "solid-js";
 import { expect, test } from "vitest";
 import { Tabs, TabsList, TabsTrigger } from "./tabs";
+import { ToggleGroup, ToggleGroupItem } from "./toggle-group";
 import { OWN_SCOPES } from "../../../test/own-scopes";
 
 function show(...first: string[]) {
@@ -86,4 +87,39 @@ test("a pick makes nothing anew", async () => {
   expect(tabs.glides()).toHaveLength(1);
   expect(artifact).toHaveNoDiagnostics();
   expect(artifact).toStayWithinRerunBudget(2, { scope: OWN_SCOPES });
+});
+
+test("a tab and a toggle that are off are dimmed as every other control that is", () => {
+  render(() => (
+    <>
+      <Tabs value="linear" onValueChange={() => {}}>
+        <TabsList aria-label="Scale">
+          <TabsTrigger value="linear">Linear</TabsTrigger>
+          <TabsTrigger value="root" disabled>
+            Root
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <ToggleGroup aria-label="Kinds">
+        <ToggleGroupItem value="lecture">Lecture</ToggleGroupItem>
+        <ToggleGroupItem value="exam" disabled>
+          Exam
+        </ToggleGroupItem>
+      </ToggleGroup>
+    </>
+  ));
+  const dimmed = (text: string) => {
+    let all = 1;
+    for (
+      let one: Element | null = screen.getByText(text);
+      one;
+      one = one.parentElement
+    )
+      all *= Number(getComputedStyle(one).opacity);
+    return all < 0.7;
+  };
+  expect(["Linear", "Root", "Lecture", "Exam"].filter(dimmed)).toEqual([
+    "Root",
+    "Exam",
+  ]);
 });
