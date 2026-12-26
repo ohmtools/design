@@ -209,6 +209,13 @@ html[data-transition="panel"]::view-transition-old(panel):only-child {
       color: HighlightText;
     }
   }
+  /* Lines are drawn as a ground. */
+  .bg-border {
+    background-color: CanvasText;
+  }
+  [aria-current="date"] {
+    text-decoration: underline 2px;
+  }
   :is(a, button, input, textarea, [tabindex="0"]):focus-visible {
     outline: 2px solid currentcolor;
     outline-offset: -2px;

@@ -113,6 +113,25 @@ test("in forced colours the focus has an outline, the settings' dialog a border 
   );
 });
 
+test("in forced colours today is still marked, and lines are drawn", async ({
+  page,
+  open,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 26, 12));
+  await openKit(open);
+  await page.emulateMedia({ forcedColors: "active" });
+  const day = (text: string) =>
+    page.getByRole("grid").getByText(text, { exact: true });
+  await expect(day("26")).toHaveCSS("text-decoration-line", "underline");
+  await expect(day("25")).toHaveCSS("text-decoration-line", "none");
+
+  const line = page.locator("[data-slot=separator]").first();
+  const looks = await line.evaluate((one) =>
+    [one, document.body].map((each) => getComputedStyle(each).backgroundColor),
+  );
+  expect(looks[0]).not.toBe(looks[1]);
+});
+
 test("a slider's thumb stays within the width of its track and says what its place means", async ({
   open,
 }) => {

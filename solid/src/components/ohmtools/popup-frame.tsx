@@ -17,7 +17,7 @@ export const DrawerHandle = (props: { hidden?: boolean }) => (
     class="flex h-3 shrink-0 items-end justify-center compact:hidden"
   >
     <Show when={!props.hidden}>
-      <div class="h-1.5 w-25 rounded-full bg-muted" />
+      <div class="h-1.5 w-25 rounded-full bg-muted forced-colors:border" />
     </Show>
   </div>
 );

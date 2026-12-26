@@ -355,3 +355,46 @@ test("in forced colours a popup has a border, and only the entry with the focus 
     "1px",
   );
 });
+test("in forced colours a line, a drawer's handle and a tooltip's edge are still drawn", async ({
+  open,
+  step,
+}) => {
+  await open("popup-lists").then((page) =>
+    page.emulateMedia({ forcedColors: "active" }),
+  );
+  const page = await open("popup-lists");
+  await button(page, "Actions").click();
+  await restingBox(popup(page, "File actions"));
+  /** Does it look different from what is just above it? */
+  const isSeen = async (one: Locator) => {
+    const { x, y, width } = (await one.boundingBox())!;
+    const [here, above] = await Promise.all(
+      [y, y - 3].map((y) =>
+        page.screenshot({
+          clip: {
+            x: Math.round(x + width / 2),
+            y: Math.round(y),
+            width: 1,
+            height: 1,
+          },
+        }),
+      ),
+    );
+    return !here!.equals(above!);
+  };
+  expect(await isSeen(page.getByRole("separator"))).toBe(true);
+  if (step === "narrow") {
+    const handle = page.locator("[data-popup]:popover-open > :first-child > *");
+    expect(await isSeen(handle)).toBe(true);
+  }
+  if (step !== "wide") return;
+  await open("shell");
+  await button(page, "Search").hover();
+  await expect(page.getByRole("tooltip").first()).toBeVisible();
+  expect(
+    await page
+      .getByRole("tooltip")
+      .first()
+      .evaluate((one) => getComputedStyle(one).borderTopWidth),
+  ).toBe("1px");
+});
