@@ -148,6 +148,13 @@ try {
 }
 const { all, force } = input.values;
 const [command, ...names] = input.positionals;
+const hasManifest = (dir) => fs.existsSync(path.join(dir, "package.json"));
+if (!hasManifest(".")) {
+  let app = path.resolve("..");
+  while (!hasManifest(app) && app !== path.dirname(app))
+    app = path.dirname(app);
+  if (hasManifest(app)) fail(2, `run it in the app's folder: ${app}`);
+}
 const kind = "solid-js" in dependencies(".") ? "solid" : "shadcn";
 
 if (command === "list") {

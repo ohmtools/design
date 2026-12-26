@@ -155,3 +155,13 @@ test("light and dark name the same colours", () => {
   expect(light.length).toBeGreaterThan(40);
   expect(dark).toEqual(light);
 });
+
+test("in a folder below the app's nothing is copied to a wrong place, and no component of the other kind", () => {
+  manifest({ "solid-js": "^2.0.0" });
+  fs.mkdirSync(file("src"));
+  const script = path.join(design, "cli/ohmtools-design.mjs");
+  spawnSync("node", [script, "add", "button"], { cwd: file("src") });
+  expect(fs.existsSync(file("src/src"))).toBe(false);
+  if (fs.existsSync(file(BUTTON)))
+    expect(read(BUTTON)).toStartWith("// ohmtools/design: solid/");
+});
