@@ -1,5 +1,5 @@
 import { createRoot } from "solid-js";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import {
   focusIsLost,
@@ -192,6 +192,48 @@ test("in the plain content and in a column a press on plain text leaves the focu
   byId("other").focus();
   byId("other").remove();
   await staysOnNothing();
+});
+
+describe.each(["Tab", "a press on plain text"])("left by %s", (by) => {
+  const leave = () =>
+    by === "Tab"
+      ? userEvent.keyboard("{Tab}")
+      : userEvent.click(page.getByText("Plain"));
+  /** As notes that turn into what they say */
+  const goesAsItIsLeft = (id: string, goes: (one: HTMLElement) => void) =>
+    byId(id).addEventListener("focusout", () => goes(byId(id)));
+
+  test.each(Object.keys(LOSSES))(
+    "a field that %s as it is left lets the focus go",
+    async (way) => {
+      show(`
+        <p>Plain</p>
+        <div id="column" data-cover="column" tabindex="-1">
+          <button id="insert">Insert</button><textarea id="notes"></textarea>
+        </div>
+      `);
+      goesAsItIsLeft("notes", LOSSES[way]!);
+      byId("insert").focus();
+      // By a press: in the test before Tab led out of the page.
+      await userEvent.click(byId("notes"));
+      await leave();
+      await staysOnNothing();
+    },
+  );
+
+  test("what covers the rest keeps it", async () => {
+    show(`
+      <p>Plain</p>
+      <div id="dialog" data-popup tabindex="-1">
+        <button id="insert">Insert</button><textarea id="notes"></textarea>
+      </div>
+    `);
+    goesAsItIsLeft("notes", LOSSES["is hidden"]!);
+    byId("insert").focus();
+    await userEvent.click(byId("notes"));
+    await leave();
+    await hasFocus("insert");
+  });
 });
 
 test("where the app puts the focus meanwhile, it stays", async () => {
