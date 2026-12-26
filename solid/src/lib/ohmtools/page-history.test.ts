@@ -854,6 +854,42 @@ test("a page that closed under the app's own entry counts no more", async () => 
   expect([browser.depth, browser.location.href]).toEqual([0, "https://app/"]);
 });
 
+test.each(["close, push, show", "close, show, push", "push, close, show"])(
+  "a page opened in the place of another gets its entry above the one the app adds in the same press: %s",
+  async (order) => {
+    const browser = await FakeBrowser.at("https://app/#one");
+    const [first, second] = [cover(browser), cover(browser)];
+    await browser.tap(first.show);
+    const steps = {
+      close: first.close,
+      push: () => browser.history.pushState(null, "", "#two"),
+      show: second.show,
+    };
+    await browser.tap(() => {
+      for (const step of order.split(", ")) steps[step as keyof typeof steps]();
+    });
+    const now = () => [browser.location.href, second.open, browser.depth];
+    expect(now()).toEqual(["https://app/#two", true, 3]);
+    await browser.back();
+    expect(now()).toEqual(["https://app/#two", false, 2]);
+    await browser.back();
+    expect(now()).toEqual(["https://app/#one", false, 0]);
+  },
+);
+
+test("a page under the app's own entry keeps its own as a turned phone reports it again", async () => {
+  const browser = await FakeBrowser.at("https://app/#one");
+  const settings = cover(browser, "page", { order: 1 });
+  const asPage = cover(browser, "dialogAsPage", { order: 2 });
+  const asPopup = cover(browser, "popup", { order: 2 });
+  for (const one of [settings, asPage]) await browser.tap(one.show);
+  browser.history.pushState(null, "", "#two");
+  asPage.close();
+  asPopup.show();
+  await browser.tap();
+  expect(browser.depth).toBe(3);
+});
+
 test("nor does one an earlier document in the tab left", async () => {
   const browser = await FakeBrowser.at();
   await browser.tap(cover(browser).show);
