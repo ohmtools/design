@@ -1,0 +1,37 @@
+import { createSignal, flush } from "solid-js";
+import { expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { Button } from "~/components/ui/button";
+import { everythingLate } from "~/lib/ohmtools/late";
+import { renderInApp } from "../../../test/render-in-app";
+import { IconButton } from "./icon-button";
+
+test("an icon that is off can be reached and says its name, but does nothing", async () => {
+  const [isOff, setIsOff] = createSignal(true);
+  const onClick = vi.fn();
+  renderInApp(() => (
+    <>
+      <Button>Before</Button>
+      <IconButton name="Delete" disabled={isOff()} onClick={onClick}>
+        x
+      </IconButton>
+    </>
+  ));
+  await everythingLate();
+  flush();
+  const icon = page.getByRole("button", { name: "Delete" });
+  await userEvent.tab();
+  await userEvent.tab();
+  await expect.element(icon).toHaveFocus();
+  await expect.element(icon).toBeDisabled();
+  await expect.element(page.getByRole("tooltip")).toHaveTextContent("Delete");
+  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard(" ");
+  icon.element().dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  expect(onClick).not.toHaveBeenCalled();
+
+  setIsOff(false);
+  flush();
+  await icon.click();
+  expect(onClick).toHaveBeenCalledOnce();
+});
