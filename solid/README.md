@@ -39,6 +39,9 @@ What an app sees to itself:
   (`installing.ts`) and `keepOffline(registerSW, text)` (`updates.ts`) where it
   can be installed. The language is `createLanguage(<storage key>)`
   (`language.ts`).
+- Its server sends neither `Cross-Origin-Opener-Policy` nor
+  `Cross-Origin-Embedder-Policy`: WebKit starts two more processes for them
+  before the first picture.
 - A region that scrolls is `relative`; else hidden text in it makes the document
   taller, and the page scrolls.
 - A swipe reads touch events, not pointer events: iOS cancels those as soon as
