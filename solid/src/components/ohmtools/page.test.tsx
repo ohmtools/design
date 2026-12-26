@@ -118,23 +118,23 @@ test("what a panel shows in turn begins at its beginning, with the focus of what
   expect(document.activeElement!.scrollTop).toBe(0);
 });
 
-/** Tab goes once round everything. Where does it stop, and does the text move under the keys there? */
+/** Tab goes once round everything. Where does it stop? What scrolls moves its text under the keys. */
 async function goRound() {
   const stops: string[] = [];
-  let moved = false;
   for (let i = 0; i < 6; i++) {
     await userEvent.tab();
     const now = document.activeElement!;
     const name = now.ariaLabel ?? now.tagName;
     if (stops.includes(name)) break;
     stops.push(name);
+    if (name !== "DIV") continue;
     const text = page.getByText("0", { exact: true }).element();
-    const before = text.getBoundingClientRect().top;
+    const top = () => text.getBoundingClientRect().top;
+    const before = top();
     await userEvent.keyboard("{PageDown}");
-    await new Promise((done) => setTimeout(done, 300));
-    moved ||= text.getBoundingClientRect().top < before - 100;
+    await expect.poll(top).toBeLessThan(before - 100);
   }
-  return { stops, moved };
+  return stops;
 }
 
 test.each<[string, readonly [number, number]]>([
@@ -170,13 +170,11 @@ test.each<[string, readonly [number, number]]>([
       await expect
         .poll(() => document.activeElement?.ariaLabel)
         .toBe(kind === "sheet" ? "Close" : "Notes");
-    const { stops, moved } = await goRound();
-    expect(moved, stops.join()).toBe(true);
-    expect(stops).toContain("DIV");
+    expect(await goRound()).toContain("DIV");
 
     setHasButton(true);
     flush();
     await userEvent.tab();
-    expect((await goRound()).stops).not.toContain("DIV");
+    expect(await goRound()).not.toContain("DIV");
   },
 );
