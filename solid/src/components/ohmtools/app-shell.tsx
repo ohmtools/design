@@ -1,7 +1,7 @@
 import { createMediaQuery } from "@solid-primitives/media";
 import { createResizeObserver } from "@solid-primitives/resize-observer";
 import { Dynamic, type JSX } from "@solidjs/web";
-import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { createMemo, createSignal, onSettled, Show } from "solid-js";
 import { BOTTOM_BAR } from "~/lib/ohmtools/bottom-bar";
 import { watchPresses } from "~/lib/ohmtools/double-press";
 import { fitsOneRow } from "~/lib/ohmtools/header-row";
@@ -11,18 +11,11 @@ import { late } from "~/lib/ohmtools/late";
 import { createColumns } from "~/lib/ohmtools/panel-width";
 import { QUERIES } from "~/lib/ohmtools/steps";
 import { stopAtTexts } from "~/lib/ohmtools/text-stops";
-import { centeredToast, toast } from "~/lib/ohmtools/toasts";
 import { type Locale, WORDS } from "~/lib/ohmtools/words";
 import { WordsContext } from "~/lib/ohmtools/words-context";
 import { createCovers, ShellContext } from "./shell-context";
 
 const parts = late(() => import("~/components/ui/toast"));
-
-const TOASTERS = [
-  { toaster: toast, side: "bottom", align: "end" },
-  { toaster: centeredToast.top, side: "top", align: "center" },
-  { toaster: centeredToast.bottom, side: "bottom", align: "center" },
-] as const;
 
 /** The frame of an app: header, views, content, panels, exactly one window high. */
 export function AppShell(props: {
@@ -163,9 +156,7 @@ export function AppShell(props: {
             }}
           />
         </div>
-        <For each={TOASTERS}>
-          {(place) => <Dynamic component={parts()?.Toaster} {...place} />}
-        </For>
+        <Dynamic component={parts()?.Toasters} />
       </ShellContext>
     </WordsContext>
   );

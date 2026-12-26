@@ -2,7 +2,7 @@ import { render } from "@solidjs/testing-library";
 import { afterEach, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { Calendar } from "~/components/ui/calendar";
-import { toast } from "~/lib/ohmtools/toasts";
+import { centeredToast, toast } from "~/lib/ohmtools/toasts";
 import { type Locale, WORDS } from "~/lib/ohmtools/words";
 import { AppShell } from "./app-shell";
 import { Area } from "./area";
@@ -105,6 +105,8 @@ function said() {
   return [...all].filter((text) => /\p{L}{3}/u.test(text)).toSorted();
 }
 
+const TOASTS = [toast, centeredToast.top, centeredToast.bottom];
+
 const all = async (locale: Locale) => {
   const texts = new Set<string>();
   for (const [width, height] of [
@@ -113,16 +115,16 @@ const all = async (locale: Locale) => {
   ] as const) {
     await page.viewport(width, height);
     const app = render(() => <Everything locale={locale} />);
-    const id = toast("26", { duration: Infinity });
+    for (const raise of TOASTS) raise("26", { duration: Infinity });
     await expect.element(page.getByText("26").first()).toBeInTheDocument();
     for (const text of said()) texts.add(text);
-    toast.dismiss(id);
+    for (const { dismiss } of TOASTS) dismiss();
     app.unmount();
   }
   return texts;
 };
 
-afterEach(() => toast.dismiss());
+afterEach(() => TOASTS.forEach(({ dismiss }) => dismiss()));
 
 test("an app in one language has no name in another one left anywhere", async () => {
   const [german, english] = [await all("de"), await all("en")];

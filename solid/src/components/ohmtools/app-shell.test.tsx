@@ -294,3 +294,45 @@ test("picking a view makes nothing anew", async () => {
   expect(artifact).toHaveNoDiagnostics();
   expect(artifact).toStayWithinRerunBudget(3, { scope: OWN_SCOPES });
 });
+
+test("F6 leads to the newest toast wherever it stands, back, and to the one before once that has gone", async () => {
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <button type="button">Page</button>
+    </AppShell>
+  ));
+  const at = page.getByRole("button", { name: "Page" });
+  await userEvent.click(at);
+  (at.element() as HTMLElement).focus();
+  const raise = (kind: typeof toast, title: string) =>
+    kind(title, { duration: Infinity });
+  const focused = () => document.activeElement?.textContent ?? "";
+  raise(centeredToast.bottom, "Update");
+  raise(centeredToast.top, "Offline");
+  const newest = raise(toast, "Deleted");
+  await expect.element(page.getByText("Deleted")).toBeVisible();
+
+  const names = page
+    .getByRole("region")
+    .elements()
+    .map((region) => region.ariaLabel);
+  expect(new Set(names).size, names.join()).toBe(3);
+
+  await userEvent.keyboard("{F6}");
+  expect(focused()).toContain("Deleted");
+  // A newer one elsewhere does not lock the way back.
+  raise(centeredToast.top, "Online");
+  await expect.element(page.getByText("Online")).toBeVisible();
+  await userEvent.keyboard("{F6}");
+  await expect.element(at).toHaveFocus();
+  await userEvent.keyboard("{F6}");
+  expect(focused()).toContain("Online");
+  await userEvent.keyboard("{F6}");
+  await expect.element(at).toHaveFocus();
+  centeredToast.top.dismiss();
+  toast.dismiss(newest);
+  flush();
+  await userEvent.keyboard("{F6}");
+  expect(focused()).toContain("Update");
+  centeredToast.bottom.dismiss();
+});
