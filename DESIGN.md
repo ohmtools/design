@@ -140,7 +140,9 @@ Ask in this order; the first yes decides:
   and panels come in from the right, content that changes in a direction (the
   next week) from that side.
 - Motion beyond that belongs to the design. An animation that explains something
-  is welcome.
+  is welcome: smooth before exact on its way, exact at both ends. It takes two
+  seconds at most, longer only if the thing itself does, in the slow motion that
+  is shown.
 - **With `prefers-reduced-motion` nothing moves**; state changes still show, at
   once.
 
