@@ -636,3 +636,55 @@ test("a dialog a phone shows as a page ends with some room, with buttons at its 
   flush(() => void setFooter("Create"));
   await expect.poll(() => roomUnder(button("Create").element())).toBe(16);
 });
+
+test.each([
+  ["Enter", "{Enter>9/}"],
+  ["Space", "{ >9/}"],
+])(
+  "%s held too long opens a question or a menu once, answers nothing in it, and answers once",
+  async (_, held) => {
+    const answered = vi.fn();
+    const [open, setOpen] = createSignal(false);
+    renderInApp(() => (
+      <>
+        <Button onClick={() => setOpen(true)}>Ask</Button>
+        <PopupQuestion
+          open={open()}
+          title="Delete?"
+          action="Delete"
+          onAction={() => {}}
+          cancel="Keep"
+          onCancel={() => {
+            answered();
+            setOpen(false);
+          }}
+        />
+        <PopupMenu
+          title="Actions"
+          trigger={(trigger) => <Button {...trigger}>Act</Button>}
+        >
+          <PopupItem onSelect={answered}>Rename</PopupItem>
+        </PopupMenu>
+      </>
+    ));
+    const focus = (name: string) =>
+      (button(name).element() as HTMLElement).focus();
+    focus("Ask");
+    await userEvent.keyboard(held);
+    await expect.element(button("Keep")).toHaveFocus();
+    expect(answered).not.toHaveBeenCalled();
+    await userEvent.keyboard(held);
+    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+    expect(answered).toHaveBeenCalledOnce();
+
+    focus("Act");
+    await userEvent.keyboard(held);
+    await expect
+      .element(page.getByRole("menuitem", { name: "Rename" }))
+      .toHaveFocus();
+    expect(answered).toHaveBeenCalledOnce();
+    await userEvent.keyboard(held);
+    await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+    expect(answered).toHaveBeenCalledTimes(2);
+  },
+);

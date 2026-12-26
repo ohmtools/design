@@ -113,3 +113,22 @@ test("it counts on what stood there all along, somewhere else, later or by a key
   await press(Close, { x: 90, detail: 0 });
   expect(clicks).toEqual({ Next: 4, Close: 2 });
 });
+
+test("a held key goes on only where it went down", () => {
+  const { Next, Delete } = createApp();
+  const hold = (target: Element, { key = "Enter", repeat = true } = {}) =>
+    target.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key,
+        repeat,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  expect(hold(Next!, { repeat: false })).toBe(true);
+  expect(hold(Next!), "a stepper").toBe(true);
+  expect(hold(Delete!), "what it has opened").toBe(false);
+  expect(hold(Delete!, { key: "ArrowDown" }), "through a menu").toBe(true);
+  expect(hold(Delete!, { repeat: false }), "a new press").toBe(true);
+  expect(hold(Delete!)).toBe(true);
+});
