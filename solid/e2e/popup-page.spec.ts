@@ -9,7 +9,6 @@ test("a dialog with `page` fills a phone's screen, its buttons in sight, and sta
   open,
   step,
 }) => {
-  test.skip(step === "compact", "the same as on wide screens");
   const page = await open("popup-page");
   const dialog = popup(page, "New trip");
   const back = dialog.getByRole("button", { name: /^Back/ });

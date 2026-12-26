@@ -1,12 +1,15 @@
 import type { Page } from "@playwright/test";
-import { button, expect, test } from "./test";
-import { enter, leave, OPEN, resize, settled } from "./look-checks";
+import { expect, test } from "./test";
+import {
+  deleteAnItem,
+  enter,
+  leave,
+  OPEN,
+  resize,
+  settled,
+} from "./look-checks";
 
 test.skip(!!process.env.CI, "another machine draws the fonts differently");
-test.skip(
-  ({ step, browserName }) => step !== "wide" || browserName !== "chromium",
-  "a picture per browser would say nothing new, and each is a file to look at",
-);
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 const PHONE = { width: 390, height: 844 };
@@ -63,9 +66,7 @@ test("what opens over the page looks as it did, on phones and on desktops", asyn
 
 test("the page with a toast looks as it did, on a phone", async ({ demo }) => {
   await show(demo, PHONE, "light");
-  await button(demo, "Actions").click();
-  await demo.getByText("Delete an item").click();
-  await expect(button(demo, "Undo")).toBeVisible();
+  await deleteAnItem(demo);
   await settled(demo);
   await picture(demo, "toast-phone-light");
 });

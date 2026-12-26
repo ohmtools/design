@@ -11,9 +11,7 @@ const hasFocus = (one: Locator) =>
 
 test("a long popup opens at its beginning, and the keyboard scrolls it from there", async ({
   open,
-  step,
 }) => {
-  test.skip(step === "compact", "the same as on wide screens");
   const page = await open("popup-dialogs");
   // The first control of one lies below its text, the other has none.
   for (const opener of ["Long dialog", "Read"]) {
@@ -33,9 +31,10 @@ test("the first field has the focus, but not where that would open a phone's key
   step,
 }) => {
   const page = await open("popup-dialogs");
-  const popups = [["Quick settings", "Nickname"]];
-  if (step !== "compact") popups.push(["Edit item", "Name"]);
-  for (const [opener, label] of popups as [string, string][]) {
+  for (const [opener, label] of [
+    ["Quick settings", "Nickname"],
+    ["Edit item", "Name"],
+  ] as const) {
     const first = field(popup(page, opener), label);
     if (step === "wide") {
       await button(page, opener).click();
@@ -69,9 +68,7 @@ test("a question starts on its Cancel, so that Enter destroys nothing", async ({
 
 test("the field the app names has the focus on every step, and one that takes it itself keeps it", async ({
   open,
-  step,
 }) => {
-  test.skip(step === "compact", "the same as on wide screens");
   const page = await open("popup-dialogs");
   await button(page, "Rename").click();
   await expect(field(page, "Second name")).toBeFocused();
@@ -84,9 +81,7 @@ test("the field the app names has the focus on every step, and one that takes it
 
 test("a select and a menu with ticks open at the picked entry, and the keys go on from there", async ({
   open,
-  step,
 }) => {
-  test.skip(step === "compact", "the same as on wide screens");
   const page = await open("popup-lists");
   const lists = [
     {

@@ -3,18 +3,31 @@ import { defineConfig, type PlaywrightTestProject } from "@playwright/test";
 const port = Number(process.env.PORT ?? 4170);
 const url = `http://127.0.0.1:${port}`;
 
-const TOUCH = { isMobile: true, hasTouch: true };
 const STEPS = {
-  narrow: { viewport: { width: 390, height: 844 }, ...TOUCH },
-  compact: { viewport: { width: 834, height: 1194 }, ...TOUCH },
-  wide: { viewport: { width: 1440, height: 900 } },
+  narrow: { viewport: { width: 390, height: 844 }, hasTouch: true },
+  compact: { viewport: { width: 834, height: 1194 }, hasTouch: true },
+  wide: { viewport: { width: 1440, height: 900 }, hasTouch: false },
 };
+const steps = Object.keys(STEPS) as (keyof typeof STEPS)[];
 
-const projects = (["chromium", "webkit"] as const).flatMap((browserName) =>
-  Object.entries(STEPS).map(([step, use]): PlaywrightTestProject => ({
-    name: `${browserName}-${step}`,
-    use: { browserName, ...use },
-  })),
+const projects = (["chromium", "webkit", "firefox"] as const).flatMap(
+  (browserName) =>
+    steps.map((step): PlaywrightTestProject => {
+      const name = `${browserName}-${step}`;
+      const testIgnore: (string | RegExp)[] = steps
+        .filter((other) => other !== step)
+        .map((other) => `**/*.${other}.spec.ts`);
+      if (name !== "chromium-wide") testIgnore.push("**/*.once.spec.ts");
+      // Popups are there what they are on wide screens.
+      if (step === "compact") testIgnore.push(/popup[\w-]*\.spec/);
+      // Playwright has no such thing for Firefox.
+      const isMobile = STEPS[step].hasTouch && browserName !== "firefox";
+      return {
+        name,
+        testIgnore,
+        use: { browserName, ...STEPS[step], isMobile },
+      };
+    }),
 );
 
 export default defineConfig({

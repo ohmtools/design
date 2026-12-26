@@ -112,6 +112,7 @@ test("of several covers only the one opened last can be used, wherever it stands
   one.setOpen(true);
   two.setOpen(true);
   expect([named("One")!.inert, named("Two")!.inert]).toEqual([true, false]);
+  arrive("Two");
   const box = named("Two")!.getBoundingClientRect();
   expect(
     named("Two")!.contains(document.elementFromPoint(box.x + 5, box.y + 5)),

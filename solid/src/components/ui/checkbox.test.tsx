@@ -15,7 +15,7 @@ test("a checkbox for several, some of them checked, has a line where a checked o
       drawn: [...box.querySelectorAll("path")]
         .map((path) => path.getBoundingClientRect())
         .filter(({ width }) => width > 0)
-        .map(({ height }) => (height < 1 ? "line" : "tick")),
+        .map(({ width, height }) => (height < width / 4 ? "line" : "tick")),
     };
   };
   const empty = look(false);

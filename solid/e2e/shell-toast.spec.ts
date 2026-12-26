@@ -90,22 +90,6 @@ test("a toast raised in a dialog lies over it, and pressing its button leaves th
   await expect(field(page, "Room")).toHaveValue("101");
 });
 
-test("a screen reader finds the app's name as the one heading of the first level and hears of toasts in a region with a name", async ({
-  open,
-  step,
-}) => {
-  test.skip(step !== "wide", "the same on every step");
-  const page = await open("shell");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(["Planner"]);
-  await button(page, "Copy link").click();
-  const region = page.getByRole("region", {
-    name: /^(Messages|Notifications)/,
-  });
-  await expect(region.getByText("Link copied")).toBeVisible();
-  const spoken = page.locator("[aria-live], [role=status], [role=alert]");
-  await expect(spoken.filter({ hasText: "Link copied" })).toBeAttached();
-});
-
 test("a toast goes by itself, but not while the pointer is on it", async ({
   page,
   open,
@@ -126,38 +110,6 @@ test("a toast goes by itself, but not while the pointer is on it", async ({
   await expect(message).toBeHidden();
 });
 
-test("a toast with the id of one in sight takes its place", async ({
-  open,
-  step,
-}) => {
-  test.skip(step !== "wide", "the same on every step");
-  const page = await open("shell");
-  await button(page, "Fail").click();
-  await expect(toast(page, "Failed 1 times")).toBeVisible();
-  await button(page, "Fail").click();
-  await expect(toast(page, "Failed 2 times")).toBeVisible();
-  await expect(toast(page, "Failed 1 times")).toBeHidden();
-});
-
-test("the app hears of a toast put away, but not when its action was taken", async ({
-  open,
-  step,
-}) => {
-  test.skip(step !== "wide", "the same on every step");
-  const page = await open("shell");
-  const version = toast(page, "New version");
-  await button(page, "Look for updates").click();
-  await toastBox(page, "New version");
-  await button(page, "Reload").click();
-  await expect(version).toBeHidden();
-  await expect(page.getByText("Update done")).toBeVisible();
-  await button(page, "Look for updates").click();
-  await toastBox(page, "New version");
-  await page.getByRole("button", { name: /^Close/ }).click();
-  await expect(version).toBeHidden();
-  await expect(page.getByText("Update put off")).toBeVisible();
-});
-
 test("a toast without a button to close it can be swiped away, down as well as to the right", async ({
   open,
   step,
@@ -166,7 +118,7 @@ test("a toast without a button to close it can be swiped away, down as well as t
   const page = await open("shell");
   for (const [right, down] of [
     [150, 0],
-    [0, 80],
+    [0, 60],
   ] as const) {
     await button(page, "Fail").click();
     const failure = toast(page, /^Failed/);
@@ -230,26 +182,4 @@ test("over a dialog, where Tab goes round, F6 leads to a toast and back, and a s
   await page.keyboard.press("Enter");
   await expect(toast(page, "Entry checked")).toBeHidden();
   await expect(check).toBeFocused();
-});
-
-test("a toast is set in the app's type, not in the system's", async ({
-  open,
-  step,
-}) => {
-  test.skip(step !== "wide", "the same on every step");
-  const page = await open("shell");
-  await button(page, "Copy link").click();
-  const type = (text: string) =>
-    toast(page, text).evaluate((element) => {
-      const { fontFamily, fontSize } = getComputedStyle(element);
-      return {
-        app: fontFamily === getComputedStyle(document.body).fontFamily,
-        fontSize,
-      };
-    });
-  expect(await type("Link copied")).toEqual({ app: true, fontSize: "14px" });
-  expect(await type("Paste it anywhere")).toEqual({
-    app: true,
-    fontSize: "12px",
-  });
 });

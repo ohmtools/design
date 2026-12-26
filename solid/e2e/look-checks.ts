@@ -62,6 +62,13 @@ export async function leave(page: Page, { shown }: State) {
   await settled(page);
 }
 
+/** Brings the toast that takes it back */
+export async function deleteAnItem(page: Page) {
+  await button(page, "Actions").click();
+  await page.getByText("Delete an item").click();
+  await expect(button(page, "Undo")).toBeVisible();
+}
+
 /** Resolves once nothing moves any more */
 export const settled = (page: Page) =>
   page.evaluate(async () => {

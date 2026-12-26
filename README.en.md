@@ -67,7 +67,7 @@ bun fmt && bun run test      # at the root
 
 cd solid                     # or shadcn/demo
 bun install
-bunx playwright install chromium webkit
+bunx playwright install chromium webkit firefox
 bun dev                      # look at the demo
 bun run build
 bun run test --run           # only in solid/

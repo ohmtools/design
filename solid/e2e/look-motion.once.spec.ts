@@ -1,14 +1,80 @@
 import type { Page } from "@playwright/test";
 import { button, expect, test } from "./test";
-import { enter, leave, OPEN, resize, settled, SIZES } from "./look-checks";
+import {
+  deleteAnItem,
+  enter,
+  leave,
+  OPEN,
+  resize,
+  settled,
+  SIZES,
+} from "./look-checks";
 
 const PHONE = SIZES[0];
 const DESKTOP = SIZES.at(-1)!;
 const ALL = Object.values(OPEN);
+
 /** On a phone every popup is the same drawer: one with something behind it and one without do */
 const PHONE_KINDS = [OPEN.question, OPEN.panel, OPEN.settings];
 
-test.skip(({ step }) => step !== "wide", "each test sets its sizes itself");
+/** Watches from the page's first frame on what moves there */
+async function watchMovement(page: Page) {
+  await page.addInitScript(() => {
+    const seen = { moves: new Map<string, object>(), viewTransitions: 0 };
+    Object.assign(window, { seen });
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (update) => {
+      seen.viewTransitions++;
+      return start(update);
+    };
+    const look = () => {
+      for (const { effect } of document.getAnimations()) {
+        const { target, pseudoElement } = effect as KeyframeEffect;
+        const { duration, iterations: turns } = effect!.getComputedTiming();
+        const text = target?.textContent?.trim().slice(0, 40);
+        const move = {
+          duration,
+          turns,
+          part: pseudoElement ?? target?.localName,
+          text,
+        };
+        seen.moves.set(JSON.stringify(move), move);
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  return () =>
+    page.evaluate(() => {
+      type Move = {
+        duration: number;
+        turns: number;
+        part: string;
+        text: string;
+      };
+      const { moves, viewTransitions } = (
+        window as unknown as {
+          seen: { moves: Map<string, Move>; viewTransitions: number };
+        }
+      ).seen;
+      return { moves: [...moves.values()], viewTransitions };
+    });
+}
+
+async function goOver(page: Page, states: readonly (typeof ALL)[number][]) {
+  await page.getByRole("tab", { name: "Popups" }).click();
+  await button(page, "More").click();
+  for (const state of states) {
+    await enter(page, state);
+    await leave(page, state);
+  }
+  await deleteAnItem(page);
+  await settled(page);
+  await button(page, "Undo").click();
+  await expect(button(page, "Undo")).toBeHidden();
+  await page.getByRole("tab", { name: "Text" }).click();
+  await settled(page);
+}
 
 test("for less motion nothing moves and no view transition runs: popups, panels, settings, toasts, views", async ({
   page,
@@ -70,64 +136,3 @@ test("the tabs' mark glides to a picked tab in 560 ms, but is in place at once a
   await expect(scale.getByRole("tab", { name: "Logarithmisch" })).toBeVisible();
   expect(await glides(), "the labels have changed").toEqual([]);
 });
-
-/** Watches from the page's first frame on what moves there */
-async function watchMovement(page: Page) {
-  await page.addInitScript(() => {
-    const seen = { moves: new Map<string, object>(), viewTransitions: 0 };
-    Object.assign(window, { seen });
-    const start = document.startViewTransition.bind(document);
-    document.startViewTransition = (update) => {
-      seen.viewTransitions++;
-      return start(update);
-    };
-    const look = () => {
-      for (const { effect } of document.getAnimations()) {
-        const { target, pseudoElement } = effect as KeyframeEffect;
-        const { duration, iterations: turns } = effect!.getComputedTiming();
-        const text = target?.textContent?.trim().slice(0, 40);
-        const move = {
-          duration,
-          turns,
-          part: pseudoElement ?? target?.localName,
-          text,
-        };
-        seen.moves.set(JSON.stringify(move), move);
-      }
-      requestAnimationFrame(look);
-    };
-    look();
-  });
-  return () =>
-    page.evaluate(() => {
-      type Move = {
-        duration: number;
-        turns: number;
-        part: string;
-        text: string;
-      };
-      const { moves, viewTransitions } = (
-        window as unknown as {
-          seen: { moves: Map<string, Move>; viewTransitions: number };
-        }
-      ).seen;
-      return { moves: [...moves.values()], viewTransitions };
-    });
-}
-
-async function goOver(page: Page, states: readonly (typeof ALL)[number][]) {
-  await page.getByRole("tab", { name: "Popups" }).click();
-  await button(page, "More").click();
-  for (const state of states) {
-    await enter(page, state);
-    await leave(page, state);
-  }
-  await button(page, "Actions").click();
-  await page.getByText("Delete an item").click();
-  await expect(button(page, "Undo")).toBeVisible();
-  await settled(page);
-  await button(page, "Undo").click();
-  await expect(button(page, "Undo")).toBeHidden();
-  await page.getByRole("tab", { name: "Text" }).click();
-  await settled(page);
-}

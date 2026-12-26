@@ -12,7 +12,6 @@ test("every way out of a dialog with Cancel closes it and runs Cancel once", asy
   open,
   step,
 }) => {
-  test.skip(step === "compact", "the same as on wide screens");
   const page = await open("popup-dialogs");
   const dialog = popup(page, "Edit item");
   const ways = [() => pressBeside(page), () => page.keyboard.press("Escape")];
@@ -33,7 +32,6 @@ test("a dialog without Cancel waits for its buttons: nothing else leaves it or o
   step,
   browserName,
 }) => {
-  test.skip(step === "compact", "the same as on wide screens");
   const page = await open("popup-dialogs");
   await button(page, "Terms").click();
   const dialog = popup(page, "Terms");
@@ -71,9 +69,7 @@ test("a swipe down leaves a drawer and runs Cancel, a short pull does not", asyn
 
 test("what lies under a question stays with what is typed, and a second press on its button counts for nothing", async ({
   open,
-  step,
 }) => {
-  test.skip(step === "compact", "the same as on wide screens");
   const page = await open("popup-dialogs");
   await button(page, "Edit item").click();
   const [dialog, question] = [
@@ -125,9 +121,7 @@ test("Esc leaves only the popup on top, held down as well as with nothing in foc
 
 test("a press beside a list, a menu or a popover in a dialog leaves the dialog open", async ({
   open,
-  step,
 }) => {
-  test.skip(step === "compact", "the same as on wide screens");
   const page = await open("popup-dialogs");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await button(page, "Edit item").click();
@@ -149,9 +143,7 @@ test("a press beside a list, a menu or a popover in a dialog leaves the dialog o
 
 test("a popover stays under a question opened from it, and the app may keep it open", async ({
   open,
-  step,
 }) => {
-  test.skip(step === "compact", "the same as on wide screens");
   const page = await open("popup-dialogs");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.getByText("Quick settings are closed")).toBeVisible();
@@ -190,9 +182,7 @@ test("a popover does not block the page beside it: what is pressed there reacts 
 
 test("an entry acts once however often it is pressed, a disabled one never", async ({
   open,
-  step,
 }) => {
-  test.skip(step === "compact", "the same as on wide screens");
   const page = await open("popup-lists");
   await button(page, "Actions").click();
   const menu = popup(page, "File actions");
@@ -211,8 +201,8 @@ test("a press on the edge of a field beside a list closes the list", async ({
 }) => {
   test.skip(step === "narrow", "a phone's drawer covers the field");
   test.fail(
-    browserName === "chromium",
-    "Chromium counts a field's padding as its border, and UI SDK takes that for a scrollbar",
+    browserName !== "webkit",
+    "Chromium and Firefox count a field's padding as its border, and UI SDK takes that for a scrollbar",
   );
   const page = await open("popup-dialogs");
   await button(page, "Edit item").click();

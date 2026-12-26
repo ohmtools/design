@@ -25,6 +25,8 @@ export const test = base.extend<{ step: Step; open: Open; demo: Page }>({
       if (["error", "warning"].includes(message.type()) && !IGNORED.test(text))
         problems.push(text);
     });
+    // Firefox keeps no entry of a tab's first page, so back could not leave the app.
+    await page.goto("about:blank");
     await use(async (scene) => {
       await page.goto(scene ? `/?scene=${scene}` : "/");
       await expect(page.locator("body > *").first()).toBeAttached();

@@ -9,21 +9,27 @@ const test = base.extend<{ area: Page }>({
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 const DIALOG = { width: 1194, height: 834 }; // the iPad of the compact step, turned
+
 const PAGE = { width: 834, height: 1194 };
 
 const dialog = (page: Page) =>
   page.getByRole("dialog", { name: "Settings", exact: true });
+
 /** A page of its own */
 const ownPage = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
+
 const sections = (page: Page) =>
   page.getByRole("navigation", { name: "Settings" });
+
 const section = (page: Page, name: string | RegExp) =>
   sections(page).getByRole("button", { name });
+
 const showSettings = async (page: Page) => {
   await button(page, "Settings").click();
   await expect(sections(page)).toBeVisible();
 };
+
 const under = async (one: Locator, other: Locator) =>
   (await restingBox(one)).y - (await restingBox(other)).y;
 
@@ -198,20 +204,4 @@ test("a turned iPad shows the list unless the person has worked in the section t
   await area.setViewportSize(PAGE);
   await expect(ownPage(area, "General")).toBeVisible();
   await expect(area.getByRole("tab", { name: "Deutsch" })).toBeFocused();
-});
-
-test("each language is named in itself and marked as such, so a screen reader pronounces it right", async ({
-  area,
-  step,
-}) => {
-  test.skip(step !== "wide", "the same on every step");
-  await showSettings(area);
-  const german = area.getByRole("tab", { name: "Deutsch" });
-  await expect(german).toHaveAttribute("lang", "de");
-  await expect(area.getByRole("tab", { name: "English" })).toHaveAttribute(
-    "lang",
-    "en",
-  );
-  await german.click();
-  await expect(german).toHaveAttribute("aria-selected", "true");
 });

@@ -43,11 +43,26 @@ jobs:
       - run: bun ci
       - run: bun lint
       - run: bun run build
-      - run: bunx playwright install --with-deps chromium webkit
+      - run: bunx playwright install --with-deps --only-shell chromium webkit firefox
       - run: bun run test
-      - run: bun run test:e2e
+
+  solid-e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: solid
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun ci
+      - run: bunx playwright install --with-deps --only-shell chromium webkit firefox
+      - run: bun run test:e2e --shard=${{ matrix.part }}/${{ strategy.job-total }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report-solid
+          name: playwright-report-solid-${{ matrix.part }}
           path: solid/playwright-report

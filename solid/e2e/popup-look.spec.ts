@@ -7,6 +7,7 @@ test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 const LONG_ENTRY =
   "Electromagnetic fields and waves in matter, with exercises, a laboratory and an excursion";
+
 const LONG_WORD =
   "Electromagneticfieldsandwavesinmatterwithexercisesalaboratoryandanexcursion";
 
@@ -14,7 +15,6 @@ test("the main button is on top, full width and high enough for a finger on phon
   open,
   step,
 }) => {
-  test.skip(step === "compact", "the same as on wide screens");
   const page = await open("popup-dialogs");
   for (const [opener, name, mainName, otherName] of [
     ["Edit item", "Edit item", "Save", "Cancel"],
@@ -145,31 +145,7 @@ test("a menu hangs at its button, as wide as its longest row and never out of th
   );
 });
 
-test("on a phone on its side popups fit the window, and their last button can be reached", async ({
-  open,
-  page,
-  step,
-}) => {
-  test.skip(step !== "compact", "the phone on its side takes the compact step");
-  await page.setViewportSize({ width: 844, height: 390 });
-  await open("popup-dialogs");
-  for (const [opener, last] of [
-    ["Long question", "Delete"],
-    ["Long dialog", "Save"],
-  ] as const) {
-    await button(page, opener).click();
-    const shown = page.getByRole("dialog").or(page.getByRole("alertdialog"));
-    await expectInWindow(page, await restingBox(shown));
-    await button(shown, last).click();
-    await expect(shown).toBeHidden();
-  }
-  await expect(page.getByText("0 cancelled, 1 saved, 1 deleted")).toBeVisible();
-  await button(page, "Read").click();
-  await expectInWindow(page, await restingBox(popup(page, "Lines")));
-});
-
-test("every popup is frosted glass", async ({ open, step }) => {
-  test.skip(step === "compact", "the same as on wide screens");
+test("every popup is frosted glass", async ({ open }) => {
   const frosted = (popup: Locator) =>
     popup.evaluate((one: Element | null) => {
       for (; one; one = one.parentElement) {
@@ -224,7 +200,6 @@ test("dialogs, questions and drawers darken what lies under them, popups at a bu
   page,
   step,
 }) => {
-  test.skip(step === "compact", "the same as on wide screens");
   await page.emulateMedia({ colorScheme: "light" });
   await open("popup-dialogs");
   for (const [opener, name, dims] of [
@@ -277,7 +252,6 @@ test("popups come and go with a movement, a drawer from below", async ({
   page,
   step,
 }) => {
-  test.skip(step === "compact", "the same as on wide screens");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open("popup-dialogs");
   const seen = await watchMotion(page);
@@ -303,9 +277,7 @@ test("popups come and go with a movement, a drawer from below", async ({
 test("with reduced motion nothing moves, popups are there and gone at once", async ({
   open,
   page,
-  step,
 }) => {
-  test.skip(step === "compact", "the same as on wide screens");
   await open("popup-dialogs");
   const seen = await watchMotion(page);
   for (const [opener, name] of [
@@ -320,8 +292,7 @@ test("with reduced motion nothing moves, popups are there and gone at once", asy
   expect((await seen()).longest).toBeLessThanOrEqual(1);
 });
 
-test("text in a popup is 14px, its title 16px", async ({ open, step }) => {
-  test.skip(step === "compact", "the same as on wide screens");
+test("text in a popup is 14px, its title 16px", async ({ open }) => {
   const page = await open("popup-dialogs");
   const size = (text: string) =>
     page

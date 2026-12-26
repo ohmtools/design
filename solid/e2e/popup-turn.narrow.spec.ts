@@ -5,17 +5,23 @@ import { expectInWindow, popup, restingBox, select } from "./popup-help";
 // Nothing here is about movement, and waiting for it would take half of the time.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-test.beforeEach(({ step }) => {
-  test.skip(
-    step !== "narrow",
-    "only a phone changes its step when it is turned",
-  );
-});
-
 const upright = (page: Page) =>
   page.setViewportSize({ width: 390, height: 844 });
+
 const onItsSide = (page: Page) =>
   page.setViewportSize({ width: 844, height: 390 });
+
+async function expectAt(
+  page: Page,
+  name: string,
+  at: { y: number; height: number },
+) {
+  const box = await restingBox(popup(page, name));
+  await expectInWindow(page, box);
+  const gap = Math.max(box.y - at.y - at.height, at.y - box.y - box.height);
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThan(10);
+}
 
 test("what is typed, marked and focused in a popup stays when the phone is turned there and back", async ({
   open,
@@ -120,15 +126,3 @@ test("a popup at a button far down comes to it after the turn, in the window and
   await expect(select(dialog, "Size")).toContainText("Large");
   await expect(page.getByText("0 cancelled")).toBeVisible();
 });
-
-async function expectAt(
-  page: Page,
-  name: string,
-  at: { y: number; height: number },
-) {
-  const box = await restingBox(popup(page, name));
-  await expectInWindow(page, box);
-  const gap = Math.max(box.y - at.y - at.height, at.y - box.y - box.height);
-  expect(gap).toBeGreaterThanOrEqual(0);
-  expect(gap).toBeLessThan(10);
-}

@@ -89,14 +89,27 @@ A thing is tested on the lowest level that can show it, a new rule gets its test
 first, and any warning on the console fails a test: Solid's own diagnostics come
 that way.
 
-| Level               | For                                                                                          |
-| ------------------- | -------------------------------------------------------------------------------------------- |
-| `src/**/*.test.ts`  | logic                                                                                        |
-| `src/**/*.test.tsx` | components, in Chromium and WebKit; `toStayWithinRerunBudget` holds how often one runs again |
-| `e2e/*.spec.ts`     | the whole demo and `demo/scenes/` (`?scene=<name>`) on a phone, a tablet and a desktop       |
+| Level               | For                                                                                                   |
+| ------------------- | ----------------------------------------------------------------------------------------------------- |
+| `src/**/*.test.ts`  | logic                                                                                                 |
+| `src/**/*.test.tsx` | components, in Chromium, WebKit and Firefox; `toStayWithinRerunBudget` holds how often one runs again |
+| `e2e/*.spec.ts`     | the whole demo and `demo/scenes/` (`?scene=<name>`)                                                   |
 
-`look-pictures.spec.ts` compares pictures and does not run in the CI: another
-machine draws fonts differently. After a wanted change run
+**A browser test's name says where it runs**, here as in the apps, so that
+nothing is tested twice that cannot differ:
+
+| File                    | Runs                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------ |
+| `<area>.once.spec.ts`   | once, in Chromium: texts, names, values, colours, axe, all that neither a browser nor a screen changes |
+| `<area>.spec.ts`        | in Chromium, WebKit and Firefox on every screen                                                        |
+| `<area>.<step>.spec.ts` | in all three on one screen (here `narrow`, `compact`, `wide`)                                          |
+
+What pointer, touch, keyboard, focus, scrolling, layout, history or drawing
+decide belongs in all three; in doubt, too. A single test for fewer screens says
+so with `test.skip` and the reason.
+
+`look-pictures.once.spec.ts` compares pictures and does not run in the CI:
+another machine draws fonts differently. After a wanted change run
 `bun run test:e2e look-pictures --update-snapshots` and look at each file.
 
 Only a real device shows the swipe and the on-screen keyboard of an iPhone,
