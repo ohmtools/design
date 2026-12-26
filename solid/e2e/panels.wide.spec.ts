@@ -31,7 +31,7 @@ test("the focus stays in the panel as its view changes, so the arrow keys scroll
   await button(panels, "Back").focus();
   await panels.keyboard.press("Enter");
   await expect(panel(panels, "Groups")).toBeVisible();
-  expect(await hasFocus(panel(panels, "Groups"))).toBe(true);
+  await expect.poll(() => hasFocus(panel(panels, "Groups"))).toBe(true);
 });
 
 test("a sidebar takes the width its edge is dragged to within its range, remembers it on this device, and a double click returns it to its own", async ({

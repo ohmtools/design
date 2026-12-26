@@ -123,7 +123,7 @@ for (const beside of ["a text", "a button", "a field"])
     await expect(popup(page, "More")).toBeHidden();
     await settled(page);
     await expect(dialog).toBeVisible();
-    expect(await hasFocus(dialog)).toBe(true);
+    await expect.poll(() => hasFocus(dialog)).toBe(true);
   });
 
 test("an entry deleted by its own menu in a popover leaves the focus in the popover", async ({
@@ -140,5 +140,5 @@ test("an entry deleted by its own menu in a popover leaves the focus in the popo
   await page.getByText("Delete it").click();
   await expect(page.getByText("Nothing left")).toBeVisible();
   await settled(page);
-  expect(await hasFocus(items)).toBe(true);
+  await expect.poll(() => hasFocus(items)).toBe(true);
 });

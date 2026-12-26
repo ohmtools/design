@@ -166,9 +166,9 @@ test("a toast's button works with the keyboard, which goes on where it was", asy
   await page.keyboard.press("Enter");
   await expect(page.getByText("Update done")).toBeVisible();
   await expect(reload).toBeHidden();
-  expect(
-    await page.evaluate(() => document.activeElement === document.body),
-  ).toBe(false);
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement === document.body))
+    .toBe(false);
 });
 
 test("over a dialog, where Tab goes round, F6 leads to a toast and back, and a screen reader hears so with the toast", async ({
