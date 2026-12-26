@@ -753,6 +753,25 @@ test("one with another query leaves no later hashchange unheard either", async (
   expect(browser.loaded).toEqual(["https://app/?v=2#c", "https://app/?v=2#b"]);
 });
 
+test("what opens in the place of a page's sub view gets its entry above the one the app adds in the same press", async () => {
+  const browser = await FakeBrowser.at();
+  const [notes, note] = pageWithView(browser);
+  const question = cover(browser, "popup");
+  await browser.tap(notes.show);
+  await browser.tap(note.show);
+  await browser.tap(() => {
+    note.close();
+    browser.history.pushState(null, "", "#two");
+    question.show();
+  });
+  await browser.back();
+  expect([question.open, notes.open, browser.location.href]).toEqual([
+    false,
+    true,
+    "https://app/#two",
+  ]);
+});
+
 test.each([
   ["pushState", "before", "#two"],
   ["pushState", "after", "#two"],
