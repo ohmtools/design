@@ -98,3 +98,23 @@ test("on paper too narrow for a sheet, too, a sidebar left open does not cover t
   await expect(page.getByText("Count: 0")).toBeVisible();
   await expect(notes).toBeHidden();
 });
+
+test("on paper, narrower than the window, nothing of the views is cut off", async ({
+  open,
+  page,
+}) => {
+  await open("shell-crowded");
+  const last = page.getByRole("tab", { name: "Field-effect transistor" });
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await page.emulateMedia({ media: "print" });
+  const cutOff = await last.evaluate((last) => {
+    dispatchEvent(new Event("beforeprint"));
+    // As a browser prints: laid out anew at once, before a ResizeObserver or a frame
+    document.documentElement.style.width = "924px";
+    let scroller: Element = last;
+    while (getComputedStyle(scroller).overflowX !== "auto")
+      scroller = scroller.parentElement!;
+    return scroller.scrollWidth - scroller.clientWidth;
+  });
+  expect(cutOff).toBeLessThanOrEqual(0);
+});

@@ -89,8 +89,9 @@ export function AppShell(props: {
           ref={setRoot}
           class={[
             "relative isolate grid h-dvh overflow-clip pt-(--safe-top) text-sm [--safe-top:env(safe-area-inset-top,0px)] [grid-template:'brand_actions'_auto_'content_content'_minmax(0,1fr)_'views_views'_auto_/_minmax(0,1fr)_minmax(0,max-content)]",
+            // On paper always two: its width is not known before.
             oneRow()
-              ? "compact:[grid-template:'brand_views_actions'_auto_'content_content_content'_minmax(0,1fr)_/_max-content_minmax(0,1fr)_max-content]"
+              ? "compact:[grid-template:'brand_views_actions'_auto_'content_content_content'_minmax(0,1fr)_/_max-content_minmax(0,1fr)_max-content] compact:print:[grid-template:'brand_._actions'_auto_'views_views_views'_auto_'content_content_content'_minmax(0,1fr)_/_max-content_minmax(0,1fr)_max-content]"
               : "compact:[grid-template:'brand_._actions'_auto_'views_views_views'_auto_'content_content_content'_minmax(0,1fr)_/_max-content_minmax(0,1fr)_max-content]",
             "supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:[--safe-top:calc(env(safe-area-inset-top,0px)+2px)]",
           ]}
@@ -109,12 +110,12 @@ export function AppShell(props: {
                 "isolate flex min-w-0 items-center [grid-area:views]",
                 "narrow:border-t narrow:pt-4 narrow:pr-[max(1rem,env(safe-area-inset-right))] narrow:pb-[max(1rem,env(safe-area-inset-bottom))] narrow:pl-[max(1rem,env(safe-area-inset-left))] narrow:has-[>*>:empty]:hidden",
                 oneRow()
-                  ? "compact:pr-4"
+                  ? "compact:pr-4 compact:print:h-12 compact:print:px-6 compact:print:pb-2"
                   : "compact:h-12 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pb-2 compact:pl-[max(1.5rem,env(safe-area-inset-left))]",
               ]}
             >
               <Show when={oneRow() && widths().views}>
-                <div class="mx-4 hidden h-6 w-px shrink-0 bg-border compact:block" />
+                <div class="mx-4 hidden h-6 w-px shrink-0 bg-border compact:block compact:print:hidden" />
               </Show>
               <div
                 ref={setViewsScroller}
