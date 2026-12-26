@@ -326,3 +326,27 @@ test("the page under a menu's drawer cannot be reached, also if the menu was ope
   const behind = page.getByText("Behind").element();
   await expect.poll(() => behind.closest("[inert]")).not.toBeNull();
 });
+
+test("the Enter in a field that asks a question does not answer it, too", async () => {
+  const [asks, setAsks] = createSignal(false);
+  renderInApp(() => (
+    <>
+      <input
+        aria-label="Name"
+        onKeyDown={(event) => event.key === "Enter" && setAsks(true)}
+      />
+      <PopupQuestion
+        open={asks()}
+        title="Overwrite?"
+        action="Overwrite"
+        onAction={() => setAsks(false)}
+        cancel="Keep"
+        onCancel={() => setAsks(false)}
+      />
+    </>
+  ));
+  await page.getByLabelText("Name").click();
+  await userEvent.keyboard("{Enter}");
+  await new Promise((done) => setTimeout(done, 100));
+  expect(asks()).toBe(true);
+});
