@@ -67,6 +67,34 @@ test("a swipe down leaves a drawer and runs Cancel, a short pull does not", asyn
   await expect(page.getByText("1 cancelled")).toBeVisible();
 });
 
+test("on a page made larger with two fingers one finger moves the picture, not the drawer it lies on", async ({
+  open,
+  step,
+  browserName,
+}) => {
+  test.skip(
+    step !== "narrow" || browserName !== "chromium",
+    "needs a phone and real touches",
+  );
+  const page = await open("popup-dialogs");
+  await button(page, "Edit item").tap();
+  const dialog = popup(page, "Edit item");
+  await restingBox(dialog);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.synthesizePinchGesture", {
+    x: 195,
+    y: 800,
+    scaleFactor: 2,
+    relativeSpeed: 800,
+  });
+  const offset = () => page.evaluate(() => window.visualViewport!.offsetTop);
+  const before = await offset();
+  expect(before).toBeGreaterThan(300);
+  await pull(page, 400, 300);
+  await expect.poll(offset).toBeLessThan(before - 100);
+  await expect(dialog).toBeVisible();
+});
+
 test("what lies under a question stays with what is typed, and a second press on its button counts for nothing", async ({
   open,
 }) => {

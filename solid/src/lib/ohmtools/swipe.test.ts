@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { exitDuration, leaves, swipeAway } from "./swipe";
 
 test("a drawer let go leaves after a fast swipe or past its half, and only downwards", () => {
@@ -16,17 +16,10 @@ test("the way out goes on at the finger's speed, never slower than without a swi
   expect(exitDuration(300, 0)).toBe(400);
 });
 
-test("a finger pulls the drawer by a tick box and a button, not by what it moves or types in itself", () => {
+/** Tells whether a finger pulls a drawer by what the selector finds in it */
+function drawerWith(content: string) {
   const drawer = document.createElement("div");
-  drawer.innerHTML = `
-    <button>Save</button>
-    <input type="checkbox" />
-    <input type="range" />
-    <span role="slider"><i></i></span>
-    <textarea></textarea>
-    <p contenteditable="true"><b>Text</b></p>
-    <canvas data-no-swipe></canvas>
-  `;
+  drawer.innerHTML = content;
   swipeAway(drawer, { may: () => true, leave: () => false });
   const touch = (on: Element, type: string, y?: number) => {
     const touches = y === undefined ? [] : [{ clientX: 100, clientY: y }];
@@ -34,7 +27,7 @@ test("a finger pulls the drawer by a tick box and a button, not by what it moves
       Object.assign(new Event(type, { bubbles: true }), { touches }),
     );
   };
-  const pulls = (selector: string) => {
+  return (selector: string) => {
     const on = drawer.querySelector(selector)!;
     touch(on, "touchstart", 100);
     touch(on, "touchmove", 130);
@@ -42,7 +35,28 @@ test("a finger pulls the drawer by a tick box and a button, not by what it moves
     touch(on, "touchend");
     return pulled;
   };
+}
+
+test("a finger pulls the drawer by a tick box and a button, not by what it moves or types in itself", () => {
+  const pulls = drawerWith(`
+    <button>Save</button>
+    <input type="checkbox" />
+    <input type="range" />
+    <span role="slider"><i></i></span>
+    <textarea></textarea>
+    <p contenteditable="true"><b>Text</b></p>
+    <canvas data-no-swipe></canvas>
+  `);
   expect(["button", "[type=checkbox]"].map(pulls)).toEqual([true, true]);
   const held = ["[type=range]", "i", "textarea", "b", "canvas"];
   expect(held.map(pulls)).toEqual(held.map(() => false));
+});
+
+test("on a page made larger with two fingers one finger moves the picture, not the drawer", () => {
+  const pulls = drawerWith("<button>Save</button>");
+  const scale = vi.spyOn(window.visualViewport!, "scale", "get");
+  scale.mockReturnValue(2);
+  expect(pulls("button")).toBe(false);
+  scale.mockReturnValue(1);
+  expect(pulls("button")).toBe(true);
 });

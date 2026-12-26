@@ -29,6 +29,10 @@
     overscroll-behavior: none;
     outline: none;
   }
+  /* The finger that scrolls it moves the larger picture on. */
+  [data-zoomed] > [data-popup-scroller] {
+    overscroll-behavior: auto;
+  }
 
   [data-popup]::backdrop {
     background-color: rgb(0 0 0 / var(--dim));
