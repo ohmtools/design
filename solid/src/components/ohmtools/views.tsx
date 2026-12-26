@@ -1,17 +1,17 @@
 import { createResizeObserver } from "@solid-primitives/resize-observer";
-import { type JSX, Portal } from "@solidjs/web";
+import type { JSX } from "@solidjs/web";
 import {
   createEffect,
   createMemo,
   createSignal,
   For,
-  Show,
   untrack,
   useContext,
 } from "solid-js";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { slideIn } from "~/lib/ohmtools/motion";
 import { ShellContext } from "./shell-context";
+import { ViewControls } from "./view-controls";
 
 export type View = {
   value: string;
@@ -51,7 +51,7 @@ export function Views(props: {
   );
 
   return (
-    <InShell>
+    <ViewControls>
       <Tabs value={props.value} onValueChange={props.onValueChange}>
         <TabsList
           ref={setList}
@@ -77,20 +77,6 @@ export function Views(props: {
           </For>
         </TabsList>
       </Tabs>
-    </InShell>
-  );
-}
-
-/** Controls of the view, beside its tabs, on phones below them. `order` puts one before the tabs. */
-export function ViewControls(props: { children: JSX.Element }) {
-  return <InShell>{props.children}</InShell>;
-}
-
-function InShell(props: { children: JSX.Element }) {
-  const { views } = useContext(ShellContext);
-  return (
-    <Show when={views()}>
-      {(host) => <Portal mount={host()}>{props.children}</Portal>}
-    </Show>
+    </ViewControls>
   );
 }

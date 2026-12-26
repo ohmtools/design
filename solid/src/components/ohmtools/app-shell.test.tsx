@@ -10,7 +10,8 @@ import { AppShell } from "./app-shell";
 import { Expand } from "./expand";
 import { PopupDialog } from "./popup-dialog";
 import { PopupPopover } from "./popup-popover";
-import { type View, ViewControls, Views } from "./views";
+import { ViewControls } from "./view-controls";
+import { type View, Views } from "./views";
 import { OWN_SCOPES } from "../../../test/own-scopes";
 
 const WIDE = [1440, 900] as const;
