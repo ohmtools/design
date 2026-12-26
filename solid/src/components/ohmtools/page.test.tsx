@@ -4,6 +4,7 @@ import { createMemo, createSignal, flush, For, Show } from "solid-js";
 import { beforeEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "~/components/ui/button";
+import { Table, TableBody, TableCell, TableRow } from "~/components/ui/table";
 import { AppShell } from "./app-shell";
 import { Page } from "./page";
 import { Panel } from "./panel";
@@ -178,3 +179,25 @@ test.each<[string, readonly [number, number]]>([
     expect(await goRound()).not.toContain("DIV");
   },
 );
+
+test("the keyboard reaches all of a table wider than its place", async () => {
+  inShell(() => (
+    <>
+      <Button>Before</Button>
+      <Table>
+        <TableBody>
+          <TableRow>
+            <TableCell>
+              {"Quite a lot of text in one line ".repeat(9)}
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </>
+  ));
+  const scroller = page.getByRole("table").element().parentElement!;
+  expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+  (button("Before").element() as HTMLElement).focus();
+  await userEvent.keyboard("{Tab}{ArrowRight}{ArrowRight}");
+  await expect.poll(() => scroller.scrollLeft).toBeGreaterThan(0);
+});
