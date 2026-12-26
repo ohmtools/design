@@ -138,7 +138,8 @@ Ask in this order; the first yes decides:
 - Movement shows a change of state, with one easing
   (`cubic-bezier(0.2, 0, 0, 1)`), 560 ms coming in and 400 ms going out. Pages
   and panels come in from the right, content that changes in a direction (the
-  next week) from that side.
+  next week) from that side. Menus, popovers, dialogs and tooltips take 200 ms;
+  a drawer has an easing of its own.
 - Motion beyond that belongs to the design. An animation that explains something
   is welcome: smooth before exact on its way, exact at both ends. It takes two
   seconds at most, longer only if the thing itself does, in the slow motion that
