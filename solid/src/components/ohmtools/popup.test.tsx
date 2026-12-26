@@ -111,6 +111,29 @@ test("what is dark already is not darkened again, what a closed editor leaves is
   }
 });
 
+test("over a dialog that a phone shows as a page, which darkens nothing, a drawer darkens what lies under it", async () => {
+  await page.viewport(...PHONE);
+  const [asks, setAsks] = createSignal(false);
+  renderInApp(() => (
+    <PopupDialog page open title="Trip" onCancel={() => {}}>
+      <Button onClick={() => setAsks(true)}>Clear</Button>
+      <PopupQuestion
+        open={asks()}
+        title="Sure?"
+        action="Yes"
+        onAction={() => {}}
+        cancel="No"
+        onCancel={() => setAsks(false)}
+      />
+    </PopupDialog>
+  ));
+  await button("Clear").click();
+  const question = page.getByRole("alertdialog");
+  await expect.element(question).toBeVisible();
+  expect(scrim(popup("Trip").element())).toBe(CLEAR);
+  expect(scrim(question.element())).not.toBe(CLEAR);
+});
+
 test("a question left open as the dialog under it closes darkens the page itself", async () => {
   const [open, setOpen] = createSignal(true);
   renderInApp(() => (

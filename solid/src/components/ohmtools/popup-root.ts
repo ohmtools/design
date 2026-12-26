@@ -38,7 +38,12 @@ const isSpent = (event: Event | undefined) =>
   event !== undefined &&
   (event === spent || (event instanceof KeyboardEvent && event.repeat));
 
-type Shown = { order: number; place: PopupOptions["place"] };
+type Shown = {
+  order: number;
+  place: PopupOptions["place"];
+  /** Does it fill the window? */
+  isPage: boolean;
+};
 /** One for all, as the browser's top layer is */
 const [popups, setPopups] = createRoot(() =>
   createSignal<readonly Accessor<Shown | undefined>[]>([], {
@@ -53,9 +58,16 @@ function createUnder(popup: Accessor<Shown | undefined>) {
   return createMemo<"dark" | "anchored" | undefined>((before) => {
     const own = popup();
     if (!own) return before;
-    const under = popups().flatMap((other) => other() ?? []);
+    const under = popups()
+      .flatMap((other) => other() ?? [])
+      .filter(({ order }) => order < own.order);
+    // A page darkens nothing, and what does lies under it.
+    const page = Math.max(
+      0,
+      ...under.filter(({ isPage }) => isPage).map(({ order }) => order),
+    );
     const places = under
-      .filter(({ order }) => order < own.order)
+      .filter(({ order }) => order > page)
       .map(({ place }) => place);
     if (places.length === 0) return undefined;
     return places.every((place) => place === "anchored") ? "anchored" : "dark";
@@ -72,12 +84,17 @@ export function createPopup(options: PopupOptions) {
   const lastOpening = createMemo<Opening | undefined>(
     (before) => opening() ?? before,
   );
-  const under = createUnder(
-    createMemo(() => {
-      const now = opening();
-      return now && { order: now.order, place: options.place };
-    }),
-  );
+  const shown = createMemo<Shown | undefined>(() => {
+    const now = opening();
+    return (
+      now && {
+        order: now.order,
+        place: options.place,
+        isPage: page() && narrow(),
+      }
+    );
+  });
+  const under = createUnder(shown);
 
   /** What the app does as it closes may take the popup away, too. */
   let isGone = false;
