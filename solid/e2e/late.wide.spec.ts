@@ -58,3 +58,19 @@ test("the page is offered anew also where what will not come any more is needed 
   await expect(toasts).toHaveCount(3);
   await expect(reload).toBeHidden();
 });
+
+test("a part that comes after all is no longer said to be missing", async ({
+  page,
+}) => {
+  let isDown = true;
+  await page.route(/popup-menu-parts/, (route) =>
+    isDown ? route.abort() : route.continue(),
+  );
+  await page.goto("/?scene=late");
+  await button(page, "Actions").click();
+  const missing = toast(page, "Part of the app is missing.");
+  await expect(missing).toBeVisible({ timeout: 15_000 });
+  isDown = false;
+  await expect(page.getByText("Add ten")).toBeVisible({ timeout: 15_000 });
+  await expect(missing).toBeHidden();
+});

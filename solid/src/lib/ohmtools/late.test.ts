@@ -34,9 +34,9 @@ async function lostAfter(...isThere: boolean[]) {
   return counts;
 }
 
-test("a part that fails twice in a row although the server answers is lost, once, and still asked for", async () => {
+test("a part that fails twice in a row although the server answers is lost, once, until it comes after all", async () => {
   expect(await lostAfter(true, true, true, false, true, true)).toEqual([
-    0, 1, 1, 1, 1, 1,
+    0, 1, 1, 1, 1, 0,
   ]);
   expect(answer).toHaveBeenCalledTimes(2);
   expect(answer.mock.lastCall![1]).toMatchObject({
