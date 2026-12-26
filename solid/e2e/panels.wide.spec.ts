@@ -64,6 +64,37 @@ test("a sidebar takes the width its edge is dragged to within its range, remembe
   );
 });
 
+test("the edge follows the finger that came first, a second one on it changes nothing", async ({
+  panels,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "needs real touches");
+  await button(panels, "Groups").click();
+  const groups = panel(panels, "Groups");
+  const { x, y } = await restingBox(edge(panels, "Groups"));
+  const client = await panels.context().newCDPSession(panels);
+  const touch = (
+    type: "touchStart" | "touchMove" | "touchEnd",
+    ...fingers: [id: number, x: number, y: number][]
+  ) =>
+    client.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: fingers.map(([id, x, y]) => ({ id, x, y })),
+    });
+  await touch("touchStart", [0, x + 1, y + 300]);
+  await touch("touchMove", [0, x - 49, y + 300]);
+  await expect.poll(() => width(groups)).toBe(450);
+  await touch("touchStart", [0, x - 49, y + 300], [1, x - 43, y + 500]);
+  await touch("touchMove", [0, x - 59, y + 300], [1, x - 43, y + 500]);
+  await expect.poll(() => width(groups)).toBe(460);
+  // The second finger goes up.
+  await touch("touchMove", [0, x - 69, y + 300]);
+  await expect.poll(() => width(groups)).toBe(470);
+  await expect(panels.locator("html")).toHaveClass(/select-none/);
+  await touch("touchEnd");
+  await expect(panels.locator("html")).not.toHaveClass(/select-none/);
+});
+
 test("a sidebar that goes while its edge is dragged ends the drag: text can be selected again, the width reached stays", async ({
   panels,
 }) => {
