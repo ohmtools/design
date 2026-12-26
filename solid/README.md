@@ -3,7 +3,9 @@
 The components in `src/`, on [Solid UI](https://solid-ui.com) (style Vega) and
 [UI SDK](https://ui-sdk.dev). What they do on which screen is in
 [`DESIGN.md`](../DESIGN.md#app-shell); all of them in use:
-[`demo/scenes/demo.tsx`](demo/scenes/demo.tsx).
+[`demo/scenes/`](demo/scenes/), each opened with `?scene=<name>`, without it the
+app shell and its popups ([`demo.tsx`](demo/scenes/demo.tsx)). The controls are
+in [`look-kit.tsx`](demo/scenes/look-kit.tsx).
 
 ## In an app
 
