@@ -1,5 +1,5 @@
 import { createLocalStorage } from "@ui-sdk/core";
-import { flush } from "solid-js";
+import { createMemo, createRoot, flush } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createLanguage, languageOf } from "./language";
 
@@ -25,7 +25,30 @@ it("is the one chosen, else the device's first one that the apps speak, else Eng
 it("asks the device again where the browser leaves the list of its languages empty", () => {
   vi.spyOn(navigator, "languages", "get").mockReturnValue([]);
   vi.spyOn(navigator, "language", "get").mockReturnValue("de-AT");
-  expect(language()).toBe("de");
+  expect(createLanguage(KEY).language()).toBe("de");
+});
+
+it.each([
+  ["while the page is open", new Event("languagechange")],
+  [
+    "while it sleeps in the history",
+    new PageTransitionEvent("pageshow", { persisted: true }),
+  ],
+])("follows the device all at once as its languages change %s", (_, event) => {
+  const languages = vi.spyOn(navigator, "languages", "get");
+  const speak = (language: string) => {
+    languages.mockReturnValue([language]);
+    dispatchEvent(event);
+    flush();
+  };
+  const shown = createRoot(() => createMemo(language));
+  for (const one of ["de", "en", "de"]) {
+    speak(one);
+    expect([shown(), language()]).toEqual([one, one]);
+  }
+  languages.mockRestore();
+  dispatchEvent(event);
+  flush();
 });
 
 it("chosen it is stored", () => {
