@@ -1,21 +1,25 @@
 import { createMediaQuery } from "@solid-primitives/media";
 import { createResizeObserver } from "@solid-primitives/resize-observer";
 import { Dynamic, type JSX } from "@solidjs/web";
-import { createMemo, createSignal, onSettled, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  onSettled,
+  Show,
+} from "solid-js";
 import { BOTTOM_BAR } from "~/lib/ohmtools/bottom-bar";
 import { watchPresses } from "~/lib/ohmtools/double-press";
 import { fitsOneRow } from "~/lib/ohmtools/header-row";
-import { keepFieldsAboveKeyboard } from "~/lib/ohmtools/keyboard";
 import { followFocus } from "~/lib/ohmtools/last-used";
 import { late } from "~/lib/ohmtools/late";
 import { createColumns } from "~/lib/ohmtools/panel-width";
 import { QUERIES } from "~/lib/ohmtools/steps";
-import { stopAtTexts } from "~/lib/ohmtools/text-stops";
 import { type Locale, WORDS } from "~/lib/ohmtools/words";
 import { WordsContext } from "~/lib/ohmtools/words-context";
 import { createCovers, ShellContext } from "./shell-context";
 
-const parts = late(() => import("~/components/ui/toast"));
+const parts = late(() => import("./app-shell-parts"));
 
 /** The frame of an app: header, views, content, panels, exactly one window high. */
 export function AppShell(props: {
@@ -64,10 +68,8 @@ export function AppShell(props: {
   const oneRow = createMemo(() => fitsOneRow({ ...widths(), short: short() }));
 
   followFocus();
-  onSettled(() => {
-    const stop = [keepFieldsAboveKeyboard(), watchPresses(), stopAtTexts()];
-    return () => stop.forEach((one) => one());
-  });
+  onSettled(watchPresses);
+  createEffect(parts, (there) => there?.helpKeys());
 
   return (
     <WordsContext value={() => WORDS[props.locale]}>
