@@ -16,13 +16,15 @@ export function createOpening(
   const shown = createMemo(() => open());
   return createMemo<Opening | undefined>((before) => {
     if (!shown()) return undefined;
-    const used = lastUsed();
-    if (!before)
-      return { order: ++openings, opener: () => used.find(takesFocus) };
+    // Weakly: each closed panel would keep the one before it, whose arrow was used last.
+    const used = lastUsed().map((one) => new WeakRef(one));
+    const find = (refs: typeof used) =>
+      refs.map((one) => one.deref()).find((one) => one && takesFocus(one));
+    if (!before) return { order: ++openings, opener: () => find(used) };
     const switched = used.slice(0, 1);
     return {
       order: before.order,
-      opener: () => switched.find(takesFocus) ?? before.opener(),
+      opener: () => find(switched) ?? before.opener(),
     };
   });
 }
