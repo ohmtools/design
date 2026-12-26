@@ -83,3 +83,18 @@ test("a printed page holds no sheet, no popup and no toast, only what they lie o
   await page.emulateMedia({ media: "print" });
   await expect(toast(page, "Failed 1 times")).toBeHidden();
 });
+
+test("on paper too narrow for a sheet, too, a sidebar left open does not cover the page", async ({
+  open,
+  page,
+}) => {
+  await open("panels");
+  await button(page, "Notes").click();
+  const notes = page.getByRole("textbox").first();
+  await expect(notes).toBeVisible();
+  // What the browser does as it prints on A5
+  await page.emulateMedia({ media: "print" });
+  await page.setViewportSize({ width: 484, height: 720 });
+  await expect(page.getByText("Count: 0")).toBeVisible();
+  await expect(notes).toBeHidden();
+});
