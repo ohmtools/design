@@ -5,6 +5,7 @@ import {
   focusIsLost,
   focusQuietly,
   followFocus,
+  lastInput,
   lastUsed,
   pressedButtons,
   takesFocus,
@@ -57,6 +58,19 @@ test("a mouse uses a button as it goes down on it, where a menu opens; a finger 
   expect(lastUsed()[0]).toBe(byId("other"));
   press("mouse");
   expect(lastUsed()[0]).toBe(byId("open"));
+});
+
+test("the last input is known from the first press on", async () => {
+  const press = (pointerType: string) =>
+    byId("open").dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, pointerType }),
+    );
+  await userEvent.keyboard("{Enter}");
+  expect(lastInput()).toBe("keyboard");
+  press("mouse");
+  expect(lastInput()).toBe("mouse");
+  press("touch");
+  expect(lastInput()).toBe("touch");
 });
 
 test("only the last few are remembered, so that what is gone is not kept in memory", () => {

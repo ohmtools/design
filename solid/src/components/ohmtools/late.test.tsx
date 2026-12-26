@@ -117,27 +117,67 @@ test.each(Object.entries(KINDS))(
   },
 );
 
-test.each(Object.entries(KINDS))(
-  "%s: a press before its code is there opens it then",
-  async (kind, show) => {
-    renderInApp(() => <div class="p-24">{show()}</div>);
-    await control(kind).click();
-    await expect
-      .element(page.getByText("Entry", { exact: true }))
-      .not.toBeInTheDocument();
-    arrive();
-    await expect
-      .element(page.getByText("Entry", { exact: true }))
-      .toBeVisible();
-    await expect.poll(() => control(kind).element().ariaExpanded).toBe("true");
-    const popup = () => page.getByText("Entry", { exact: true }).element();
-    await expect
-      .poll(() =>
-        popup().closest("[data-popup]")!.contains(document.activeElement),
-      )
-      .toBe(true);
-  },
-);
+test.each(
+  Object.entries(KINDS).flatMap(([kind, show]) => [
+    [kind, "a click", show] as const,
+    [kind, "a key", show] as const,
+  ]),
+)("%s: %s before its code is there opens it then", async (kind, by, show) => {
+  renderInApp(() => <div class="p-24">{show()}</div>);
+  if (by === "a click") await control(kind).click();
+  else {
+    (control(kind).element() as HTMLElement).focus();
+    await userEvent.keyboard("{Enter}");
+  }
+  await expect
+    .element(page.getByText("Entry", { exact: true }))
+    .not.toBeInTheDocument();
+  arrive();
+  await expect.element(page.getByText("Entry", { exact: true })).toBeVisible();
+  await expect.poll(() => control(kind).element().ariaExpanded).toBe("true");
+  const popup = () => page.getByText("Entry", { exact: true }).element();
+  await expect
+    .poll(() =>
+      popup().closest("[data-popup]")!.contains(document.activeElement),
+    )
+    .toBe(true);
+});
+
+test("a popover beside what a key has pressed before its code is there has the focus, after a mouse it has not", async () => {
+  const [open, setOpen] = createSignal(false);
+  renderInApp(() => {
+    let pressed!: HTMLButtonElement;
+    return (
+      <div class="p-24">
+        <Button ref={pressed} onClick={() => setOpen(true)}>
+          Open
+        </Button>
+        <PopupPopover
+          open={open()}
+          onOpenChange={setOpen}
+          anchor={pressed}
+          title="Things"
+        >
+          <Button>Entry</Button>
+        </PopupPopover>
+      </div>
+    );
+  });
+  const opener = page.getByRole("button", { name: "Open" });
+  const entry = page.getByRole("button", { name: "Entry" });
+  (opener.element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  arrive();
+  await expect.element(entry).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(entry).not.toBeInTheDocument();
+  setArrived(false);
+  await opener.click();
+  arrive();
+  await expect.element(entry).toBeVisible();
+  await new Promise(requestAnimationFrame);
+  expect(entry.element().contains(document.activeElement)).toBe(false);
+});
 
 test.each([390, 1200])(
   "a menu pressed before its code is there opens at the picked entry, on %i px",

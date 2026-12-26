@@ -1,5 +1,5 @@
-import { sourceOf } from "@ui-sdk/core";
 import { controlsIn, opensKeyboard } from "~/lib/ohmtools/controls";
+import { lastInput } from "~/lib/ohmtools/last-used";
 
 /** The one part of a popup that scrolls */
 const SCROLLER = "[data-popup-scroller]";
@@ -29,7 +29,7 @@ export function firstFocus(
   const control = preferred?.() ?? controlsIn(scroller)[0];
   if (!control || !isInSight(control, scroller)) return scroller;
   // It would open the keyboard, which covers the popup.
-  return sourceOf() === "touch" && opensKeyboard(control) ? scroller : control;
+  return lastInput() === "touch" && opensKeyboard(control) ? scroller : control;
 }
 
 const isInSight = (one: Element, scroller: Element) =>
