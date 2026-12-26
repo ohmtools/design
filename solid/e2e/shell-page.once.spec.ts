@@ -1,4 +1,4 @@
-import { expect, test } from "./test";
+import { button, expect, test, toast } from "./test";
 
 test("the browser's own bars have the colour of the ground, in both modes", async ({
   open,
@@ -48,4 +48,38 @@ test("the link to the source code names itself and leaves the app open", async (
     "https://github.com/ohmtools/design",
   );
   await expect(link).toHaveAttribute("target", "_blank");
+});
+
+test("a printed page holds no sheet, no popup and no toast, only what they lie on", async ({
+  open,
+  page,
+}) => {
+  const paper = { width: 718, height: 1020 };
+  await open("panels");
+  await button(page, "Notes").click();
+  const notes = page.getByRole("textbox").first();
+  await expect(notes).toBeVisible();
+  await page.setViewportSize(paper);
+  await expect(page.locator("[data-cover=sheet]")).toBeVisible();
+  const lying = page.locator("[data-surface]");
+  await expect(lying).toHaveCount(2);
+  await page.emulateMedia({ media: "print" });
+  for (const one of await lying.all()) await expect(one).toBeHidden();
+  await expect(page.getByText("Count: 0")).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
+  await expect(page.locator("[data-cover=sheet]")).toBeVisible();
+
+  await open("popup-dialogs");
+  await button(page, "Edit item").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(dialog).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
+
+  await open("shell");
+  await button(page, "Fail").click();
+  await expect(toast(page, "Failed 1 times")).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(toast(page, "Failed 1 times")).toBeHidden();
 });
