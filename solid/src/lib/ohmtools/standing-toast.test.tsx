@@ -1,0 +1,66 @@
+import { render, screen } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
+import { afterEach, expect, it, vi } from "vitest";
+import { AppShell } from "~/components/ohmtools/app-shell";
+import { everythingLate } from "./late";
+import { createStandingToast } from "./standing-toast";
+import { toast } from "./toasts";
+
+afterEach(() => {
+  toast.dismiss();
+  flush();
+});
+
+const TITLES = { de: "Neue Version", en: "New version" };
+const says = (text: string) => () => screen.queryByText(text) !== null;
+
+async function renderToast() {
+  const [language, setLanguage] = createSignal<"de" | "en">("de");
+  let raise!: (onAction: () => void) => void;
+  render(() => {
+    raise = createStandingToast("standing", (onAction: () => void) => ({
+      title: TITLES[language()],
+      action: { label: "Go", onAction },
+    }));
+    return (
+      <AppShell locale={language()} title="Kit" brand="Kit">
+        <p>Text</p>
+      </AppShell>
+    );
+  });
+  await everythingLate();
+  flush();
+  const speak = (language: "de" | "en") => {
+    setLanguage(language);
+    flush();
+  };
+  return { raise, speak };
+}
+
+it("follows the language, once, and still does its work", async () => {
+  const work = vi.fn();
+  const { raise, speak } = await renderToast();
+  raise(work);
+  await expect.poll(says(TITLES.de)).toBe(true);
+  speak("en");
+  await expect.poll(says(TITLES.en)).toBe(true);
+  expect(says(TITLES.de)()).toBe(false);
+  expect(toast.toasts()).toHaveLength(1);
+  screen.getByRole("button", { name: "Go" }).click();
+  await expect.poll(() => toast.toasts()).toHaveLength(0);
+  expect(work).toHaveBeenCalledOnce();
+  speak("de");
+  expect(toast.toasts()).toHaveLength(0);
+});
+
+it("wiped away it does not come back with another language, only when it is raised again", async () => {
+  const { raise, speak } = await renderToast();
+  raise(() => {});
+  await expect.poll(says(TITLES.de)).toBe(true);
+  toast.dismiss("standing");
+  flush();
+  speak("en");
+  expect(toast.toasts()).toHaveLength(0);
+  raise(() => {});
+  await expect.poll(says(TITLES.en)).toBe(true);
+});

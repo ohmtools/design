@@ -36,9 +36,9 @@ What an app sees to itself:
   before the first paint, a `theme-color` for each scheme and a viewport with
   `viewport-fit=cover, interactive-widget=resizes-visual`.
 - `followColorScheme()` once at the start, likewise `catchOffer()`
-  (`installing.ts`) and `keepOffline(registerSW, text)` (`updates.ts`) where it
-  can be installed. The language is `createLanguage(<storage key>)`
-  (`language.ts`).
+  (`installing.ts`) where it can be installed. Its root component then calls
+  `createOffline(<address of the service worker>, { text })` (`updates.ts`). The
+  language is `createLanguage(<storage key>)` (`language.ts`).
 - Its server sends neither `Cross-Origin-Opener-Policy` nor
   `Cross-Origin-Embedder-Policy`: WebKit starts two more processes for them
   before the first picture.
