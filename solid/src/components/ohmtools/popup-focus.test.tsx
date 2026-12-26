@@ -276,3 +276,53 @@ test("a dialog opened by a key in a field gives the focus back to the field, not
   await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
   await expect.element(page.getByLabelText("Note")).toHaveFocus();
 });
+
+test("Tab out of a popover closes it, also if it was opened as a drawer and the phone was turned since", async () => {
+  await page.viewport(390, 844);
+  renderInApp(() => (
+    <>
+      <PopupPopover
+        title="Rows"
+        trigger={(trigger) => <Button {...trigger}>Open</Button>}
+      >
+        <Button>Inside</Button>
+      </PopupPopover>
+      <Button>Behind</Button>
+    </>
+  ));
+  const width = () =>
+    page.getByRole("dialog").element().getBoundingClientRect().width;
+  await button("Open").click();
+  await expect.poll(width).toBe(390);
+  await page.viewport(844, 390);
+  await expect.poll(width).toBeLessThan(844);
+  const behind = page.getByText("Behind").element();
+  await expect.poll(() => behind.closest("[inert]")).toBeNull();
+  (button("Inside").element() as HTMLElement).focus();
+  await userEvent.keyboard("{Tab}");
+  await expect.element(button("Behind")).toHaveFocus();
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+});
+
+test("the page under a menu's drawer cannot be reached, also if the menu was opened before the phone was turned", async () => {
+  await page.viewport(844, 390);
+  renderInApp(() => (
+    <>
+      <PopupMenu
+        title="Actions"
+        trigger={(trigger) => <Button {...trigger}>Act</Button>}
+      >
+        <PopupItem onSelect={() => {}}>Rename</PopupItem>
+      </PopupMenu>
+      <Button>Behind</Button>
+    </>
+  ));
+  await button("Act").click();
+  await expect.element(page.getByRole("menuitem")).toBeVisible();
+  await page.viewport(390, 844);
+  await expect
+    .poll(() => page.getByRole("menu").element().getBoundingClientRect().width)
+    .toBe(390);
+  const behind = page.getByText("Behind").element();
+  await expect.poll(() => behind.closest("[inert]")).not.toBeNull();
+});

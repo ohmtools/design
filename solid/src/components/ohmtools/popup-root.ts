@@ -8,7 +8,12 @@ import {
   flush,
   onCleanup,
 } from "solid-js";
-import { focusQuietly, homeIn, topmost } from "~/lib/ohmtools/last-used";
+import {
+  focusQuietly,
+  homeIn,
+  lastInput,
+  topmost,
+} from "~/lib/ohmtools/last-used";
 import { createLevel } from "~/lib/ohmtools/level";
 import { createOpening, type Opening } from "~/lib/ohmtools/opening";
 import { createStep } from "~/lib/ohmtools/steps";
@@ -74,6 +79,27 @@ function createUnder(popup: Accessor<Shown | undefined>) {
   });
 }
 
+/** As UI SDK itself: what speaks up goes on doing so. */
+const SPEAKS =
+  "[data-slot=toast-region], [aria-live], [role=status], [role=alert], [role=log], output";
+
+/** Makes all but `one` and what speaks `inert`; the returned function ends it. */
+function makeRestInert(one: Element) {
+  const rest = (within: Element): Element[] =>
+    [...within.children].flatMap((other) => {
+      if (other === one || other.matches(SPEAKS)) return [];
+      const holdsOne = other.contains(one) || other.querySelector(SPEAKS);
+      return holdsOne ? rest(other) : [other];
+    });
+  const changed = rest(document.body).filter(
+    (other) => !other.hasAttribute("inert"),
+  );
+  for (const other of changed) other.toggleAttribute("inert", true);
+  return () => {
+    for (const other of changed) other.removeAttribute("inert");
+  };
+}
+
 /** What every popup does: spread `root` and `content` on UI SDK's parts and put a `PopupFrame` in. */
 export function createPopup(options: PopupOptions) {
   const step = createStep();
@@ -110,13 +136,17 @@ export function createPopup(options: PopupOptions) {
     return !options.open();
   };
 
+  const leaveWithFocus = (event?: Event) => {
+    if (leavable()) options.onOpenChange(false, event);
+  };
+
   const onOpenChange = (open: boolean, { reason, event, cancel }: Change) => {
     // The dialog it is declared in closes: it goes along, and nobody has left it.
     if (reason === "parent-close") return;
     if (reason === "focus-out") {
       // An effect may have moved the focus, and there is no `flush` in one: `open` follows later.
       cancel();
-      if (leavable()) options.onOpenChange(false, event);
+      leaveWithFocus(event);
       return;
     }
     if (open) {
@@ -161,6 +191,33 @@ export function createPopup(options: PopupOptions) {
     ({ narrow, anchor }, before) => {
       if (before?.narrow && !narrow)
         anchor?.scrollIntoView({ block: "nearest" });
+    },
+  );
+
+  // UI SDK decides at the opening what a popover or a drawer needs, and the phone may be turned later.
+  let openedNarrow: boolean | undefined;
+  createEffect(
+    () => ({
+      isOpen: opening() !== undefined,
+      narrow: narrow(),
+      isTop: !popups().some(
+        (other) => (other()?.order ?? 0) > (shown()?.order ?? 0),
+      ),
+    }),
+    ({ isOpen, narrow, isTop }) => {
+      openedNarrow = isOpen ? (openedNarrow ?? narrow) : undefined;
+      if (options.place !== "anchored" || !isOpen || !isTop) return undefined;
+      if (openedNarrow === narrow || !surface) return undefined;
+      if (narrow) return makeRestInert(surface);
+      const follow = (event: FocusEvent) => {
+        if (
+          lastInput() === "keyboard" &&
+          !surface?.contains(event.target as Node)
+        )
+          leaveWithFocus(event);
+      };
+      document.addEventListener("focusin", follow);
+      return () => document.removeEventListener("focusin", follow);
     },
   );
 
