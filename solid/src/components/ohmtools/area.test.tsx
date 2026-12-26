@@ -3,7 +3,7 @@ import { render } from "@solidjs/testing-library";
 import { Info } from "@lucide/solid";
 import { createMemo, createSignal, flush } from "solid-js";
 import { beforeEach, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { createArea } from "~/lib/ohmtools/open-state";
 import { AppShell } from "./app-shell";
 import { Area } from "./area";
@@ -161,3 +161,40 @@ test("the head of the dialog is no second banner of the document", async () => {
     .toBeVisible();
   expect(page.getByRole("banner").elements()).toHaveLength(1);
 });
+
+test.each([
+  ["a dialog", DIALOG],
+  ["a page", PAGE],
+])(
+  "the keyboard reaches the end of a section in %s that is only text, and the focus is seen there",
+  async (_, [width, height]) => {
+    await page.viewport(width, height);
+    render(() => (
+      <AppShell locale="en" title="App" brand="App">
+        <Area
+          open
+          onClose={() => {}}
+          section="about"
+          onSectionChange={() => {}}
+          title="Settings"
+          sections={[
+            {
+              value: "about",
+              icon: Info,
+              label: "About",
+              content: () => <p class="h-500">Text</p>,
+            },
+          ]}
+        />
+      </AppShell>
+    ));
+    const section = () => document.querySelector("[data-section]")!;
+    await expect.element(page.getByText("Text")).toBeVisible();
+    for (let i = 0; i < 4 && document.activeElement !== section(); i++)
+      await userEvent.tab();
+    expect(document.activeElement).toBe(section());
+    expect(getComputedStyle(section()).outlineStyle).toBe("solid");
+    await userEvent.keyboard("{PageDown}");
+    await expect.poll(() => section().scrollTop).toBeGreaterThan(100);
+  },
+);

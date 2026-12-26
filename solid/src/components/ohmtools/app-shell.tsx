@@ -10,6 +10,7 @@ import { followFocus } from "~/lib/ohmtools/last-used";
 import { late } from "~/lib/ohmtools/late";
 import { createColumns } from "~/lib/ohmtools/panel-width";
 import { QUERIES } from "~/lib/ohmtools/steps";
+import { stopAtTexts } from "~/lib/ohmtools/text-stops";
 import { centeredToast, toast } from "~/lib/ohmtools/toasts";
 import { type Locale, WORDS } from "~/lib/ohmtools/words";
 import { WordsContext } from "~/lib/ohmtools/words-context";
@@ -69,7 +70,7 @@ export function AppShell(props: {
 
   followFocus();
   onSettled(() => {
-    const stop = [keepFieldsAboveKeyboard(), watchPresses()];
+    const stop = [keepFieldsAboveKeyboard(), watchPresses(), stopAtTexts()];
     return () => stop.forEach((one) => one());
   });
 

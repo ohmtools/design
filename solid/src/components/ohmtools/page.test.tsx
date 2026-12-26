@@ -1,8 +1,8 @@
 import { render } from "@solidjs/testing-library";
 import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, flush, For, Show } from "solid-js";
 import { beforeEach, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { Button } from "~/components/ui/button";
 import { AppShell } from "./app-shell";
 import { Page } from "./page";
@@ -117,3 +117,66 @@ test("what a panel shows in turn begins at its beginning, with the focus of what
   await expectFocusedContent();
   expect(document.activeElement!.scrollTop).toBe(0);
 });
+
+/** Tab goes once round everything. Where does it stop, and does the text move under the keys there? */
+async function goRound() {
+  const stops: string[] = [];
+  let moved = false;
+  for (let i = 0; i < 6; i++) {
+    await userEvent.tab();
+    const now = document.activeElement!;
+    const name = now.ariaLabel ?? now.tagName;
+    if (stops.includes(name)) break;
+    stops.push(name);
+    const text = page.getByText("0", { exact: true }).element();
+    const before = text.getBoundingClientRect().top;
+    await userEvent.keyboard("{PageDown}");
+    await new Promise((done) => setTimeout(done, 300));
+    moved ||= text.getBoundingClientRect().top < before - 100;
+  }
+  return { stops, moved };
+}
+
+test.each<[string, readonly [number, number]]>([
+  ["page", PHONE],
+  ["panel", PHONE],
+  ["sheet", [800, 900]],
+  ["column", WIDE],
+])(
+  "the keyboard reaches all of a long text in a %s; its first focus stays, and beside a control there is no stop more",
+  async (kind, size) => {
+    await page.viewport(...size);
+    const [hasButton, setHasButton] = createSignal(false);
+    const content = () => (
+      <>
+        {lines()}
+        <Show when={hasButton()}>
+          <Button>More</Button>
+        </Show>
+      </>
+    );
+    const props = { open: true, title: "Notes", onClose: () => {} };
+    inShell(() =>
+      kind === "page" ? (
+        <Page {...props}>{content()}</Page>
+      ) : (
+        <Panel {...props} storageKey="test.text">
+          {content()}
+        </Panel>
+      ),
+    );
+    await expect.element(page.getByText("0", { exact: true })).toBeVisible();
+    if (kind !== "column")
+      await expect
+        .poll(() => document.activeElement?.ariaLabel)
+        .toBe(kind === "sheet" ? "Close" : "Notes");
+    const { stops, moved } = await goRound();
+    expect(moved, stops.join()).toBe(true);
+    expect(stops).toContain("DIV");
+
+    setHasButton(true);
+    flush();
+    await userEvent.tab();
+    expect((await goRound()).stops).not.toContain("DIV");
+  },
+);
