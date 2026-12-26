@@ -40,6 +40,16 @@ test("weekdays and week numbers stand over their column in a popup, whose text b
   ).toEqual(new Set(["center"]));
 });
 
+test("a finger hits the buttons for the months: they are as high as wide", () => {
+  renderInApp(() => <Calendar value="2026-12-24" onValueChange={() => {}} />);
+  for (const name of ["Previous month", "Next month"]) {
+    const { width, height } = screen
+      .getByRole("button", { name })
+      .getBoundingClientRect();
+    expect([width, height]).toEqual([32, 32]);
+  }
+});
+
 test("an app marks a week by its days, and the mark stays under the pointer", async () => {
   const [marked, setMarked] = createSignal("2026-12-07");
   const pressed: string[] = [];
