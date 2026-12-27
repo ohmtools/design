@@ -199,3 +199,26 @@ test("a day of the month stays on one line in a narrow phone's drawer with a lar
   });
   expect(broken.map((one) => one.textContent)).toEqual([]);
 });
+
+test("with a larger font neither days nor their names run into one another where there is little room", async () => {
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  document.documentElement.style.fontSize = "32px";
+  await page.viewport(360, 800);
+  renderInApp(() => (
+    <div style={{ width: "296px" }}>
+      <Calendar value={null} onValueChange={() => {}} defaultMonth="2026-12" />
+    </div>
+  ));
+  const cells = [...screen.getByRole("grid").querySelectorAll("th, td")];
+  const tooWide = cells.filter((one) => {
+    const text = document.createRange();
+    text.selectNodeContents(one);
+    return (
+      text.getBoundingClientRect().width > one.getBoundingClientRect().width
+    );
+  });
+  expect(cells.length).toBeGreaterThan(40);
+  expect(tooWide.map((one) => one.textContent)).toEqual([]);
+});
