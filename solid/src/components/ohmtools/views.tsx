@@ -53,7 +53,7 @@ export function Views(props: {
         <TabsList
           aria-label={props.label}
           scroller={viewsScroller()}
-          class="max-w-none overflow-visible narrow:grid narrow:h-10 narrow:w-full narrow:auto-cols-[minmax(0,auto)] narrow:grid-flow-col narrow:justify-stretch"
+          class="max-w-none overflow-visible narrow:grid narrow:h-10 pointer-coarse:h-10 narrow:w-full narrow:auto-cols-[minmax(0,auto)] narrow:grid-flow-col narrow:justify-stretch"
         >
           <For each={props.views} keyed={(view) => view.value}>
             {(view) => {

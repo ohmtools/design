@@ -194,3 +194,17 @@ test("a turned iPad shows the list unless the person has worked in the section t
   await expect(ownPage(area, "General")).toBeVisible();
   await expect(area.getByRole("tab", { name: "Deutsch" })).toBeFocused();
 });
+
+test("on a turned iPad the sections beside the open one are as high for a finger as an entry of a menu", async ({
+  area,
+  step,
+}) => {
+  test.skip(step !== "compact", "only there a finger meets the dialog");
+  await area.setViewportSize(DIALOG);
+  await button(area, "Settings").tap();
+  await expect(dialog(area)).toBeVisible();
+  for (const name of ["General", "Constants", "About"]) {
+    const { height } = await restingBox(section(area, name));
+    expect.soft(height, name).toBeGreaterThanOrEqual(44);
+  }
+});

@@ -115,7 +115,7 @@ export function PageEditor(props: {
             <Button
               {...closed().trigger}
               variant="outline"
-              class="narrow:h-10"
+              class="narrow:h-10 pointer-coarse:h-10"
             >
               <Pencil />
               {words().edit}
