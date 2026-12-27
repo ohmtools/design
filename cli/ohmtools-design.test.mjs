@@ -148,6 +148,7 @@ test("wrong use and unknown names end with 2 and copy nothing", () => {
 test("light and dark name the same colours", () => {
   const css = fs.readFileSync(path.join(design, "colors.css"), "utf8");
   const [light, dark] = css
+    .split("\n@media")[0]
     .split("\n.dark {")
     .map((block) =>
       [...block.matchAll(/--[\w-]+(?=:)/g)].map(([name]) => name),

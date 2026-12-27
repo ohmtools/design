@@ -141,3 +141,42 @@ test("a field with a mistake is red and says what is wrong with it", async ({
     }
   }
 });
+
+test("a field that is wrong shows, too, that it has the focus", async ({
+  open,
+}) => {
+  const page = await openKit(open);
+  const kit = ground(page, "page");
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const name of ["Name", "Address"]) {
+      const one = field(kit, name);
+      const look = () =>
+        one.evaluate((element) => {
+          const { borderColor, boxShadow } = getComputedStyle(element);
+          return `${borderColor} ${boxShadow}`;
+        });
+      await one.blur();
+      const before = await look();
+      await one.focus();
+      await expect.poll(look, `${name}, ${colorScheme}`).not.toBe(before);
+    }
+  }
+});
+
+test("who asks for more contrast sees the edge of what has the focus on every ground", async ({
+  open,
+}) => {
+  const page = await openKit(open);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme, contrast: "more" });
+    for (const name of GROUNDS) {
+      const one = field(ground(page, name), "Name");
+      await one.focus();
+      const { border, behind } = await colours(one);
+      expect
+        .soft(contrast(border, behind), `${name}, ${colorScheme}`)
+        .toBeGreaterThanOrEqual(3);
+    }
+  }
+});
