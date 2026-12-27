@@ -164,3 +164,26 @@ test("a view comes in from the side its tab lies on, clicks count meanwhile, and
   await expect(page.getByRole("heading", { name: "Month view" })).toBeVisible();
   expect(await longest).toBeLessThanOrEqual(1);
 });
+
+test("the content does not jump as the app starts: the header has its rows in the first picture", async ({
+  open,
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const tops = new Set<number>();
+    Object.assign(window, { tops });
+    const look = () => {
+      const main = document.querySelector("main");
+      if (main) tops.add(Math.round(main.getBoundingClientRect().top));
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await open("shell");
+  await expect(page.getByRole("tablist", { name: "Period" })).toBeVisible();
+  await restingBox(page.getByRole("main"));
+  const tops = await page.evaluate(
+    () => (window as unknown as { tops: Set<number> }).tops.size,
+  );
+  expect(tops).toBe(1);
+});

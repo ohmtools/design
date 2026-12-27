@@ -23,6 +23,11 @@ test("a header without views needs no room for them", () => {
   expect(fitsOneRow({ ...phone, views: 0, short: false })).toBe(false);
 });
 
+test("until it is measured the header has one row, as most have: a second one would push the content down for a moment", () => {
+  const unknown = { header: 0, brand: 0, views: 0, actions: 0, rem: 16 };
+  expect(fitsOneRow({ ...unknown, short: false })).toBe(true);
+});
+
 test("the gaps between grow with the browser's font size", () => {
   const widths = { header: 549, brand: 100, views: 300, actions: 100 };
   const fits = (rem: number, header = widths.header) =>
