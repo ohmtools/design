@@ -8,6 +8,7 @@ import {
   flush,
   onCleanup,
 } from "solid-js";
+import { controlAt } from "~/lib/ohmtools/controls";
 import {
   focusQuietly,
   homeIn,
@@ -42,6 +43,39 @@ let spent: Event | undefined;
 const isSpent = (event: Event | undefined) =>
   event !== undefined &&
   (event === spent || (event instanceof KeyboardEvent && event.repeat));
+
+/**
+ * A phone's drawer comes under a mouse that still holds the button it opened from. UI SDK would take the release
+ * for one on the entry there, as after drawing the mouse onto it: over the button it counts only as on the popup.
+ */
+let pressed: Element | undefined;
+window.addEventListener(
+  "pointerdown",
+  ({ target }) => (pressed = controlAt(target)),
+  true,
+);
+window.addEventListener(
+  "pointerup",
+  (event) => {
+    const opener = pressed;
+    pressed = undefined;
+    const button = opener?.getBoundingClientRect();
+    const target = event.target as Element;
+    const popup = target.closest("[data-popup]");
+    if (!button || !popup || popup === target || popup.contains(opener!))
+      return;
+    const { clientX: x, clientY: y } = event;
+    const isOver =
+      x >= button.left &&
+      x <= button.right &&
+      y >= button.top &&
+      y <= button.bottom;
+    if (!isOver) return;
+    event.stopImmediatePropagation();
+    popup.dispatchEvent(new PointerEvent("pointerup", event));
+  },
+  true,
+);
 
 type Shown = {
   order: number;
