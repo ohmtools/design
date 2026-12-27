@@ -201,3 +201,33 @@ test("the keyboard reaches all of a table wider than its place", async () => {
   await userEvent.keyboard("{Tab}{ArrowRight}{ArrowRight}");
   await expect.poll(() => scroller.scrollLeft).toBeGreaterThan(0);
 });
+
+test("a page opened in the place of another gives the focus back to what opened the first, however much was used in there", async () => {
+  const [open, setOpen] = createSignal<"settings" | "help">();
+  const close = () => setOpen(undefined);
+  inShell(() => (
+    <>
+      <Button onClick={() => setOpen("settings")}>Set</Button>
+      <Page open={open() === "settings"} title="Settings" onClose={close}>
+        <For each={["1", "2", "3", "4", "5", "6", "7"]}>
+          {(name) => <Button>{name}</Button>}
+        </For>
+        <Button onClick={() => setOpen("help")}>Read the help</Button>
+      </Page>
+      <Page open={open() === "help"} title="Help" onClose={close}>
+        <p>How it works</p>
+      </Page>
+    </>
+  ));
+  (button("Set").element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(region("Settings")).toHaveFocus();
+  // The arrow and the eight buttons
+  for (let i = 0; i < 9; i++) await userEvent.keyboard("{Tab}");
+  await expect.element(button("Read the help")).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(region("Help")).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(region("Help")).not.toBeInTheDocument();
+  await expect.element(button("Set")).toHaveFocus();
+});
