@@ -185,3 +185,11 @@ test("with larger text a column begins wider and may grow further, but a remembe
   localStorage.setItem(key, "300");
   expect(column(undefined, key).width()).toBe(300);
 });
+
+test("a range with one end only has the other one at least there", () => {
+  for (const range of [{ min: 500 }, { max: 200 }]) {
+    const { min, max, initial } = column(range).bounds();
+    expect.soft(min, JSON.stringify(range)).toBeLessThanOrEqual(max);
+    expect.soft(initial).toBeLessThanOrEqual(max);
+  }
+});
