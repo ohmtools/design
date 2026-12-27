@@ -303,6 +303,7 @@ test("an icon button whose popup is open has no tooltip, and Esc closes the popu
 
 test("without a connection the code is asked for again", async () => {
   vi.useFakeTimers({ toFake: ["setTimeout"] });
+  const server = vi.spyOn(window, "fetch").mockRejectedValue(new TypeError());
   try {
     const load = vi.fn(async () => ({ part: "there" }));
     load.mockRejectedValueOnce(new TypeError("Failed to fetch"));
@@ -314,6 +315,7 @@ test("without a connection the code is asked for again", async () => {
     await vi.advanceTimersByTimeAsync(2000);
     await vi.waitFor(() => expect(parts()).toEqual({ part: "there" }));
   } finally {
+    server.mockRestore();
     vi.useRealTimers();
   }
 });
