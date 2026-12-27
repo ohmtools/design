@@ -437,3 +437,57 @@ test("F6 leads back from a toast also if that closed the popover it was pressed 
   await userEvent.keyboard("{F6}");
   await expect.element(named("Open")).toHaveFocus();
 });
+
+test("a phone's drawer that opens under several toasts is covered by none of them", async () => {
+  await page.viewport(...PHONE);
+  const [open, setOpen] = createSignal(false);
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <PopupDialog open={open()} title="Entry" onCancel={() => setOpen(false)}>
+        <div class="h-300 shrink-0">A long form</div>
+      </PopupDialog>
+    </AppShell>
+  ));
+  onTestFinished(() => toast.dismiss());
+  for (const text of ["One", "Two", "Three"])
+    toast(text, { duration: Infinity });
+  await expect.element(page.getByText("One", { exact: true })).toBeVisible();
+  change(() => setOpen(true));
+  const drawer = page.getByRole("dialog");
+  await expect.element(drawer).toBeVisible();
+  await expect.poll(() => box(drawer).bottom).toBe(PHONE[1]);
+  const lowest = () =>
+    Math.max(
+      ...[...document.querySelectorAll("[data-slot=toast-region] li")].map(
+        (one) => one.getBoundingClientRect().bottom,
+      ),
+    );
+  await expect.poll(lowest).toBeLessThanOrEqual(box(drawer).top);
+});
+
+test("a toast that has no room does not flash up each time a low window changes its size", async () => {
+  await page.viewport(360, 230);
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <p>Text</p>
+    </AppShell>
+  ));
+  onTestFinished(() => toast.dismiss());
+  for (const text of ["One", "Two", "Three"])
+    toast(text, { duration: Infinity });
+  const waiting = page.getByText("One", { exact: true });
+  await expect.element(page.getByText("Three", { exact: true })).toBeVisible();
+  await expect.element(waiting).not.toBeInTheDocument();
+  let flashes = 0;
+  const changes = new MutationObserver((records) => {
+    for (const { addedNodes } of records)
+      for (const one of addedNodes)
+        if (one instanceof Element && one.matches("li")) flashes++;
+  });
+  changes.observe(document.body, { childList: true, subtree: true });
+  onTestFinished(() => changes.disconnect());
+  await page.viewport(361, 230);
+  await new Promise((done) => setTimeout(done, 500));
+  await expect.element(waiting).not.toBeInTheDocument();
+  expect(flashes).toBe(0);
+});
