@@ -151,6 +151,20 @@ for (const [count, width, height, text] of [
     }
   });
 
+test("the toasts that are there make room as the screen becomes less high", async ({
+  open,
+  step,
+}) => {
+  test.skip(step !== "narrow", "larger screens have room");
+  const page = await open("shell");
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const [opener] of RAISED)
+    await button(page, opener).dispatchEvent("click");
+  for (const [, title] of RAISED) await toastBox(page, title);
+  await page.setViewportSize({ width: 360, height: 240 });
+  await expect.poll(() => outOfReach(page)).toEqual([]);
+});
+
 /** What of the toasts is off the screen, on the bar, on another toast or under something */
 const outOfReach = (page: Page) =>
   page.evaluate(() => {

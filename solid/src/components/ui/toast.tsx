@@ -11,7 +11,14 @@ import {
 } from "@lucide/solid";
 import { type ComponentProps, Dynamic } from "@solidjs/web";
 import * as ToastPrimitive from "@ui-sdk/solid/toast";
-import { createSignal, For, onSettled, Show, useContext } from "solid-js";
+import {
+  createSignal,
+  For,
+  onCleanup,
+  onSettled,
+  Show,
+  useContext,
+} from "solid-js";
 import { Button } from "~/components/ui/button";
 import { QUERIES } from "~/lib/ohmtools/steps";
 import { centeredToast, toast } from "~/lib/ohmtools/toasts";
@@ -98,8 +105,8 @@ function Toaster(
     hover() && (item.action !== undefined || item.duration === Infinity);
   const [region, setRegion] = createSignal<HTMLElement>();
   const [maxVisible, setMaxVisible] = createSignal(MOST);
-  const fit = (element: Element) => {
-    const { height, top, bottom } = element.getBoundingClientRect();
+  const fit = () => {
+    const { height, top, bottom } = region()!.getBoundingClientRect();
     if (!height) return void setMaxVisible(MOST);
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     // A stack without room above the bar begins at the margin of the opposite edge.
@@ -109,13 +116,20 @@ function Toaster(
     setMaxVisible((now) => Math.max(1, Math.min(now, length) - 1));
   };
   // Changed in the observer itself, the height would be observed twice in one frame.
-  createResizeObserver(region, (_, element) => {
-    requestAnimationFrame(() => fit(element));
-  });
+  let frame = 0;
+  const fitSoon = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(fit);
+  };
+  onCleanup(() => cancelAnimationFrame(frame));
+  createResizeObserver(region, fitSoon);
   createEventListener(
     () => window,
     "resize",
-    () => void setMaxVisible(MOST),
+    () => {
+      setMaxVisible(MOST);
+      fitSoon();
+    },
   );
   return (
     <ToastPrimitive.ToastRegion
@@ -128,7 +142,7 @@ function Toaster(
       aria-label={words()[props.name]}
       expanded
       // Anchored only with a toast in it: an anchor costs a second layout whenever the page is laid out.
-      class="group/toaster fixed h-(--height) w-89 [--height:calc(var(--toast-stack-height)+(var(--toast-count)-1)*0.75rem)] outline-none [--bar:0px] [--margin:1rem] has-[li]:[--bar:anchor(--bottom-bar_top,0px)] data-[align=end]:right-[max(var(--margin),env(safe-area-inset-right))] data-[side=bottom]:bottom-[calc(min(max(var(--keyboard-inset,0px),env(safe-area-inset-bottom)-var(--margin),var(--bar)),100dvh-var(--height)-2*var(--margin))+var(--margin))] data-[side=top]:top-[max(var(--margin),env(safe-area-inset-top))] narrow:w-[calc(100vw-2rem)] compact:[--margin:1.5rem]"
+      class="group/toaster fixed h-(--height) w-89 max-w-[calc(100vw-2*var(--margin))] [--height:calc(var(--toast-stack-height)+(var(--toast-count)-1)*0.75rem)] outline-none [--bar:0px] [--margin:1rem] has-[li]:[--bar:anchor(--bottom-bar_top,0px)] data-[align=end]:right-[max(var(--margin),env(safe-area-inset-right))] data-[side=bottom]:bottom-[calc(min(max(var(--keyboard-inset,0px),env(safe-area-inset-bottom)-var(--margin),var(--bar)),100dvh-var(--height)-2*var(--margin))+var(--margin))] data-[side=top]:top-[max(var(--margin),env(safe-area-inset-top))] narrow:w-full compact:[--margin:1.5rem]"
     >
       {(item) => (
         <ToastPrimitive.Toast class="absolute inset-x-0 flex h-(--toast-height) popup-glass [translate:var(--toast-swipe-x,0px)_calc(var(--y)+var(--toast-swipe-y,0px))] flex-wrap items-center gap-1.5 rounded-lg border border-foreground/30 p-4 text-sm text-popover-foreground transition-[translate,opacity] duration-(--duration-out) ease-move outline-none select-none [--offset:calc(var(--toast-offset)+var(--toast-index)*0.75rem)] group-data-[side=bottom]/toaster:bottom-0 group-data-[side=bottom]/toaster:[--y:calc(-1*var(--offset))] group-data-[side=top]/toaster:top-0 group-data-[side=top]/toaster:[--y:var(--offset)] focus-visible:ring-3 focus-visible:ring-ring/50 data-ending-style:opacity-0 data-ending-style:duration-200 data-starting-style:opacity-0 group-data-[side=bottom]/toaster:data-starting-style:[--y:100%] group-data-[side=top]/toaster:data-starting-style:[--y:-100%] data-swiping:transition-none">
