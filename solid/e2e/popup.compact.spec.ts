@@ -52,3 +52,20 @@ test("on a tablet what a finger hits in a popup is as high as on a phone", async
     expect.soft(height, name).toBeGreaterThanOrEqual(44);
   }
 });
+
+test("a press beside a popover in a panel's sheet leaves the panel open", async ({
+  open,
+}) => {
+  const page = await open("back");
+  await button(page, "Groups").click();
+  const groups = page.getByRole("dialog", { name: "Groups" });
+  await restingBox(groups);
+  await button(groups, "Share").click();
+  const share = page.getByRole("dialog", { name: "Share" });
+  await restingBox(share);
+  await page.mouse.click(3, 3);
+  await expect(share).toBeHidden();
+  await expect(groups).toBeVisible();
+  await page.mouse.click(3, 3);
+  await expect(groups).toBeHidden();
+});
