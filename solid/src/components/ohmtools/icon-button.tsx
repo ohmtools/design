@@ -35,7 +35,11 @@ export function IconButton(props: IconButtonProps) {
       return [props.ref, tipped().ref];
     },
     get "aria-describedby"() {
-      const ids = [props["aria-describedby"], tipped()["aria-describedby"]];
+      const saysMore = props.tip !== undefined && props.tip !== props.name;
+      const ids = [
+        props["aria-describedby"],
+        saysMore && tipped()["aria-describedby"],
+      ];
       return ids.filter(Boolean).join(" ") || undefined;
     },
   });

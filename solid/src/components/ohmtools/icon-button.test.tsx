@@ -126,3 +126,14 @@ test("an icon button keeps the description an app gives it beside its tooltip", 
     .element(page.getByRole("button", { name: "Delete" }))
     .toHaveAccessibleDescription(/Only the last week/);
 });
+
+test("an icon button whose tooltip is only its name says that once, not again as its description", async () => {
+  renderInApp(() => <IconButton name="Delete">x</IconButton>);
+  await everythingLate();
+  flush();
+  const icon = page.getByRole("button", { name: "Delete" });
+  await icon.hover();
+  await expect.element(page.getByRole("tooltip")).toBeVisible();
+  await expect.element(icon).toHaveAccessibleName("Delete");
+  await expect.element(icon).not.toHaveAccessibleDescription();
+});
