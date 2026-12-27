@@ -10,6 +10,7 @@ import { PopupDialog } from "./popup-dialog";
 import { PopupPopover } from "./popup-popover";
 import { PopupQuestion } from "./popup-question";
 import { PopupSelect } from "./popup-select";
+import { captureArtifact } from "../../../test/capture";
 import { renderInApp } from "../../../test/render-in-app";
 
 /** The code of all of them comes when a test says so. */
@@ -319,3 +320,21 @@ test("without a connection the code is asked for again", async () => {
     vi.useRealTimers();
   }
 });
+
+test.each(Object.entries(KINDS))(
+  "%s: pressed before its code is there it opens then without a warning of Solid",
+  async (kind, show) => {
+    renderInApp(show);
+    await control(kind).click();
+    const { artifact } = await captureArtifact(
+      async () => {
+        arrive();
+        await expect
+          .element(page.getByText("Entry", { exact: true }))
+          .toBeVisible();
+      },
+      { scenario: "late-popup" },
+    );
+    expect(artifact).toHaveNoDiagnostics();
+  },
+);

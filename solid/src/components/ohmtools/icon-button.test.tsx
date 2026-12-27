@@ -94,3 +94,35 @@ test("an icon made before it is in the document has its tooltip at its side as w
   expect(bottom <= before.top || top >= before.bottom).toBe(true);
   expect(icon.element().getBoundingClientRect()).toEqual(before);
 });
+
+test("an app's `ref` gets the icon button once, also as its tooltip comes later", async () => {
+  const press = vi.fn();
+  renderInApp(() => (
+    <IconButton
+      name="Delete"
+      ref={(button) => button.addEventListener("click", () => press())}
+    >
+      x
+    </IconButton>
+  ));
+  await everythingLate();
+  flush();
+  await page.getByRole("button", { name: "Delete" }).click();
+  expect(press).toHaveBeenCalledOnce();
+});
+
+test("an icon button keeps the description an app gives it beside its tooltip", async () => {
+  renderInApp(() => (
+    <>
+      <IconButton name="Delete" aria-describedby="hint">
+        x
+      </IconButton>
+      <p id="hint">Only the last week</p>
+    </>
+  ));
+  await everythingLate();
+  flush();
+  await expect
+    .element(page.getByRole("button", { name: "Delete" }))
+    .toHaveAccessibleDescription(/Only the last week/);
+});

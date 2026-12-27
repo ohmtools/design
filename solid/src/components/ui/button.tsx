@@ -1,6 +1,6 @@
 import { type ComponentProps } from "@solidjs/web";
 import { cva, type VariantProps } from "class-variance-authority";
-import { omit } from "solid-js";
+import { createMemo, merge, omit } from "solid-js";
 
 import { cn } from "~/lib/utils";
 const buttonVariants = cva(
@@ -54,9 +54,31 @@ const refuse = (event: Event) => {
   event.stopImmediatePropagation();
 };
 
+const listen = (button: HTMLButtonElement) => {
+  for (const type of PRESSES)
+    button.addEventListener(type, refuse, { capture: true });
+};
+
 /** `aria-disabled` instead of `disabled`: it does nothing either, but Tab and its tooltip reach it */
 const Button = (props: ButtonProps) => {
-  const rest = omit(props, "class", "variant", "size");
+  // Solid calls all refs again when another comes, such as that of a tooltip whose code is late.
+  const called = new Set<unknown>();
+  const ref = createMemo(() => {
+    const given: unknown[] = [listen, props.ref];
+    const refs = given.flat(Infinity) as (typeof listen | undefined)[];
+    return (button: HTMLButtonElement) => {
+      for (const one of refs) {
+        if (!one || called.has(one)) continue;
+        called.add(one);
+        one(button);
+      }
+    };
+  });
+  const rest = merge(omit(props, "class", "variant", "size"), {
+    get ref() {
+      return ref();
+    },
+  });
   return (
     <button
       type="button"
@@ -64,13 +86,6 @@ const Button = (props: ButtonProps) => {
       data-variant={props.variant ?? "default"}
       data-size={props.size ?? "default"}
       {...rest}
-      ref={[
-        (button) => {
-          for (const type of PRESSES)
-            button.addEventListener(type, refuse, { capture: true });
-        },
-        props.ref,
-      ]}
       class={cn(
         buttonVariants({ variant: props.variant, size: props.size }),
         props.class,

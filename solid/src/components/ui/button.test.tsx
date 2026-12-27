@@ -44,3 +44,21 @@ test("what an app gives a button reaches the element, together with the button's
   flush();
   expect(getComputedStyle(element!).boxShadow).not.toBe("none");
 });
+
+test("an app's `ref` gets the button once, not again with every change to the button", () => {
+  const [pressed, setPressed] = createSignal(false);
+  const found = vi.fn();
+  render(() => (
+    <Button
+      ref={(button) => found(button)}
+      aria-pressed={pressed() ? "true" : "false"}
+    >
+      Notes
+    </Button>
+  ));
+  for (const next of [true, false]) {
+    setPressed(next);
+    flush();
+  }
+  expect(found).toHaveBeenCalledOnce();
+});

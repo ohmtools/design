@@ -1,4 +1,5 @@
 import { Dynamic } from "@solidjs/web";
+import { untrack } from "solid-js";
 import { late } from "~/lib/ohmtools/late";
 import { LatePlace } from "./late-place";
 import type { PopoverProps } from "./popup-popover-parts";
@@ -21,7 +22,11 @@ export function PopupPopover(
         })
     ),
 ) {
-  const { trigger, late } = createTrigger(props, "dialog");
+  const { trigger, late } = createTrigger(
+    props,
+    "dialog",
+    untrack(() => props.trigger !== undefined),
+  );
   return (
     <>
       {props.trigger?.(trigger)}
