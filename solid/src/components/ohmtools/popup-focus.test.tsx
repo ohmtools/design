@@ -451,3 +451,23 @@ test("Shift+Tab stays in a popover's drawer, which covers its button", async () 
   await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
   await expect.poll(hasFocus).toBe(true);
 });
+
+test("Tab from a long dialog's last button brings its first field back into sight", async () => {
+  await page.viewport(1280, 500);
+  renderInApp(() => (
+    <PopupDialog open title="Class" onCancel={() => {}}>
+      <For each={Array.from({ length: 30 }, (_, i) => `Field ${i + 1}`)}>
+        {(name) => <input aria-label={name} class="block shrink-0" />}
+      </For>
+    </PopupDialog>
+  ));
+  const field = (name: string) =>
+    page.getByRole("textbox", { name, exact: true });
+  await expect.element(field("Field 1")).toHaveFocus();
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  field("Field 30").element().scrollIntoView();
+  await expect.element(field("Field 1")).not.toBeInViewport();
+  await userEvent.keyboard("{Tab}");
+  await expect.element(field("Field 1")).toHaveFocus();
+  await expect.element(field("Field 1")).toBeInViewport();
+});

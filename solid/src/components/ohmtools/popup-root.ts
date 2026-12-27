@@ -320,7 +320,17 @@ export function createPopup(options: PopupOptions) {
         surface = element;
         // `scroll` does not bubble.
         element.addEventListener("scroll", lookForFocus, true);
-        element.addEventListener("focusin", () => (isFocusLeft = false));
+        let isTab = false;
+        element.addEventListener(
+          "keydown",
+          ({ key }) => (isTab = key === "Tab"),
+          true,
+        );
+        element.addEventListener("focusin", () => {
+          isFocusLeft = false;
+          // UI SDK turns round at the ends without scrolling.
+          if (isTab && lastInput() === "keyboard") showFocused();
+        });
       },
       "data-popup": options.place,
       get "data-page"() {
