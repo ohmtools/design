@@ -1,15 +1,6 @@
 import type { Page } from "@playwright/test";
-import { button, expect, test as base } from "./test";
-
-const test = base.extend<{ panels: Page }>({
-  panels: async ({ open }, use) => use(await open("panels")),
-});
-
-/** A page of its own and a sidebar are regions, a sheet is a dialog */
-const panel = (page: Page, name: string) =>
-  page
-    .getByRole("region", { name, exact: true })
-    .or(page.getByRole("dialog", { name, exact: true }));
+import { panel, test } from "./panels-help";
+import { button, expect } from "./test";
 
 const still = (page: Page) =>
   page.evaluate(async () => {

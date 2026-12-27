@@ -1,13 +1,9 @@
-import type { Locator } from "@playwright/test";
 import { settled } from "./look-checks";
-import { button, expect, field, test } from "./test";
+import { button, expect, field, hasFocus, test } from "./test";
 import { entry, popup, restingBox, select } from "./popup-help";
 
 // Nothing here is about movement, and waiting for it would take half of the time.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
-
-const hasFocus = (one: Locator) =>
-  one.evaluate((it) => it.contains(document.activeElement));
 
 test("a long popup opens at its beginning, and the keyboard scrolls it from there", async ({
   open,

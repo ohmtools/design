@@ -1,20 +1,8 @@
-import type { Page } from "@playwright/test";
-import { button, expect, test as base } from "./test";
-
-const test = base.extend<{ area: Page }>({
-  area: async ({ open }, use) => use(await open("panels-area")),
-});
+import { showSettings, test } from "./panels-area-help";
+import { expect } from "./test";
 
 // Faster, and nothing is missed: how things move is in panels-motion.spec.ts.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
-
-const sections = (page: Page) =>
-  page.getByRole("navigation", { name: "Settings" });
-
-const showSettings = async (page: Page) => {
-  await button(page, "Settings").click();
-  await expect(sections(page)).toBeVisible();
-};
 
 test("each language is named in itself and marked as such, so a screen reader pronounces it right", async ({
   area,

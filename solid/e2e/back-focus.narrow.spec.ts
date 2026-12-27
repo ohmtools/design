@@ -1,20 +1,9 @@
-import type { Locator, Page } from "@playwright/test";
-import { expectDepth, title } from "./back-help";
+import type { Locator } from "@playwright/test";
+import { expectDepth, expectFocusWithin, holdEscape, title } from "./back-help";
 import { button, expect, field, test } from "./test";
-
-const expectFocusWithin = (element: Locator) =>
-  expect
-    .poll(() => element.evaluate((one) => one.contains(document.activeElement)))
-    .toBe(true);
 
 const showsRing = (element: Locator) =>
   element.evaluate((one) => one.matches(":focus-visible"));
-
-/** The key stays down: the browser repeats it */
-async function holdEscape(page: Page) {
-  for (let i = 0; i < 5; i++) await page.keyboard.down("Escape");
-  await page.keyboard.up("Escape");
-}
 
 test("a turn is no closing: what opened the page gets the focus once the sheet it became closes", async ({
   open,

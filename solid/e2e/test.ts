@@ -46,6 +46,10 @@ export const button = (page: Page | Locator, name: string) =>
 export const field = (page: Page | Locator, name: string) =>
   page.getByRole("textbox", { name, exact: true });
 
+/** Has it, or something in it, the focus? */
+export const hasFocus = (element: Locator) =>
+  element.evaluate((one) => one.contains(document.activeElement));
+
 /** What a toast says. For screen readers its text may stand a second time in a hidden live region. */
 export const toast = (page: Page, text: string | RegExp) =>
   page

@@ -1,15 +1,8 @@
-import type { Page } from "@playwright/test";
-import { expectDepth, title } from "./back-help";
+import { expectDepth, expectNextBackToLeaveTheApp, title } from "./back-help";
 import { button, expect, test } from "./test";
 
 const TURNED = { width: 844, height: 390 };
 const UPRIGHT = { width: 390, height: 844 };
-
-async function expectNextBackToLeaveTheApp(page: Page) {
-  await expectDepth(page, 0);
-  await page.goBack();
-  await expect(page).toHaveURL("about:blank");
-}
 
 test("back leaves a panel's sub view before the panel, and the app only when nothing covers it", async ({
   open,

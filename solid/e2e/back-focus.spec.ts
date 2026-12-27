@@ -1,22 +1,11 @@
-import type { Locator, Page } from "@playwright/test";
-import { expectDepth, title } from "./back-help";
+import type { Page } from "@playwright/test";
+import { expectDepth, expectFocusWithin, holdEscape, title } from "./back-help";
 import { settled } from "./look-checks";
 import { popup } from "./popup-help";
 import { button, expect, field, test } from "./test";
 
 const region = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
-
-const expectFocusWithin = (element: Locator) =>
-  expect
-    .poll(() => element.evaluate((one) => one.contains(document.activeElement)))
-    .toBe(true);
-
-/** The key stays down: the browser repeats it */
-async function holdEscape(page: Page) {
-  for (let i = 0; i < 5; i++) await page.keyboard.down("Escape");
-  await page.keyboard.up("Escape");
-}
 
 test("a page that closes gives the focus back to what opened it, whichever way it is left", async ({
   open,

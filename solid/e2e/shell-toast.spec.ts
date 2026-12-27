@@ -1,18 +1,6 @@
 import type { Page } from "@playwright/test";
 import { button, expect, field, restingBox, test, toast } from "./test";
-
-/** The toast's own box: the outermost one around its text that has a border */
-async function toastBox(page: Page, text: string) {
-  const title = toast(page, text);
-  await restingBox(title);
-  return title.evaluate((element) => {
-    let box = element;
-    while (parseFloat(getComputedStyle(box).borderTopWidth) === 0)
-      box = box.parentElement!;
-    const { left, right, top, bottom } = box.getBoundingClientRect();
-    return { left, right, top, bottom };
-  });
-}
+import { toastBox } from "./shell-toast-help";
 
 test("a toast is in the corner at the bottom right, on phones as wide as the screen above the bar", async ({
   open,

@@ -1,9 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
-import { button, expect, field, restingBox, test as base } from "./test";
-
-const test = base.extend<{ area: Page }>({
-  area: async ({ open }, use) => use(await open("panels-area")),
-});
+import { sections, showSettings, test } from "./panels-area-help";
+import { button, expect, field, restingBox } from "./test";
 
 // Faster, and nothing is missed: how things move is in panels-motion.spec.ts.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
@@ -19,16 +16,8 @@ const dialog = (page: Page) =>
 const ownPage = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
 
-const sections = (page: Page) =>
-  page.getByRole("navigation", { name: "Settings" });
-
 const section = (page: Page, name: string | RegExp) =>
   sections(page).getByRole("button", { name });
-
-const showSettings = async (page: Page) => {
-  await button(page, "Settings").click();
-  await expect(sections(page)).toBeVisible();
-};
 
 const under = async (one: Locator, other: Locator) =>
   (await restingBox(one)).y - (await restingBox(other)).y;

@@ -1,6 +1,6 @@
 import type { Locator } from "@playwright/test";
-import { button, expect, field, restingBox } from "./test";
-import { test, panel, width, hasFocus } from "./panels-help";
+import { button, expect, field, hasFocus, restingBox } from "./test";
+import { test, panel, width } from "./panels-help";
 
 // Faster, and nothing is missed: how panels move is in panels-motion.spec.ts.
 test.use({ contextOptions: { reducedMotion: "reduce" } });

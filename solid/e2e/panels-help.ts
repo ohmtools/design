@@ -13,6 +13,3 @@ export const panel = (page: Page, name: string) =>
 
 export const width = async (element: Locator) =>
   Math.round((await restingBox(element)).width);
-
-export const hasFocus = (element: Locator) =>
-  element.evaluate((one) => one.contains(document.activeElement));

@@ -1,12 +1,5 @@
-import type { Page } from "@playwright/test";
-import { expectDepth, title } from "./back-help";
+import { expectDepth, expectNextBackToLeaveTheApp, title } from "./back-help";
 import { button, expect, test } from "./test";
-
-async function expectNextBackToLeaveTheApp(page: Page) {
-  await expectDepth(page, 0);
-  await page.goBack();
-  await expect(page).toHaveURL("about:blank");
-}
 
 test("a page closed another way takes its entry back, so no back press does nothing", async ({
   open,

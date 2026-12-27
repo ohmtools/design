@@ -1,18 +1,5 @@
-import type { Page } from "@playwright/test";
-import { button, expect, restingBox, test, toast } from "./test";
-
-/** The toast's own box: the outermost one around its text that has a border */
-async function toastBox(page: Page, text: string) {
-  const title = toast(page, text);
-  await restingBox(title);
-  return title.evaluate((element) => {
-    let box = element;
-    while (parseFloat(getComputedStyle(box).borderTopWidth) === 0)
-      box = box.parentElement!;
-    const { left, right, top, bottom } = box.getBoundingClientRect();
-    return { left, right, top, bottom };
-  });
-}
+import { button, expect, test, toast } from "./test";
+import { toastBox } from "./shell-toast-help";
 
 test("a screen reader finds the app's name as the one heading of the first level and hears of toasts in a region with a name", async ({
   open,

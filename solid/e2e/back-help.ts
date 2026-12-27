@@ -1,5 +1,5 @@
-import type { Page } from "@playwright/test";
-import { expect } from "./test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, hasFocus } from "./test";
 
 export const title = (page: Page, name: string) =>
   page.getByRole("heading", { name, exact: true });
@@ -21,3 +21,18 @@ export const expectDepth = (page: Page, depth: number) =>
       ),
     )
     .toBe(depth);
+
+export async function expectNextBackToLeaveTheApp(page: Page) {
+  await expectDepth(page, 0);
+  await page.goBack();
+  await expect(page).toHaveURL("about:blank");
+}
+
+export const expectFocusWithin = (element: Locator) =>
+  expect.poll(() => hasFocus(element)).toBe(true);
+
+/** The key stays down: the browser repeats it */
+export async function holdEscape(page: Page) {
+  for (let i = 0; i < 5; i++) await page.keyboard.down("Escape");
+  await page.keyboard.up("Escape");
+}
