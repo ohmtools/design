@@ -146,6 +146,32 @@ test("the arrow keys go on into the next month, paging leaves the focus on its b
   await expect.element(next).toHaveFocus();
 });
 
+// UI SDK looks a moment after a day is there whether it can take the focus.
+test("a month turned at once is silent, too", async () => {
+  renderInApp(() => <Calendar value="2026-12-31" onValueChange={() => {}} />);
+  screen.getByRole("button", { name: "Next month" }).click();
+  flush();
+  expect(day("Thursday, December 31, 2026")).not.toHaveAttribute("tabindex");
+  await new Promise((resolve) => setTimeout(resolve, 50));
+});
+
+test("the arrow keys go over the end of a month within a week, there and back", async () => {
+  renderInApp(() => <Calendar value="2026-12-31" onValueChange={() => {}} />);
+  day("Thursday, December 31, 2026").focus();
+  await userEvent.keyboard("{ArrowRight}");
+  await expect
+    .element(page.getByRole("gridcell", { name: "Friday, January 1, 2027" }))
+    .toHaveFocus();
+  await expect.element(page.getByText("January 2027")).toBeVisible();
+  await userEvent.keyboard("{ArrowLeft}");
+  await expect
+    .element(
+      page.getByRole("gridcell", { name: "Thursday, December 31, 2026" }),
+    )
+    .toHaveFocus();
+  await expect.element(page.getByText("December 2026")).toBeVisible();
+});
+
 test("paging back is silent, and a week that both months show is one row", async () => {
   renderInApp(() => <Calendar value="2026-12-10" onValueChange={() => {}} />);
   const back = page.getByRole("button", { name: "Previous month" });
