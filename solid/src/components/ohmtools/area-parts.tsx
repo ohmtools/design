@@ -87,7 +87,7 @@ export function LateArea<Key extends string>(props: AreaProps<Key>) {
       <div
         ref={(element) => (frame = element)}
         tabindex={-1}
-        class="grid h-full min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] outline-none wide:grid-cols-[15rem_minmax(0,1fr)] wide:short:grid-cols-[11.5rem_minmax(0,1fr)]"
+        class="grid h-full min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] outline-none wide:grid-cols-[15rem_minmax(0,1fr)] wide:short:grid-cols-[11.5rem_minmax(0,1fr)]"
       >
         <Show when={!isDialog()}>
           <PageHeader title={pageTitle()} onBack={goBack} />

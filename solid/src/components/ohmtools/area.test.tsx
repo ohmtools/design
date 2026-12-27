@@ -2,7 +2,7 @@ import { captureArtifact } from "../../../test/capture";
 import { render } from "@solidjs/testing-library";
 import { Info } from "@lucide/solid";
 import { createMemo, createSignal, flush } from "solid-js";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { createArea } from "~/lib/ohmtools/open-state";
 import { AppShell } from "./app-shell";
@@ -209,3 +209,37 @@ test.each([
     await expect.poll(() => section().scrollTop).toBeGreaterThan(100);
   },
 );
+
+test("a section with a long name stays within a phone's window with large text", async () => {
+  await page.viewport(360, 740);
+  document.documentElement.style.fontSize = "200%";
+  onTestFinished(() => void (document.documentElement.style.fontSize = ""));
+  const settings = createArea<"constants">();
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <Area
+        {...settings.area}
+        title="Settings"
+        sections={[
+          {
+            value: "constants",
+            icon: Info,
+            label: "Physikalische Konstanten",
+            content: () => (
+              <button type="button" class="w-full">
+                Reset
+              </button>
+            ),
+          },
+        ]}
+      />
+    </AppShell>
+  ));
+  change(() => settings.show("constants"));
+  const inside = page.getByRole("button", { name: "Reset" });
+  await expect.element(inside).toBeVisible();
+  // It comes in from the side.
+  await expect
+    .poll(() => inside.element().getBoundingClientRect().right)
+    .toBeLessThanOrEqual(360);
+});
