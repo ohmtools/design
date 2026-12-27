@@ -1,6 +1,12 @@
+import { createResizeObserver } from "@solid-primitives/resize-observer";
 import { type ComponentProps, type JSX } from "@solidjs/web";
 import * as TabsPrimitive from "@ui-sdk/solid/tabs";
-import { createContext, createEffect, useContext } from "solid-js";
+import {
+  createContext,
+  createEffect,
+  createSignal,
+  useContext,
+} from "solid-js";
 
 import { DURATION_IN, EASE, wantsLessMotion } from "~/lib/ohmtools/motion";
 import { cn } from "~/lib/utils";
@@ -22,6 +28,9 @@ const Tabs = <Value extends string>(props: TabsProps<Value>) => (
   />
 );
 
+/** In px, around the tabs of a row: room for the ring of the focus */
+const PADDING = 3;
+
 const MarkContext = createContext<(mark: HTMLElement) => void>();
 
 type TabsListProps = Omit<
@@ -32,17 +41,23 @@ type TabsListProps = Omit<
 };
 
 const TabsList = (props: TabsListProps) => {
+  const [list, setList] = createSignal<HTMLElement>();
   let last: HTMLElement | undefined;
+  createResizeObserver(list, () => last && showTabOf(last));
   const glideTo = (mark: HTMLElement) => {
-    if (last?.isConnected && !wantsLessMotion()) glide(last, mark);
+    const from = last;
     last = mark;
+    if (!from?.isConnected) return;
+    showTabOf(mark);
+    if (!wantsLessMotion()) glide(from, mark);
   };
   return (
     <MarkContext value={glideTo}>
       <TabsPrimitive.TabsList
         {...props}
+        ref={[setList, props.ref]}
         class={cn(
-          "isolate rounded-lg p-[3px] h-9 min-h-9 inline-flex w-fit items-center justify-center bg-muted text-muted-foreground",
+          "isolate rounded-lg p-[3px] h-9 min-h-9 inline-flex w-fit max-w-full items-center justify-center-safe overflow-x-auto [scrollbar-width:none] bg-muted text-muted-foreground",
           props.class,
         )}
       />
@@ -98,6 +113,18 @@ const Mark = (props: { picked: boolean }) => {
     />
   );
 };
+
+/** `scrollIntoView` would move what is around the row, too. */
+function showTabOf(mark: HTMLElement) {
+  const tab = mark.parentElement;
+  const list = tab?.closest("[role=tablist]");
+  if (!tab || !list) return;
+  const { left, right } = tab.getBoundingClientRect();
+  const row = list.getBoundingClientRect();
+  if (left < row.left + PADDING) list.scrollLeft += left - row.left - PADDING;
+  else if (right > row.right - PADDING)
+    list.scrollLeft += right - row.right + PADDING;
+}
 
 function glide(from: HTMLElement, to: HTMLElement) {
   const start = from.getBoundingClientRect();
