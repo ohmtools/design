@@ -1,5 +1,6 @@
 import { type ComponentProps } from "@solidjs/web";
 import * as TogglePrimitive from "@ui-sdk/solid/toggle";
+import { createMemo } from "solid-js";
 
 import { cn } from "~/lib/utils";
 
@@ -11,16 +12,21 @@ type ToggleGroupProps<Value extends string> = Omit<
 };
 
 /** Small buttons of which any number is pressed; they wrap onto more lines */
-const ToggleGroup = <Value extends string>(props: ToggleGroupProps<Value>) => (
-  <TogglePrimitive.ToggleGroup<Value>
-    {...props}
-    multiple
-    class={cn(
-      "rounded-md flex w-fit flex-row flex-wrap items-center gap-2",
-      props.class,
-    )}
-  />
-);
+const ToggleGroup = <Value extends string>(props: ToggleGroupProps<Value>) => {
+  // UI SDK forgets to tell the buttons of `disabled` if both change at once, and an array counts as changed.
+  const value = createMemo(() => props.value);
+  return (
+    <TogglePrimitive.ToggleGroup<Value>
+      {...props}
+      value={value()}
+      multiple
+      class={cn(
+        "rounded-md flex w-fit flex-row flex-wrap items-center gap-2",
+        props.class,
+      )}
+    />
+  );
+};
 
 type ToggleGroupItemProps = Omit<
   ComponentProps<typeof TogglePrimitive.Toggle>,
