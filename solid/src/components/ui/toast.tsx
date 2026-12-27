@@ -1,6 +1,5 @@
 import { createEventListener } from "@solid-primitives/event-listener";
 import { createMediaQuery } from "@solid-primitives/media";
-import { createResizeObserver } from "@solid-primitives/resize-observer";
 import {
   CircleCheck,
   Info,
@@ -11,14 +10,7 @@ import {
 } from "@lucide/solid";
 import { type ComponentProps, Dynamic } from "@solidjs/web";
 import * as ToastPrimitive from "@ui-sdk/solid/toast";
-import {
-  createSignal,
-  For,
-  onCleanup,
-  onSettled,
-  Show,
-  useContext,
-} from "solid-js";
+import { createSignal, For, onSettled, Show, useContext } from "solid-js";
 import { Button } from "~/components/ui/button";
 import { QUERIES } from "~/lib/ohmtools/steps";
 import { centeredToast, toast } from "~/lib/ohmtools/toasts";
@@ -103,37 +95,35 @@ function Toaster(
   const hover = createMediaQuery(QUERIES.hover);
   const hasKey = (item: ToastPrimitive.ToastData) =>
     hover() && (item.action !== undefined || item.duration === Infinity);
-  const [region, setRegion] = createSignal<HTMLElement>();
   const [maxVisible, setMaxVisible] = createSignal(MOST);
+  let region!: HTMLElement;
   const fit = () => {
-    const { height, top, bottom } = region()!.getBoundingClientRect();
-    if (!height) return void setMaxVisible(MOST);
+    const { length } = props.toaster.toasts();
+    if (!length) return void setMaxVisible(MOST);
+    const { top, bottom } = region.getBoundingClientRect();
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     // A stack without room above the bar begins at the margin of the opposite edge.
     const free = props.side === "bottom" ? top : innerHeight - bottom;
-    if (free >= 1.5 * rem + 1) return;
-    const { length } = props.toaster.toasts();
-    setMaxVisible((now) => Math.max(1, Math.min(now, length) - 1));
+    if (free < 1.5 * rem + 1)
+      setMaxVisible(Math.max(1, Math.min(maxVisible(), length) - 1));
   };
-  // Changed in the observer itself, the height would be observed twice in one frame.
-  let frame = 0;
-  const fitSoon = () => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(fit);
-  };
-  onCleanup(() => cancelAnimationFrame(frame));
-  createResizeObserver(region, fitSoon);
+  onSettled(() => {
+    // UI SDK writes the height of the stack there.
+    const heights = new MutationObserver(fit);
+    heights.observe(region, { attributeFilter: ["style"] });
+    return () => heights.disconnect();
+  });
   createEventListener(
     () => window,
     "resize",
     () => {
       setMaxVisible(MOST);
-      fitSoon();
+      fit();
     },
   );
   return (
     <ToastPrimitive.ToastRegion
-      ref={setRegion}
+      ref={region}
       toaster={props.toaster}
       side={props.side}
       align={props.align}
