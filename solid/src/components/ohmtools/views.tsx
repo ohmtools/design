@@ -22,7 +22,7 @@ export type View = {
 export function Views(props: {
   /** What the tabs switch, for screen readers */
   label: string;
-  views: View[];
+  views: readonly View[];
   value: string;
   onValueChange: (value: string) => void;
 }) {

@@ -58,3 +58,21 @@ test("a view that goes to a place of its own as it opens stays there", async () 
   await pick("Result");
   expect(main.scrollTop).toBeGreaterThan(2000);
 });
+
+test("the views may be a list that nobody changes, as the options of a select may", () => {
+  const views = [
+    { value: "week", label: "Week" },
+    { value: "all", label: "General" },
+  ] as const;
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <Views
+        label="Views"
+        views={views}
+        value="week"
+        onValueChange={() => {}}
+      />
+    </AppShell>
+  ));
+  expect(page.getByRole("tab").elements()).toHaveLength(2);
+});

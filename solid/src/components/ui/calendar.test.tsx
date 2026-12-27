@@ -260,3 +260,11 @@ test("today moves on with the app's clock while the calendar is open", () => {
   flush(() => void setToday("2026-10-22"));
   expect(shown()).toBe("22");
 });
+
+test("the picked days may be a list that nobody changes", () => {
+  const days: readonly string[] = ["2026-12-10", "2026-12-11"];
+  renderInApp(() => (
+    <Calendar mode="multiple" value={days} onValueChange={() => {}} />
+  ));
+  expect(document.querySelectorAll("[aria-selected=true]")).toHaveLength(2);
+});
