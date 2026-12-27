@@ -432,3 +432,25 @@ test.each(
       .toBeVisible();
   },
 );
+
+test.each(["after", "before"])(
+  "a menu opened by the arrow up begins at its last entry, pressed %s its code is there",
+  async (when) => {
+    renderInApp(() => (
+      <PopupMenu
+        title="Things"
+        trigger={(trigger) => <Button {...trigger}>Open</Button>}
+      >
+        <PopupItem onSelect={() => {}}>First</PopupItem>
+        <PopupItem onSelect={() => {}}>Last</PopupItem>
+      </PopupMenu>
+    ));
+    if (when === "after") arrive();
+    (control("menu").element() as HTMLElement).focus();
+    await userEvent.keyboard("{ArrowUp}");
+    arrive();
+    await expect
+      .element(page.getByRole("menuitem", { name: "Last" }), { timeout: 5000 })
+      .toHaveFocus();
+  },
+);
