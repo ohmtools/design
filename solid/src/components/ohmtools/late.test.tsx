@@ -413,3 +413,22 @@ test.each(Object.entries(KINDS))(
     expect(artifact).toHaveNoDiagnostics();
   },
 );
+
+test.each(
+  (["menu", "select"] as const).flatMap((kind) => [
+    [kind, "after"] as const,
+    [kind, "before"] as const,
+  ]),
+)(
+  "%s: the arrow down opens it, pressed %s its code is there",
+  async (kind, when) => {
+    renderInApp(() => <div class="p-24">{KINDS[kind]()}</div>);
+    if (when === "after") arrive();
+    (control(kind).element() as HTMLElement).focus();
+    await userEvent.keyboard("{ArrowDown}");
+    arrive();
+    await expect
+      .element(page.getByText("Entry", { exact: true }), { timeout: 5000 })
+      .toBeVisible();
+  },
+);
