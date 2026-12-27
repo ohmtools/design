@@ -1,6 +1,6 @@
 import { createSignal, flush } from "solid-js";
 import { expect, onTestFinished, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { BOTTOM_BAR } from "~/lib/ohmtools/bottom-bar";
 import { toast } from "~/lib/ohmtools/toasts";
 import { renderInApp } from "../../../test/render-in-app";
@@ -126,4 +126,43 @@ test("a finger that misses the button of a toast by a few pixels still hits it",
     force: true,
   });
   await expect.poll(() => undo.mock.calls.length).toBe(1);
+});
+
+test("a double press on the button of a toast does not press that of the toast that moves into its place", async () => {
+  await page.viewport(1280, 800);
+  renderInApp(() => <Toasters />);
+  onTestFinished(() => void toast.dismiss());
+  const undone: string[] = [];
+  for (const name of ["Maths", "Physics"])
+    toast(`${name} deleted`, {
+      duration: Infinity,
+      action: { label: "Undo", onAction: () => void undone.push(name) },
+    });
+  await expect.element(page.getByText("Physics deleted")).toBeVisible();
+  const lowest = () =>
+    Math.max(
+      ...[...document.querySelectorAll("li")].map(
+        (one) => one.getBoundingClientRect().bottom,
+      ),
+    );
+  await expect.poll(lowest).toBe(800 - 24);
+  const button = page
+    .getByRole("listitem")
+    .filter({ hasText: "Physics" })
+    .getByRole("button", { name: "Undo" });
+  const { x, y, width, height } = button.element().getBoundingClientRect();
+  const position = { x: x + width / 2, y: y + height / 2 };
+  const press = () => userEvent.click(document.documentElement, { position });
+  // On a busy machine two presses would lie too far apart.
+  vi.spyOn(performance, "now").mockReturnValue(performance.now());
+  onTestFinished(() => void vi.restoreAllMocks());
+  await press();
+  await expect
+    .poll(() => {
+      const there = document.elementFromPoint(position.x, position.y);
+      return there?.closest("li")?.textContent;
+    })
+    .toContain("Maths");
+  await press();
+  expect(undone).toEqual(["Physics"]);
 });

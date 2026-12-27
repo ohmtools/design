@@ -181,6 +181,7 @@ function Toaster(
       {(item) => (
         <ToastPrimitive.Toast
           data-id={item.id}
+          data-surface=""
           class="absolute inset-x-0 flex h-(--toast-height) popup-glass [translate:var(--toast-swipe-x,0px)_calc(var(--y)+var(--toast-swipe-y,0px))] flex-wrap items-center gap-1.5 rounded-lg border border-foreground/30 p-4 text-sm text-popover-foreground transition-[translate,opacity] duration-(--duration-out) ease-move outline-none select-none [--offset:calc(var(--toast-offset)+var(--toast-index)*0.75rem)] group-data-[side=bottom]/toaster:bottom-0 group-data-[side=bottom]/toaster:[--y:calc(-1*var(--offset))] group-data-[side=top]/toaster:top-0 group-data-[side=top]/toaster:[--y:var(--offset)] focus-visible:ring-3 focus-visible:ring-ring/50 data-ending-style:opacity-0 data-ending-style:duration-200 data-starting-style:opacity-0 group-data-[side=bottom]/toaster:data-starting-style:[--y:100%] group-data-[side=top]/toaster:data-starting-style:[--y:-100%] data-swiping:transition-none"
         >
           <Dynamic
