@@ -1,4 +1,4 @@
-import { expectInWindow, popup } from "./popup-help";
+import { entry, expectInWindow, popup, select } from "./popup-help";
 import { button, expect, field, restingBox, test } from "./test";
 
 // Popups are here what they are on wide screens, but a finger opens them and the window may be low.
@@ -35,4 +35,20 @@ test("on a phone on its side popups fit the window, and their last button can be
   await expect(page.getByText("0 cancelled, 1 saved, 1 deleted")).toBeVisible();
   await button(page, "Read").click();
   await expectInWindow(page, await restingBox(popup(page, "Lines")));
+});
+
+test("on a tablet what a finger hits in a popup is as high as on a phone", async ({
+  open,
+}) => {
+  for (const [scene, opener, name] of [
+    ["popup-lists", "Actions", "Rename"],
+    ["popup-lists", "Day", "Day 40"],
+    ["popup-dialogs", "Edit item", "Save"],
+    ["popup-dialogs", "Long question", "Delete"],
+  ] as const) {
+    const page = await open(scene);
+    await button(page, opener).or(select(page, opener)).tap();
+    const { height } = await restingBox(entry(page, name));
+    expect.soft(height, name).toBeGreaterThanOrEqual(44);
+  }
 });
