@@ -1,4 +1,3 @@
-import { useWindowSize } from "@solid-primitives/resize-observer";
 import { bindViewport } from "@ui-sdk/core";
 import {
   type Accessor,
@@ -9,19 +8,14 @@ import {
   flush,
   onCleanup,
 } from "solid-js";
-import { controlAt } from "~/lib/ohmtools/controls";
 import { createGathered } from "~/lib/ohmtools/gathered";
-import {
-  focusQuietly,
-  homeIn,
-  lastInput,
-  topmost,
-} from "~/lib/ohmtools/last-used";
+import { focusHome, topmost } from "~/lib/ohmtools/last-used";
 import { createLevel } from "~/lib/ohmtools/level";
 import { createOpening, type Opening } from "~/lib/ohmtools/opening";
-import { createStep, currentStep } from "~/lib/ohmtools/steps";
+import { createStep } from "~/lib/ohmtools/steps";
 import { swipeAway } from "~/lib/ohmtools/swipe";
-import { type FirstFocus, firstFocus } from "./popup-focus";
+import { coverRest } from "./popup-drawer";
+import { type FirstFocus, firstFocus, keepFocusInSight } from "./popup-focus";
 
 export type PopupOptions = {
   /** Where it is from compact on: at its trigger, in the middle of the window or at its right edge */
@@ -45,63 +39,6 @@ let spent: Event | undefined;
 const isSpent = (event: Event | undefined) =>
   event !== undefined &&
   (event === spent || (event instanceof KeyboardEvent && event.repeat));
-
-/**
- * A phone's drawer comes under a mouse that still holds the button it opened from. UI SDK would take the release
- * for one on the entry there, as after drawing the mouse onto it: over the button it counts only as on the popup.
- */
-let pressed: Element | undefined;
-window.addEventListener(
-  "pointerdown",
-  ({ target }) => (pressed = controlAt(target)),
-  true,
-);
-window.addEventListener(
-  "pointerup",
-  (event) => {
-    const opener = pressed;
-    pressed = undefined;
-    const button = opener?.getBoundingClientRect();
-    const target = event.target as Element;
-    const popup = target.closest("[data-popup]");
-    if (!button || !popup || popup === target || popup.contains(opener!))
-      return;
-    const { clientX: x, clientY: y } = event;
-    const isOver =
-      x >= button.left &&
-      x <= button.right &&
-      y >= button.top &&
-      y <= button.bottom;
-    if (!isOver) return;
-    event.stopImmediatePropagation();
-    popup.dispatchEvent(new PointerEvent("pointerup", event));
-  },
-  true,
-);
-
-window.addEventListener("pointercancel", () => (pressed = undefined), true);
-
-/** Does it once the press that is still going on is over, with its click; the returned function ends it. */
-function afterPress(start: () => () => void) {
-  if (!pressed) return start();
-  let end: (() => void) | undefined;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const stop = new AbortController();
-  const release = () => {
-    stop.abort();
-    timer = setTimeout(() => (end = start()));
-  };
-  for (const type of ["pointerup", "pointercancel"])
-    window.addEventListener(type, release, {
-      capture: true,
-      signal: stop.signal,
-    });
-  return () => {
-    stop.abort();
-    clearTimeout(timer);
-    end?.();
-  };
-}
 
 type Shown = {
   order: number;
@@ -132,58 +69,26 @@ function createUnder(popup: Accessor<Shown | undefined>) {
   });
 }
 
-/** As UI SDK itself: what speaks up goes on doing so. */
-const SPEAKS =
-  "[data-slot=toast-region], [aria-live], [role=status], [role=alert], [role=log], output";
-
-/** Makes all but `one` and what speaks `inert`, in the landmark `main` its parts; the returned function ends it. */
-function makeRestInert(one: Element) {
-  const rest = (within: Element): Element[] =>
-    [...within.children].flatMap((other) => {
-      if (other === one || other.matches(SPEAKS)) return [];
-      const isKept =
-        other.contains(one) ||
-        other.matches("main") ||
-        other.querySelector(`main, ${SPEAKS}`);
-      return isKept ? rest(other) : [other];
-    });
-  const changed = rest(document.body).filter(
-    (other) => !other.hasAttribute("inert"),
-  );
-  for (const other of changed) other.toggleAttribute("inert", true);
-  return () => {
-    for (const other of changed) other.removeAttribute("inert");
-  };
-}
-
-function isInSight(one: Element) {
-  const { left, top, width, height } = one.getBoundingClientRect();
-  return one.contains(
-    document.elementFromPoint(left + width / 2, top + height / 2),
-  );
-}
-
 /** What every popup does: spread `root` and `content` on UI SDK's parts and put a `PopupFrame` in. */
 export function createPopup(options: PopupOptions) {
   const step = createStep();
   const narrow = createMemo(() => step() === "narrow");
   const leavable = () => options.leavable?.() ?? true;
   const page = () => options.page?.() ?? false;
+  const isPage = () => page() && narrow();
   const opening = createOpening(options.open);
   const lastOpening = createMemo<Opening | undefined>(
     (before) => opening() ?? before,
   );
   const shown = createMemo<Shown | undefined>(() => {
     const now = opening();
-    return (
-      now && {
-        order: now.order,
-        place: options.place,
-        isPage: page() && narrow(),
-      }
-    );
+    return now && { order: now.order, place: options.place, isPage: isPage() };
   });
   const under = createUnder(shown);
+  const isOnTop = () => {
+    const own = shown();
+    return !!own && popups().every(({ order }) => order <= own.order);
+  };
 
   /** What the app does as it closes may take the popup away, too. */
   let isGone = false;
@@ -199,17 +104,13 @@ export function createPopup(options: PopupOptions) {
     return !options.open();
   };
 
-  const leaveWithFocus = (event?: Event) => {
-    if (leavable()) options.onOpenChange(false, event);
-  };
-
   const onOpenChange = (open: boolean, { reason, event, cancel }: Change) => {
     // The dialog it is declared in closes: it goes along, and nobody has left it.
     if (reason === "parent-close") return;
     if (reason === "focus-out") {
       // An effect may have moved the focus, and there is no `flush` in one: `open` follows later.
       cancel();
-      leaveWithFocus(event);
+      if (leavable()) options.onOpenChange(false, event);
       return;
     }
     if (open) {
@@ -220,20 +121,6 @@ export function createPopup(options: PopupOptions) {
   };
 
   let surface: HTMLElement | undefined;
-  /** Has somebody scrolled away from what has the focus? */
-  let isFocusLeft = false;
-  const lookForFocus = () => {
-    // Turning the phone scrolls, too, and a drawer that comes in is still out of the window.
-    if ((currentStep() === "narrow") !== narrow()) return;
-    if (surface?.getAnimations().length) return;
-    const focused = document.activeElement;
-    isFocusLeft = !!focused && !isInSight(focused);
-  };
-  const showFocused = () => {
-    const focused = document.activeElement;
-    if (surface !== focused && surface?.contains(focused))
-      focused?.scrollIntoView({ block: "nearest" });
-  };
   /** What a phone's camera takes at its sides: UI SDK knows one distance to all edges. */
   const [camera, setCamera] = createSignal(0);
   createLevel(() => {
@@ -241,7 +128,7 @@ export function createPopup(options: PopupOptions) {
     return (
       now && {
         layer: "popup",
-        isPage: page() && narrow(),
+        isPage: isPage(),
         opening: now,
         back: (shownByBrowser) => {
           if (surface && shownByBrowser) surface.dataset.still = "";
@@ -260,54 +147,17 @@ export function createPopup(options: PopupOptions) {
     surface?.style.removeProperty("--sheet-exit");
   });
 
-  const windowSize = useWindowSize();
-  createEffect(
-    () => ({
-      narrow: narrow(),
-      width: windowSize.width,
-      height: windowSize.height,
-      isOpen: options.open(),
-      anchor: options.open() ? options.anchor?.() : undefined,
-    }),
-    ({ narrow, width, height, isOpen, anchor }, before) => {
-      const isSame =
-        before?.narrow === narrow &&
-        before.width === width &&
-        before.height === height;
-      if (!before || isSame || !isOpen) return;
-      if (!narrow) anchor?.scrollIntoView({ block: "nearest" });
-      if (isFocusLeft) return;
-      showFocused();
-      // An anchored popup gets its height with the next picture.
-      requestAnimationFrame(() => requestAnimationFrame(showFocused));
-    },
-  );
-
-  // UI SDK leaves a drawer's button free, and decides at the opening whether Tab closes a popup or stays in it.
-  let openedNarrow: boolean | undefined;
-  createEffect(
-    () => ({
-      isOpen: opening() !== undefined,
-      narrow: narrow(),
-      isTop: popups().every(({ order }) => order <= (shown()?.order ?? 0)),
-    }),
-    ({ isOpen, narrow, isTop }) => {
-      openedNarrow = isOpen ? (openedNarrow ?? narrow) : undefined;
-      if (options.place !== "anchored" || !isOpen || !isTop) return undefined;
-      const element = surface;
-      if (narrow) return element && afterPress(() => makeRestInert(element));
-      if (!openedNarrow) return undefined;
-      const follow = (event: FocusEvent) => {
-        if (
-          lastInput() === "keyboard" &&
-          !surface?.contains(event.target as Node)
-        )
-          leaveWithFocus(event);
-      };
-      document.addEventListener("focusin", follow);
-      return () => document.removeEventListener("focusin", follow);
-    },
-  );
+  const watchFocus = keepFocusInSight({
+    surface: () => surface,
+    isOpen: options.open,
+    narrow,
+    anchor: options.anchor,
+  });
+  if (options.place === "anchored")
+    coverRest(
+      () => surface,
+      () => narrow() && isOnTop(),
+    );
 
   return {
     opening,
@@ -338,19 +188,7 @@ export function createPopup(options: PopupOptions) {
     content: {
       ref: (element: HTMLElement) => {
         surface = element;
-        // `scroll` does not bubble.
-        element.addEventListener("scroll", lookForFocus, true);
-        let isTab = false;
-        element.addEventListener(
-          "keydown",
-          ({ key }) => (isTab = key === "Tab"),
-          true,
-        );
-        element.addEventListener("focusin", () => {
-          isFocusLeft = false;
-          // UI SDK turns round at the ends without scrolling.
-          if (isTab && lastInput() === "keyboard") showFocused();
-        });
+        watchFocus(element);
       },
       "data-popup": options.place,
       get "data-page"() {
@@ -362,11 +200,7 @@ export function createPopup(options: PopupOptions) {
       get "data-over"() {
         return under();
       },
-      finalFocus: () => {
-        const next = homeIn(topmost(), lastOpening()?.opener());
-        if (next) focusQuietly(next);
-        return next;
-      },
+      finalFocus: () => focusHome(topmost(), lastOpening()?.opener()),
     },
     /** For the time the content is there */
     attach() {

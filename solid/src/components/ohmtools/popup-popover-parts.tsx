@@ -1,12 +1,20 @@
+import { createEventListener } from "@solid-primitives/event-listener";
 import type { JSX } from "@solidjs/web";
-import { createEffect, createSignal, Loading, onSettled, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Loading,
+  onSettled,
+  Show,
+} from "solid-js";
 import {
   Popover,
   PopoverContent,
   PopoverTitle,
   PopoverTrigger,
 } from "~/components/ui/popover";
-import { lastInput } from "~/lib/ohmtools/last-used";
+import { lastInput, topmost } from "~/lib/ohmtools/last-used";
 import { cn } from "~/lib/utils";
 import { PopupFrame, PopupPlace } from "./popup-frame";
 import { createPopup } from "./popup-root";
@@ -50,6 +58,23 @@ export function LatePopover(
     onOpenChange: (open, event) => props.onOpenChange(open, event),
     anchor: () => (props.anchor instanceof Element ? props.anchor : trigger()),
   });
+  // UI SDK decides at the opening whether a popover closes as Tab leads out of it: opened as a drawer it does not.
+  const openedNarrow = createMemo<boolean | undefined>(
+    (before) => popup.opening() && (before ?? popup.narrow()),
+  );
+  createEventListener(
+    () => (openedNarrow() && !popup.narrow() ? document : undefined),
+    "focusin",
+    (event) => {
+      const surface = popup.surface();
+      if (
+        lastInput() === "keyboard" &&
+        surface === topmost() &&
+        !surface?.contains(event.target as Node)
+      )
+        props.onOpenChange(false, event);
+    },
+  );
   const gap = () => (props.hasTrigger ? 4 : 8);
   const [missing, setMissing] = createSignal(0);
   /** UI SDK moves it only along its anchor: with room on neither side it would run over the window's edge. */

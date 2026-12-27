@@ -117,8 +117,7 @@ function findLostFocus() {
     isLeft || canHaveFocus(one) ? !top?.contains(place ?? one) : !place && !top
   )
     return;
-  const next = homeIn(place && canHaveFocus(place) ? place : top);
-  if (next) focusQuietly(next);
+  focusHome(place && canHaveFocus(place) ? place : top);
 }
 
 /** What lies on top of the app and can be used: a popup over all else, also an editor's in the page */
@@ -129,11 +128,18 @@ export const topmost = () => {
   return usable.findLast((one) => "popup" in one.dataset) ?? usable.at(-1);
 };
 
-/** Where the focus belongs in `place`: to `wanted`, else to what was used last, else to what scrolls in it */
-export const homeIn = (place: HTMLElement | undefined, wanted?: HTMLElement) =>
-  lastUsedIn(place, wanted) ??
-  place?.querySelector<HTMLElement>(SCROLLERS) ??
-  place;
+/** Gives the focus in `place` to `wanted`, else to what was used last, else to what scrolls in it */
+export function focusHome(
+  place: HTMLElement | undefined,
+  wanted?: HTMLElement,
+) {
+  const home =
+    lastUsedIn(place, wanted) ??
+    place?.querySelector<HTMLElement>(SCROLLERS) ??
+    place;
+  if (home) focusQuietly(home);
+  return home;
+}
 
 export const lastUsedIn = (
   place: HTMLElement | undefined,
