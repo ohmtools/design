@@ -118,3 +118,20 @@ test("on paper, narrower than the window, nothing of the views is cut off", asyn
   });
   expect(cutOff).toBeLessThanOrEqual(0);
 });
+
+test("two sidebars that are open are both open again once the page is printed", async ({
+  open,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1680, height: 900 });
+  await open("panels");
+  const both = [button(page, "Groups"), button(page, "Notes")];
+  for (const one of both) {
+    await one.click();
+    await expect(one).toHaveAttribute("aria-pressed", "true");
+  }
+  await page.pdf({ format: "A4" });
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  for (const one of both)
+    await expect(one).toHaveAttribute("aria-pressed", "true");
+});
