@@ -123,3 +123,23 @@ test("a tab and a toggle that are off are dimmed as every other control that is"
     "Exam",
   ]);
 });
+
+test("tabs in a row stay within its width and scroll", () => {
+  render(() => (
+    <div style={{ display: "flex", width: "300px" }}>
+      <Tabs value="0" onValueChange={() => {}}>
+        <TabsList aria-label="Scale">
+          <For each={["0", "1", "2", "3", "4", "5"]}>
+            {(value) => (
+              <TabsTrigger value={value}>
+                A rather long name {value}
+              </TabsTrigger>
+            )}
+          </For>
+        </TabsList>
+      </Tabs>
+    </div>
+  ));
+  const list = screen.getByRole("tablist", { name: "Scale" });
+  expect(list.getBoundingClientRect().width).toBeLessThanOrEqual(300);
+});
