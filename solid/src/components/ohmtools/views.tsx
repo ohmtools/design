@@ -1,5 +1,12 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, For, untrack, useContext } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createRenderEffect,
+  For,
+  untrack,
+  useContext,
+} from "solid-js";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { slideIn } from "~/lib/ohmtools/motion";
 import { ShellContext } from "./shell-context";
@@ -22,6 +29,15 @@ export function Views(props: {
   const { main, viewsScroller } = useContext(ShellContext);
   const order = createMemo(() => props.views.map(({ value }) => value));
 
+  // Before every other effect: one of a view may scroll to a place of its own.
+  createRenderEffect(
+    () => props.value,
+    (picked, before) => {
+      const element = untrack(main);
+      if (element && before !== undefined && before !== picked)
+        element.scrollTop = 0;
+    },
+  );
   createEffect(
     () => ({ picked: props.value, order: order(), main: main() }),
     ({ picked, order, main }, before) => {
