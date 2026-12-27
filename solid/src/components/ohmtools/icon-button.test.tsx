@@ -137,3 +137,18 @@ test("an icon button whose tooltip is only its name says that once, not again as
   await expect.element(icon).toHaveAccessibleName("Delete");
   await expect.element(icon).not.toHaveAccessibleDescription();
 });
+
+test("an icon button of the type `submit` sends its form, with its tooltip, too", async () => {
+  const onSubmit = vi.fn((event: Event) => event.preventDefault());
+  renderInApp(() => (
+    <form onSubmit={onSubmit}>
+      <IconButton type="submit" name="Send">
+        x
+      </IconButton>
+    </form>
+  ));
+  await everythingLate();
+  flush();
+  await page.getByRole("button", { name: "Send" }).click();
+  expect(onSubmit).toHaveBeenCalledOnce();
+});
