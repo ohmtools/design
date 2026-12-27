@@ -1,6 +1,7 @@
-import { flush } from "solid-js";
-import { expect, onTestFinished, test } from "vitest";
+import { createSignal, flush } from "solid-js";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { BOTTOM_BAR } from "~/lib/ohmtools/bottom-bar";
 import { toast } from "~/lib/ohmtools/toasts";
 import { renderInApp } from "../../../test/render-in-app";
 import { Toasters } from "./toast";
@@ -38,4 +39,44 @@ test("a toast that had no room beside a high one comes back as that goes", async
   toast.dismiss(high);
   await expect.element(named("Two")).toBeVisible();
   await expect.element(named("One")).toBeVisible();
+});
+
+test("where the browser knows no `anchor()`, as Safari before 26, a toast is above a phone's bar, too, whole in the window", async () => {
+  await page.viewport(390, 844);
+  const supports = CSS.supports.bind(CSS);
+  vi.spyOn(CSS, "supports").mockImplementation((...asked: [string]) =>
+    asked.join().includes("anchor(") ? false : supports(...asked),
+  );
+  for (const style of document.querySelectorAll("style")) {
+    const { textContent } = style;
+    style.textContent = textContent.replaceAll("anchor(--", "unknown(--");
+    onTestFinished(() => void (style.textContent = textContent));
+  }
+  const [height, setHeight] = createSignal(80);
+  const [isCovered, setIsCovered] = createSignal(false);
+  renderInApp(() => (
+    <>
+      <div
+        class={`fixed inset-x-0 bottom-0 ${BOTTOM_BAR}`}
+        style={{ height: `${height()}px` }}
+        inert={isCovered()}
+      />
+      <Toasters />
+    </>
+  ));
+  const id = toast("Copied", { duration: Infinity });
+  onTestFinished(() => void toast.dismiss(id));
+  flush();
+  const shown = page.getByRole("listitem");
+  await expect.element(shown).toBeVisible();
+  const bottom = () => shown.element().getBoundingClientRect().bottom;
+  await expect.poll(bottom).toBe(844 - 80 - 16);
+  setHeight(120);
+  await expect.poll(bottom).toBe(844 - 120 - 16);
+  setIsCovered(true);
+  await expect.poll(bottom).toBe(844 - 16);
+  setIsCovered(false);
+  await expect.poll(bottom).toBe(844 - 120 - 16);
+  await page.viewport(1280, 800);
+  await expect.poll(bottom).toBe(800 - 24);
 });

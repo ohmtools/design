@@ -11,6 +11,7 @@ import { type ComponentProps, Dynamic } from "@solidjs/web";
 import * as ToastPrimitive from "@ui-sdk/solid/toast";
 import { createSignal, For, onSettled, Show, useContext } from "solid-js";
 import { Button } from "~/components/ui/button";
+import { bottomBar, heightOf } from "~/lib/ohmtools/bottom-bar";
 import { QUERIES } from "~/lib/ohmtools/steps";
 import { toastsWithRoom } from "~/lib/ohmtools/toast-room";
 import { centeredToast, toast } from "~/lib/ohmtools/toasts";
@@ -96,6 +97,8 @@ function Toaster(
     hover() && (item.action !== undefined || item.duration === Infinity);
   const [maxVisible, setMaxVisible] = createSignal(toastsWithRoom([]));
   let region!: HTMLElement;
+  // Safari does from 26 on, Firefox from 147 on.
+  const knowsAnchors = CSS.supports("top", "anchor(--bar top)");
   onSettled(() => {
     // As large as the place that is left for the stack: above the bar, whatever that is just now
     const room = region.appendChild(document.createElement("div"));
@@ -103,7 +106,21 @@ function Toaster(
       "invisible fixed inset-x-0 top-[max(var(--margin),env(safe-area-inset-top))] bottom-[calc(var(--taken)+var(--margin))] gap-3";
     /** Also of those that have no room any more */
     const heights = new Map<string | undefined, number>();
+    let bar: HTMLElement | undefined;
+    const standOnBar = () => {
+      if (!region.querySelector("li")) return;
+      const now = bottomBar();
+      if (now !== bar) {
+        if (bar) places.unobserve(bar);
+        if (now) places.observe(now);
+        bar = now;
+      }
+      const height = `${now ? heightOf(now) : 0}px`;
+      if (region.style.getPropertyValue("--bar") !== height)
+        region.style.setProperty("--bar", height);
+    };
     const look = () => {
+      if (!knowsAnchors) standOnBar();
       for (const one of region.querySelectorAll("li"))
         heights.set(one.dataset.id, one.offsetHeight);
       setMaxVisible(
@@ -119,9 +136,17 @@ function Toaster(
     stack.observe(region, { attributeFilter: ["style"] });
     const places = new ResizeObserver(look);
     places.observe(room);
+    const bars = new MutationObserver(standOnBar);
+    if (!knowsAnchors)
+      bars.observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributeFilter: ["inert", "hidden", "data-popup", "data-page"],
+      });
     return () => {
       stack.disconnect();
       places.disconnect();
+      bars.disconnect();
     };
   });
   return (
