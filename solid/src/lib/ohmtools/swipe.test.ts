@@ -75,7 +75,7 @@ test("a drawer is let go with the finger, also if what the finger began on is go
     );
   touch("touchstart", [{ clientX: 100, clientY: 100 }]);
   touch("touchmove", [{ clientX: 100, clientY: 130 }]);
-  expect(drawer.style.translate).toBe("0px 30px");
+  expect(getComputedStyle(drawer).translate).toBe("0px 30px");
   drawer.replaceChildren("Loaded");
   touch("touchend", []);
   expect(drawer.style.translate).toBe("");

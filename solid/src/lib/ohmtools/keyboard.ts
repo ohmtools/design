@@ -1,5 +1,11 @@
 import { opensKeyboard } from "./controls";
 
+// The style sheet lifts it, so that a finger can pull a lifted drawer.
+function lower(element: HTMLElement) {
+  delete element.dataset.lifted;
+  element.style.removeProperty("--lifted");
+}
+
 type Span = { top: number; bottom: number };
 
 const GAP = 12;
@@ -41,9 +47,11 @@ export function keepFieldsAboveKeyboard(): () => void {
   let frame = 0;
 
   const lift = (element: HTMLElement, by: number) => {
-    if (lifted && lifted.element !== element)
-      lifted.element.style.translate = "";
-    element.style.translate = by ? `0 -${by}px` : "";
+    if (lifted && lifted.element !== element) lower(lifted.element);
+    if (by) {
+      element.dataset.lifted = "";
+      element.style.setProperty("--lifted", `${by}px`);
+    } else lower(element);
     lifted = by ? { element, by } : undefined;
   };
 

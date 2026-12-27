@@ -1,5 +1,6 @@
 import { expect, onTestFinished, test, vi } from "vitest";
 import { keepFieldsAboveKeyboard, liftAbove } from "./keyboard";
+import { swipeAway } from "./swipe";
 
 const WINDOW = 800;
 const lifted = (
@@ -91,7 +92,7 @@ test("a popup on the keyboard stays there while its field is scrolled out of sig
   for (const top of [300, 150, 0]) {
     scroller.scrollTop = top;
     for (let i = 0; i < 3; i++) await frame();
-    lifted.push(popup.style.translate);
+    lifted.push(popup.style.getPropertyValue("--lifted"));
   }
   expect(lifted).toEqual(["", "", ""]);
 });
@@ -106,11 +107,12 @@ test("a popup is lifted from where it comes to rest, not from where it is on its
   popup.style.translate = "";
   field.focus();
   while (popup.getAnimations().length > 0) {
-    lifted.add(popup.style.translate);
+    lifted.add(popup.style.getPropertyValue("--lifted"));
     await frame();
   }
   for (let i = 0; i < 3; i++) await frame();
-  expect([...lifted, popup.style.translate]).toEqual(["", ""]);
+  lifted.add(popup.style.getPropertyValue("--lifted"));
+  expect([...lifted]).toEqual([""]);
 });
 
 test("an error below a field's hint is lifted into sight with both", async () => {
@@ -127,4 +129,31 @@ test("an error below a field's hint is lifted into sight with both", async () =>
   const bottom = () =>
     form.querySelector("#error")!.getBoundingClientRect().bottom;
   await expect.poll(bottom).toBeLessThan(viewport.height);
+});
+
+test("a drawer that stands above the keyboard follows the finger from there", async () => {
+  showKeyboard();
+  const drawer = document.body.appendChild(document.createElement("div"));
+  onTestFinished(() => drawer.remove());
+  drawer.popover = "manual";
+  drawer.style.cssText =
+    "inset: 200px 0 auto; height: 200px; padding: 0; border: 0";
+  // The keyboard begins at 300.
+  drawer.innerHTML = `<p>New item</p><input style="margin-top: 80px" />`;
+  drawer.showPopover();
+  swipeAway(drawer, { may: () => true, leave: () => false });
+  onTestFinished(keepFieldsAboveKeyboard());
+  drawer.querySelector("input")!.focus();
+  const top = () => drawer.getBoundingClientRect().top;
+  await expect.poll(top).toBeLessThan(200);
+  const lifted = top();
+  const touch = (type: string, y: number) =>
+    drawer.firstElementChild!.dispatchEvent(
+      Object.assign(new Event(type, { bubbles: true }), {
+        touches: [{ clientX: 100, clientY: y }],
+      }),
+    );
+  touch("touchstart", 150);
+  touch("touchmove", 160);
+  expect(top()).toBeCloseTo(lifted + 10, 0);
 });

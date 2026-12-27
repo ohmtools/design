@@ -1,5 +1,9 @@
 /* One element for every popup, with two or three looks. It is shown in the top layer. */
 @layer components {
+  /* Above the on-screen keyboard */
+  [data-lifted] {
+    translate: 0 calc(-1 * var(--lifted));
+  }
   [data-popup] {
     --dim: 40%;
     @apply popup-glass text-left text-sm font-normal text-popover-foreground;
