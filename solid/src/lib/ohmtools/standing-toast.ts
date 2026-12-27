@@ -1,6 +1,6 @@
 import type { ToastOptions } from "@ui-sdk/core/toast";
 import type { JSX } from "@solidjs/web";
-import { createEffect, createSignal } from "solid-js";
+import { createEffect, createMemo, createSignal } from "solid-js";
 
 import { toast } from "./toasts";
 
@@ -14,11 +14,12 @@ export function createStandingToast<Given>(
   id: string,
   say: (given: Given) => ToastOptions<JSX.Element>,
 ): (given: Given) => () => void {
-  const [given, setGiven] = createSignal<Raised<Given>>();
+  const [raised, setRaised] = createSignal<readonly Raised<Given>[]>([]);
+  const shown = createMemo(() => raised().at(-1));
   createEffect(
     () => {
-      const raised = given();
-      return raised && say(raised.given);
+      const now = shown();
+      return now && say(now.given);
     },
     (options) => {
       if (!options) toast.dismiss(id);
@@ -27,17 +28,13 @@ export function createStandingToast<Given>(
           ...options,
           id,
           duration: Infinity,
-          onDismiss: () => void setGiven(undefined),
+          onDismiss: () => void setRaised([]),
         });
     },
   );
   return (given) => {
-    const raised = { given };
-    let before: Raised<Given> | undefined;
-    setGiven((now) => {
-      before = now;
-      return raised;
-    });
-    return () => void setGiven((now) => (now === raised ? before : now));
+    const one = { given };
+    setRaised((others) => [...others, one]);
+    return () => void setRaised((all) => all.filter((other) => other !== one));
   };
 }

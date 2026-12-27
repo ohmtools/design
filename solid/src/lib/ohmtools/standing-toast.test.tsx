@@ -93,3 +93,15 @@ it("taken back it gives way to what it had taken the place of, but not what was 
   flush();
   await expect.poll(() => toast.toasts()).toHaveLength(0);
 });
+
+it("taken back while another stands over it, it does not come again when that one goes", async () => {
+  const { raise } = await renderToast();
+  const takeBack = raise(() => {});
+  flush();
+  const takeBackOther = raise(() => {});
+  flush();
+  takeBack();
+  takeBackOther();
+  flush();
+  await expect.poll(() => toast.toasts()).toHaveLength(0);
+});
