@@ -1,5 +1,5 @@
-import { expectInWindow, popup, restingBox } from "./popup-help";
-import { button, expect, field, test } from "./test";
+import { expectInWindow, popup } from "./popup-help";
+import { button, expect, field, restingBox, test } from "./test";
 
 // Popups are here what they are on wide screens, but a finger opens them and the window may be low.
 test.use({ contextOptions: { reducedMotion: "reduce" } });

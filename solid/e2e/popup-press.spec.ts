@@ -1,5 +1,5 @@
-import { expect, test } from "./test";
-import { entry, popup, restingBox, select } from "./popup-help";
+import { expect, restingBox, test } from "./test";
+import { entry, popup, select } from "./popup-help";
 
 for (const hold of [100, 300, 600, 1000])
   test(`a press of ${hold} ms opens a list and a menu and picks nothing in them, and the next key opens them again`, async ({

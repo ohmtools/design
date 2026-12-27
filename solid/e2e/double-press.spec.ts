@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { settled } from "./look-checks";
-import { popup, restingBox } from "./popup-help";
-import { button, expect, field, type Step, test } from "./test";
+import { popup } from "./popup-help";
+import { button, expect, field, restingBox, type Step, test } from "./test";
 
 /** Many people press everything twice. The second press goes where the first one went, whatever is there by then. */
 async function pressTwice(page: Page, step: Step, one: Locator, pause = 0) {

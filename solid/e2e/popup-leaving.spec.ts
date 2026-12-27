@@ -1,12 +1,5 @@
-import { button, expect, field, test } from "./test";
-import {
-  entry,
-  popup,
-  pressBeside,
-  pull,
-  restingBox,
-  select,
-} from "./popup-help";
+import { button, expect, field, restingBox, test } from "./test";
+import { entry, popup, pressBeside, pull, select } from "./popup-help";
 
 test("every way out of a dialog with Cancel closes it and runs Cancel once", async ({
   open,

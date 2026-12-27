@@ -56,17 +56,25 @@ export const toast = (page: Page, text: string | RegExp) =>
     .locator("body > :not([data-ui-sdk-announcer])")
     .getByText(text, { exact: true });
 
-/** Resolves once the element has stopped moving */
-export async function restingBox(element: Locator) {
-  await expect(element).toBeVisible();
-  let last = "";
-  await expect
-    .poll(async () => {
-      const box = JSON.stringify(await element.boundingBox());
-      const rests = box === last;
-      last = box;
-      return rests;
-    })
-    .toBe(true);
-  return (await element.boundingBox())!;
+/** Resolves as soon as nothing moves any more */
+export async function restingBox(one: Locator) {
+  await expect(one).toBeVisible();
+  await one.evaluate(
+    (element) =>
+      new Promise<void>((rests) => {
+        let [last, same] = ["", 0];
+        const look = () => {
+          const box = JSON.stringify(element.getBoundingClientRect());
+          same =
+            box === last && document.getAnimations().length === 0
+              ? same + 1
+              : 0;
+          last = box;
+          if (same > 2) rests();
+          else requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
+  return (await one.boundingBox())!;
 }

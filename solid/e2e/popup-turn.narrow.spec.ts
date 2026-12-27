@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
-import { button, expect, field, test } from "./test";
-import { expectInWindow, popup, restingBox, select } from "./popup-help";
+import { button, expect, field, restingBox, test } from "./test";
+import { expectInWindow, popup, select } from "./popup-help";
 
 // Nothing here is about movement, and waiting for it would take half of the time.
 test.use({ contextOptions: { reducedMotion: "reduce" } });

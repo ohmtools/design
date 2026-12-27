@@ -21,29 +21,6 @@ export const entry = (inside: Page | Locator, name: string) =>
 export const select = (inside: Page | Locator, name: string) =>
   inside.getByRole("combobox", { name, exact: true });
 
-/** Resolves as soon as nothing moves: these tests open some hundred popups */
-export async function restingBox(one: Locator) {
-  await expect(one).toBeVisible();
-  await one.evaluate(
-    (element) =>
-      new Promise<void>((rests) => {
-        let [last, same] = ["", 0];
-        const look = () => {
-          const box = JSON.stringify(element.getBoundingClientRect());
-          same =
-            box === last && document.getAnimations().length === 0
-              ? same + 1
-              : 0;
-          last = box;
-          if (same > 2) rests();
-          else requestAnimationFrame(look);
-        };
-        look();
-      }),
-  );
-  return (await one.boundingBox())!;
-}
-
 /** The window's corner: no popup reaches it, and what lies there does nothing */
 export const pressBeside = (page: Page) => page.mouse.click(3, 3);
 

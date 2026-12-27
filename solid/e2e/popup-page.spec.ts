@@ -1,6 +1,6 @@
-import { button, expect, field, test } from "./test";
+import { button, expect, field, restingBox, test } from "./test";
 import { expectDepth } from "./back-help";
-import { popup, restingBox } from "./popup-help";
+import { popup } from "./popup-help";
 
 // Nothing here is about movement, and waiting for it would take half of the time.
 test.use({ contextOptions: { reducedMotion: "reduce" } });

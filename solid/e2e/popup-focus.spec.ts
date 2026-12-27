@@ -1,6 +1,6 @@
 import { settled } from "./look-checks";
-import { button, expect, field, hasFocus, test } from "./test";
-import { entry, popup, restingBox, select } from "./popup-help";
+import { button, expect, field, hasFocus, restingBox, test } from "./test";
+import { entry, popup, select } from "./popup-help";
 
 // Nothing here is about movement, and waiting for it would take half of the time.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
