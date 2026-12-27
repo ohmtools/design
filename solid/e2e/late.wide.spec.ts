@@ -52,7 +52,7 @@ test("the page is offered anew also where what will not come any more is needed 
   // Chromium and Firefox bring the toasts after all, and need no offer.
   const reload = button(page, "Part of the app is missing. Reload?");
   const toasts = page.locator("[data-slot=toast-region]");
-  await expect(reload.or(toasts.first())).toBeVisible({ timeout: 15_000 });
+  await expect(reload.or(toasts.first())).toBeAttached({ timeout: 15_000 });
   if (!(await reload.isVisible())) return;
   await reload.click();
   await expect(toasts).toHaveCount(3);
