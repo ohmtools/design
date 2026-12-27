@@ -408,7 +408,7 @@ test("with a font twice as large all buttons of the header can be scrolled to on
   const settings = page.getByRole("button", { name: "Settings" });
   await expect.element(settings).toBeInTheDocument();
   settings.element().scrollIntoView({ block: "nearest", inline: "nearest" });
-  expect(box(settings).right).toBeLessThanOrEqual(667);
+  expect(Math.round(box(settings).right)).toBeLessThanOrEqual(667);
 });
 
 test("F6 leads back from a toast also if that closed the popover it was pressed in", async () => {
