@@ -76,3 +76,17 @@ test("the views may be a list that nobody changes, as the options of a select ma
   ));
   expect(page.getByRole("tab").elements()).toHaveLength(2);
 });
+
+test("the tabs lead to the content, which has the name of the picked one", async () => {
+  const main = open();
+  for (const name of ["Guide", "Rules"]) {
+    await pick(name);
+    await expect
+      .element(page.getByRole("main", { name }))
+      .toHaveTextContent(`${name} from the start${name} to the end`);
+    const tab = page.getByRole("tab", { name }).element();
+    expect(document.getElementById(tab.getAttribute("aria-controls")!)).toBe(
+      main,
+    );
+  }
+});

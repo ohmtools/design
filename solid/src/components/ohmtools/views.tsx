@@ -3,6 +3,7 @@ import {
   createEffect,
   createMemo,
   createRenderEffect,
+  createUniqueId,
   For,
   untrack,
   useContext,
@@ -27,6 +28,9 @@ export function Views(props: {
   onValueChange: (value: string) => void;
 }) {
   const { main, viewsScroller } = useContext(ShellContext);
+  const id = createUniqueId();
+  const content = `${id}-content`;
+  const tabOf = (value: string) => `${id}-${encodeURIComponent(value)}`;
   const order = createMemo(() => props.views.map(({ value }) => value));
 
   // Before every other effect: one of a view may scroll to a place of its own.
@@ -47,6 +51,20 @@ export function Views(props: {
     },
   );
 
+  // The content stays the page's `main`, for the keys that lead there, and bears the picked tab's name.
+  createEffect(
+    () => ({ main: main(), tab: tabOf(props.value) }),
+    ({ main, tab }) => {
+      if (!main) return;
+      main.id = content;
+      main.setAttribute("aria-labelledby", tab);
+      return () => {
+        main.removeAttribute("id");
+        main.removeAttribute("aria-labelledby");
+      };
+    },
+  );
+
   return (
     <ViewControls>
       <Tabs value={props.value} onValueChange={props.onValueChange}>
@@ -61,6 +79,8 @@ export function Views(props: {
               return (
                 <TabsTrigger
                   value={view().value}
+                  id={tabOf(view().value)}
+                  aria-controls={content}
                   class="scroll-mx-4 narrow:min-w-0"
                 >
                   {typeof label === "string" ? (
