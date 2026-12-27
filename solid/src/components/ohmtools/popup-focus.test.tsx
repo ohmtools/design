@@ -434,24 +434,6 @@ test("a field that somebody has scrolled away from does not come back as the pho
   expect(bottom).toBeLessThan(844);
 });
 
-test("Shift+Tab stays in a popover's drawer, which covers its button", async () => {
-  await page.viewport(390, 844);
-  renderInApp(() => (
-    <PopupPopover
-      title="Rows"
-      trigger={(trigger) => <Button {...trigger}>Open</Button>}
-    >
-      <Button>Inside</Button>
-    </PopupPopover>
-  ));
-  await button("Open").click();
-  const drawer = page.getByRole("dialog").element();
-  const hasFocus = () => drawer.contains(document.activeElement);
-  await expect.poll(hasFocus).toBe(true);
-  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
-  await expect.poll(hasFocus).toBe(true);
-});
-
 test("Tab from a long dialog's last button brings its first field back into sight", async () => {
   await page.viewport(1280, 500);
   renderInApp(() => (
@@ -470,4 +452,60 @@ test("Tab from a long dialog's last button brings its first field back into sigh
   await userEvent.keyboard("{Tab}");
   await expect.element(field("Field 1")).toHaveFocus();
   await expect.element(field("Field 1")).toBeInViewport();
+});
+
+test("Shift+Tab stays in a popover's drawer, which covers its button", async () => {
+  await page.viewport(390, 844);
+  renderInApp(() => (
+    <PopupPopover
+      title="Rows"
+      trigger={(trigger) => <Button {...trigger}>Open</Button>}
+    >
+      <Button>Inside</Button>
+    </PopupPopover>
+  ));
+  await button("Open").click();
+  const drawer = page.getByRole("dialog").element();
+  const hasFocus = () => drawer.contains(document.activeElement);
+  await expect.poll(hasFocus).toBe(true);
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  await expect.poll(hasFocus).toBe(true);
+});
+
+test("on a phone Tab brings a field above the buttons of a page, also if there are three", async () => {
+  await page.viewport(360, 740);
+  renderInApp(() => (
+    <PopupDialog
+      open
+      page
+      title="Class"
+      onCancel={() => {}}
+      footer={
+        <>
+          <Button>Delete</Button>
+          <Button>Cancel</Button>
+          <Button>Save</Button>
+        </>
+      }
+    >
+      <For each={Array.from({ length: 30 }, (_, i) => `Field ${i + 1}`)}>
+        {(name) => <input aria-label={name} class="block h-9 shrink-0" />}
+      </For>
+    </PopupDialog>
+  ));
+  await expect.element(button("Save")).toBeVisible();
+  const feet = document.querySelector("[data-slot=dialog-footer]")!;
+  page.getByRole("textbox").first().element().focus();
+  for (let i = 2; i <= 20; i++) {
+    await userEvent.keyboard("{Tab}");
+    const field = page.getByRole("textbox", {
+      name: `Field ${i}`,
+      exact: true,
+    });
+    await expect.element(field).toHaveFocus();
+    const { bottom } = field.element().getBoundingClientRect();
+    expect(bottom, `Field ${i}`).toBeLessThanOrEqual(
+      feet.getBoundingClientRect().top,
+    );
+  }
 });
