@@ -711,3 +711,37 @@ test.each([
     expect(answered).toHaveBeenCalledTimes(2);
   },
 );
+
+test.each([
+  ["right", 568, 320, 0],
+  ["left", 568, 320, 0],
+  ["right", 320, 256, 0],
+  ["left", 320, 256, 0],
+  ["right", 568, 320, 2],
+] as const)(
+  "a popover with room on neither side of its button (%s, %i x %i) is moved back into the window",
+  async (side, width, height, turns) => {
+    await page.viewport(turns ? 1280 : width, height);
+    renderInApp(() => (
+      <div class="flex justify-center">
+        <PopupPopover
+          title="Week"
+          side={side}
+          trigger={(trigger) => <Button {...trigger}>Open</Button>}
+        >
+          <div class="h-40" />
+        </PopupPopover>
+      </div>
+    ));
+    await button("Open").click();
+    const box = () => popup("Week").element().getBoundingClientRect();
+    if (turns) {
+      const opener = button("Open").element().getBoundingClientRect();
+      await expect.poll(() => Math.round(box().left - opener.right)).toBe(4);
+      await page.viewport(width, height);
+    }
+    await expect
+      .poll(() => [box().left >= 8, box().right <= width - 8])
+      .toEqual([true, true]);
+  },
+);

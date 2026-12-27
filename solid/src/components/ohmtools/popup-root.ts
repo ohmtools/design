@@ -227,6 +227,8 @@ export function createPopup(options: PopupOptions) {
     page,
     leavable,
     leave,
+    /** Its element, while that is there */
+    surface: () => surface,
     firstFocus: (options: Omit<FirstFocus, "narrow"> = {}) =>
       surface && firstFocus(surface, { ...options, narrow: narrow() }),
     /** Unless something in it has it */
