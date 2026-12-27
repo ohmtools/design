@@ -909,6 +909,21 @@ test("a page under the app's own entry keeps its own as a turned phone reports i
   expect(browser.depth).toBe(3);
 });
 
+test("back closes a page opened under a dialog whose link was followed, also once the dialog has closed", async () => {
+  const browser = await FakeBrowser.at("https://app/#one");
+  const dialog = cover(browser, "dialogAsPage");
+  const page = cover(browser);
+  await browser.tap(dialog.show);
+  await browser.tap(undefined, { link: "https://app/#two" });
+  await browser.tap(page.show);
+  await browser.tap(dialog.close);
+  await browser.back();
+  expect([page.open, browser.location.href]).toEqual([
+    false,
+    "https://app/#two",
+  ]);
+});
+
 test("nor does one an earlier document in the tab left", async () => {
   const browser = await FakeBrowser.at();
   await browser.tap(cover(browser).show);
