@@ -548,7 +548,9 @@ test("typing finds an entry of a list by the text it shows, also where its label
     .element(page.getByRole("option", { name: "Rectangle" }))
     .toHaveFocus();
   await userEvent.keyboard("s");
-  await expect.element(page.getByRole("option", { name: "Step" })).toHaveFocus();
+  await expect
+    .element(page.getByRole("option", { name: "Step" }))
+    .toHaveFocus();
 });
 
 test.each([
