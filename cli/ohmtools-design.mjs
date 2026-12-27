@@ -61,7 +61,7 @@ function components(kind) {
   for (const component of list) {
     component.name = nameOf(component.source);
     component.text = copyOf(component.source);
-    component.uses = [];
+    component.uses = new Set();
     component.packages = [];
     for (const [, specifier] of component.text.matchAll(IMPORT)) {
       if (!/^([@~]|\.\.?)\//.test(specifier)) {
@@ -74,7 +74,7 @@ function components(kind) {
       const used = list.find(({ target }) =>
         [base, `${base}.ts`, `${base}.tsx`].includes(target),
       );
-      if (used) component.uses.push(nameOf(used.source));
+      if (used) component.uses.add(nameOf(used.source));
     }
   }
   return list;
@@ -160,7 +160,7 @@ const kind = "solid-js" in dependencies(".") ? "solid" : "shadcn";
 if (command === "list") {
   for (const { name, target, uses } of components(kind))
     console.log(
-      `${name.padEnd(24)} ${target}${uses.length ? ` (uses ${uses.join(", ")})` : ""}`,
+      `${name.padEnd(24)} ${target}${uses.size ? ` (uses ${[...uses].join(", ")})` : ""}`,
     );
 } else if (command === "add" && (all || names.length)) {
   if (all) names.push(...components(kind).map((c) => c.name));

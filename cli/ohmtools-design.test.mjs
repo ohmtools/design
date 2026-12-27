@@ -165,3 +165,12 @@ test("in a folder below the app's nothing is copied to a wrong place, and no com
   if (fs.existsSync(file(BUTTON)))
     expect(read(BUTTON)).toStartWith("// ohmtools/design: solid/");
 });
+
+test("the list names what a component uses once each", () => {
+  manifest({ "solid-js": "^2.0.0" });
+  const twice = [...run("list").text.matchAll(/^(\S+) .*\(uses (.*)\)$/gm)]
+    .map(([, name, uses]) => [name, uses.split(", ")])
+    .filter(([, uses]) => new Set(uses).size < uses.length)
+    .map(([name]) => name);
+  expect(twice).toEqual([]);
+});
