@@ -208,6 +208,32 @@ test("tabs that fit a phone's bar fill it, all grown alike", async () => {
   expect(beside("Day")).toBeCloseTo(beside("All the weeks"), 1);
 });
 
+test("on a short screen the view an app picks comes in sight, and a part of the one beside it, though one goes with it", async () => {
+  await page.viewport(568, 320);
+  const long = ["Overview", "Conductivity", "Junction", "Transistor", "Laser"];
+  const app = showViews(named(...long, "Photodiode", "Solar cell"));
+  /** Can its place be tapped there, in px from its start or, below 0, from its end? */
+  const taps = (name: string, at: number) => {
+    const { left, right, top } = box(tab(name));
+    const there = document.elementFromPoint(
+      (at < 0 ? right : left) + at,
+      top + 9,
+    );
+    return tab(name).element().contains(there);
+  };
+  const isWhole = (name: string) => taps(name, 2) && taps(name, -2);
+  await expect.poll(() => isWhole("Overview")).toBe(true);
+  expect(taps("Solar cell", 2)).toBe(false);
+  app.setView("Laser");
+  await expect.poll(() => isWhole("Laser")).toBe(true);
+  expect(taps("Photodiode", 10)).toBe(true);
+  app.setView("Solar cell");
+  await expect.poll(() => isWhole("Solar cell")).toBe(true);
+  app.setViews(...named(...long, "Photodiode"));
+  app.setView("Overview");
+  await expect.poll(() => isWhole("Overview")).toBe(true);
+});
+
 test("a label that is an element is made once, not again with each pick", async () => {
   const [view, setView] = createSignal("all");
   const [german, setGerman] = createSignal(false);

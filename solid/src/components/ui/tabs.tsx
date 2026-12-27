@@ -5,6 +5,8 @@ import {
   createContext,
   createEffect,
   createSignal,
+  omit,
+  untrack,
   useContext,
 } from "solid-js";
 
@@ -28,9 +30,6 @@ const Tabs = <Value extends string>(props: TabsProps<Value>) => (
   />
 );
 
-/** In px, around the tabs of a row: room for the ring of the focus */
-const PADDING = 3;
-
 const MarkContext = createContext<(mark: HTMLElement) => void>();
 
 type TabsListProps = Omit<
@@ -38,23 +37,31 @@ type TabsListProps = Omit<
   "class"
 > & {
   class?: string;
+  /** What scrolls the tabs, where that is not the list itself */
+  scroller?: HTMLElement;
 };
 
+/** Keeps the picked tab in sight, as far from the edge as its `scroll-margin` says. */
 const TabsList = (props: TabsListProps) => {
+  const rest = omit(props, "scroller");
   const [list, setList] = createSignal<HTMLElement>();
   let last: HTMLElement | undefined;
-  createResizeObserver(list, () => last && showTabOf(last));
+  const showLast = () => {
+    const scroller = untrack(() => props.scroller ?? list()!);
+    if (last?.isConnected) showIn(scroller, last.parentElement!);
+  };
+  createResizeObserver(() => [list(), props.scroller], showLast);
   const glideTo = (mark: HTMLElement) => {
     const from = last;
     last = mark;
-    if (!from?.isConnected) return;
-    showTabOf(mark);
-    if (!wantsLessMotion()) glide(from, mark);
+    if (!from) return;
+    showLast();
+    if (from.isConnected && !wantsLessMotion()) glide(from, mark);
   };
   return (
     <MarkContext value={glideTo}>
       <TabsPrimitive.TabsList
-        {...props}
+        {...rest}
         ref={[setList, props.ref]}
         class={cn(
           "isolate rounded-lg p-[3px] h-9 min-h-9 inline-flex w-fit max-w-full items-center justify-center-safe overflow-x-auto [scrollbar-width:none] bg-muted text-muted-foreground",
@@ -77,7 +84,7 @@ const TabsTrigger = (props: TabsTriggerProps) => (
   <TabsPrimitive.TabsTab
     {...props}
     class={cn(
-      "gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-4 relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center whitespace-nowrap text-foreground/60 transition-[color,box-shadow] hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring data-disabled:pointer-events-none data-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
+      "scroll-mx-[3px] gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-4 relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center whitespace-nowrap text-foreground/60 transition-[color,box-shadow] hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring data-disabled:pointer-events-none data-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
       "data-[selected]:text-foreground dark:data-[selected]:text-foreground",
       props.class,
     )}
@@ -114,16 +121,14 @@ const Mark = (props: { picked: boolean }) => {
   );
 };
 
-/** `scrollIntoView` would move what is around the row, too. */
-function showTabOf(mark: HTMLElement) {
-  const tab = mark.parentElement;
-  const list = tab?.closest("[role=tablist]");
-  if (!tab || !list) return;
+/** To the nearest edge, as `scrollIntoView`, which would move what is around the row, too */
+function showIn(scroller: HTMLElement, tab: HTMLElement) {
   const { left, right } = tab.getBoundingClientRect();
-  const row = list.getBoundingClientRect();
-  if (left < row.left + PADDING) list.scrollLeft += left - row.left - PADDING;
-  else if (right > row.right - PADDING)
-    list.scrollLeft += right - row.right + PADDING;
+  const row = scroller.getBoundingClientRect();
+  const margin = parseFloat(getComputedStyle(tab).scrollMarginLeft);
+  const ways = [0, left - margin - row.left, right + margin - row.right];
+  const [, way] = ways.sort((a, b) => a - b);
+  if (way) scroller.scrollLeft += way;
 }
 
 function glide(from: HTMLElement, to: HTMLElement) {
