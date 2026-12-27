@@ -489,6 +489,43 @@ test("F6 leads back from a toast also if that closed the popover it was pressed 
   await expect.element(named("Open")).toHaveFocus();
 });
 
+test("without motion the focus is not lost either as a toast goes whose action is pressed after F6 closed a popover", async () => {
+  // As `prefers-reduced-motion` does it: the toast goes at once.
+  const still = document.head.appendChild(document.createElement("style"));
+  still.textContent = "* { transition: none !important }";
+  onTestFinished(() => still.remove());
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <PopupPopover
+        title="Rows"
+        trigger={(trigger) => <Button {...trigger}>Open</Button>}
+      >
+        <Button>Inside</Button>
+      </PopupPopover>
+    </AppShell>
+  ));
+  onTestFinished(() => toast.dismiss());
+  const named = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  toast("Deleted", {
+    duration: Infinity,
+    action: { label: "Undo", onAction: () => {} },
+  });
+  await expect.element(named("Undo")).toBeVisible();
+  await named("Open").click();
+  await expect.element(named("Inside")).toHaveFocus();
+  await userEvent.keyboard("{F6}");
+  await expect
+    .poll(() => document.activeElement?.textContent)
+    .toContain("Deleted");
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  await userEvent.keyboard("{Tab}");
+  await expect.element(named("Undo")).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByText("Deleted")).not.toBeInTheDocument();
+  await expect.element(named("Open")).toHaveFocus();
+});
+
 test("a phone's drawer that opens under several toasts is covered by none of them", async () => {
   await page.viewport(...PHONE);
   const [open, setOpen] = createSignal(false);

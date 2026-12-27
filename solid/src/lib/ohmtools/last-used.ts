@@ -22,7 +22,13 @@ let keyed = false;
 let byPointer = false;
 /** `isLeft`: Tab or a press is about to move the focus away. */
 let last:
-  { one: Element; place: HTMLElement | null; isLeft?: boolean } | undefined;
+  | {
+      one: Element;
+      place: HTMLElement | null;
+      isInToast: boolean;
+      isLeft?: boolean;
+    }
+  | undefined;
 
 /** Remembers what is used and keeps the focus from getting lost, for as long as its owner is there: `AppShell` */
 export function followFocus() {
@@ -47,7 +53,12 @@ export function followFocus() {
     (event) => {
       use(event);
       const one = event.target as Element;
-      last = { one, place: one.closest<HTMLElement>(PLACES) };
+      last = {
+        one,
+        place: one.closest<HTMLElement>(PLACES),
+        // Asked now: without motion a toast is gone at once.
+        isInToast: one.closest(TOASTS) !== null,
+      };
     },
     true,
   );
@@ -117,12 +128,12 @@ export function followFocus() {
 
 function findLostFocus() {
   if (!last || !focusIsLost()) return;
-  const { one, place, isLeft } = last;
+  const { one, place, isInToast, isLeft } = last;
   last = undefined;
   const top = topmost();
   // A control is left on purpose, too, that goes with it, as notes give way to what they say. But nothing leaves
   // what covers the rest.
-  if (one.closest(TOASTS) && !isLeft)
+  if (isInToast && !isLeft)
     // F6 leads back from there, but not to what has gone since, as a popover does.
     used = used.filter((other) => !other.closest(TOASTS));
   else if (
