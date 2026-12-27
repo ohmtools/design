@@ -373,6 +373,34 @@ test("a press on the button a popover hangs at closes it, if that button does so
   await expect.element(popup("Weeks")).not.toBeInTheDocument();
 });
 
+test("a press on the text around the link a popover hangs at closes it, also where the keyboard reaches that text", async () => {
+  const [anchor, setAnchor] = createSignal<HTMLElement>();
+  renderInApp(() => (
+    <>
+      <div role="region" aria-label="Notes" tabindex={0} class="h-60 p-4">
+        <p>Before it</p>
+        <Button onClick={({ currentTarget }) => setAnchor(currentTarget)}>
+          Link
+        </Button>
+      </div>
+      <PopupPopover
+        title="Lost"
+        open={anchor() !== undefined}
+        onOpenChange={() => setAnchor(undefined)}
+        anchor={anchor()}
+      >
+        <p>It leads nowhere</p>
+      </PopupPopover>
+    </>
+  ));
+  await button("Link").click();
+  await expect.element(popup("Lost")).toBeVisible();
+  await page.getByText("Before it").click();
+  await expect
+    .element(popup("Lost"), { timeout: 3000 })
+    .not.toBeInTheDocument();
+});
+
 test("a popover beside what a screen reader pressed, with a click that no pointer or key comes before, takes the focus", async () => {
   const [anchor, setAnchor] = createSignal<HTMLElement>();
   renderInApp(() => (
