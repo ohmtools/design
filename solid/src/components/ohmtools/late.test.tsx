@@ -10,6 +10,7 @@ import { PopupDialog } from "./popup-dialog";
 import { PopupPopover } from "./popup-popover";
 import { PopupQuestion } from "./popup-question";
 import { PopupSelect } from "./popup-select";
+import type { PopupTrigger } from "./popup-trigger";
 import { captureArtifact } from "../../../test/capture";
 import { renderInApp } from "../../../test/render-in-app";
 
@@ -301,6 +302,80 @@ test("an icon button whose popup is open has no tooltip, and Esc closes the popu
   await userEvent.keyboard("{Escape}");
   await expect.element(page.getByText("Entry")).not.toBeInTheDocument();
 });
+
+const AT_ICONS = {
+  menu: (icon: PopupTrigger) => (
+    <PopupMenu title="Things" trigger={icon}>
+      <PopupItem onSelect={() => {}}>Entry</PopupItem>
+    </PopupMenu>
+  ),
+  "list in a menu": (icon: PopupTrigger) => (
+    <PopupMenu title="Things" trigger={icon}>
+      <PopupChoice value="Entry" onValueChange={() => {}}>
+        <PopupOption value="Entry">Entry</PopupOption>
+      </PopupChoice>
+    </PopupMenu>
+  ),
+  popover: (icon: PopupTrigger) => (
+    <PopupPopover title="Things" trigger={icon}>
+      <p>Entry</p>
+    </PopupPopover>
+  ),
+};
+test.each(
+  Object.entries(AT_ICONS).flatMap(([kind, show]) => [
+    [kind, "there", show] as const,
+    [kind, "not there yet", show] as const,
+  ]),
+)(
+  "a %s hangs at its icon button, with their code %s",
+  async (_, code, show) => {
+    if (code === "there") arrive();
+    renderInApp(() => (
+      <div class="p-40">
+        {show((trigger) => (
+          <IconButton {...trigger} name="Open">
+            O
+          </IconButton>
+        ))}
+      </div>
+    ));
+    arrive();
+    const icon = page.getByRole("button", { name: "Open" });
+    const entry = page.getByText("Entry", { exact: true });
+    for (let i = 0; i < 2; i++) {
+      await icon.click();
+      await expect.element(entry).toBeVisible();
+      const at = icon.element().getBoundingClientRect();
+      const popup = entry.element().closest("[data-popup]")!;
+      await expect
+        .poll(() => popup.getBoundingClientRect().top - at.bottom)
+        .toBe(4);
+      const { left, right } = popup.getBoundingClientRect();
+      expect(left < at.right && right > at.left).toBe(true);
+      await userEvent.keyboard("{Escape}");
+      await expect.element(entry).not.toBeInTheDocument();
+    }
+  },
+);
+
+test.each(["there", "not there yet"])(
+  "an app's `ref` gets an icon button once, with its tooltip's code %s",
+  async (code) => {
+    if (code === "there") arrive();
+    const own = vi.fn();
+    renderInApp(() => (
+      <IconButton ref={own} name="Open">
+        O
+      </IconButton>
+    ));
+    arrive();
+    const icon = page.getByRole("button", { name: "Open" });
+    await icon.hover();
+    await expect.element(page.getByRole("tooltip")).toBeVisible();
+    expect(own.mock.calls).toEqual([[icon.element()]]);
+  },
+);
 
 test("without a connection the code is asked for again", async () => {
   vi.useFakeTimers({ toFake: ["setTimeout"] });

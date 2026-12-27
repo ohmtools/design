@@ -31,12 +31,16 @@ export function IconButton(props: IconButtonProps) {
     { ownedWrite: true },
   );
   const both = merge(button, () => tipped(), {
+    get ref() {
+      return [props.ref, tipped().ref];
+    },
     get "aria-describedby"() {
       const ids = [props["aria-describedby"], tipped()["aria-describedby"]];
       return ids.filter(Boolean).join(" ") || undefined;
     },
   });
-  const forTip = omit(button, "aria-describedby");
+  // UI SDK hands on only the `ref` that is there as the tooltip comes, and a popup's comes later.
+  const forTip = omit(button, "ref", "aria-describedby");
   return (
     <>
       <Button {...both} aria-label={props.name} size="icon">
