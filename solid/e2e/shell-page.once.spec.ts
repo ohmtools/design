@@ -135,3 +135,16 @@ test("two sidebars that are open are both open again once the page is printed", 
   for (const one of both)
     await expect(one).toHaveAttribute("aria-pressed", "true");
 });
+
+test("what is typed in an editor in the page can be gone on with once it is printed", async ({
+  open,
+  page,
+}) => {
+  await open("panels-editor");
+  const formula = page.getByRole("textbox", { name: "Formula" });
+  await formula.fill("sin(t)");
+  await page.pdf({ format: "A4" });
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  await expect(formula).toBeFocused();
+  await expect(formula).toHaveValue("sin(t)");
+});
