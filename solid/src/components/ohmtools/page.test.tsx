@@ -4,9 +4,11 @@ import { createMemo, createSignal, flush, For, Show } from "solid-js";
 import { beforeEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "~/components/ui/button";
+import { Slider } from "~/components/ui/slider";
 import { Table, TableBody, TableCell, TableRow } from "~/components/ui/table";
 import { AppShell } from "./app-shell";
 import { Page } from "./page";
+import { PageEditor } from "./page-editor";
 import { Panel } from "./panel";
 
 const WIDE = [1440, 900] as const;
@@ -232,3 +234,44 @@ test("a page opened in the place of another gives the focus back to what opened 
   await expect.element(region("Help")).not.toBeInTheDocument();
   await expect.element(button("Set")).toHaveFocus();
 });
+
+test.each(["page", "panel", "editor"])(
+  "a slider that comes first in a %s is there as a whole, not cut off under the title",
+  async (kind) => {
+    await page.viewport(834, 1194);
+    const props = { open: true, onClose: () => {}, title: "Values" };
+    const slider = () => (
+      <Slider
+        aria-label="Time"
+        min={0}
+        max={1}
+        step={0.5}
+        defaultValue={0.5}
+        format={(value) => `t = ${value} T`}
+      />
+    );
+    inShell(() =>
+      kind === "page" ? (
+        <Page {...props}>{slider()}</Page>
+      ) : kind === "panel" ? (
+        <Panel {...props} storageKey="test.values">
+          {slider()}
+        </Panel>
+      ) : (
+        <PageEditor title="Values" summary="t = 0.5 T">
+          {slider()}
+        </PageEditor>
+      ),
+    );
+    if (kind === "editor") await button("Edit").click();
+    const thumb = page.getByRole("slider", { name: "Time" });
+    await expect.element(thumb).toBeVisible();
+    const isWhole = () => {
+      const round = thumb.element().closest("[data-slot=slider-thumb]")!;
+      const { left, top, width } = round.getBoundingClientRect();
+      const hit = document.elementFromPoint(left + width / 2, top + 1);
+      return round.contains(hit);
+    };
+    await expect.poll(isWhole).toBe(true);
+  },
+);
