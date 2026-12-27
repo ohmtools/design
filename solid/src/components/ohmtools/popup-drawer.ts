@@ -49,15 +49,18 @@ window.addEventListener(
 const SPEAKS =
   "[data-slot=toast-region], [aria-live], [role=status], [role=alert], [role=log], output";
 
-/** Makes all but `one` and what speaks `inert`, in the landmark `main` its parts; the returned function ends it. */
+/** Their parts are made `inert`: a page opened meanwhile makes these `inert` itself, and for longer. */
+const IN_PARTS = "main, header";
+
+/** Makes all but `one` and what speaks `inert`; the returned function ends it. */
 function makeRestInert(one: Element) {
   const rest = (within: Element): Element[] =>
     [...within.children].flatMap((other) => {
       if (other === one || other.matches(SPEAKS)) return [];
       const isKept =
         other.contains(one) ||
-        other.matches("main") ||
-        other.querySelector(`main, ${SPEAKS}`);
+        other.matches(IN_PARTS) ||
+        other.querySelector(`${IN_PARTS}, ${SPEAKS}`);
       return isKept ? rest(other) : [other];
     });
   const changed = rest(document.body).filter(

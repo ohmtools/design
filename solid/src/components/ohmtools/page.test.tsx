@@ -10,6 +10,7 @@ import { AppShell } from "./app-shell";
 import { Page } from "./page";
 import { PageEditor } from "./page-editor";
 import { Panel } from "./panel";
+import { PopupItem, PopupMenu } from "./popup-menu";
 
 const WIDE = [1440, 900] as const;
 const PHONE = [390, 844] as const;
@@ -275,3 +276,36 @@ test.each(["page", "panel", "editor"])(
     await expect.poll(isWhole).toBe(true);
   },
 );
+
+test("a page opened from a menu's drawer keeps the header under it out of reach, as one opened by a button does", async () => {
+  const [open, setOpen] = createSignal(false);
+  render(() => (
+    <AppShell
+      locale="en"
+      title="App"
+      brand="App"
+      actions={<Button>Search</Button>}
+    >
+      <PopupMenu
+        title="More"
+        trigger={(trigger) => <Button {...trigger}>More</Button>}
+      >
+        <PopupItem onSelect={() => setOpen(true)}>Help</PopupItem>
+      </PopupMenu>
+      <Page open={open()} onClose={() => setOpen(false)} title="Help">
+        <p>Text</p>
+      </Page>
+    </AppShell>
+  ));
+  const search = button("Search").element() as HTMLElement;
+  (button("More").element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(page.getByRole("menuitem", { name: "Help" }))
+    .toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(region("Help")).toBeVisible();
+  await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+  search.focus();
+  expect(document.activeElement).not.toBe(search);
+});
