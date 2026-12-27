@@ -10,6 +10,7 @@ import {
   onCleanup,
 } from "solid-js";
 import { controlAt } from "~/lib/ohmtools/controls";
+import { createGathered } from "~/lib/ohmtools/gathered";
 import {
   focusQuietly,
   homeIn,
@@ -109,22 +110,15 @@ type Shown = {
   isPage: boolean;
 };
 /** One for all, as the browser's top layer is */
-const [popups, setPopups] = createRoot(() =>
-  createSignal<readonly Accessor<Shown | undefined>[]>([], {
-    ownedWrite: true,
-  }),
-);
+const [popups, addPopup] = createRoot(() => createGathered<Shown>());
 
 /** What lies under an open popup, also while that moves out: something dark or only what hangs at a trigger */
 function createUnder(popup: Accessor<Shown | undefined>) {
-  setPopups((others) => [...others, popup]);
-  onCleanup(() => setPopups((others) => others.filter((one) => one !== popup)));
+  addPopup(popup);
   return createMemo<"dark" | "anchored" | undefined>((before) => {
     const own = popup();
     if (!own) return before;
-    const under = popups()
-      .flatMap((other) => other() ?? [])
-      .filter(({ order }) => order < own.order);
+    const under = popups().filter(({ order }) => order < own.order);
     // A page darkens nothing, and what does lies under it.
     const page = Math.max(
       0,
@@ -295,9 +289,7 @@ export function createPopup(options: PopupOptions) {
     () => ({
       isOpen: opening() !== undefined,
       narrow: narrow(),
-      isTop: !popups().some(
-        (other) => (other()?.order ?? 0) > (shown()?.order ?? 0),
-      ),
+      isTop: popups().every(({ order }) => order <= (shown()?.order ?? 0)),
     }),
     ({ isOpen, narrow, isTop }) => {
       openedNarrow = isOpen ? (openedNarrow ?? narrow) : undefined;
