@@ -334,6 +334,45 @@ test("a popover may hang beside any element, leaves the focus outside and goes o
   await expect.element(popup("Lesson")).not.toBeInTheDocument();
 });
 
+test("a press on the button a popover hangs at closes it, if that button does so, also after a press inside", async () => {
+  const [anchor, setAnchor] = createSignal<HTMLElement>();
+  renderInApp(() => (
+    <>
+      <Button
+        onClick={({ currentTarget }) =>
+          setAnchor((now) => (now ? undefined : currentTarget))
+        }
+      >
+        Week
+      </Button>
+      <PopupPopover
+        title="Weeks"
+        open={anchor() !== undefined}
+        onOpenChange={() => setAnchor(undefined)}
+        anchor={anchor()}
+      >
+        <button type="button">Next</button>
+      </PopupPopover>
+    </>
+  ));
+  // Longer than a double press, whose second half does not count
+  const later = () => new Promise((done) => setTimeout(done, 600));
+  for (const inside of [false, true]) {
+    await button("Week").click();
+    await expect.element(popup("Weeks")).toBeVisible();
+    if (inside) await button("Next").click();
+    await later();
+    await button("Week").click();
+    await expect.element(popup("Weeks")).not.toBeInTheDocument();
+    await later();
+    await expect.element(popup("Weeks")).not.toBeInTheDocument();
+  }
+  await button("Week").click();
+  await expect.element(popup("Weeks")).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(popup("Weeks")).not.toBeInTheDocument();
+});
+
 test("a popover beside what a screen reader pressed, with a click that no pointer or key comes before, takes the focus", async () => {
   const [anchor, setAnchor] = createSignal<HTMLElement>();
   renderInApp(() => (
