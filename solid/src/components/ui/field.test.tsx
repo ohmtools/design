@@ -3,6 +3,8 @@ import type { JSX } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
+import { PopupSelect } from "~/components/ohmtools/popup-select";
+import { renderInApp } from "../../../test/render-in-app";
 import { Checkbox } from "./checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "./field";
 import { Input } from "./input";
@@ -125,4 +127,24 @@ test("a switch or a checkbox keeps its size in a field, everything else is as wi
   const width = (role: string) =>
     screen.getByRole(role).getBoundingClientRect().width;
   expect(["switch", "checkbox", "textbox"].map(width)).toEqual([32, 16, 240]);
+});
+
+test("a select shows that its field is invalid as an input does", async () => {
+  const [invalid, setInvalid] = createSignal(false);
+  renderInApp(() => (
+    <Field invalid={invalid()}>
+      <PopupSelect
+        title="Room"
+        value={undefined}
+        onValueChange={() => {}}
+        options={[]}
+      />
+    </Field>
+  ));
+  const border = () =>
+    getComputedStyle(page.getByRole("combobox").element()).borderTopColor;
+  const before = border();
+  flush(() => void setInvalid(true));
+  await expect.element(page.getByRole("combobox")).toBeInvalid();
+  await expect.poll(border).not.toBe(before);
 });

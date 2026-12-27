@@ -3,6 +3,7 @@ import { createEffect, createSignal, flush, For, Show } from "solid-js";
 import { beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "~/components/ui/button";
+import { Field, FieldLabel } from "~/components/ui/field";
 import { PageEditor } from "./page-editor";
 import { PopupDialog } from "./popup-dialog";
 import { PopupChoice, PopupItem, PopupMenu, PopupOption } from "./popup-menu";
@@ -765,4 +766,21 @@ test("an open popup stays in the window as a tablet is turned, also if its butto
   await expect
     .poll(() => popup("Rows").element().getBoundingClientRect().bottom)
     .toBeLessThanOrEqual(834);
+});
+
+test("a select in a `Field` is named by the label that stands over it", async () => {
+  renderInApp(() => (
+    <Field>
+      <FieldLabel>Room for the exam</FieldLabel>
+      <PopupSelect
+        title="Rooms"
+        value="a"
+        onValueChange={() => {}}
+        options={[{ value: "a", label: "A 101" }]}
+      />
+    </Field>
+  ));
+  await expect
+    .element(page.getByRole("combobox"))
+    .toHaveAccessibleName("Room for the exam");
 });
