@@ -205,3 +205,22 @@ test("the picked day stands out, also under the pointer, on a calendar without a
     .poll(() => frame("18"), "the day with the focus is marked")
     .not.toBe(unfocused);
 });
+
+test("what lies on the page is frosted glass in Safari before 18, too, which knows it only by its own name", async ({
+  page,
+  open,
+  browserName,
+}) => {
+  test.skip(browserName !== "webkit", "only Safari has a name of its own");
+  await page.route("**/*.css", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      /(?<!-webkit-)backdrop-filter:/g,
+      "unknown-filter:",
+    );
+    await route.fulfill({ response, body });
+  });
+  await openKit(open);
+  const glass = ground(page, "On the glass");
+  await expect(glass).toHaveCSS("backdrop-filter", /blur/);
+});

@@ -12,7 +12,12 @@ export default defineConfig({
     tailwindcss(),
   ],
   server: { port: 3000 },
-  build: { target: "esnext", assetsInlineLimit: 0 },
+  build: {
+    target: "esnext",
+    // Without a browser the styles lose what Safari before 18 knows only with its prefix.
+    cssTarget: "safari17.4",
+    assetsInlineLimit: 0,
+  },
   resolve: { tsconfigPaths: true },
   // Bundled apart from @ui-sdk/solid it would exist twice, and its components throw.
   // The tests import the diagnostics late: found only then, they would reload the page.

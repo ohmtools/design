@@ -24,6 +24,8 @@ The copies need three things the templates do not bring:
   resolve: { tsconfigPaths: true },
   // Else it is there twice in `vite dev`, and the components throw.
   optimizeDeps: { exclude: ["@ui-sdk/core"] },
+  // The oldest browser. Else the glass of the popups is only see-through there.
+  build: { cssTarget: "safari17.4" },
   ```
 
 - `src/lib/utils.ts`, a copy of [`src/lib/utils.ts`](src/lib/utils.ts), with
