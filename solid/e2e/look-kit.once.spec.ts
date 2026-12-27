@@ -1,4 +1,4 @@
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { button, expect, field, test } from "./test";
 import {
   openKit,
@@ -179,4 +179,77 @@ test("who asks for more contrast sees the edge of what has the focus on every gr
         .toBeGreaterThanOrEqual(3);
     }
   }
+});
+
+/** The strongest contrast between what one sees at the same place in two pictures */
+const change = (page: Page, before: Buffer, after: Buffer) =>
+  page.evaluate(
+    async (pictures) => {
+      const [one, other] = await Promise.all(
+        pictures.map(async (picture) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${picture}`;
+          await image.decode();
+          const { width, height } = image;
+          const canvas = new OffscreenCanvas(width, height).getContext("2d")!;
+          canvas.drawImage(image, 0, 0);
+          const { data } = canvas.getImageData(0, 0, width, height);
+          return Array.from({ length: width * height }, (_, i) => {
+            const [r, g, b] = [0, 1, 2].map((part) => {
+              const value = data[4 * i + part]! / 255;
+              return value <= 0.04045
+                ? value / 12.92
+                : ((value + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! + 0.05;
+          });
+        }),
+      );
+      return one!.reduce(
+        (most, light, i) =>
+          Math.max(most, light / other![i]!, other![i]! / light),
+        1,
+      );
+    },
+    [before, after].map((picture) => picture.toString("base64")),
+  );
+
+test("who asks for more contrast sees which row of the settings and which entry of a menu has the focus, too", async ({
+  open,
+  page,
+}) => {
+  await page.setViewportSize({ width: 834, height: 1194 });
+  await page.emulateMedia({ contrast: "more", reducedMotion: "reduce" });
+  /** From one that has the focus to the next one, and back */
+  const seen = async (one: Locator, next: string, back: string) => {
+    await expect(one).toBeFocused();
+    const { x, y, width, height } = (await one.boundingBox())!;
+    const clip = { x, y: y - 3, width, height: height + 6 };
+    await page.keyboard.press(next);
+    await expect(one).not.toBeFocused();
+    const without = await page.screenshot({ clip });
+    await page.keyboard.press(back);
+    await expect(one).toBeFocused();
+    return change(page, without, await page.screenshot({ clip }));
+  };
+
+  await open("panels-area");
+  await page.getByRole("button", { name: "Settings" }).first().focus();
+  await page.keyboard.press("Enter");
+  const list = page.getByRole("navigation", { name: "Settings" });
+  const row = list.getByRole("button").first();
+  await expect(row).toBeVisible();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  expect
+    .soft(await seen(row, "Tab", "Shift+Tab"), "a row of the settings")
+    .toBeGreaterThanOrEqual(3);
+
+  await open("popup-lists");
+  await page.getByRole("button", { name: "Actions" }).focus();
+  await page.keyboard.press("ArrowDown");
+  const entry = page.getByRole("menuitem", { name: "Rename" });
+  expect
+    .soft(await seen(entry, "ArrowDown", "ArrowUp"), "an entry of a menu")
+    .toBeGreaterThanOrEqual(3);
 });
