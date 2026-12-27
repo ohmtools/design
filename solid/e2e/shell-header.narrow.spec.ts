@@ -145,3 +145,15 @@ test("with a font twice as large all buttons and tabs are within a phone's scree
     expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
   }
 });
+
+test("a long name gives way to the buttons on a phone held sideways with a font twice as large, too", async ({
+  open,
+}) => {
+  const page = await open("look-long-words");
+  await page.setViewportSize(PHONE_SIDEWAYS);
+  await page.addStyleTag({ content: "html { font-size: 32px }" });
+  const settings = page.getByRole("button", { name: "Einstellungen" });
+  await settings.scrollIntoViewIfNeeded();
+  const { x, width } = await restingBox(settings);
+  expect(x + width).toBeLessThanOrEqual(PHONE_SIDEWAYS.width + 1);
+});
