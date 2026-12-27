@@ -350,3 +350,50 @@ test("the Enter in a field that asks a question does not answer it, too", async 
   await new Promise((done) => setTimeout(done, 100));
   expect(asks()).toBe(true);
 });
+
+test.each([
+  ["dialog", 390, 844],
+  ["dialog", 844, 390],
+  ["popover", 390, 844],
+  ["popover", 844, 390],
+] as const)(
+  "the field typed in stays in sight as a phone with an open %s is turned (from %i x %i)",
+  async (kind, width, height) => {
+    await page.viewport(width, height);
+    const Fields = () => (
+      <For each={Array.from({ length: 24 }, (_, i) => `Field ${i + 1}`)}>
+        {(name) => <input aria-label={name} class="min-h-10 border" />}
+      </For>
+    );
+    renderInApp(() =>
+      kind === "dialog" ? (
+        <PopupDialog open title="Entry" onCancel={() => {}}>
+          <Fields />
+        </PopupDialog>
+      ) : (
+        <PopupPopover
+          title="Entry"
+          trigger={(trigger) => <Button {...trigger}>Open</Button>}
+        >
+          <Fields />
+        </PopupPopover>
+      ),
+    );
+    if (kind === "popover") await button("Open").click();
+    const field = page.getByLabelText("Field 20");
+    await field.fill("typed");
+    field.element().scrollIntoView({ block: "nearest" });
+    await page.viewport(height, width);
+    const isInSight = () => {
+      const one = field.element();
+      const { top, bottom } = one.getBoundingClientRect();
+      const place = one.closest("[data-popup-scroller]")!;
+      const seen = place.getBoundingClientRect();
+      return top >= seen.top && bottom <= Math.min(seen.bottom, width);
+    };
+    await expect.poll(isInSight).toBe(true);
+    await new Promise((done) => setTimeout(done, 300));
+    expect(isInSight()).toBe(true);
+    await expect.element(field).toHaveFocus();
+  },
+);

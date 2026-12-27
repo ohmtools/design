@@ -186,11 +186,20 @@ export function createPopup(options: PopupOptions) {
   createEffect(
     () => ({
       narrow: narrow(),
+      isOpen: options.open(),
       anchor: options.open() ? options.anchor?.() : undefined,
     }),
-    ({ narrow, anchor }, before) => {
-      if (before?.narrow && !narrow)
-        anchor?.scrollIntoView({ block: "nearest" });
+    ({ narrow, isOpen, anchor }, before) => {
+      if (!before || before.narrow === narrow || !isOpen) return;
+      if (!narrow) anchor?.scrollIntoView({ block: "nearest" });
+      // An anchored popup gets its height with the next picture.
+      const showFocused = () => {
+        const focused = document.activeElement;
+        if (surface !== focused && surface?.contains(focused))
+          focused?.scrollIntoView({ block: "nearest" });
+      };
+      showFocused();
+      requestAnimationFrame(() => requestAnimationFrame(showFocused));
     },
   );
 
