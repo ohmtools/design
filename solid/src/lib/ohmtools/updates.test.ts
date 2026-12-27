@@ -186,3 +186,14 @@ test("it is asked for once an hour, only while the app is looked at and online",
   vi.advanceTimersByTime(80 * 60_000);
   expect(ask).toHaveBeenCalledTimes(3);
 });
+
+test("it is asked for once an hour, also after the device's clock was set back", () => {
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+  vi.setSystemTime("2026-10-23T10:00:00Z");
+  const ask = vi.fn();
+  askHourly(ask);
+  vi.setSystemTime("2026-10-21T10:00:00Z");
+  vi.advanceTimersByTime(3 * 60 * 60_000);
+  expect(ask).toHaveBeenCalled();
+});

@@ -63,7 +63,8 @@ export function askHourly(ask: () => void) {
   let last = Date.now();
   const look = () => {
     if (document.visibilityState !== "visible" || !navigator.onLine) return;
-    if (Date.now() - last < HOUR) return;
+    // The device's clock may be set back.
+    if (Math.abs(Date.now() - last) < HOUR) return;
     last = Date.now();
     ask();
   };
