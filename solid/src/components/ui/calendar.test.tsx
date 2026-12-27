@@ -248,3 +248,15 @@ test("with a larger font neither days nor their names run into one another where
   expect(cells.length).toBeGreaterThan(40);
   expect(tooWide.map((one) => one.textContent)).toEqual([]);
 });
+
+test("today moves on with the app's clock while the calendar is open", () => {
+  const [today, setToday] = createSignal("2026-10-21");
+  renderInApp(() => (
+    <Calendar value="2026-10-05" onValueChange={() => {}} today={today()} />
+  ));
+  const shown = () =>
+    document.querySelector("[aria-current=date]")?.textContent;
+  expect(shown()).toBe("21");
+  flush(() => void setToday("2026-10-22"));
+  expect(shown()).toBe("22");
+});
