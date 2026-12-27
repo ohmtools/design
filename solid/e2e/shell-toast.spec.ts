@@ -105,6 +105,81 @@ test("a toast raised in a dialog lies over it, and pressing its button leaves th
   await expect(field(page, "Room")).toHaveValue("101");
 });
 
+const RAISED = [
+  ["Fail", "Failed 1 times"],
+  ["Look for updates", "New version"],
+  ["Copy link", "Link copied"],
+] as const;
+
+for (const [count, width, height, text] of [
+  [3, 360, 740, 100],
+  [3, 360, 740, 200],
+  [3, 844, 390, 100],
+  [3, 844, 390, 200],
+  [2, 844, 240, 200],
+] as const)
+  test(`of ${count} toasts at once each can be read and pressed on ${width} × ${height} with text at ${text} %`, async ({
+    open,
+    step,
+  }) => {
+    test.skip(step !== "narrow", "larger screens have room");
+    const page = await open("shell");
+    await page.setViewportSize({ width, height });
+    const raised = RAISED.slice(0, count);
+    await page.addStyleTag({ content: `html { font-size: ${text}% }` });
+    // A toast may lie over the next opener.
+    for (const [opener] of raised)
+      await button(page, opener).dispatchEvent("click");
+    const toasts = page
+      .getByRole("region", { name: "Notifications" })
+      .getByRole("listitem");
+    const unread = new Set<string>(raised.map(([, title]) => title));
+    if (text === 100) {
+      for (const one of unread) await toastBox(page, one);
+      await expect(toasts).toHaveCount(count);
+    }
+    while (unread.size) {
+      await expect.poll(() => outOfReach(page)).toEqual([]);
+      const texts = await toasts.allInnerTexts();
+      for (const one of unread)
+        if (texts.some((all) => all.includes(one))) unread.delete(one);
+      if (!unread.size) break;
+      const close = page.getByRole("button", { name: /^Close/ }).first();
+      await ((await close.isVisible())
+        ? close.click()
+        : expect(toast(page, "Link copied")).toBeHidden({ timeout: 10_000 }));
+    }
+  });
+
+/** What of the toasts is off the screen, on the bar, on another toast or under something */
+const outOfReach = (page: Page) =>
+  page.evaluate(() => {
+    const bar = document
+      .querySelector("[role=tablist]")!
+      .getBoundingClientRect();
+    const floor = bar.top > innerHeight / 2 ? bar.top : innerHeight;
+    const toasts = [
+      ...document.querySelectorAll("[data-slot=toast-region] li"),
+    ];
+    if (!toasts.length) return ["no toast"];
+    return toasts.flatMap((one) => {
+      const { left, right, top, bottom } = one.getBoundingClientRect();
+      const covered = [one, ...one.querySelectorAll("div, button")].filter(
+        (part) => {
+          const box = part.getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            box.left + box.width / 2,
+            box.top + box.height / 2,
+          );
+          return !one.contains(hit);
+        },
+      );
+      return left < 0 || right > innerWidth || top < 0 || bottom > floor
+        ? [`outside: ${one.textContent}`]
+        : covered.map((part) => `covered: ${part.textContent}`);
+    });
+  });
+
 test("a toast goes by itself, but not while the pointer is on it", async ({
   page,
   open,

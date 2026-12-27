@@ -1,4 +1,6 @@
+import { createEventListener } from "@solid-primitives/event-listener";
 import { createMediaQuery } from "@solid-primitives/media";
+import { createResizeObserver } from "@solid-primitives/resize-observer";
 import {
   CircleCheck,
   Info,
@@ -80,23 +82,49 @@ export function Toasters() {
   );
 }
 
-/** Shows the toasts of one queue at one place. */
+const MOST = 3;
+
+/** Shows the toasts of one queue at one place: as many as have room, the others after them. */
 function Toaster(
   props: Pick<
     ComponentProps<typeof ToastPrimitive.ToastRegion>,
-    "toaster" | "side" | "align" | "shortcut"
-  > & { name: (typeof PLACES)[number]["name"] },
+    "side" | "align" | "shortcut"
+  > &
+    Pick<(typeof PLACES)[number], "toaster" | "name">,
 ) {
   const words = useContext(WordsContext);
   const hover = createMediaQuery(QUERIES.hover);
   const hasKey = (item: ToastPrimitive.ToastData) =>
     hover() && (item.action !== undefined || item.duration === Infinity);
+  const [region, setRegion] = createSignal<HTMLElement>();
+  const [maxVisible, setMaxVisible] = createSignal(MOST);
+  const fit = (element: Element) => {
+    const { height, top, bottom } = element.getBoundingClientRect();
+    if (!height) return void setMaxVisible(MOST);
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    // A stack without room above the bar begins at the margin of the opposite edge.
+    const free = props.side === "bottom" ? top : innerHeight - bottom;
+    if (free >= 1.5 * rem + 1) return;
+    const { length } = props.toaster.toasts();
+    setMaxVisible((now) => Math.max(1, Math.min(now, length) - 1));
+  };
+  // Changed in the observer itself, the height would be observed twice in one frame.
+  createResizeObserver(region, (_, element) => {
+    requestAnimationFrame(() => fit(element));
+  });
+  createEventListener(
+    () => window,
+    "resize",
+    () => void setMaxVisible(MOST),
+  );
   return (
     <ToastPrimitive.ToastRegion
+      ref={setRegion}
       toaster={props.toaster}
       side={props.side}
       align={props.align}
       shortcut={props.shortcut}
+      maxVisible={maxVisible()}
       aria-label={words()[props.name]}
       expanded
       // Anchored only with a toast in it: an anchor costs a second layout whenever the page is laid out.
