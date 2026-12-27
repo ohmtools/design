@@ -3,6 +3,7 @@ import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 import { beforeEach, expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "~/components/ui/button";
+import { keepFieldsAboveKeyboard } from "~/lib/ohmtools/keyboard";
 import { createStep } from "~/lib/ohmtools/steps";
 import { PopupDialog } from "./popup-dialog";
 import { PopupChoice, PopupItem, PopupMenu, PopupOption } from "./popup-menu";
@@ -538,4 +539,57 @@ test("the button of a drawer that opens as it is pressed can be reached until it
   expect(act.closest("[inert]")).toBeNull();
   press("pointerup");
   await expect.poll(() => act.closest("[inert]")).not.toBeNull();
+});
+
+test("on a phone a field in a dialog that is a page of its own is still in sight above the keyboard that its press brings up", async () => {
+  await page.viewport(393, 660);
+  const KEYBOARD = 300;
+  const viewport = window.visualViewport!;
+  const showKeyboard = (height: number) => {
+    Object.defineProperty(viewport, "height", {
+      configurable: true,
+      get: () => innerHeight - height,
+    });
+    viewport.dispatchEvent(new Event("resize"));
+  };
+  onTestFinished(() => {
+    showKeyboard(0);
+    delete (viewport as { height?: number }).height;
+  });
+  onTestFinished(keepFieldsAboveKeyboard());
+  renderInApp(() => (
+    <PopupDialog
+      open
+      page
+      title="New class"
+      onCancel={() => {}}
+      footer={
+        <>
+          <Button variant="outline">Cancel</Button>
+          <Button>Create</Button>
+        </>
+      }
+    >
+      <For each={Array.from({ length: 12 }, (_, i) => `Field ${i + 1}`)}>
+        {(name) => <input aria-label={name} class="h-9 shrink-0 border" />}
+      </For>
+    </PopupDialog>
+  ));
+  const field = page.getByLabelText("Field 7", { exact: true });
+  await field.click();
+  await expect.element(field).toHaveFocus();
+  const isSeen = () => {
+    const { left, top, bottom, width } = field
+      .element()
+      .getBoundingClientRect();
+    return (
+      bottom <= innerHeight - viewportCover() &&
+      document.elementFromPoint(left + width / 2, (top + bottom) / 2) ===
+        field.element()
+    );
+  };
+  const viewportCover = () => innerHeight - viewport.height;
+  expect(isSeen()).toBe(true);
+  showKeyboard(KEYBOARD);
+  await expect.poll(isSeen).toBe(true);
 });
