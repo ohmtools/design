@@ -33,7 +33,9 @@ window.addEventListener(
   "pointerup",
   (event) => {
     const opener = pressed();
-    const target = event.target as Element;
+    const { target } = event;
+    // Let go outside the window, Firefox tells the document.
+    if (!(target instanceof Element)) return;
     const popup = target.closest("[data-popup]");
     if (!opener || !popup || popup === target || popup.contains(opener)) return;
     const { left, right, top, bottom } = opener.getBoundingClientRect();

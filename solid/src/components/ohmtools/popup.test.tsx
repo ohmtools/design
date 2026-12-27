@@ -992,3 +992,15 @@ test.each([
     await expect.element(page.getByRole("option", { name })).toHaveFocus();
   },
 );
+
+test("a mouse let go outside the window, which Firefox tells the document itself, makes no error", async () => {
+  const errors: string[] = [];
+  const hear = (event: ErrorEvent) => {
+    event.preventDefault();
+    errors.push(event.message);
+  };
+  window.addEventListener("error", hear);
+  document.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+  window.removeEventListener("error", hear);
+  expect(errors).toEqual([]);
+});
