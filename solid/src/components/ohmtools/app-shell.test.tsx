@@ -1,7 +1,7 @@
 import { captureArtifact } from "../../../test/capture";
 import { render } from "@solidjs/testing-library";
 import { createSignal, flush, Show } from "solid-js";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { lastUsed } from "~/lib/ohmtools/last-used";
 import type { Locale } from "~/lib/ohmtools/words";
@@ -56,6 +56,29 @@ test("the shell's title and its toasts follow the app's language", async () => {
     .toBeVisible();
   await userEvent.click(close("Meldungen", "Schließen"));
   await expect.element(page.getByText("Offline")).not.toBeInTheDocument();
+});
+
+test("with text at 200 % on a phone a toast's text stands in words beside or above its button", async () => {
+  await page.viewport(360, 740);
+  document.documentElement.style.fontSize = "32px";
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+    toast.dismiss();
+  });
+  render(() => (
+    <AppShell locale="de" title="App" brand="App" children={<p>Content</p>} />
+  ));
+  toast("Profil gelöscht.", {
+    duration: Infinity,
+    action: { label: "Rückgängig", onAction: () => {} },
+  });
+  const title = page.getByText("Profil gelöscht.");
+  await expect.element(title).toBeVisible();
+  const word = new Range();
+  word.setStart(title.element().firstChild!, 0);
+  word.setEnd(title.element().firstChild!, "Profil".length);
+  // One line of its letters
+  expect(word.getClientRects()).toHaveLength(1);
 });
 
 test("a message about the whole app stands in the middle of its edge", async () => {
