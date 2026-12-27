@@ -1,8 +1,9 @@
 import type { JSX } from "@solidjs/web";
-import { createSignal, For, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 import { beforeEach, expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "~/components/ui/button";
+import { createStep } from "~/lib/ohmtools/steps";
 import { PopupDialog } from "./popup-dialog";
 import { PopupChoice, PopupItem, PopupMenu, PopupOption } from "./popup-menu";
 import { PopupPopover } from "./popup-popover";
@@ -397,3 +398,38 @@ test.each([
     await expect.element(field).toHaveFocus();
   },
 );
+
+test("a field that somebody has scrolled away from does not come back as the phone is turned", async () => {
+  await page.viewport(844, 390);
+  const seen = page.getByLabelText("Field 20");
+  const toMiddle = () => seen.element().scrollIntoView({ block: "center" });
+  const Fields = () => {
+    // An app that keeps the place itself
+    createEffect(createStep(), (step) => {
+      if (step === "narrow") toMiddle();
+    });
+    return (
+      <For each={Array.from({ length: 24 }, (_, i) => `Field ${i + 1}`)}>
+        {(name) => <input aria-label={name} class="min-h-10 border" />}
+      </For>
+    );
+  };
+  renderInApp(() => (
+    <PopupDialog open title="Entry" onCancel={() => {}}>
+      <Fields />
+    </PopupDialog>
+  ));
+  const left = page.getByLabelText("Field 1", { exact: true });
+  // Else WebKit and Firefox scroll back to it themselves.
+  (left.element() as HTMLElement).focus({ preventScroll: true });
+  let toldOf = NaN;
+  const look = () => (toldOf = left.element().getBoundingClientRect().bottom);
+  document.addEventListener("scroll", look, true);
+  onTestFinished(() => document.removeEventListener("scroll", look, true));
+  await expect.poll(() => (toMiddle(), toldOf)).toBeLessThan(0);
+  await page.viewport(390, 844);
+  await new Promise((done) => setTimeout(done, 300));
+  const { top, bottom } = seen.element().getBoundingClientRect();
+  expect(top).toBeGreaterThan(0);
+  expect(bottom).toBeLessThan(844);
+});
