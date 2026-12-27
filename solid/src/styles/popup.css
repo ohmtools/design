@@ -88,7 +88,7 @@
     [data-popup="side"] {
       position: fixed;
       inset: 0 0 var(--keyboard-inset, 0px) auto;
-      width: 380px;
+      width: 23.75rem;
       height: auto;
       max-width: calc(100vw - 2rem);
       max-height: none;

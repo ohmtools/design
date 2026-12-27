@@ -1,7 +1,7 @@
 import { captureArtifact } from "../../../test/capture";
 import { render } from "@solidjs/testing-library";
 import { createSignal, flush, onSettled, Show } from "solid-js";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { createPanels } from "~/lib/ohmtools/open-state";
 import { Button } from "~/components/ui/button";
@@ -203,4 +203,33 @@ test("a step of the edge runs again only what shows the width", async () => {
   await expect.element(edge).not.toHaveAttribute("aria-valuenow", "300");
   expect(artifact).toHaveNoDiagnostics();
   expect(artifact).toStayWithinRerunBudget(8);
+});
+
+test("with text at 200 % on a tablet a panel over the page still shows its name beside two buttons", async () => {
+  await page.viewport(...COMPACT);
+  document.documentElement.style.fontSize = "32px";
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <Panel
+        open
+        onClose={() => {}}
+        title="Notes"
+        storageKey="test.notes"
+        actions={["Load", "Save"].map((name) => (
+          <Button variant="ghost" size="icon" aria-label={name}>
+            +
+          </Button>
+        ))}
+      >
+        Text
+      </Panel>
+    </AppShell>
+  ));
+  const title = sheet("Notes").getByRole("heading", { name: "Notes" });
+  await expect.element(title).toBeVisible();
+  const { scrollWidth, clientWidth } = title.element();
+  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
 });

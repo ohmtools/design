@@ -9,6 +9,7 @@ import {
 } from "solid-js";
 import { type Column, shownWidth, sizedTo, storedWidth } from "./panel-rules";
 
+/** In px at the usual text size. With larger text `initial` and `max` grow along. */
 export type WidthRange = {
   /** Default 280 */
   min?: number;
@@ -26,7 +27,14 @@ export function widthBounds({
   max = 480,
   initial = 340,
 }: WidthRange = {}) {
-  return { min, max, initial: within(initial, min, max) };
+  const { fontSize } = getComputedStyle(document.documentElement);
+  // Not less with smaller text, and `min` stays: widths this device remembers go on counting.
+  const scale = Math.max(1, parseFloat(fontSize) / 16);
+  return {
+    min,
+    max: Math.round(max * scale),
+    initial: Math.round(within(initial, min, max) * scale),
+  };
 }
 
 function createKeptWidth(key: Accessor<string>) {

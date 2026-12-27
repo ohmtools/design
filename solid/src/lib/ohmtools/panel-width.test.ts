@@ -1,5 +1,12 @@
 import { createRoot, createSignal, flush } from "solid-js";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from "vitest";
 import { page } from "vitest/browser";
 import { createColumns, type WidthRange } from "./panel-width";
 
@@ -164,4 +171,17 @@ test("a column takes no room in another shell, nor once it is gone", () => {
   dispose.pop()?.();
   flush();
   expect(groups.width()).toBe(560);
+});
+
+test("with larger text a column begins wider and may grow further, but a remembered width stays", () => {
+  document.documentElement.style.fontSize = "24px";
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  const { width, bounds, key, setShown } = column();
+  expect(width()).toBe(510);
+  expect(bounds()).toEqual({ min: 280, max: 720, initial: 510 });
+  setShown(false);
+  localStorage.setItem(key, "300");
+  expect(column(undefined, key).width()).toBe(300);
 });
