@@ -80,3 +80,22 @@ test("where the browser knows no `anchor()`, as Safari before 26, a toast is abo
   await page.viewport(1280, 800);
   await expect.poll(bottom).toBe(800 - 24);
 });
+
+test("two toasts that have room over each other are both shown after a phone is turned, which makes them less high", async () => {
+  await page.viewport(320, 568);
+  renderInApp(() => <Toasters />);
+  onTestFinished(() => void toast.dismiss());
+  const named = (text: string) => page.getByText(text, { exact: true });
+  for (const text of ["One", "Two"])
+    toast(text, {
+      description: "The plan could not be read. ".repeat(8),
+      duration: Infinity,
+    });
+  await expect.element(named("One")).toBeVisible();
+  await page.viewport(568, 320);
+  const newest = named("Two").element().closest("li")!;
+  await expect.poll(() => newest.offsetHeight).toBeLessThan(130);
+  // It may still be there for a moment.
+  await new Promise((done) => setTimeout(done, 500));
+  await expect.element(named("One"), { timeout: 3000 }).toBeVisible();
+});

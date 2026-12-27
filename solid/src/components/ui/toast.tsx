@@ -83,6 +83,14 @@ export function Toasters() {
   );
 }
 
+/** What it needs at its width now: UI SDK writes that as its height, but only later. */
+function ownHeight(one: HTMLElement) {
+  one.style.height = "auto";
+  const height = one.offsetHeight;
+  one.style.height = "";
+  return height;
+}
+
 /** Shows the toasts of one queue at one place: as many as have room, the others after them. */
 function Toaster(
   props: Pick<
@@ -105,7 +113,15 @@ function Toaster(
     room.className =
       "invisible fixed inset-x-0 top-[max(var(--margin),env(safe-area-inset-top))] bottom-[calc(var(--taken)+var(--margin))] gap-3";
     /** Also of those that have no room any more */
-    const heights = new Map<string | undefined, number>();
+    const sizes = new Map<
+      string | undefined,
+      [height: number, width: number]
+    >();
+    /** In a wider place a toast needs fewer lines: what is not there to be measured is tried by the least it can need. */
+    const heightNow = (id: string) => {
+      const [height, width] = sizes.get(id) ?? [];
+      return height && height * Math.min(1, width! / region.offsetWidth);
+    };
     let bar: HTMLElement | undefined;
     const standOnBar = () => {
       if (!region.querySelector("li")) return;
@@ -122,10 +138,10 @@ function Toaster(
     const look = () => {
       if (!knowsAnchors) standOnBar();
       for (const one of region.querySelectorAll("li"))
-        heights.set(one.dataset.id, one.offsetHeight);
+        sizes.set(one.dataset.id, [ownHeight(one), one.offsetWidth]);
       setMaxVisible(
         toastsWithRoom(
-          props.toaster.toasts().map(({ id }) => heights.get(id)),
+          props.toaster.toasts().map(({ id }) => heightNow(id)),
           room.offsetHeight,
           parseFloat(getComputedStyle(room).rowGap),
         ),
