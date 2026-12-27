@@ -745,3 +745,24 @@ test.each([
       .toEqual([true, true]);
   },
 );
+
+test("an open popup stays in the window as a tablet is turned, also if its button lies far down", async () => {
+  await page.viewport(834, 1194);
+  renderInApp(() => (
+    <div class="h-dvh overflow-y-auto">
+      <div class="h-250" />
+      <PopupPopover
+        title="Rows"
+        trigger={(trigger) => <Button {...trigger}>Open</Button>}
+      >
+        <Button>Inside</Button>
+      </PopupPopover>
+    </div>
+  ));
+  await button("Open").click();
+  await expect.element(button("Inside")).toBeVisible();
+  await page.viewport(1194, 834);
+  await expect
+    .poll(() => popup("Rows").element().getBoundingClientRect().bottom)
+    .toBeLessThanOrEqual(834);
+});

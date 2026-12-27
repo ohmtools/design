@@ -1,3 +1,4 @@
+import { useWindowSize } from "@solid-primitives/resize-observer";
 import { bindViewport } from "@ui-sdk/core";
 import {
   type Accessor,
@@ -31,7 +32,7 @@ export type PopupOptions = {
   leavable?: Accessor<boolean>;
   /** On phones a page of its own instead of a drawer */
   page?: Accessor<boolean>;
-  /** What it hangs on, scrolled into sight when a phone is turned */
+  /** What it hangs on, scrolled into sight as the window changes */
   anchor?: Accessor<Element | undefined>;
 };
 
@@ -207,6 +208,11 @@ export function createPopup(options: PopupOptions) {
     const focused = document.activeElement;
     isFocusLeft = !!focused && !isInSight(focused);
   };
+  const showFocused = () => {
+    const focused = document.activeElement;
+    if (surface !== focused && surface?.contains(focused))
+      focused?.scrollIntoView({ block: "nearest" });
+  };
   /** What a phone's camera takes at its sides: UI SDK knows one distance to all edges. */
   const [camera, setCamera] = createSignal(0);
   createLevel(() => {
@@ -233,23 +239,25 @@ export function createPopup(options: PopupOptions) {
     surface?.style.removeProperty("--sheet-exit");
   });
 
+  const windowSize = useWindowSize();
   createEffect(
     () => ({
       narrow: narrow(),
+      width: windowSize.width,
+      height: windowSize.height,
       isOpen: options.open(),
       anchor: options.open() ? options.anchor?.() : undefined,
     }),
-    ({ narrow, isOpen, anchor }, before) => {
-      if (!before || before.narrow === narrow || !isOpen) return;
+    ({ narrow, width, height, isOpen, anchor }, before) => {
+      const isSame =
+        before?.narrow === narrow &&
+        before.width === width &&
+        before.height === height;
+      if (!before || isSame || !isOpen) return;
       if (!narrow) anchor?.scrollIntoView({ block: "nearest" });
       if (isFocusLeft) return;
-      // An anchored popup gets its height with the next picture.
-      const showFocused = () => {
-        const focused = document.activeElement;
-        if (surface !== focused && surface?.contains(focused))
-          focused?.scrollIntoView({ block: "nearest" });
-      };
       showFocused();
+      // An anchored popup gets its height with the next picture.
       requestAnimationFrame(() => requestAnimationFrame(showFocused));
     },
   );
