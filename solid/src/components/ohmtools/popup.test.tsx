@@ -334,6 +334,32 @@ test("a popover may hang beside any element, leaves the focus outside and goes o
   await expect.element(popup("Lesson")).not.toBeInTheDocument();
 });
 
+test("a popover beside what a screen reader pressed, with a click that no pointer or key comes before, takes the focus", async () => {
+  const [anchor, setAnchor] = createSignal<HTMLElement>();
+  renderInApp(() => (
+    <>
+      <Button onClick={({ currentTarget }) => setAnchor(() => currentTarget)}>
+        Physics
+      </Button>
+      <PopupPopover
+        title="Lesson"
+        open={anchor() !== undefined}
+        onOpenChange={() => setAnchor(undefined)}
+        anchor={anchor()}
+      >
+        <button type="button">Details</button>
+      </PopupPopover>
+    </>
+  ));
+  const opener = button("Physics").element() as HTMLElement;
+  opener.focus();
+  opener.click();
+  await expect.element(popup("Lesson")).toBeVisible();
+  await expect
+    .poll(() => popup("Lesson").element().contains(document.activeElement))
+    .toBe(true);
+});
+
 test("a popover that becomes a drawer stays under the question opened from it", async () => {
   await page.viewport(844, 390);
   const [asks, setAsks] = createSignal(false);

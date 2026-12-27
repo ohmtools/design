@@ -18,6 +18,8 @@ const SCROLLERS = "[data-popup-scroller][tabindex], [data-cover-scroller]";
 let used: readonly HTMLElement[] = [];
 let touched = false;
 let keyed = false;
+/** What clicks now comes from a pointer, also what a label or a component clicks because of it. */
+let byPointer = false;
 /** `isLeft`: Tab or a press is about to move the focus away. */
 let last:
   { one: Element; place: HTMLElement | null; isLeft?: boolean } | undefined;
@@ -64,11 +66,20 @@ export function followFocus() {
     () => last && !last.one.isConnected && lookLater(),
   );
   removals.observe(document, { childList: true, subtree: true });
+  const letGo = () => {
+    byPointer = true;
+    setTimeout(() => (byPointer = false));
+  };
+  for (const end of ["pointerup", "pointercancel"] as const)
+    makeEventListener(document, end, letGo, true);
   // Safari does not focus a button that is pressed.
   makeEventListener(
     document,
     "click",
     (event) => {
+      if (event.detail) letGo();
+      // A screen reader's press is a click and nothing else.
+      else if (!byPointer) keyed = true;
       use(event);
       leave(false);
     },
@@ -80,6 +91,7 @@ export function followFocus() {
     (event) => {
       touched = event.pointerType !== "mouse";
       keyed = false;
+      byPointer = true;
       // Menus open on it. A finger may only begin to scroll, and they wait for its click.
       if (event.pointerType !== "touch") use(event);
     },
