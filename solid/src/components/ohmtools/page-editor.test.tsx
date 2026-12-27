@@ -135,17 +135,22 @@ test("its button says that it opens a dialog, and whether that is open", async (
   expect(edit.ariaExpanded).toBe("true");
 });
 
-/** A finger pulls it down by 60px within some 30ms. WebKit has no `TouchEvent` here. */
-async function pullQuickly(drawer: Element) {
+/** A finger pulls it down by 60px within 40ms, however busy the machine is. WebKit has no `TouchEvent` here. */
+function pullQuickly(drawer: Element) {
+  let timeStamp = performance.now();
   const touch = (type: string, y?: number) => {
     const touches = y === undefined ? [] : [{ clientX: 195, clientY: y }];
     const event = new Event(type, { bubbles: true, cancelable: true });
-    drawer.dispatchEvent(Object.assign(event, { touches }));
-    return new Promise((done) => setTimeout(done, 10));
+    timeStamp += 10;
+    Object.defineProperties(event, {
+      touches: { value: touches },
+      timeStamp: { value: timeStamp },
+    });
+    drawer.dispatchEvent(event);
   };
-  await touch("touchstart", 500);
-  for (const y of [520, 540, 560]) await touch("touchmove", y);
-  await touch("touchend");
+  touch("touchstart", 500);
+  for (const y of [520, 540, 560]) touch("touchmove", y);
+  touch("touchend");
 }
 
 test("each opening moves as the first one, however the last one was left", async () => {
@@ -164,7 +169,7 @@ test("each opening moves as the first one, however the last one was left", async
   await reopen();
   expect(getComputedStyle(surface()).transitionProperty).toBe("translate");
 
-  await pullQuickly(surface());
+  pullQuickly(surface());
   await reopen();
   const drawer = surface();
   await userEvent.keyboard("{Escape}");
