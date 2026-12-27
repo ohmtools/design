@@ -43,7 +43,10 @@ type AlertDialogDescriptionProps = Omit<
 const AlertDialogDescription = (props: AlertDialogDescriptionProps) => (
   <AlertDialogPrimitive.AlertDialogDescription
     {...props}
-    class={cn("text-sm text-pretty text-muted-foreground", props.class)}
+    class={cn(
+      "text-sm text-pretty wrap-anywhere text-muted-foreground",
+      props.class,
+    )}
   />
 );
 

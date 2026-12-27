@@ -124,3 +124,26 @@ test("a toast fits every size", async ({ demo }) => {
     await expect(button(demo, "Undo")).toBeHidden();
   }
 });
+
+test("a question's long words break in a narrow window that is lower than wide, too", async ({
+  open,
+}) => {
+  const page = await open("look-long-words");
+  await resize(page, FLAT);
+  await button(page, "Fragen").click();
+  const question = page.getByRole("alertdialog");
+  await expect(question).toBeVisible();
+  await settled(page);
+  const box = (await question.boundingBox())!;
+  const text = await question
+    .getByText(WORD)
+    .last()
+    .evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const { left, right } = range.getBoundingClientRect();
+      return { left, right };
+    });
+  expect(text.left).toBeGreaterThanOrEqual(box.x);
+  expect(text.right).toBeLessThanOrEqual(box.x + box.width);
+});
