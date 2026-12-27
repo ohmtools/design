@@ -59,7 +59,7 @@ export function PopupDialog(props: {
             popup={popup}
             onScroll={(top) => setIsScrolled(top > 0)}
             class={cn(
-              "flex flex-col gap-4 compact:grid compact:w-md compact:grid-cols-[minmax(0,1fr)] compact:gap-6 compact:p-6",
+              "flex flex-col gap-4 w-md compact:grid compact:grid-cols-[minmax(0,1fr)] compact:gap-6 compact:p-6",
               popup.page() &&
                 "narrow:scroll-pt-14 narrow:scroll-pb-32 narrow:pt-0 narrow:has-[>[data-slot=dialog-footer]:not(:empty)]:pb-0",
               props.class,

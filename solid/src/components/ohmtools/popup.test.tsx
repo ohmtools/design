@@ -784,3 +784,29 @@ test("a select in a `Field` is named by the label that stands over it", async ()
     .element(page.getByRole("combobox"))
     .toHaveAccessibleName("Room for the exam");
 });
+
+test("a dialog and a question take another width by `w-…`, as their `class` says", async () => {
+  const [asks, setAsks] = createSignal(false);
+  renderInApp(() => (
+    <>
+      <PopupDialog open={!asks()} title="Trip" class="w-80" />
+      <PopupQuestion
+        open={asks()}
+        title="Delete?"
+        class="w-80"
+        action="Delete"
+        onAction={() => {}}
+        cancel="Keep"
+        onCancel={() => {}}
+      />
+    </>
+  ));
+  const width = (role: "dialog" | "alertdialog") =>
+    (page.getByRole(role).element() as HTMLElement).offsetWidth;
+  await expect.element(page.getByRole("dialog")).toBeVisible();
+  const widths = [width("dialog")];
+  flush(() => void setAsks(true));
+  await expect.element(page.getByRole("alertdialog")).toBeVisible();
+  widths.push(width("alertdialog"));
+  expect(widths).toEqual([320, 320]);
+});
