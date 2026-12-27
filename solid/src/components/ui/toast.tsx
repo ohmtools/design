@@ -12,6 +12,7 @@ import * as ToastPrimitive from "@ui-sdk/solid/toast";
 import { createSignal, For, onSettled, Show, useContext } from "solid-js";
 import { Button } from "~/components/ui/button";
 import { QUERIES } from "~/lib/ohmtools/steps";
+import { toastsWithRoom } from "~/lib/ohmtools/toast-room";
 import { centeredToast, toast } from "~/lib/ohmtools/toasts";
 import { WordsContext } from "~/lib/ohmtools/words-context";
 import { cn } from "~/lib/utils";
@@ -81,8 +82,6 @@ export function Toasters() {
   );
 }
 
-const MOST = 3;
-
 /** Shows the toasts of one queue at one place: as many as have room, the others after them. */
 function Toaster(
   props: Pick<
@@ -95,35 +94,33 @@ function Toaster(
   const hover = createMediaQuery(QUERIES.hover);
   const hasKey = (item: ToastPrimitive.ToastData) =>
     hover() && (item.action !== undefined || item.duration === Infinity);
-  const [maxVisible, setMaxVisible] = createSignal(MOST);
+  const [maxVisible, setMaxVisible] = createSignal(toastsWithRoom([]));
   let region!: HTMLElement;
   onSettled(() => {
     // As large as the place that is left for the stack: above the bar, whatever that is just now
     const room = region.appendChild(document.createElement("div"));
     room.className =
-      "invisible fixed inset-x-0 top-[max(var(--margin),env(safe-area-inset-top))] bottom-[calc(var(--taken)+var(--margin))]";
-    /** The height of the last stack that was too high */
-    let refused = 0;
-    const fit = () => {
-      const { length } = props.toaster.toasts();
-      if (!length) {
-        refused = 0;
-        setMaxVisible(MOST);
-      } else if (region.offsetHeight > room.offsetHeight) {
-        refused = region.offsetHeight;
-        setMaxVisible(Math.max(1, Math.min(maxVisible(), length) - 1));
-      }
+      "invisible fixed inset-x-0 top-[max(var(--margin),env(safe-area-inset-top))] bottom-[calc(var(--taken)+var(--margin))] gap-3";
+    /** Also of those that have no room any more */
+    const heights = new Map<string | undefined, number>();
+    const look = () => {
+      for (const one of region.querySelectorAll("li"))
+        heights.set(one.dataset.id, one.offsetHeight);
+      setMaxVisible(
+        toastsWithRoom(
+          props.toaster.toasts().map(({ id }) => heights.get(id)),
+          room.offsetHeight,
+          parseFloat(getComputedStyle(room).rowGap),
+        ),
+      );
     };
     // UI SDK writes the height of the stack there.
-    const heights = new MutationObserver(fit);
-    heights.observe(region, { attributeFilter: ["style"] });
-    const places = new ResizeObserver(() => {
-      if (room.offsetHeight >= refused) setMaxVisible(MOST);
-      fit();
-    });
+    const stack = new MutationObserver(look);
+    stack.observe(region, { attributeFilter: ["style"] });
+    const places = new ResizeObserver(look);
     places.observe(room);
     return () => {
-      heights.disconnect();
+      stack.disconnect();
       places.disconnect();
     };
   });
@@ -141,7 +138,10 @@ function Toaster(
       class="group/toaster fixed h-(--height) w-89 max-w-[calc(100vw-2*var(--margin))] [--height:calc(var(--toast-stack-height)+(var(--toast-count)-1)*0.75rem)] outline-none [--bar:0px] [--margin:1rem] [--taken:max(var(--keyboard-inset,0px),env(safe-area-inset-bottom)-var(--margin),var(--bar))] has-[li]:[--bar:anchor(--bottom-bar_top,0px)] data-[align=center]:inset-x-0 data-[align=center]:mx-auto data-[align=center]:translate-none data-[align=end]:right-[max(var(--margin),env(safe-area-inset-right))] data-[side=bottom]:bottom-[calc(min(var(--taken),100dvh-var(--height)-2*var(--margin))+var(--margin))] data-[side=top]:top-[max(var(--margin),env(safe-area-inset-top))] narrow:w-full compact:[--margin:1.5rem]"
     >
       {(item) => (
-        <ToastPrimitive.Toast class="absolute inset-x-0 flex h-(--toast-height) popup-glass [translate:var(--toast-swipe-x,0px)_calc(var(--y)+var(--toast-swipe-y,0px))] flex-wrap items-center gap-1.5 rounded-lg border border-foreground/30 p-4 text-sm text-popover-foreground transition-[translate,opacity] duration-(--duration-out) ease-move outline-none select-none [--offset:calc(var(--toast-offset)+var(--toast-index)*0.75rem)] group-data-[side=bottom]/toaster:bottom-0 group-data-[side=bottom]/toaster:[--y:calc(-1*var(--offset))] group-data-[side=top]/toaster:top-0 group-data-[side=top]/toaster:[--y:var(--offset)] focus-visible:ring-3 focus-visible:ring-ring/50 data-ending-style:opacity-0 data-ending-style:duration-200 data-starting-style:opacity-0 group-data-[side=bottom]/toaster:data-starting-style:[--y:100%] group-data-[side=top]/toaster:data-starting-style:[--y:-100%] data-swiping:transition-none">
+        <ToastPrimitive.Toast
+          data-id={item.id}
+          class="absolute inset-x-0 flex h-(--toast-height) popup-glass [translate:var(--toast-swipe-x,0px)_calc(var(--y)+var(--toast-swipe-y,0px))] flex-wrap items-center gap-1.5 rounded-lg border border-foreground/30 p-4 text-sm text-popover-foreground transition-[translate,opacity] duration-(--duration-out) ease-move outline-none select-none [--offset:calc(var(--toast-offset)+var(--toast-index)*0.75rem)] group-data-[side=bottom]/toaster:bottom-0 group-data-[side=bottom]/toaster:[--y:calc(-1*var(--offset))] group-data-[side=top]/toaster:top-0 group-data-[side=top]/toaster:[--y:var(--offset)] focus-visible:ring-3 focus-visible:ring-ring/50 data-ending-style:opacity-0 data-ending-style:duration-200 data-starting-style:opacity-0 group-data-[side=bottom]/toaster:data-starting-style:[--y:100%] group-data-[side=top]/toaster:data-starting-style:[--y:-100%] data-swiping:transition-none"
+        >
           <Dynamic
             component={ICONS[item.type]}
             class={cn(

@@ -20,3 +20,22 @@ test("the circle of a toast that says something is loading turns", async () => {
     )
     .toBe(true);
 });
+
+test("a toast that had no room beside a high one comes back as that goes", async () => {
+  await page.viewport(400, 260);
+  renderInApp(() => <Toasters />);
+  onTestFinished(() => void toast.dismiss());
+  const named = (text: string) => page.getByText(text, { exact: true });
+  toast("One", { duration: Infinity });
+  toast("Two", { duration: Infinity });
+  await expect.element(named("One")).toBeVisible();
+  const high = toast("Three", {
+    description: "A long text. ".repeat(30),
+    duration: Infinity,
+  });
+  await expect.element(named("Three")).toBeVisible();
+  await expect.element(named("Two")).not.toBeInTheDocument();
+  toast.dismiss(high);
+  await expect.element(named("Two")).toBeVisible();
+  await expect.element(named("One")).toBeVisible();
+});
