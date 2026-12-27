@@ -99,3 +99,31 @@ test("two toasts that have room over each other are both shown after a phone is 
   await new Promise((done) => setTimeout(done, 500));
   await expect.element(named("One"), { timeout: 3000 }).toBeVisible();
 });
+
+test("a finger that misses the button of a toast by a few pixels still hits it", async () => {
+  await page.viewport(390, 844);
+  renderInApp(() => <Toasters />);
+  const undo = vi.fn();
+  const id = toast("Deleted", {
+    duration: Infinity,
+    action: { label: "Undo", onAction: undo },
+  });
+  onTestFinished(() => void toast.dismiss(id));
+  const button = page.getByRole("button", { name: "Undo" });
+  await expect.element(button).toBeVisible();
+  const row = button.element().closest("li")!;
+  await expect
+    .poll(() => row.getBoundingClientRect().bottom)
+    .toBeLessThanOrEqual(844 - 16);
+  const { x, y, width, height } = button.element().getBoundingClientRect();
+  // Its corner is its own, not the close button's beside it.
+  expect(
+    button.element().contains(document.elementFromPoint(x + width - 3, y + 3)),
+  ).toBe(true);
+  // Within the 40 px that a finger needs
+  await page.elementLocator(document.documentElement).click({
+    position: { x: x + width / 2, y: y + height / 2 + 19 },
+    force: true,
+  });
+  await expect.poll(() => undo.mock.calls.length).toBe(1);
+});

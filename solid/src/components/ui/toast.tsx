@@ -204,7 +204,13 @@ function Toaster(
             </Show>
           </div>
           <ToastPrimitive.ToastAction
-            render={(part) => <Button {...part} size="xs" class="ml-auto" />}
+            render={(part) => (
+              <Button
+                {...part}
+                size="xs"
+                class="relative z-1 ml-auto after:absolute after:-inset-y-2.5 after:right-0 after:-left-2"
+              />
+            )}
           />
           {item.duration === Infinity && (
             <ToastPrimitive.ToastClose
