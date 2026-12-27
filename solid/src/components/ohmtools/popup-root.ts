@@ -78,6 +78,30 @@ window.addEventListener(
   true,
 );
 
+window.addEventListener("pointercancel", () => (pressed = undefined), true);
+
+/** Does it once the press that is still going on is over, with its click; the returned function ends it. */
+function afterPress(start: () => () => void) {
+  if (!pressed) return start();
+  let end: (() => void) | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stop = new AbortController();
+  const release = () => {
+    stop.abort();
+    timer = setTimeout(() => (end = start()));
+  };
+  for (const type of ["pointerup", "pointercancel"])
+    window.addEventListener(type, release, {
+      capture: true,
+      signal: stop.signal,
+    });
+  return () => {
+    stop.abort();
+    clearTimeout(timer);
+    end?.();
+  };
+}
+
 type Shown = {
   order: number;
   place: PopupOptions["place"];
@@ -118,13 +142,16 @@ function createUnder(popup: Accessor<Shown | undefined>) {
 const SPEAKS =
   "[data-slot=toast-region], [aria-live], [role=status], [role=alert], [role=log], output";
 
-/** Makes all but `one` and what speaks `inert`; the returned function ends it. */
+/** Makes all but `one` and what speaks `inert`, in the landmark `main` its parts; the returned function ends it. */
 function makeRestInert(one: Element) {
   const rest = (within: Element): Element[] =>
     [...within.children].flatMap((other) => {
       if (other === one || other.matches(SPEAKS)) return [];
-      const holdsOne = other.contains(one) || other.querySelector(SPEAKS);
-      return holdsOne ? rest(other) : [other];
+      const isKept =
+        other.contains(one) ||
+        other.matches("main") ||
+        other.querySelector(`main, ${SPEAKS}`);
+      return isKept ? rest(other) : [other];
     });
   const changed = rest(document.body).filter(
     (other) => !other.hasAttribute("inert"),
@@ -275,7 +302,8 @@ export function createPopup(options: PopupOptions) {
     ({ isOpen, narrow, isTop }) => {
       openedNarrow = isOpen ? (openedNarrow ?? narrow) : undefined;
       if (options.place !== "anchored" || !isOpen || !isTop) return undefined;
-      if (narrow) return surface && makeRestInert(surface);
+      const element = surface;
+      if (narrow) return element && afterPress(() => makeRestInert(element));
       if (!openedNarrow) return undefined;
       const follow = (event: FocusEvent) => {
         if (

@@ -509,3 +509,33 @@ test("on a phone Tab brings a field above the buttons of a page, also if there a
     );
   }
 });
+
+test("the button of a drawer that opens as it is pressed can be reached until it is let go", async () => {
+  await page.viewport(390, 844);
+  renderInApp(() => (
+    <PopupMenu
+      title="Actions"
+      trigger={(trigger) => <Button {...trigger}>Act</Button>}
+    >
+      <PopupItem onSelect={() => {}}>Rename</PopupItem>
+    </PopupMenu>
+  ));
+  const act = button("Act").element();
+  const press = (type: string) =>
+    act.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerType: "mouse",
+        pointerId: 1,
+        button: 0,
+        isPrimary: true,
+      }),
+    );
+  press("pointerdown");
+  await expect.element(page.getByRole("menuitem")).toBeInTheDocument();
+  await new Promise((done) => setTimeout(done, 100));
+  expect(act.closest("[inert]")).toBeNull();
+  press("pointerup");
+  await expect.poll(() => act.closest("[inert]")).not.toBeNull();
+});
