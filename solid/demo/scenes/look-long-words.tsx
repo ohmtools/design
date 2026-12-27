@@ -2,6 +2,7 @@ import { CalendarPlus, SlidersHorizontal, University } from "@lucide/solid";
 import { createSignal } from "solid-js";
 import { AppShell } from "~/components/ohmtools/app-shell";
 import { Area } from "~/components/ohmtools/area";
+import { Expand } from "~/components/ohmtools/expand";
 import { PopupDialog } from "~/components/ohmtools/popup-dialog";
 import { PopupItem, PopupMenu } from "~/components/ohmtools/popup-menu";
 import { PopupQuestion } from "~/components/ohmtools/popup-question";
@@ -97,17 +98,24 @@ export default function LongWords() {
           <CalendarPlus />
           {LINE}
         </Button>
+        <Button>{WORD}</Button>
         <Button variant="outline" size="sm">
           {LINE}
         </Button>
         <ToggleGroup aria-label="Arten">
           <ToggleGroupItem value="line">{LINE}</ToggleGroupItem>
+          <ToggleGroupItem value="word">{WORD}</ToggleGroupItem>
           <ToggleGroupItem value="short">Übung</ToggleGroupItem>
         </ToggleGroup>
         <Label>
           <Checkbox />
           {LINE}
         </Label>
+        <Label>
+          <Checkbox />
+          {WORD}
+        </Label>
+        <Expand title={WORD}>{LINE}</Expand>
         <Field invalid>
           <FieldLabel>{WORD}</FieldLabel>
           <Input />
