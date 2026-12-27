@@ -952,3 +952,43 @@ test("a dialog and a question take another width by `w-…`, as their `class` sa
   widths.push(width("alertdialog"));
   expect(widths).toEqual([320, 320]);
 });
+
+test("opened by a key with nothing picked, a list begins at its first entry", async () => {
+  renderInApp(() => (
+    <PopupSelect
+      title="Room"
+      placeholder="Pick a room"
+      value={undefined}
+      onValueChange={() => {}}
+      options={["A 101", "B 202"].map((value) => ({ value, label: value }))}
+    />
+  ));
+  await userEvent.tab();
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(page.getByRole("option", { name: "A 101" }))
+    .toHaveFocus();
+});
+
+test.each([
+  ["Home", "A 101"],
+  ["End", "C 303"],
+])(
+  "%s on a closed field opens its list at that end, whatever is picked",
+  async (key, name) => {
+    renderInApp(() => (
+      <PopupSelect
+        title="Room"
+        value="B 202"
+        onValueChange={() => {}}
+        options={["A 101", "B 202", "C 303"].map((value) => ({
+          value,
+          label: value,
+        }))}
+      />
+    ));
+    await userEvent.tab();
+    await userEvent.keyboard(`{${key}}`);
+    await expect.element(page.getByRole("option", { name })).toHaveFocus();
+  },
+);
