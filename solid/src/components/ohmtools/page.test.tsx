@@ -125,7 +125,8 @@ async function goRound() {
   for (let i = 0; i < 6; i++) {
     await userEvent.tab();
     const now = document.activeElement!;
-    const name = now.ariaLabel ?? now.tagName;
+    const isText = now.matches("[data-text-stop]");
+    const name = (!isText && now.ariaLabel) || now.tagName;
     if (stops.includes(name)) break;
     stops.push(name);
     if (name !== "DIV") continue;

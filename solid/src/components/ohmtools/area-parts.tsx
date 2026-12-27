@@ -63,7 +63,8 @@ export function LateArea<Key extends string>(props: AreaProps<Key>) {
       else if (
         !frame.querySelector("[data-section]")?.contains(document.activeElement)
       )
-        focusQuietly(frame);
+        // It has the section's name.
+        focusQuietly(frame.closest<HTMLElement>("[data-cover]")!);
     },
   );
 

@@ -183,6 +183,38 @@ test("a sub view that focuses or scrolls to something of its own keeps that", as
     .toBeInViewport();
 });
 
+test("whoever goes into a sub view hears where they are: what gets the focus has its name", async () => {
+  const [sub, setSub] = createSignal(false);
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <Panel
+        open
+        onClose={() => {}}
+        onBack={sub() ? () => setSub(false) : undefined}
+        title={sub() ? "Details" : "Main"}
+        storageKey="test.sub"
+      >
+        <Show
+          when={sub()}
+          fallback={<button onClick={() => setSub(true)}>Go in</button>}
+        >
+          <button type="button">Edit</button>
+        </Show>
+      </Panel>
+    </AppShell>
+  ));
+  const goIn = page.getByRole("button", { name: "Go in" });
+  (goIn.element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(panel("Details")).toBeVisible();
+  await expect
+    .poll(() => panel("Details").element().contains(document.activeElement))
+    .toBe(true);
+  await expect
+    .element(page.elementLocator(document.activeElement!))
+    .toHaveAccessibleName(/Details/);
+});
+
 test("a step of the edge runs again only what shows the width", async () => {
   const show = showInTurn();
   change(() => show("list"));

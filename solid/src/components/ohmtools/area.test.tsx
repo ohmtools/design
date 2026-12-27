@@ -87,6 +87,17 @@ test("back in the list the row of the section just left has the focus", async ()
   await expect.element(row("Constants")).toHaveFocus();
 });
 
+test("whoever opens a section on a page hears where they are: what gets the focus has its name", async () => {
+  const { settings } = show();
+  change(() => settings.show());
+  await row("Constants").click();
+  await expect.element(region("Constants")).toBeVisible();
+  await expect.poll(() => document.activeElement!.closest("nav")).toBeNull();
+  await expect
+    .element(page.elementLocator(document.activeElement!))
+    .toHaveAccessibleName(/Constants/);
+});
+
 test("a section that focuses a field of its own as it opens keeps the focus there", async () => {
   const { settings } = show();
   change(() => settings.show());
