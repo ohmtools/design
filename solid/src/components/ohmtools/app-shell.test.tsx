@@ -410,3 +410,30 @@ test("with a font twice as large all buttons of the header can be scrolled to on
   settings.element().scrollIntoView({ block: "nearest", inline: "nearest" });
   expect(box(settings).right).toBeLessThanOrEqual(667);
 });
+
+test("F6 leads back from a toast also if that closed the popover it was pressed in", async () => {
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <PopupPopover
+        title="Rows"
+        trigger={(trigger) => <Button {...trigger}>Open</Button>}
+      >
+        <Button>Inside</Button>
+      </PopupPopover>
+    </AppShell>
+  ));
+  onTestFinished(() => toast.dismiss());
+  const named = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  toast("Offline", { duration: Infinity });
+  await expect.element(page.getByText("Offline")).toBeVisible();
+  await named("Open").click();
+  await expect.element(named("Inside")).toHaveFocus();
+  await userEvent.keyboard("{F6}");
+  await expect
+    .poll(() => document.activeElement?.textContent)
+    .toContain("Offline");
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  await userEvent.keyboard("{F6}");
+  await expect.element(named("Open")).toHaveFocus();
+});
