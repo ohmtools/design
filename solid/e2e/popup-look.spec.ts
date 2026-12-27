@@ -440,3 +440,59 @@ test("in forced colours a line, a drawer's handle and a tooltip's edge are still
       .evaluate((one) => getComputedStyle(one).borderTopWidth),
   ).toBe("1px");
 });
+
+test("a drawer keeps its height when the page is made larger with two fingers", async ({
+  open,
+  step,
+  browserName,
+}) => {
+  test.skip(
+    step !== "narrow" || browserName !== "chromium",
+    "needs a phone and real touches",
+  );
+  const page = await open("popup-dialogs");
+  await button(page, "Edit item").tap();
+  const dialog = popup(page, "Edit item");
+  await restingBox(dialog);
+  const height = () =>
+    dialog.evaluate((one) => (one as HTMLElement).offsetHeight);
+  const before = await height();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.synthesizePinchGesture", {
+    x: 195,
+    y: 600,
+    scaleFactor: 3,
+    relativeSpeed: 800,
+  });
+  await expect
+    .poll(() => page.evaluate(() => window.visualViewport!.scale))
+    .toBeGreaterThan(2.5);
+  await restingBox(dialog);
+  expect(await height()).toBe(before);
+});
+
+test("a dialog stands in what Safari shows of the window after it has moved up for the on-screen keyboard", async ({
+  open,
+  step,
+}) => {
+  test.skip(step !== "narrow", "only a phone or tablet has that keyboard");
+  const page = await open("popup-dialogs");
+  await page.setViewportSize({ width: 834, height: 1194 });
+  await button(page, "Long dialog").click();
+  const dialog = page.getByRole("dialog");
+  await restingBox(dialog);
+  await dialog.getByRole("textbox").first().focus();
+  const seen = { top: 420, height: 774 };
+  await page.evaluate(({ top, height }) => {
+    const viewport = window.visualViewport!;
+    Object.defineProperty(viewport, "offsetTop", { get: () => top });
+    Object.defineProperty(viewport, "height", { get: () => height });
+    viewport.dispatchEvent(new Event("resize"));
+  }, seen);
+  await expect
+    .poll(async () => (await dialog.boundingBox())!.height)
+    .toBeLessThan(seen.height);
+  const box = await restingBox(dialog);
+  expect(box.y + box.height).toBeLessThanOrEqual(seen.top + seen.height);
+  expect(box.y).toBeGreaterThanOrEqual(seen.top);
+});
