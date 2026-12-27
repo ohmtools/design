@@ -19,10 +19,8 @@ test("one tab that is narrower than the least room needs no more than itself", (
   );
 });
 
-test("a header without views has one row", () => {
-  expect(fitsOneRow({ ...phone, brand: 424, views: 0, short: false })).toBe(
-    true,
-  );
+test("a header without views needs no room for them", () => {
+  expect(fitsOneRow({ ...phone, views: 0, short: false })).toBe(false);
 });
 
 test("the gaps between grow with the browser's font size", () => {

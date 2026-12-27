@@ -157,3 +157,19 @@ test("a long name gives way to the buttons on a phone held sideways with a font 
   const { x, width } = await restingBox(settings);
   expect(x + width).toBeLessThanOrEqual(PHONE_SIDEWAYS.width + 1);
 });
+
+test("with a font twice as large a long name gives way until all buttons are in sight, also on a small tablet", async ({
+  open,
+}) => {
+  const page = await open("shell-crowded");
+  await page.setViewportSize({ width: 744, height: 1133 });
+  await page.addStyleTag({ content: "html { font-size: 32px }" });
+  const name = page.getByText("Semiconductors in the winter semester");
+  await restingBox(name);
+  // Its beginning stays in sight: there is room for both.
+  expect((await name.boundingBox())!.width).toBeGreaterThan(64);
+  for (const one of ["Language", "Settings"]) {
+    const { x, width } = await boxOf(page, one);
+    expect.soft(x + width, one).toBeLessThanOrEqual(744);
+  }
+});

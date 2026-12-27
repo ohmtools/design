@@ -223,7 +223,7 @@ test("on a short screen the view an app picks comes in sight, and a part of the 
   };
   const isWhole = (name: string) => taps(name, 2) && taps(name, -2);
   await expect.poll(() => isWhole("Overview")).toBe(true);
-  expect(taps("Solar cell", 2)).toBe(false);
+  await expect.poll(() => taps("Solar cell", 2)).toBe(false);
   app.setView("Laser");
   await expect.poll(() => isWhole("Laser")).toBe(true);
   expect(taps("Photodiode", 10)).toBe(true);
