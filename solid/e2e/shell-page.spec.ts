@@ -226,6 +226,8 @@ test("a tooltip names an icon button under the mouse and with the keyboard, neve
     await expect(tip).toBeHidden();
     return;
   }
+  // Its code comes late, and a mouse that is there already tells it nothing.
+  await expect(tip).toBeAttached();
   await button(page, "Search").hover();
   await expect(tip).toBeVisible();
   await page.mouse.move(400, 400);
