@@ -531,6 +531,53 @@ test("a list shows labels that are more than text in the field, too", async () =
     .toBe("<<<");
 });
 
+test("typing finds an entry of a list by the text it shows, also where its label is more than text", async () => {
+  renderInApp(() => (
+    <PopupSelect
+      title="Function"
+      value="rect(t)"
+      onValueChange={() => {}}
+      options={[
+        { value: "rect(t)", label: () => <b>Rectangle</b> },
+        { value: "u(t)", label: () => <b>Step</b> },
+      ]}
+    />
+  ));
+  await page.getByRole("combobox", { name: "Function" }).click();
+  await expect
+    .element(page.getByRole("option", { name: "Rectangle" }))
+    .toHaveFocus();
+  await userEvent.keyboard("s");
+  await expect.element(page.getByRole("option", { name: "Step" })).toHaveFocus();
+});
+
+test.each([
+  ["text", (text: string) => text],
+  ["more than text", (text: string) => () => <b>{text}</b>],
+])(
+  "typing on a closed field picks an entry by the text it shows, with labels that are %s",
+  async (_, label) => {
+    const [value, setValue] = createSignal("rect(t)");
+    renderInApp(() => (
+      <PopupSelect
+        title="Function"
+        value={value()}
+        onValueChange={setValue}
+        options={[
+          { value: "rect(t)", label: label("Rectangle") },
+          { value: "u(t)", label: label("Step") },
+        ]}
+      />
+    ));
+    const field = page.getByRole("combobox", { name: "Function" });
+    await userEvent.tab();
+    await expect.element(field).toHaveFocus();
+    await userEvent.keyboard("s");
+    await expect.element(field).toHaveTextContent("Step");
+    expect(page.getByRole("option").query()).toBeNull();
+  },
+);
+
 test("a popup that goes with what it was built in leaves nothing behind", async () => {
   await page.viewport(...PHONE);
   const [shown, setShown] = createSignal(true);

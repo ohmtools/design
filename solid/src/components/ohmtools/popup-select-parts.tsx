@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal, For } from "solid-js";
+import { createSignal, For } from "solid-js";
 import * as SelectPrimitive from "@ui-sdk/solid/select";
 import {
   Select,
@@ -24,19 +24,11 @@ export function List(
     onOpenChange: (open, event) => props.onOpenChange(open, event),
     anchor: trigger,
   });
-  // Typing on the closed field finds an entry by these.
-  const items = createMemo(() =>
-    props.options.map(({ value, label }) => ({
-      value,
-      label: typeof label === "string" ? label : value,
-    })),
-  );
   let list: HTMLElement | undefined;
   return (
     <Select
       {...popup.root}
       modal={popup.narrow() || "pointer"}
-      items={items()}
       value={props.value ?? null}
       onValueChange={(value) => value !== null && props.onValueChange(value)}
       disabled={props.disabled}
