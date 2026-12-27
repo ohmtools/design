@@ -234,6 +234,31 @@ test("on a short screen the view an app picks comes in sight, and a part of the 
   await expect.poll(() => isWhole("Overview")).toBe(true);
 });
 
+test("on a short screen the first view an app picks comes in sight, too", async () => {
+  await page.viewport(568, 320);
+  const views = named(
+    ...["Overview", "Conductivity", "Junction", "Transistor", "Laser"],
+    ...["Photodiode", "Solar cell"],
+  );
+  const [view, setView] = createSignal("none yet");
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <Views
+        label="Views"
+        views={views}
+        value={view()}
+        onValueChange={setView}
+      />
+    </AppShell>
+  ));
+  await expect.element(tab("Overview")).toBeInViewport({ ratio: 1 });
+  await expect.element(tab("Solar cell")).not.toBeInViewport();
+  change(() => setView("Solar cell"));
+  await expect
+    .element(tab("Solar cell"), { timeout: 5000 })
+    .toBeInViewport({ ratio: 1 });
+});
+
 test("a label that is an element is made once, not again with each pick", async () => {
   const [view, setView] = createSignal("all");
   const [german, setGerman] = createSignal(false);
