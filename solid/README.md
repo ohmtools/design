@@ -130,11 +130,11 @@ that way.
 **A browser test's name says where it runs**, here as in the apps, so that
 nothing is tested twice that cannot differ:
 
-| File                    | Runs                                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------------ |
-| `<area>.once.spec.ts`   | once, in Chromium: texts, names, values, colours, axe, all that neither a browser nor a screen changes |
-| `<area>.spec.ts`        | in Chromium, WebKit and Firefox on every screen                                                        |
-| `<area>.<step>.spec.ts` | in all three on one screen (here `narrow`, `compact`, `wide`)                                          |
+| File                    | Runs                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `<area>.once.spec.ts`   | once, in Chromium: texts, names, values, colours, axe, all that neither a browser nor a screen changes        |
+| `<area>.spec.ts`        | in Chromium, WebKit and Firefox on every screen, but `popup…` not on `compact`: there `popup.compact.spec.ts` |
+| `<area>.<step>.spec.ts` | in all three on one screen (here `narrow`, `compact`, `wide`)                                                 |
 
 What pointer, touch, keyboard, focus, scrolling, layout, history or drawing
 decide belongs in all three; in doubt, too. A single test for fewer screens says
