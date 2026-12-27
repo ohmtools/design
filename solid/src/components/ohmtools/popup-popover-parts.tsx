@@ -5,7 +5,6 @@ import {
   createMemo,
   createSignal,
   Loading,
-  onSettled,
   Show,
 } from "solid-js";
 import {
@@ -49,12 +48,9 @@ export function LatePopover(
   props: PopoverProps & LateTrigger & { hasTrigger: boolean },
 ) {
   const [trigger, setTrigger] = createSignal<HTMLElement>();
-  // UI SDK gives no focus to what is open from the start, as after a press before this code was there.
-  const [isThere, setThere] = createSignal(false);
-  onSettled(() => void setThere(true));
   const popup = createPopup({
     place: "anchored",
-    open: () => isThere() && props.isOpen(),
+    open: () => props.isOpen(),
     onOpenChange: (open, event) => props.onOpenChange(open, event),
     anchor: () => (props.anchor instanceof Element ? props.anchor : trigger()),
   });
@@ -114,7 +110,7 @@ export function LatePopover(
     !props.hasTrigger && !popup.narrow() && lastInput() !== "keyboard";
   return (
     <Popover {...popup.root} modal={popup.narrow()}>
-      <Show when={props.hasTrigger}>
+      <Show when={props.hasTrigger} fallback={props.renderTrigger({})}>
         <PopoverTrigger ref={setTrigger} render={props.renderTrigger} />
       </Show>
       <PopupPlace popup={popup}>

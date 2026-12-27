@@ -12,10 +12,10 @@ export type OpenState = {
 
 /** What a popup's late part gets instead of `OpenState` and `trigger` */
 export type LateTrigger = {
-  /** Only once the trigger is a real one: UI SDK takes it on without an update, and without the focus, if it is open. */
+  /** Only once `renderTrigger` was called: UI SDK takes on what is open already without an update and the focus. */
   isOpen: Accessor<boolean>;
   onOpenChange: (open: boolean, event?: Event) => void;
-  /** Hands over what UI SDK makes of the trigger */
+  /** Hands over what UI SDK makes of the trigger; called without one, too */
   renderTrigger: PopupTrigger;
 };
 
@@ -26,7 +26,6 @@ export type LateTrigger = {
 export function createTrigger(
   props: OpenState,
   kind: "menu" | "dialog" | "listbox",
-  hasTrigger = true,
 ) {
   const [own, setOwn] = createSignal(false);
   const isOpen = () => props.open ?? own();
@@ -42,7 +41,7 @@ export function createTrigger(
     onClick: (event) => onOpenChange(!isOpen(), event),
   };
   const [current, setCurrent] = createSignal(early, { ownedWrite: true });
-  const [isReal, setIsReal] = createSignal(!hasTrigger);
+  const [isReal, setIsReal] = createSignal(false);
   createEffect(
     () => current() !== early,
     // The attributes of this flush come first.
