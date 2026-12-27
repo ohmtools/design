@@ -2,7 +2,7 @@ import { createSignal, flush } from "solid-js";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { BOTTOM_BAR } from "~/lib/ohmtools/bottom-bar";
-import { toast } from "~/lib/ohmtools/toasts";
+import { centeredToast, toast } from "~/lib/ohmtools/toasts";
 import { renderInApp } from "../../../test/render-in-app";
 import { Toasters } from "./toast";
 
@@ -165,4 +165,35 @@ test("a double press on the button of a toast does not press that of the toast t
     .toContain("Maths");
   await press();
   expect(undone).toEqual(["Physics"]);
+});
+
+test("on a phone and a tablet a message about the whole app does not cover a toast of the corner, nor that the message", async () => {
+  renderInApp(() => <Toasters />);
+  onTestFinished(() => void centeredToast.bottom.dismiss());
+  onTestFinished(() => void toast.dismiss());
+  toast("Deleted", {
+    duration: Infinity,
+    action: { label: "Undo", onAction: () => {} },
+  });
+  centeredToast.bottom("The limit is reached", { duration: Infinity });
+  const rowOf = (text: string) =>
+    page.getByRole("listitem").filter({ hasText: text });
+  for (const [width, height] of [
+    [390, 844],
+    [834, 1194],
+  ] as const) {
+    await page.viewport(width, height);
+    await expect.element(rowOf("Deleted")).toBeVisible();
+    await expect.element(rowOf("The limit is reached")).toBeVisible();
+    const overlap = () => {
+      const [one, other] = ["Deleted", "The limit is reached"].map((text) =>
+        rowOf(text).element().getBoundingClientRect(),
+      ) as [DOMRect, DOMRect];
+      return (
+        Math.min(one.right, other.right) > Math.max(one.left, other.left) &&
+        Math.min(one.bottom, other.bottom) > Math.max(one.top, other.top)
+      );
+    };
+    await expect.poll(overlap, { message: `${width}px` }).toBe(false);
+  }
 });
