@@ -57,7 +57,8 @@ fine.
 - Three radii: 6px for small parts (badges, tiles), 8px for controls, 10px for
   surfaces (cards, frames, dialogs). Small parts may be fully round, check boxes
   go down to 4px.
-- Nested corners are parallel: the inner radius is the outer one minus the gap.
+- Nested corners are about parallel: the inner radius is about the outer one
+  minus the gap.
 
 On paper type, spacing and radii shrink together, in the same ratio.
 
