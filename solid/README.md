@@ -12,7 +12,24 @@ in [`look-kit.tsx`](demo/scenes/look-kit.tsx).
 Start from the one of Solid's
 [templates](https://github.com/solidjs/templates) (`solid-v2`) that fits, keep
 its layout and scripts, and follow [Solid's
-documentation](https://v2.solidjs.com). What the templates leave open:
+documentation](https://v2.solidjs.com). It stays in client mode, without
+`ssr: true`: the components need a browser. A server may stand beside it.
+
+The copies need three things the templates do not bring:
+
+- `"paths": { "~/*": ["./src/*"] }` under `compilerOptions` in `tsconfig.json`.
+- In `vite.config.ts`:
+
+  ```ts
+  resolve: { tsconfigPaths: true },
+  // Else it is there twice in `vite dev`, and the components throw.
+  optimizeDeps: { exclude: ["@ui-sdk/core"] },
+  ```
+
+- `src/lib/utils.ts`, a copy of [`src/lib/utils.ts`](src/lib/utils.ts), with
+  `clsx` and `tailwind-merge` installed.
+
+What the templates leave open:
 
 | Where in `src/`                                                      | What                                                                                         |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -35,12 +52,14 @@ documentation](https://v2.solidjs.com). What the templates leave open:
 What an app sees to itself:
 
 - In the `<head>`, as in [`demo/Document.tsx`](demo/Document.tsx): `/dark.js`
-  before the first paint, a `theme-color` for each scheme and a viewport with
+  before the first paint (copy [`public/dark.js`](public/dark.js) into the app's
+  `public/`), a `theme-color` for each scheme and a viewport with
   `viewport-fit=cover, interactive-widget=resizes-visual`.
 - `followColorScheme()` once at the start, likewise `catchOffer()`
   (`installing.ts`) where it can be installed. Its root component then calls
   `createOffline(<address of the service worker>, { text })` (`updates.ts`). The
-  language is `createLanguage(<storage key>)` (`language.ts`).
+  language is `createLanguage(<storage key>)` (`language.ts`), and
+  `document.documentElement.lang` follows it.
 - Its server sends neither `Cross-Origin-Opener-Policy` nor
   `Cross-Origin-Embedder-Policy`: WebKit starts two more processes for them
   before the first picture.

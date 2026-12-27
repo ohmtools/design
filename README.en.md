@@ -41,10 +41,11 @@ instead.
 1. Set up an app with one of [Solid's
    templates](https://github.com/solidjs/templates) (`solid-v2`) or, for React,
    by [shadcn's guide](https://ui.shadcn.com/docs/installation/vite), with
-   Tailwind v4 and `cn` in `src/lib/utils.ts`.
+   Tailwind v4 and `cn` in `src/lib/utils.ts`. The settings a Solid app needs
+   for it are in [`solid/README.md`](solid/README.md#in-an-app).
 2. Run `add ohmtools app-shell views panel` and whatever else it needs, and
    install the packages the command names at the end.
-3. Import both at the top of the app's CSS:
+3. Import both at the top of the app's CSS, in place of `@import "tailwindcss"`:
 
    ```css
    @import "./styles/colors.css";

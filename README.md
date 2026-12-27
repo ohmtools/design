@@ -42,10 +42,13 @@ React-Apps mit npm schreiben stattdessen
 1. Eine App mit einer von
    [Solids Vorlagen](https://github.com/solidjs/templates) (`solid-v2`) oder für
    React nach [shadcns Anleitung](https://ui.shadcn.com/docs/installation/vite)
-   aufsetzen, mit Tailwind v4 und `cn` in `src/lib/utils.ts`.
+   aufsetzen, mit Tailwind v4 und `cn` in `src/lib/utils.ts`. Welche
+   Einstellungen eine Solid-App dazu braucht, steht in
+   [`solid/README.md`](solid/README.md#in-an-app).
 2. `add ohmtools app-shell views panel` und was sie sonst braucht aufrufen und
    die Pakete installieren, die der Befehl am Ende nennt.
-3. Beides oben in das CSS der App einbinden:
+3. Beides oben in das CSS der App einbinden, anstelle von
+   `@import "tailwindcss"`:
 
    ```css
    @import "./styles/colors.css";
