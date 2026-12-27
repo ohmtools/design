@@ -8,6 +8,8 @@ const HOUR = 3_600_000;
 const LATER = 5000;
 
 interface FollowOptions {
+  /** The worker that the page came from, if one served it. Another tab may have let in a newer one since. */
+  from?: ServiceWorker | null;
   /** Says that there is a new version, again if it is called again */
   offer: (accept: () => void) => void;
   /** Whether nothing would be lost by loading the page anew right now */
@@ -21,12 +23,12 @@ interface FollowOptions {
  */
 export function followUpdates(
   registration: ServiceWorkerRegistration,
-  { offer, isAtRest, reload }: FollowOptions,
+  { from, offer, isAtRest, reload }: FollowOptions,
 ) {
   // The very first worker is no new version.
   const known = new WeakSet<ServiceWorker>();
   const { active, waiting, installing } = registration;
-  const first = active ?? waiting ?? installing;
+  const first = from ?? active ?? waiting ?? installing;
   if (first) known.add(first);
 
   let isWanted = false;
@@ -110,10 +112,12 @@ export function createOffline(address: string, options: OfflineOptions) {
 
   async function register() {
     const { serviceWorker } = navigator;
+    const from = serviceWorker.controller;
     const registration = await serviceWorker.register(address, {
       updateViaCache: "none",
     });
     const look = followUpdates(registration, {
+      from,
       offer: (accept) => offer({ because: "updateReady", accept }),
       // On the first visit no worker serves the page: there a new one gets in by itself, not because a tab wants it.
       isAtRest: () => !!serviceWorker.controller && isAtRest(),

@@ -46,8 +46,9 @@ let registration: Registration;
 let isAtRest = true;
 const offer = vi.fn<(accept: () => void) => void>();
 const reload = vi.fn();
-const follow = () =>
+const follow = (from?: Worker) =>
   followUpdates(registration.real(), {
+    from: from as ServiceWorker | undefined,
     offer,
     isAtRest: () => isAtRest,
     reload,
@@ -155,6 +156,20 @@ test("else it is offered here, too, and nothing happens by itself", async () => 
   accept();
   await vi.runAllTimersAsync();
   expect(reload).toHaveBeenCalledOnce();
+});
+
+test("let in by another tab before this one asked, it is taken or offered here, too", () => {
+  registration.active = workerIn("activated");
+  follow(registration.active);
+  expect(offer).not.toHaveBeenCalled();
+  isAtRest = false;
+  follow(workerIn("redundant"));
+  expect(offer).toHaveBeenCalledOnce();
+  expect(reload).not.toHaveBeenCalled();
+  isAtRest = true;
+  follow(workerIn("redundant"));
+  expect(offer).toHaveBeenCalledOnce();
+  return vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
 });
 
 test("it is asked for once an hour, only while the app is looked at and online", () => {
