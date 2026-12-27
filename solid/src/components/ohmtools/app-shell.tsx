@@ -17,7 +17,7 @@ import { createColumns } from "~/lib/ohmtools/panel-width";
 import { QUERIES } from "~/lib/ohmtools/steps";
 import { type Locale, WORDS } from "~/lib/ohmtools/words";
 import { WordsContext } from "~/lib/ohmtools/words-context";
-import { createCovers, ShellContext } from "./shell-context";
+import { createCovers, ShellContext, hasEditor } from "./shell-context";
 
 const parts = late(() => import("./app-shell-parts"));
 
@@ -96,7 +96,7 @@ export function AppShell(props: {
             "supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:[--safe-top:calc(env(safe-area-inset-top,0px)+2px)]",
           ]}
         >
-          <header class="contents" inert={covered()}>
+          <header class="contents" inert={covered() && !hasEditor()}>
             <h1 class="sr-only">{props.title}</h1>
             <div
               ref={setBrand}
@@ -138,7 +138,7 @@ export function AppShell(props: {
             <div class="flex min-w-0 flex-1 overflow-clip">
               <main
                 ref={setMain}
-                inert={covered()}
+                inert={covered() && !hasEditor()}
                 class="relative isolate flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto"
               >
                 {props.children}
