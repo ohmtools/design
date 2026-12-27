@@ -105,3 +105,26 @@ it("taken back while another stands over it, it does not come again when that on
   flush();
   await expect.poll(() => toast.toasts()).toHaveLength(0);
 });
+
+it("tells its own `onDismiss` when it goes, as every toast does", async () => {
+  const onDismiss = vi.fn();
+  let raise!: (given: undefined) => () => void;
+  render(() => {
+    raise = createStandingToast("standing", () => ({
+      title: TITLES.en,
+      onDismiss,
+    }));
+    return (
+      <AppShell locale="en" title="Kit" brand="Kit">
+        <p>Text</p>
+      </AppShell>
+    );
+  });
+  await everythingLate();
+  flush();
+  raise(undefined);
+  await expect.poll(says(TITLES.en)).toBe(true);
+  toast.dismiss("standing");
+  await expect.poll(() => toast.toasts()).toHaveLength(0);
+  expect(onDismiss).toHaveBeenCalledOnce();
+});
