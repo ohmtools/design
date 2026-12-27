@@ -1,8 +1,9 @@
 import { captureArtifact } from "../../../test/capture";
 import { render } from "@solidjs/testing-library";
-import { createSignal, flush, Show } from "solid-js";
+import { createSignal, flush, For, Show } from "solid-js";
 import { beforeEach, expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { Button } from "~/components/ui/button";
 import { lastUsed } from "~/lib/ohmtools/last-used";
 import type { Locale } from "~/lib/ohmtools/words";
 import { centeredToast, toast } from "~/lib/ohmtools/toasts";
@@ -382,4 +383,30 @@ test("F6 leads to the newest toast also when that came while another one was in 
     .toContain("Offline");
   centeredToast.bottom.dismiss();
   toast.dismiss();
+});
+
+test("with a font twice as large all buttons of the header can be scrolled to on a phone held sideways, too", async () => {
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  document.documentElement.style.fontSize = "32px";
+  await page.viewport(667, 375);
+  render(() => (
+    <AppShell
+      locale="en"
+      title="App"
+      brand={<span class="truncate">Semiconductors</span>}
+      actions={
+        <For each={["Language", "Ruler", "Map", "Guide", "Settings"]}>
+          {(name) => <Button size="icon" aria-label={name} />}
+        </For>
+      }
+    >
+      <p>Text</p>
+    </AppShell>
+  ));
+  const settings = page.getByRole("button", { name: "Settings" });
+  await expect.element(settings).toBeInTheDocument();
+  settings.element().scrollIntoView({ block: "nearest", inline: "nearest" });
+  expect(box(settings).right).toBeLessThanOrEqual(667);
 });
