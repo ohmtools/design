@@ -69,7 +69,10 @@ export function PageHeader(props: {
           {props.title}
         </h2>
         <Show when={props.subtitle}>
-          <p class="truncate text-xs text-muted-foreground">{props.subtitle}</p>
+          {/* No `p`: whoever sets distances between paragraphs would push the title out. */}
+          <div class="truncate text-xs text-muted-foreground">
+            {props.subtitle}
+          </div>
         </Show>
       </div>
       <div class="-mr-2 flex items-center gap-2 empty:hidden">

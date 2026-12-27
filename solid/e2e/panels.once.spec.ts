@@ -1,5 +1,5 @@
 import { test } from "./panels-help";
-import { button, expect } from "./test";
+import { button, expect, restingBox } from "./test";
 
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
@@ -58,4 +58,18 @@ test("a text the keyboard could scroll is let go as it leaves the page", async (
     return text.deref() !== undefined;
   });
   expect(isKept).toBe(false);
+});
+
+test("a panel's title stays whole with the distances between lines and paragraphs that WCAG 1.4.12 asks for", async ({
+  panels: page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addStyleTag({
+    content:
+      "* { line-height: 1.5 !important } p { margin-bottom: 2em !important }",
+  });
+  await button(page, "Groups").click();
+  const title = page.getByRole("heading", { name: "Groups", exact: true });
+  await expect(title).toBeVisible();
+  expect((await restingBox(title)).y).toBeGreaterThanOrEqual(0);
 });
