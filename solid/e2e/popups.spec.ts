@@ -1,3 +1,4 @@
+import { entry, select } from "./popup-help";
 import { button, expect, restingBox, test, toast } from "./test";
 
 test("a menu's action takes effect at once and its toast undoes it", async ({
@@ -71,8 +72,8 @@ test("closing a popup gives the focus back to its button", async ({ demo }) => {
 });
 
 test("a select shows what was picked", async ({ demo }) => {
-  await demo.getByText("Medium").click();
-  await demo.getByText("Large").click();
+  await select(demo, "Size").click();
+  await entry(demo, "Large").click();
   await expect(demo.getByText("Medium").filter({ visible: true })).toHaveCount(
     0,
   );
