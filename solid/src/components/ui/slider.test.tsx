@@ -73,3 +73,11 @@ test("of two sliders that stand 8px apart, as in a group, the one that is presse
   });
   expect(new Set(moved)).toEqual(new Set(["Upper"]));
 });
+
+test("the types refuse a standing slider, which has no look", () => {
+  const Standing = () => (
+    // @ts-expect-error: its track would lie across it
+    <Slider orientation="vertical" aria-label="Time" format={String} />
+  );
+  expect(Standing).toBeTypeOf("function");
+});

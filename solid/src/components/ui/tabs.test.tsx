@@ -143,3 +143,11 @@ test("tabs in a row stay within its width and scroll", () => {
   const list = screen.getByRole("tablist", { name: "Scale" });
   expect(list.getBoundingClientRect().width).toBeLessThanOrEqual(300);
 });
+
+test("the types refuse tabs over one another, which have no look", () => {
+  const Standing = () => (
+    // @ts-expect-error: they would still stand side by side, but take the keys for up and down
+    <Tabs orientation="vertical" value="a" onValueChange={() => {}} />
+  );
+  expect(Standing).toBeTypeOf("function");
+});

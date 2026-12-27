@@ -15,7 +15,7 @@ import { cn } from "~/lib/utils";
 
 type TabsProps<Value extends string> = Omit<
   ComponentProps<typeof TabsPrimitive.Tabs<Value>>,
-  "class" | "value" | "defaultValue" | "onValueChange"
+  "class" | "value" | "defaultValue" | "onValueChange" | "orientation"
 > & {
   class?: string;
   value: Value;
