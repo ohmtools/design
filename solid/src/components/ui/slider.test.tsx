@@ -39,3 +39,37 @@ test("a slider goes from one end to the other by keys and says where it is", () 
 test.fails("a slider in a field does, too", () =>
   fromEndToEnd((slider) => <Field>{slider()}</Field>),
 );
+
+test("of two sliders that stand 8px apart, as in a group, the one that is pressed moves", async () => {
+  const moved: string[] = [];
+  const One = (props: { name: string }) => (
+    <Slider
+      aria-label={props.name}
+      max={10}
+      defaultValue={3}
+      onValueChange={() => moved.push(props.name)}
+      format={(value) => `${value} V`}
+    />
+  );
+  render(() => (
+    <div class="flex w-80 flex-col gap-2 p-8">
+      <One name="Upper" />
+      <One name="Lower" />
+    </div>
+  ));
+  const { x, y, width, height } = document
+    .querySelector("[data-slot=slider-track]")!
+    .getBoundingClientRect();
+  const [upper] = document.querySelectorAll("[data-slot=slider-control]");
+  const thumb = { x: x + 8 + (width - 16) * 0.3, y: y + height / 2 };
+  // Near its lower edge
+  expect(upper!.contains(document.elementFromPoint(thumb.x, thumb.y + 5))).toBe(
+    true,
+  );
+  // The middle of the track
+  const frame = page.elementLocator(document.documentElement);
+  await frame.click({
+    position: { x: x + width * 0.8, y: y + height / 2 },
+  });
+  expect(new Set(moved)).toEqual(new Set(["Upper"]));
+});
