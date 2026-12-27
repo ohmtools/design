@@ -110,7 +110,8 @@ the address belongs to the app.
 **Hand-edits:** `src/components/ui/` comes from `bunx solidui-cli@latest add`,
 preset `bIkeymG`. Compare a new version with ours: every difference is a
 hand-edit, among them the three type sizes, corners of 10px, the design's
-durations, frosted glass, long words that break and no unused props.
+durations, frosted glass, long words that break, no `tw-animate-css` and no
+unused props or classes.
 
 ## Tests
 
