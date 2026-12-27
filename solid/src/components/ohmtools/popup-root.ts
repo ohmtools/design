@@ -262,7 +262,7 @@ export function createPopup(options: PopupOptions) {
     },
   );
 
-  // UI SDK decides at the opening what a popover or a drawer needs, and the phone may be turned later.
+  // UI SDK leaves a drawer's button free, and decides at the opening whether Tab closes a popup or stays in it.
   let openedNarrow: boolean | undefined;
   createEffect(
     () => ({
@@ -275,8 +275,8 @@ export function createPopup(options: PopupOptions) {
     ({ isOpen, narrow, isTop }) => {
       openedNarrow = isOpen ? (openedNarrow ?? narrow) : undefined;
       if (options.place !== "anchored" || !isOpen || !isTop) return undefined;
-      if (openedNarrow === narrow || !surface) return undefined;
-      if (narrow) return makeRestInert(surface);
+      if (narrow) return surface && makeRestInert(surface);
+      if (!openedNarrow) return undefined;
       const follow = (event: FocusEvent) => {
         if (
           lastInput() === "keyboard" &&

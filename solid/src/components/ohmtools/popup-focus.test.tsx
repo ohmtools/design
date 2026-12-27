@@ -433,3 +433,21 @@ test("a field that somebody has scrolled away from does not come back as the pho
   expect(top).toBeGreaterThan(0);
   expect(bottom).toBeLessThan(844);
 });
+
+test("Shift+Tab stays in a popover's drawer, which covers its button", async () => {
+  await page.viewport(390, 844);
+  renderInApp(() => (
+    <PopupPopover
+      title="Rows"
+      trigger={(trigger) => <Button {...trigger}>Open</Button>}
+    >
+      <Button>Inside</Button>
+    </PopupPopover>
+  ));
+  await button("Open").click();
+  const drawer = page.getByRole("dialog").element();
+  const hasFocus = () => drawer.contains(document.activeElement);
+  await expect.poll(hasFocus).toBe(true);
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  await expect.poll(hasFocus).toBe(true);
+});
