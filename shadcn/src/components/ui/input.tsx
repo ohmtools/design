@@ -2,10 +2,32 @@ import * as React from "react";
 import { Input as InputPrimitive } from "@base-ui/react/input";
 import { cn } from "@/lib/utils";
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+const PARTED = ["date", "time", "datetime-local", "month", "week"];
+
+function Input({
+  className,
+  type,
+  value,
+  onChange,
+  onBlur,
+  ...props
+}: React.ComponentProps<"input">) {
+  // A date is empty until all its parts are typed. While the app keeps its own instead, React would
+  // write that back between two keys, so the app's shows again only once the field is left.
+  const [skipped, setSkipped] = React.useState<typeof value>();
   return (
     <InputPrimitive
       type={type}
+      value={skipped !== undefined && skipped === value ? "" : value}
+      onChange={(event) => {
+        const isEmpty = event.target.value === "";
+        setSkipped(isEmpty && PARTED.includes(type ?? "") ? value : undefined);
+        onChange?.(event);
+      }}
+      onBlur={(event) => {
+        setSkipped(undefined);
+        onBlur?.(event);
+      }}
       data-slot="input"
       className={cn(
         // 16px on a phone on its side, too, which is wider than `md:`: iOS zooms in on less.
