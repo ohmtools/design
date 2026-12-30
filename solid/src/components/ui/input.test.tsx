@@ -46,35 +46,32 @@ test("a number the app holds can be typed anew as if nobody held it", async () =
   }
 });
 
-test.fails(
-  "a date the app refuses gives way to the app's own once the field is left",
-  async () => {
-    const [day, setDay] = createSignal("2026-02-20");
-    renderInApp(() => (
-      <>
-        <Input
-          type="date"
-          aria-label="Day"
-          value={day()}
-          onValueChange={(value) => {
-            if (value.startsWith("2026-")) setDay(value);
-          }}
-        />
-        <p>Elsewhere</p>
-      </>
-    ));
-    const field = page.getByLabelText("Day");
-    for (const [typed, left] of [
-      ["2026-03-01", "2026-03-01"],
-      ["", "2026-03-01"],
-      ["2025-03-01", "2026-03-01"],
-    ] as const) {
-      await field.fill(typed);
-      await page.getByText("Elsewhere").click();
-      await expect.element(field, { timeout: 500 }).toHaveValue(left);
-    }
-  },
-);
+test("a date the app refuses gives way to the app's own once the field is left", async () => {
+  const [day, setDay] = createSignal("2026-02-20");
+  renderInApp(() => (
+    <>
+      <Input
+        type="date"
+        aria-label="Day"
+        value={day()}
+        onValueChange={(value) => {
+          if (value.startsWith("2026-")) setDay(value);
+        }}
+      />
+      <p>Elsewhere</p>
+    </>
+  ));
+  const field = page.getByLabelText("Day");
+  for (const [typed, left] of [
+    ["2026-03-01", "2026-03-01"],
+    ["", "2026-03-01"],
+    ["2025-03-01", "2026-03-01"],
+  ] as const) {
+    await field.fill(typed);
+    await page.getByText("Elsewhere").click();
+    await expect.element(field, { timeout: 500 }).toHaveValue(left);
+  }
+});
 
 test("a date and a time show what the app says, at first and later", async () => {
   const [day, setDay] = createSignal("2026-02-20");
@@ -91,4 +88,26 @@ test("a date and a time show what the app says, at first and later", async () =>
   setTime("");
   await expect.element(page.getByLabelText("Day")).toHaveValue("2026-03-01");
   await expect.element(page.getByLabelText("Time")).toHaveValue("");
+});
+
+test("an app can take the date only as the field is left, and one nobody holds stays", async () => {
+  const [day, setDay] = createSignal("2026-02-20");
+  renderInApp(() => (
+    <>
+      <Input
+        type="date"
+        aria-label="Day"
+        value={day()}
+        onBlur={(event) => setDay(event.currentTarget.value)}
+      />
+      <Input type="date" aria-label="Free" defaultValue="2026-02-20" />
+      <p>Elsewhere</p>
+    </>
+  ));
+  for (const name of ["Day", "Free"]) {
+    await page.getByLabelText(name).fill("2026-03-01");
+    await page.getByText("Elsewhere").click();
+    await expect.element(page.getByLabelText(name)).toHaveValue("2026-03-01");
+  }
+  expect(day()).toBe("2026-03-01");
 });
