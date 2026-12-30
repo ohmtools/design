@@ -39,6 +39,9 @@ export function moveColumns(change: () => void) {
   transition.finished.then(end, end);
 }
 
+/** For what comes over the shell without being a popup: the pictures would lie over it. */
+export const endMoveOfColumns = () => running?.skipTransition();
+
 type SlideOptions = { distance?: number; delay?: number; duration?: number };
 
 /** An element comes in from the right (1), from the left (-1) or only fades in (0). */

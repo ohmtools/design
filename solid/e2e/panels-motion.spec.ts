@@ -87,24 +87,22 @@ test("the content takes clicks while a sidebar comes in beside it, and a popup o
   await expect.poll(() => picturesOverThePage(panels)).toBe(0);
 });
 
-test.fail(
-  "the settings opened while a sidebar comes in end the movement, too, and the sidebar stays",
-  async ({ panels, step }) => {
-    test.skip(step !== "wide", "elsewhere the panel covers their button");
-    await button(panels, "Groups").click();
-    await expect.poll(() => picturesOverThePage(panels)).toBeGreaterThan(0);
-    await held(panels, "start");
-    await button(panels, "Settings").click();
-    await expect(
-      panels.getByRole("dialog", { name: "Settings" }),
-    ).toBeVisible();
-    await expect
-      .poll(() => picturesOverThePage(panels), { timeout: 1000 })
-      .toBe(0);
-    await panels.keyboard.press("Escape");
-    await expect(panel(panels, "Groups")).toBeVisible();
-  },
-);
+test("the settings opened while a sidebar comes in end the movement, too, and the sidebar stays", async ({
+  panels,
+  step,
+}) => {
+  test.skip(step !== "wide", "elsewhere the panel covers their button");
+  await button(panels, "Groups").click();
+  await expect.poll(() => picturesOverThePage(panels)).toBeGreaterThan(0);
+  await held(panels, "start");
+  await button(panels, "Settings").click();
+  await expect(panels.getByRole("dialog", { name: "Settings" })).toBeVisible();
+  await expect
+    .poll(() => picturesOverThePage(panels), { timeout: 1000 })
+    .toBe(0);
+  await panels.keyboard.press("Escape");
+  await expect(panel(panels, "Groups")).toBeVisible();
+});
 
 test("a sidebar keeps its width while another one comes in beside it or goes", async ({
   panels,

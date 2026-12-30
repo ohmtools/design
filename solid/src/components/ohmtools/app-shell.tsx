@@ -13,6 +13,7 @@ import { watchPresses } from "~/lib/ohmtools/double-press";
 import { fitsOneRow } from "~/lib/ohmtools/header-row";
 import { followFocus } from "~/lib/ohmtools/last-used";
 import { late } from "~/lib/ohmtools/late";
+import { endMoveOfColumns } from "~/lib/ohmtools/motion";
 import { createColumns } from "~/lib/ohmtools/panel-width";
 import { QUERIES } from "~/lib/ohmtools/steps";
 import { type Locale, WORDS } from "~/lib/ohmtools/words";
@@ -69,6 +70,7 @@ export function AppShell(props: {
 
   followFocus();
   onSettled(watchPresses);
+  createEffect(covered, (isCovered) => void (isCovered && endMoveOfColumns()));
   createEffect(parts, (there) => there?.helpKeys());
 
   return (
