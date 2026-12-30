@@ -149,6 +149,7 @@ test("a later second press at the same place counts", async ({
 
 test.describe(() => {
   test.use({ scene: "controls" });
+
   test("a dialog's buttons are all within reach, however long their names", async ({
     demo,
     step,
@@ -180,4 +181,25 @@ test.describe(() => {
     await demo.waitForTimeout(300);
     await expect(demo.getByText("Value: c")).toBeVisible({ timeout: 1000 });
   });
+
+  for (const reducedMotion of ["no-preference", "reduce"] as const)
+    test(`on a turned phone a popup stays in the window (motion: ${reducedMotion})`, async ({
+      demo,
+      step,
+    }) => {
+      test.skip(step !== "narrow", "only a phone is this low when turned");
+      test.fail(
+        reducedMotion === "reduce",
+        "places read just after the turn are still the old ones",
+      );
+      await demo.emulateMedia({ reducedMotion });
+      const trigger = button(demo, "Far down");
+      await trigger.click();
+      const popup = demo.getByRole("dialog", { name: "Far down" });
+      await restingBox(popup);
+      await demo.setViewportSize({ width: 844, height: 390 });
+      await restingBox(popup);
+      await expect(popup).toBeInViewport({ ratio: 1, timeout: 1000 });
+      await expect(trigger).toBeInViewport({ ratio: 1, timeout: 1000 });
+    });
 });
