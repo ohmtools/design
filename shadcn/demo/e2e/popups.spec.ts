@@ -80,3 +80,69 @@ test("a select shows what was picked", async ({ demo }) => {
     1,
   );
 });
+
+test("two presses at once on a dialog's button count as one", async ({
+  demo,
+}) => {
+  test.fail(true, "only a question's buttons and a menu's items are guarded");
+  await button(demo, "New item").click();
+  await restingBox(demo.getByRole("dialog", { name: "New item" }));
+  await button(demo, "Create").dblclick();
+  await expect(demo.getByText("4 items")).toBeVisible({ timeout: 1000 });
+});
+
+test("a second press just after a drawer's button does not reach the page under it", async ({
+  demo,
+  step,
+}) => {
+  test.skip(step !== "narrow", "elsewhere nothing lies under the button");
+  test.fail(true, "the page takes presses while the drawer is on its way out");
+  await button(demo, "New item").click();
+  await restingBox(demo.getByRole("dialog", { name: "New item" }));
+  const tab = (await demo.getByText("Text", { exact: true }).boundingBox())!;
+  const press = () =>
+    demo.mouse.click(tab.x + tab.width / 2, tab.y + tab.height / 2);
+  await press();
+  await demo.waitForTimeout(200);
+  await press();
+  await expect(demo.getByText("4 items")).toBeVisible({ timeout: 1000 });
+});
+
+test("two presses at once on what opens a popup leave it open", async ({
+  demo,
+}) => {
+  test.fail(true, "the second press closes what the first one opened");
+  for (const name of ["New item", "Details"]) {
+    await button(demo, name).dblclick();
+    // Longer than it takes to close again
+    await demo.waitForTimeout(700);
+    const popup = demo.locator("[data-base-ui-portal] [role=dialog]");
+    expect.soft(await popup.count(), name).toBe(1);
+    await demo.keyboard.press("Escape");
+    await expect(popup).toHaveCount(0);
+  }
+});
+
+test("a later second press at the same place counts", async ({
+  demo,
+  step,
+}) => {
+  const dialog = demo.getByRole("dialog", { name: "New item" });
+  for (const items of ["4 items", "5 items"]) {
+    await button(demo, "New item").click();
+    await restingBox(dialog);
+    await button(demo, "Create").click();
+    await expect(dialog).toBeHidden();
+    await expect(demo.getByText(items)).toBeVisible();
+  }
+  if (step === "narrow") {
+    await demo.getByRole("tab", { name: "Text" }).click();
+    await expect(demo.getByText("Paragraph 1", { exact: true })).toBeVisible();
+    return;
+  }
+  const popup = demo.getByRole("dialog", { name: "Details" });
+  await button(demo, "Details").click();
+  await restingBox(popup);
+  await button(demo, "Details").click();
+  await expect(popup).toBeHidden();
+});
