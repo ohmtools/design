@@ -49,6 +49,36 @@ test.fails(
   },
 );
 
+test.fails(
+  "a date the app refuses gives way to the app's own once the field is left",
+  async () => {
+    const [day, setDay] = createSignal("2026-02-20");
+    renderInApp(() => (
+      <>
+        <Input
+          type="date"
+          aria-label="Day"
+          value={day()}
+          onValueChange={(value) => {
+            if (value.startsWith("2026-")) setDay(value);
+          }}
+        />
+        <p>Elsewhere</p>
+      </>
+    ));
+    const field = page.getByLabelText("Day");
+    for (const [typed, left] of [
+      ["2026-03-01", "2026-03-01"],
+      ["", "2026-03-01"],
+      ["2025-03-01", "2026-03-01"],
+    ] as const) {
+      await field.fill(typed);
+      await page.getByText("Elsewhere").click();
+      await expect.element(field, { timeout: 500 }).toHaveValue(left);
+    }
+  },
+);
+
 test("a date and a time show what the app says, at first and later", async () => {
   const [day, setDay] = createSignal("2026-02-20");
   const [time, setTime] = createSignal("08:15");
