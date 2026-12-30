@@ -1,4 +1,4 @@
-import { createEffect, createMemo, onSettled } from "solid-js";
+import { createEffect, onSettled } from "solid-js";
 import { lost } from "./late";
 import { reloadNewest, takeWaiting } from "./newest";
 import { createStandingToast } from "./standing-toast";
@@ -101,13 +101,8 @@ export function createOffline(address: string, options: OfflineOptions) {
     title: text(given.because),
     action: { label: text("reload"), onAction: given.accept },
   }));
-  // Only one more is a reason to say it again, not one that has come.
-  const most = createMemo<number>((before = 0) =>
-    lost() ? Math.max(before, lost()) : 0,
-  );
-  createEffect(most, (parts) => {
-    if (!parts) return undefined;
-    return offer({ because: "partMissing", accept: reloadNewest });
+  createEffect(lost, (parts) => {
+    if (parts) offer({ because: "partMissing", accept: reloadNewest });
   });
 
   async function register() {

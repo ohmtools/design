@@ -16,7 +16,7 @@ const says = (text: string) => () => screen.queryByText(text) !== null;
 
 async function renderToast() {
   const [language, setLanguage] = createSignal<"de" | "en">("de");
-  let raise!: (onAction: () => void) => () => void;
+  let raise!: (onAction: () => void) => void;
   render(() => {
     raise = createStandingToast("standing", (onAction: () => void) => ({
       title: TITLES[language()],
@@ -65,50 +65,9 @@ it("wiped away it does not come back with another language, only when it is rais
   await expect.poll(says(TITLES.en)).toBe(true);
 });
 
-it("taken back it gives way to what it had taken the place of, but not what was raised since", async () => {
-  const { raise } = await renderToast();
-  const [first, second, third] = [vi.fn(), vi.fn(), vi.fn()];
-  const work = async () => {
-    await expect.poll(says(TITLES.de)).toBe(true);
-    screen.getByRole("button", { name: "Go" }).click();
-    flush();
-  };
-  raise(first);
-  flush();
-  const takeBack = raise(second);
-  flush();
-  takeBack();
-  flush();
-  await work();
-  expect([first, second].map((one) => one.mock.calls.length)).toEqual([1, 0]);
-  const takeBackLater = raise(second);
-  flush();
-  raise(third);
-  flush();
-  takeBackLater();
-  flush();
-  await work();
-  expect(third).toHaveBeenCalledOnce();
-  raise(second)();
-  flush();
-  await expect.poll(() => toast.toasts()).toHaveLength(0);
-});
-
-it("taken back while another stands over it, it does not come again when that one goes", async () => {
-  const { raise } = await renderToast();
-  const takeBack = raise(() => {});
-  flush();
-  const takeBackOther = raise(() => {});
-  flush();
-  takeBack();
-  takeBackOther();
-  flush();
-  await expect.poll(() => toast.toasts()).toHaveLength(0);
-});
-
 it("tells its own `onDismiss` when it goes, as every toast does", async () => {
   const onDismiss = vi.fn();
-  let raise!: (given: undefined) => () => void;
+  let raise!: (given: undefined) => void;
   render(() => {
     raise = createStandingToast("standing", () => ({
       title: TITLES.en,
