@@ -49,7 +49,7 @@ const heightLeft = () => {
   return Math.round(height * scale);
 };
 
-const PICKED = "[aria-checked=true], [aria-selected=true]";
+export const PICKED = "[aria-checked=true], [aria-selected=true]";
 
 /** The picked entry of a list, scrolled to the middle */
 export function scrollToPicked(list: HTMLElement) {
