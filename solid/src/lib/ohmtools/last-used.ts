@@ -128,13 +128,11 @@ function findLostFocus() {
   focusHome(place && canHaveFocus(place) ? place : top);
 }
 
-/** What lies on top of the app and can be used: a popup over all else, also an editor's in the page */
-export const topmost = () => {
-  const usable = [...document.querySelectorAll<HTMLElement>(COVERS)].filter(
-    canHaveFocus,
-  );
-  return usable.findLast((one) => "popup" in one.dataset) ?? usable.at(-1);
-};
+/** What lies on top of the app and can be used */
+export const topmost = () =>
+  [...document.querySelectorAll<HTMLElement>(COVERS)]
+    .filter(canHaveFocus)
+    .at(-1);
 
 /** Gives the focus in `place` to `wanted`, else to what was used last, else to what scrolls in it */
 export function focusHome(

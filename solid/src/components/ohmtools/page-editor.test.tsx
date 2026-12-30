@@ -6,7 +6,6 @@ import { page, userEvent } from "vitest/browser";
 import { openLevel } from "~/lib/ohmtools/page-history";
 import { Slider } from "~/components/ui/slider";
 import { AppShell } from "./app-shell";
-import { Page } from "./page";
 import { PageEditor } from "./page-editor";
 import { PopupItem, PopupMenu } from "./popup-menu";
 
@@ -213,48 +212,6 @@ test("a finger that moves a slider in the drawer does not pull the drawer along"
   touch("touchmove", 5, 6);
   touch("touchmove", 60, 15);
   expect(drawer.style.translate).toBe("");
-});
-
-test("an open editor can be used although a page opened under it", async () => {
-  const [helps, setHelps] = createSignal(false);
-  render(() => (
-    <AppShell locale="en" title="App" brand="App">
-      <PageEditor title="Functions" summary="f(t) = 1">
-        <input aria-label="Formula" />
-      </PageEditor>
-      <Page open={helps()} onClose={() => setHelps(false)} title="Help">
-        How it works
-      </Page>
-    </AppShell>
-  ));
-  await button("Edit").click();
-  await formula.fill("sin(t)");
-  flush(() => void setHelps(true));
-  await expect.element(page.getByText("How it works")).toBeInTheDocument();
-  expect(popup("Functions").element().closest("[inert]")).toBeNull();
-  await expect.element(formula).toHaveFocus();
-});
-
-test("closed, an editor leaves the page that opened under it on top, and the rest out of reach", async () => {
-  const [helps, setHelps] = createSignal(false);
-  render(() => (
-    <AppShell locale="en" title="App" brand="App">
-      <PageEditor title="Functions" summary="f(t) = 1">
-        <input aria-label="Formula" />
-      </PageEditor>
-      <Page open={helps()} onClose={() => setHelps(false)} title="Help">
-        How it works
-      </Page>
-    </AppShell>
-  ));
-  await button("Edit").click();
-  flush(() => void setHelps(true));
-  await userEvent.keyboard("{Escape}");
-  await expect.element(popup("Functions")).not.toBeInTheDocument();
-  const help = page.getByRole("region", { name: "Help" }).element();
-  await expect.poll(() => help.contains(document.activeElement)).toBe(true);
-  expect(help.closest("[inert]")).toBeNull();
-  expect(document.querySelector("main")!.inert).toBe(true);
 });
 
 test("a tablet turned with an editor open does not bring up the keyboard: the focus goes to no field", async () => {

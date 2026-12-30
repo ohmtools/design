@@ -20,7 +20,6 @@ import { swipeAway } from "~/lib/ohmtools/swipe";
 import { WordsContext } from "~/lib/ohmtools/words-context";
 import { DrawerHandle, watchPlace } from "./popup-frame";
 import { createTrigger } from "./popup-trigger";
-import { createEditor } from "./shell-context";
 
 const parts = late(() => import("./page-editor-sheet"));
 
@@ -66,10 +65,8 @@ export function PageEditor(props: {
   const isBuilt = createMemo<boolean>(
     (before) => before || fits() || sheet() !== undefined,
   );
-  const isOpen = createMemo(() => sheet()?.isOpen() ?? false);
-  createEditor(isOpen);
   watchPlace({
-    isOpen,
+    isOpen: () => sheet()?.isOpen() ?? false,
     place: () => surface,
     onChange: setThere,
   });
