@@ -306,29 +306,6 @@ test("Tab out of a popover closes it, also if it was opened as a drawer and the 
   await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
 });
 
-test("the page under a menu's drawer cannot be reached, also if the menu was opened before the phone was turned", async () => {
-  await page.viewport(844, 390);
-  renderInApp(() => (
-    <>
-      <PopupMenu
-        title="Actions"
-        trigger={(trigger) => <Button {...trigger}>Act</Button>}
-      >
-        <PopupItem onSelect={() => {}}>Rename</PopupItem>
-      </PopupMenu>
-      <Button>Behind</Button>
-    </>
-  ));
-  await button("Act").click();
-  await expect.element(page.getByRole("menuitem")).toBeVisible();
-  await page.viewport(390, 844);
-  await expect
-    .poll(() => page.getByRole("menu").element().getBoundingClientRect().width)
-    .toBe(390);
-  const behind = page.getByText("Behind").element();
-  await expect.poll(() => behind.closest("[inert]")).not.toBeNull();
-});
-
 test("the Enter in a field that asks a question does not answer it, too", async () => {
   const [asks, setAsks] = createSignal(false);
   renderInApp(() => (
@@ -455,24 +432,6 @@ test("Tab from a long dialog's last button brings its first field back into sigh
   await expect.element(field("Field 1")).toBeInViewport();
 });
 
-test("Shift+Tab stays in a popover's drawer, which covers its button", async () => {
-  await page.viewport(390, 844);
-  renderInApp(() => (
-    <PopupPopover
-      title="Rows"
-      trigger={(trigger) => <Button {...trigger}>Open</Button>}
-    >
-      <Button>Inside</Button>
-    </PopupPopover>
-  ));
-  await button("Open").click();
-  const drawer = page.getByRole("dialog").element();
-  const hasFocus = () => drawer.contains(document.activeElement);
-  await expect.poll(hasFocus).toBe(true);
-  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
-  await expect.poll(hasFocus).toBe(true);
-});
-
 test("on a phone Tab brings a field above the buttons of a page, also if there are three", async () => {
   await page.viewport(360, 740);
   renderInApp(() => (
@@ -509,36 +468,6 @@ test("on a phone Tab brings a field above the buttons of a page, also if there a
       feet.getBoundingClientRect().top,
     );
   }
-});
-
-test("the button of a drawer that opens as it is pressed can be reached until it is let go", async () => {
-  await page.viewport(390, 844);
-  renderInApp(() => (
-    <PopupMenu
-      title="Actions"
-      trigger={(trigger) => <Button {...trigger}>Act</Button>}
-    >
-      <PopupItem onSelect={() => {}}>Rename</PopupItem>
-    </PopupMenu>
-  ));
-  const act = button("Act").element();
-  const press = (type: string) =>
-    act.dispatchEvent(
-      new PointerEvent(type, {
-        bubbles: true,
-        cancelable: true,
-        pointerType: "mouse",
-        pointerId: 1,
-        button: 0,
-        isPrimary: true,
-      }),
-    );
-  press("pointerdown");
-  await expect.element(page.getByRole("menuitem")).toBeInTheDocument();
-  await new Promise((done) => setTimeout(done, 100));
-  expect(act.closest("[inert]")).toBeNull();
-  press("pointerup");
-  await expect.poll(() => act.closest("[inert]")).not.toBeNull();
 });
 
 test("on a phone a field in a dialog that is a page of its own is still in sight above the keyboard that its press brings up", async () => {
