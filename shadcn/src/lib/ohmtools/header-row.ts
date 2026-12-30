@@ -20,6 +20,15 @@ export function fitsOneRow({
   return views === 0 || brand + needed + actions + BETWEEN <= room;
 }
 
+type FocusIn = { currentTarget: Element; target: Element };
+
+// Browsers leave a button that is partly in sight where it is. Not for a press, which would miss it,
+// nor for a popup's content, whose events React hands on, too.
+export function showFocused({ currentTarget, target }: FocusIn) {
+  if (currentTarget.contains(target) && target.matches(":focus-visible"))
+    target.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
 export function showPicked(views: HTMLElement | undefined) {
   const picked = views?.querySelector("[aria-selected=true]");
   picked?.scrollIntoView({ block: "nearest", inline: "nearest" });

@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { bottomBar, publishBarHeight } from "@/lib/ohmtools/bottom-bar-height";
-import { fitsOneRow, showPicked } from "@/lib/ohmtools/header-row";
+import { fitsOneRow, showFocused, showPicked } from "@/lib/ohmtools/header-row";
 import {
   coverPages,
   focusedOrHidden,
@@ -279,7 +279,7 @@ export function AppShell({
             >
               <div
                 ref={brandRef}
-                className="flex min-w-0 items-center gap-2 compact:shrink-0"
+                className="flex min-w-0 flex-1 items-center gap-2 compact:flex-none"
               >
                 {brand}
               </div>
@@ -292,10 +292,12 @@ export function AppShell({
                   {views}
                 </>
               )}
-              {/* `ml-auto`, not a spacer: an empty item would cost a second gap. */}
+              {/* With large text a phone's buttons scroll; the padding is for the focus ring.
+                  `ml-auto`, not a spacer: an empty item would cost a second gap. */}
               <div
                 ref={actionsRef}
-                className="-mr-2 ml-auto flex shrink-0 items-center gap-2"
+                onFocus={showFocused}
+                className="-mr-4 -ml-1 flex items-center gap-2 overflow-x-auto scroll-px-1 py-1 pr-2 pl-1 [scrollbar-width:none] compact:-mr-2 compact:ml-auto compact:shrink-0 compact:overflow-visible compact:p-0"
               >
                 {actions}
               </div>

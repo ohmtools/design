@@ -181,7 +181,6 @@ test("the last button of the header can be reached with large text on a small ph
   step,
 }) => {
   test.skip(step !== "narrow", "elsewhere the header has room");
-  test.fail(true, "the buttons neither shrink nor scroll");
   await demo.setViewportSize({ width: 360, height: 740 });
   const settings = button(demo, "Settings");
   await settings.evaluate((last) => last.before(last.cloneNode(true)));
@@ -192,6 +191,12 @@ test("the last button of the header can be reached with large text on a small ph
   // As a finger would: `hover` and `scrollIntoView` also move what is clipped.
   await demo.mouse.move(x + 20, y + 20);
   await demo.mouse.wheel(1000, 0);
+  await expect(settings.last()).toBeInViewport({ ratio: 1, timeout: 1000 });
+  await demo.mouse.wheel(-1000, 0);
+  await expect(settings.last()).not.toBeInViewport({ ratio: 1 });
+  await settings.first().focus();
+  await demo.keyboard.press("Tab");
+  await expect(settings.last()).toBeFocused();
   await expect(settings.last()).toBeInViewport({ ratio: 1, timeout: 1000 });
 });
 
