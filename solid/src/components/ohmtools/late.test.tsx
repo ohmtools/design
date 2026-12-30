@@ -145,7 +145,7 @@ test.each(
     .toBe(true);
 });
 
-test.fails.each(Object.entries(KINDS))(
+test.each(Object.entries(KINDS))(
   "%s: a second click before its code is there does not take the first back",
   async (kind, show) => {
     renderInApp(() => <div class="p-24">{show()}</div>);

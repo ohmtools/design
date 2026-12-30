@@ -33,16 +33,18 @@ export function createTrigger(
     setOwn(open);
     props.onOpenChange?.(open, event);
   };
+  // Nothing is to be seen yet that a second press could close.
+  const open = (event: Event) => !isOpen() && onOpenChange(true, event);
   const early: ComponentProps<"button"> = {
     "aria-haspopup": kind,
     get "aria-expanded"() {
       return isOpen() ? "true" : "false";
     },
-    onClick: (event) => onOpenChange(!isOpen(), event),
+    onClick: open,
     onKeyDown: (event) => {
       if (kind === "dialog" || !/^Arrow(Up|Down)$/.test(event.key)) return;
       event.preventDefault();
-      if (!isOpen()) onOpenChange(true, event);
+      open(event);
     },
   };
   const [current, setCurrent] = createSignal(early, { ownedWrite: true });
