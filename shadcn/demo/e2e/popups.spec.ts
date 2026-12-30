@@ -146,3 +146,25 @@ test("a later second press at the same place counts", async ({
   await button(demo, "Details").click();
   await expect(popup).toBeHidden();
 });
+
+test.describe(() => {
+  test.use({ scene: "controls" });
+  test("a dialog's buttons are all within reach, however long their names", async ({
+    demo,
+    step,
+  }) => {
+    test.fail(step !== "narrow", "the row does not wrap");
+    await button(demo, "Long dialog").click();
+    const dialog = demo.getByRole("dialog");
+    const { x, width } = await restingBox(dialog);
+    for (const name of [
+      "Änderungen speichern",
+      "Weitere Einstellungen",
+      "Ohne Speichern schließen",
+    ]) {
+      const box = (await button(demo, name).boundingBox())!;
+      expect.soft(box.x, name).toBeGreaterThanOrEqual(x);
+      expect.soft(box.x + box.width, name).toBeLessThanOrEqual(x + width);
+    }
+  });
+});
