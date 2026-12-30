@@ -8,17 +8,22 @@ import {
 export { expect };
 export type Step = "narrow" | "compact" | "wide";
 
-export const test = base.extend<{ step: Step; demo: Page }>({
+export const test = base.extend<{
+  step: Step;
+  scene: string;
+  demo: Page;
+}>({
   step: async ({}, use, info) => use(info.project.name as Step),
-  demo: async ({ page }, use) => {
+  scene: ["", { option: true }],
+  demo: async ({ page, scene }, use) => {
     const problems: string[] = [];
     page.on("pageerror", (error) => problems.push(String(error)));
     page.on("console", (message) => {
       if (message.type() === "error" || message.type() === "warning")
         problems.push(message.text());
     });
-    await page.goto("/");
-    await expect(page.getByRole("tab", { name: "Popups" })).toBeVisible();
+    await page.goto(scene && `?scene=${scene}`);
+    await expect(page.getByRole("main")).toBeVisible();
     await use(page);
     expect(problems).toEqual([]);
   },
