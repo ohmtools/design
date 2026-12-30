@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { button, expect, field, test } from "./test";
+import { button, expect, field, hasFocus, test } from "./test";
 import {
   openKit,
   GROUNDS,
@@ -307,6 +307,10 @@ test("who asks for more contrast sees which row of the settings and which entry 
   await open("popup-lists");
   await page.getByRole("button", { name: "Actions" }).focus();
   await page.keyboard.press("ArrowDown");
+  const menu = page.getByRole("menu", { name: "Actions" });
+  await expect.poll(() => hasFocus(menu)).toBe(true);
+  // Opened before its code is there, the menu has the focus itself (KNOWN_ISSUES.md).
+  await page.keyboard.press("Home");
   const entry = page.getByRole("menuitem", { name: "Rename" });
   expect
     .soft(await seen(entry, "ArrowDown", "ArrowUp"), "an entry of a menu")
