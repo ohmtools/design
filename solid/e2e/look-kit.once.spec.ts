@@ -165,6 +165,21 @@ test.fail(
   },
 );
 
+test.fail(
+  "the button of a file field looks different from the file's name beside it",
+  async ({ open }) => {
+    const page = await open("look-long-words");
+    const look = await page
+      .getByLabel("Stundenplan", { exact: true })
+      .evaluate((field) => {
+        const style = getComputedStyle(field, "::file-selector-button");
+        return [style.backgroundColor, style.borderTopWidth, style.fontWeight];
+      });
+    const plainText = ["rgba(0, 0, 0, 0)", "0px", "400"];
+    expect(look).not.toEqual(plainText);
+  },
+);
+
 test("a field with a mistake is red and says what is wrong with it", async ({
   open,
 }) => {
