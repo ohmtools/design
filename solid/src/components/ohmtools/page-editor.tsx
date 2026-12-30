@@ -82,7 +82,7 @@ export function PageEditor(props: {
       <Show when={closed()}>
         {(closed) => (
           <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0">{props.summary}</div>
+            <div class="min-w-0 wrap-anywhere">{props.summary}</div>
             <Button
               {...closed().trigger}
               variant="outline"

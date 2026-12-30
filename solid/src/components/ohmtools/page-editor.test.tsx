@@ -214,33 +214,30 @@ test("a finger that moves a slider in the drawer does not pull the drawer along"
   expect(drawer.style.translate).toBe("");
 });
 
-test.fails(
-  "with a font twice as large a long word in the summary leaves the button its place",
-  async () => {
-    onTestFinished(() => {
-      document.documentElement.style.removeProperty("font-size");
-    });
-    document.documentElement.style.fontSize = "32px";
-    await page.viewport(360, 740);
-    const [name, setName] = createSignal("Ada");
-    render(() => (
-      <AppShell locale="en" title="App" brand="App">
-        <div class="flex flex-col items-start p-4">
-          <PageEditor title="Name" summary={<p>{name()}</p>}>
-            <input aria-label="Name" />
-          </PageEditor>
-        </div>
-      </AppShell>
-    ));
-    for (const text of ["Ada", "Wahrscheinlichkeitsrechnung"]) {
-      flush(() => void setName(text));
-      const edit = button("Edit").element().getBoundingClientRect();
-      expect(edit.right, text).toBeLessThanOrEqual(360 - 32);
-      const words = document.createRange();
-      words.selectNodeContents(page.getByText(text).element());
-      expect(words.getBoundingClientRect().right, text).toBeLessThanOrEqual(
-        edit.left,
-      );
-    }
-  },
-);
+test("with a font twice as large a long word in the summary leaves the button its place", async () => {
+  onTestFinished(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  document.documentElement.style.fontSize = "32px";
+  await page.viewport(360, 740);
+  const [name, setName] = createSignal("Ada");
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <div class="flex flex-col items-start p-4">
+        <PageEditor title="Name" summary={<p>{name()}</p>}>
+          <input aria-label="Name" />
+        </PageEditor>
+      </div>
+    </AppShell>
+  ));
+  for (const text of ["Ada", "Wahrscheinlichkeitsrechnung"]) {
+    flush(() => void setName(text));
+    const edit = button("Edit").element().getBoundingClientRect();
+    expect(edit.right, text).toBeLessThanOrEqual(360 - 32);
+    const words = document.createRange();
+    words.selectNodeContents(page.getByText(text).element());
+    expect(words.getBoundingClientRect().right, text).toBeLessThanOrEqual(
+      edit.left,
+    );
+  }
+});
