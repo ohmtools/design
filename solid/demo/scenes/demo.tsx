@@ -44,7 +44,9 @@ export default function Demo() {
     <AppShell
       locale={locale()}
       title="Demo"
-      brand={<span class="font-heading text-base font-semibold">Demo</span>}
+      brand={
+        <span class="truncate font-heading text-base font-semibold">Demo</span>
+      }
       actions={
         <>
           <Action
