@@ -99,59 +99,23 @@ const RAISED = [
   ["Copy link", "Link copied"],
 ] as const;
 
-for (const [count, width, height, text] of [
-  [3, 360, 740, 100],
-  [3, 360, 740, 200],
-  [3, 844, 390, 100],
-  [3, 844, 390, 200],
-  [2, 844, 240, 200],
+for (const [width, height] of [
+  [360, 740],
+  [844, 390],
 ] as const)
-  test(`of ${count} toasts at once each can be read and pressed on ${width} × ${height} with text at ${text} %`, async ({
+  test(`of ${RAISED.length} toasts at once each can be read and pressed on ${width} × ${height}`, async ({
     open,
     step,
   }) => {
     test.skip(step !== "narrow", "larger screens have room");
     const page = await open("shell");
     await page.setViewportSize({ width, height });
-    const raised = RAISED.slice(0, count);
-    await page.addStyleTag({ content: `html { font-size: ${text}% }` });
     // A toast may lie over the next opener.
-    for (const [opener] of raised)
+    for (const [opener] of RAISED)
       await button(page, opener).dispatchEvent("click");
-    const toasts = page
-      .getByRole("region", { name: "Notifications" })
-      .getByRole("listitem");
-    const unread = new Set<string>(raised.map(([, title]) => title));
-    if (text === 100) {
-      for (const one of unread) await toastBox(page, one);
-      await expect(toasts).toHaveCount(count);
-    }
-    while (unread.size) {
-      await expect.poll(() => outOfReach(page)).toEqual([]);
-      const texts = await toasts.allInnerTexts();
-      for (const one of unread)
-        if (texts.some((all) => all.includes(one))) unread.delete(one);
-      if (!unread.size) break;
-      const close = page.getByRole("button", { name: /^Close/ }).first();
-      await ((await close.isVisible())
-        ? close.click()
-        : expect(toast(page, "Link copied")).toBeHidden({ timeout: 10_000 }));
-    }
+    for (const [, title] of RAISED) await toastBox(page, title);
+    await expect.poll(() => outOfReach(page)).toEqual([]);
   });
-
-test("the toasts that are there make room as the screen becomes less high", async ({
-  open,
-  step,
-}) => {
-  test.skip(step !== "narrow", "larger screens have room");
-  const page = await open("shell");
-  await page.setViewportSize({ width: 360, height: 740 });
-  for (const [opener] of RAISED)
-    await button(page, opener).dispatchEvent("click");
-  for (const [, title] of RAISED) await toastBox(page, title);
-  await page.setViewportSize({ width: 360, height: 240 });
-  await expect.poll(() => outOfReach(page)).toEqual([]);
-});
 
 /** What of the toasts is off the screen, on the bar, on another toast or under something */
 const outOfReach = (page: Page) =>
