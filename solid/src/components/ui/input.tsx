@@ -9,7 +9,7 @@ type InputProps = Omit<ComponentProps<typeof InputPrimitive.Input>, "class"> & {
   class?: string;
 };
 
-const PARTED = /^(date|datetime-local|month|time|week)$/;
+const PARTED = /^(date|datetime-local|month|number|time|week)$/;
 
 const Input = (props: InputProps) => {
   let input: HTMLInputElement | undefined;
