@@ -58,6 +58,10 @@ export const Toasters = () => (
 function Toaster(props: (typeof PLACES)[number]) {
   const words = useContext(WordsContext);
   const hover = createMediaQuery(QUERIES.hover);
+  const short = createMediaQuery(QUERIES.short);
+  // At the right it would cover a dialog's main button there.
+  const align = () =>
+    props.align === "end" && short() ? "start" : props.align;
   const hasKey = (item: ToastPrimitive.ToastData) =>
     hover() &&
     props.shortcut !== null &&
@@ -66,13 +70,13 @@ function Toaster(props: (typeof PLACES)[number]) {
     <ToastPrimitive.ToastRegion
       toaster={props.toaster}
       side={props.side}
-      align={props.align}
+      align={align()}
       shortcut={props.shortcut}
       aria-label={words()[props.name]}
       expanded
       // Safari knows no anchors before 26, Firefox none before 147: there it stands as high as a bar with one row.
       // Anchored only with a toast in it: an anchor costs a second layout whenever the page is laid out.
-      class="group/toaster fixed h-(--height) w-89 max-w-[calc(100vw-2*var(--margin))] [--height:calc(var(--toast-stack-height)+(var(--toast-count)-1)*0.75rem)] outline-none [--bar:0px] [--margin:1rem] [--taken:max(var(--keyboard-inset,0px),env(safe-area-inset-bottom)-var(--margin),var(--bar))] narrow:not-supports-[top:anchor(--bar_top)]:[--bar:calc(3.5rem+max(1rem,env(safe-area-inset-bottom)))] supports-[top:anchor(--bar_top)]:has-[li]:[--bar:anchor(--bottom-bar_top,0px)] data-[align=center]:inset-x-0 data-[align=center]:mx-auto data-[align=center]:translate-none data-[align=end]:right-[max(var(--margin),env(safe-area-inset-right))] data-[side=bottom]:bottom-[calc(min(var(--taken),100dvh-var(--height)-2*var(--margin))+var(--margin))] data-[side=top]:top-[max(var(--margin),env(safe-area-inset-top))] narrow:w-full compact:[--margin:1.5rem]"
+      class="group/toaster fixed h-(--height) w-89 max-w-[calc(100vw-2*var(--margin))] [--height:calc(var(--toast-stack-height)+(var(--toast-count)-1)*0.75rem)] outline-none [--bar:0px] [--margin:1rem] [--taken:max(var(--keyboard-inset,0px),env(safe-area-inset-bottom)-var(--margin),var(--bar))] narrow:not-supports-[top:anchor(--bar_top)]:[--bar:calc(3.5rem+max(1rem,env(safe-area-inset-bottom)))] supports-[top:anchor(--bar_top)]:has-[li]:[--bar:anchor(--bottom-bar_top,0px)] data-[align=center]:inset-x-0 data-[align=center]:mx-auto data-[align=center]:translate-none data-[align=start]:left-[max(var(--margin),env(safe-area-inset-left))] data-[align=end]:right-[max(var(--margin),env(safe-area-inset-right))] data-[side=bottom]:bottom-[calc(min(var(--taken),100dvh-var(--height)-2*var(--margin))+var(--margin))] data-[side=top]:top-[max(var(--margin),env(safe-area-inset-top))] narrow:w-full compact:[--margin:1.5rem]"
     >
       {(item) => (
         <ToastPrimitive.Toast

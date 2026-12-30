@@ -65,6 +65,27 @@ test("a toast stands above a phone's drawer, and the buttons of both can be pres
   expect((await toastBox(page, "Entry checked")).top).toBeGreaterThanOrEqual(0);
 });
 
+test("on a phone turned sideways a toast stands at the left, free of a dialog's main button, and is swiped away to there", async ({
+  open,
+  step,
+}) => {
+  test.skip(step !== "narrow", "larger screens have room");
+  const page = await open("shell");
+  await button(page, "Fail").click();
+  await toastBox(page, "Failed 1 times");
+  await page.setViewportSize({ width: 844, height: 390 });
+  await button(page, "New entry").dispatchEvent("click");
+  const { left, right, top } = await toastBox(page, "Failed 1 times");
+  expect(left).toBeLessThanOrEqual(24);
+  const main = await restingBox(button(page, "Check entry"));
+  expect(right).toBeLessThan(main.x);
+  await page.mouse.move(right - 60, top + 6);
+  await page.mouse.down();
+  await page.mouse.move(right - 210, top + 6, { steps: 10 });
+  await page.mouse.up();
+  await expect(toast(page, "Failed 1 times")).toBeHidden();
+});
+
 test("a drawer that opens under a toast pushes it up, and its buttons can be pressed", async ({
   open,
   step,
