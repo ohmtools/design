@@ -35,7 +35,6 @@ test("a checkbox shows what its form sends, after a reset, too", async ({
 });
 
 test("a checkbox in a locked group is locked, too", async ({ demo }) => {
-  test.fail(true, "Base UI's span does not inherit disabled");
   const locked = checkbox(demo, "Locked by its group");
   await locked.click({ force: true });
   await expect(locked).not.toBeChecked({ timeout: 1000 });
