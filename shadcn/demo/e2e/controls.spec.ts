@@ -170,3 +170,16 @@ test("a pressed entry of a group without gaps has no sharp corners", async ({
     expect.soft(corners, name).not.toContain("0px");
   }
 });
+
+test("the calendar goes to the month of a day the app sets, a click on a neighbour's day turns nothing", async ({
+  demo,
+}) => {
+  const month = demo.getByRole("grid");
+  await demo.getByRole("button", { name: "January 1st, 2027" }).click();
+  await expect(demo.getByRole("gridcell", { selected: true })).toHaveText("1");
+  await expect(month).toHaveAccessibleName("December 2026");
+  await button(demo, "Exam").click();
+  await expect(month).toHaveAccessibleName("February 2027", { timeout: 1000 });
+  await button(demo, "Go to the Next Month").click();
+  await expect(month).toHaveAccessibleName("March 2027");
+});

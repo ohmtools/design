@@ -151,9 +151,28 @@ function Calendar({
   );
 }
 
+/** A day the app sets is shown with its month; a click on a neighbour's day turns nothing. */
+function useMonthOfSelected() {
+  const { dayPickerProps, months, getModifiers, isSelected, goToMonth } =
+    useDayPicker();
+  const picked =
+    dayPickerProps.mode === "single" ? dayPickerProps.selected : undefined;
+  const last = React.useRef(picked?.toDateString());
+  React.useEffect(() => {
+    const day = picked?.toDateString();
+    if (last.current === day) return;
+    last.current = day;
+    const isShown = months
+      .flatMap(({ weeks }) => weeks.flatMap(({ days }) => days))
+      .some((one) => isSelected?.(one.date) && !getModifiers(one).hidden);
+    if (picked && !isShown) goToMonth(picked);
+  }, [picked, months, getModifiers, isSelected, goToMonth]);
+}
+
 // Defined once: in the render, each one of the app built the calendar anew and lost the focus.
 const calendarComponents: Partial<CustomComponents> = {
   Root: ({ className, rootRef, ...props }) => {
+    useMonthOfSelected();
     return (
       <div
         data-slot="calendar"

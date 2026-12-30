@@ -3,6 +3,7 @@ import { AppShell } from "@/components/ohmtools/app-shell";
 import { Popup } from "@/components/ohmtools/popup";
 import { LanguageTabs } from "@/components/ohmtools/settings";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Field,
@@ -42,6 +43,7 @@ export function Controls() {
           label="Language"
         />
         <DayField />
+        <PickedDay />
         <ResettableForm />
         <FieldSet disabled>
           <FieldLegend>Locked</FieldLegend>
@@ -172,6 +174,23 @@ function DayField() {
         }}
       />
     </Label>
+  );
+}
+
+function PickedDay() {
+  const [day, setDay] = useState<Date | undefined>(new Date(2026, 11, 30));
+  return (
+    <div>
+      <Button variant="outline" onClick={() => setDay(new Date(2027, 1, 3))}>
+        Exam
+      </Button>
+      <Calendar
+        mode="single"
+        selected={day}
+        onSelect={setDay}
+        defaultMonth={day}
+      />
+    </div>
   );
 }
 
