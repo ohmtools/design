@@ -225,7 +225,6 @@ test("the app's name ends before the first button of the header, with large text
   step,
 }) => {
   test.skip(step !== "narrow", "elsewhere the header has room");
-  test.fail(true, "the name is not cut off");
   await demo.setViewportSize({ width: 360, height: 740 });
   const overlap = async () => {
     const name = await restingBox(demo.locator("header").getByText("Demo"));

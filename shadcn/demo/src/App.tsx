@@ -70,7 +70,11 @@ export function App() {
   return (
     <AppShell
       title="Demo"
-      brand={<span className="font-heading text-base font-semibold">Demo</span>}
+      brand={
+        <span className="truncate font-heading text-base font-semibold">
+          Demo
+        </span>
+      }
       actions={
         <>
           <HeaderButton label="Groups" onClick={() => panels.toggle("groups")}>
