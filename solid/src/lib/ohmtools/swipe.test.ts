@@ -95,9 +95,7 @@ test("a flick on text that is at its beginning throws the drawer out", () => {
   expect(flick({ scrolledBy: 0 })).toBe(true);
 });
 
-test.fails(
-  "a flick that scrolls text back to its beginning leaves the drawer open",
-  () => {
-    expect(flick({ scrolledBy: 60 })).toBe(false);
-  },
-);
+test("a flick that scrolls text back to its beginning leaves the drawer open, unless it goes on past the drawer's half", () => {
+  expect(flick({ scrolledBy: 60 })).toBe(false);
+  expect(flick({ scrolledBy: 30 })).toBe(true);
+});
