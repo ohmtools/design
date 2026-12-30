@@ -35,48 +35,31 @@ const ICONS = {
 };
 
 const PLACES = [
-  { toaster: toast, side: "bottom", align: "end", name: "notifications" },
+  {
+    toaster: toast,
+    side: "bottom",
+    align: "end",
+    name: "notifications",
+    shortcut: "F6",
+  },
   {
     toaster: centeredToast.top,
     side: "top",
     align: "center",
     name: "notificationsTop",
+    shortcut: null,
   },
   {
     toaster: centeredToast.bottom,
     side: "bottom",
     align: "center",
     name: "notificationsBottom",
+    shortcut: null,
   },
 ] as const;
 
 /** All toasts of the app */
 export function Toasters() {
-  // UI SDK's regions do not know of each other: F6 is for the one with the newest toast, or it leads back.
-  const [newest, setNewest] = createSignal<unknown>(undefined, {
-    ownedWrite: true,
-  });
-  const newestIn = ({ toaster }: (typeof PLACES)[number]) =>
-    toaster.toasts()[0]?.order ?? 0;
-  const look = () => {
-    if (document.activeElement?.closest("[data-slot=toast-region]")) return;
-    const [first] = PLACES.toSorted((a, b) => newestIn(b) - newestIn(a));
-    setNewest(() => first?.toaster);
-  };
-  // Without a `focusin` after it. The focus has gone only once the event is over.
-  const lookIfLost = ({ relatedTarget }: FocusEvent) =>
-    relatedTarget ?? queueMicrotask(look);
-  onSettled(() => {
-    look();
-    const stop = PLACES.map(({ toaster }) => toaster.subscribe(look));
-    document.addEventListener("focusin", look);
-    document.addEventListener("focusout", lookIfLost);
-    return () => {
-      stop.forEach((one) => one());
-      document.removeEventListener("focusin", look);
-      document.removeEventListener("focusout", lookIfLost);
-    };
-  });
   /** How high the toasts of the corner stand, with the gap above them */
   const [corner, setCorner] = createSignal(0);
   return (
@@ -85,7 +68,6 @@ export function Toasters() {
         <Toaster
           {...place}
           name={name}
-          shortcut={place.toaster === newest() ? "F6" : null}
           onHeight={place.toaster === toast ? setCorner : undefined}
           corner={place.toaster === centeredToast.bottom ? corner() : 0}
         />
@@ -117,7 +99,9 @@ function Toaster(
   const words = useContext(WordsContext);
   const hover = createMediaQuery(QUERIES.hover);
   const hasKey = (item: ToastPrimitive.ToastData) =>
-    hover() && (item.action !== undefined || item.duration === Infinity);
+    hover() &&
+    props.shortcut !== null &&
+    (item.action !== undefined || item.duration === Infinity);
   const [maxVisible, setMaxVisible] = createSignal(toastsWithRoom([]));
   let region!: HTMLElement;
   createEffect(
