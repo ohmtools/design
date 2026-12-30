@@ -105,23 +105,3 @@ test("the focus goes along with an open editor into the page", async ({
   await expect(popup(editor)).toBeHidden();
   await expect(formula(editor)).toBeFocused();
 });
-
-test("the focus is never lost where an editor changes its place", async ({
-  editor,
-  step,
-}) => {
-  test.skip(step === "narrow", "a phone has no wide page");
-  if (step === "wide") {
-    // As by Ctrl and + on a small laptop, too
-    await formula(editor).focus();
-    await editor.setViewportSize(COMPACT);
-    await expect(formula(editor)).toBeHidden();
-    return expect(button(editor, "Edit")).toBeFocused();
-  }
-  await button(editor, "Edit").press("Enter");
-  await expect(popup(editor)).toBeVisible();
-  await button(popup(editor), "Close").focus();
-  await editor.setViewportSize(WIDE);
-  await expect(popup(editor)).toBeHidden();
-  await expect(formula(editor)).toBeFocused();
-});

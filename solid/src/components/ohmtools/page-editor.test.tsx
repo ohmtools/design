@@ -1,6 +1,6 @@
 import { captureArtifact } from "../../../test/capture";
 import { render } from "@solidjs/testing-library";
-import { createSignal, flush, For } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { openLevel } from "~/lib/ohmtools/page-history";
@@ -212,54 +212,4 @@ test("a finger that moves a slider in the drawer does not pull the drawer along"
   touch("touchmove", 5, 6);
   touch("touchmove", 60, 15);
   expect(drawer.style.translate).toBe("");
-});
-
-test("a tablet turned with an editor open does not bring up the keyboard: the focus goes to no field", async () => {
-  await page.viewport(...COMPACT);
-  render(() => (
-    <AppShell locale="en" title="App" brand="App">
-      <PageEditor title="Functions" summary="f(t) = 1">
-        <input aria-label="Formula" />
-      </PageEditor>
-    </AppShell>
-  ));
-  await expect.element(button("Edit")).toBeVisible();
-  document.body.dispatchEvent(
-    new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }),
-  );
-  (button("Edit").element() as HTMLElement).click();
-  await expect.element(button("Close")).toHaveFocus();
-  await page.viewport(COMPACT[1], COMPACT[0]);
-  await expect.element(popup("Functions")).not.toBeInTheDocument();
-  await expect.element(formula).toBeVisible();
-  await new Promise((done) => setTimeout(done, 200));
-  await expect.element(formula).not.toHaveFocus();
-});
-
-test("an editor that turns into its summary leaves the focus where it can be seen", async () => {
-  await page.viewport(1280, 800);
-  const filler = (count: number) => (
-    <For each={Array.from({ length: count })}>
-      {() => <p class="h-10 shrink-0">Text</p>}
-    </For>
-  );
-  render(() => (
-    <AppShell locale="en" title="App" brand="App">
-      {filler(15)}
-      <PageEditor title="Functions" summary="f(t) = 1">
-        {filler(20)}
-        <input aria-label="Formula" />
-      </PageEditor>
-      {filler(60)}
-    </AppShell>
-  ));
-  await formula.fill("sin(t)");
-  await page.viewport(834, 800);
-  await expect.element(button("Edit")).toHaveFocus();
-  await expect
-    .poll(() => {
-      const { top, bottom } = button("Edit").element().getBoundingClientRect();
-      return top >= 0 && bottom <= 800;
-    })
-    .toBe(true);
 });
