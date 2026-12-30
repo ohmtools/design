@@ -229,3 +229,19 @@ test("the button in a toast grows with the text size", async ({ demo }) => {
   await demo.addStyleTag({ content: "html { font-size: 32px }" });
   await expect(undo).toHaveCSS("font-size", "24px", { timeout: 1000 });
 });
+
+test("the app's name ends before the first button of the header, with large text too", async ({
+  demo,
+  step,
+}) => {
+  test.skip(step !== "narrow", "elsewhere the header has room");
+  test.fail(true, "the name is not cut off");
+  await demo.setViewportSize({ width: 360, height: 740 });
+  const overlap = async () => {
+    const name = await restingBox(demo.locator("header").getByText("Demo"));
+    return name.x + name.width - (await restingBox(button(demo, "Groups"))).x;
+  };
+  expect(await overlap()).toBeLessThanOrEqual(0);
+  await demo.addStyleTag({ content: "html { font-size: 32px }" });
+  expect(await overlap()).toBeLessThanOrEqual(0);
+});
