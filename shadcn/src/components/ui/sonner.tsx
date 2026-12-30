@@ -35,6 +35,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
         classNames: {
           toast: "rounded-2xl popup-glass text-sm!",
           description: "text-xs!",
+          // Sonner's own sizes in `rem`: they grow with the text.
+          actionButton: "h-6! px-2! text-xs!",
+          cancelButton: "h-6! px-2! text-xs!",
         },
       }}
       {...props}

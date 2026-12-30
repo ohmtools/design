@@ -212,7 +212,6 @@ test("a long word in the summary leaves the edit button in the window, with larg
 });
 
 test("the button in a toast grows with the text size", async ({ demo }) => {
-  test.fail(true, "Sonner sets the button in fixed pixels");
   await button(demo, "Actions").click();
   await demo.getByText("Delete an item").click();
   const undo = button(demo, "Undo");
