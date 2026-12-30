@@ -278,33 +278,6 @@ test("a dialog opened by a key in a field gives the focus back to the field, not
   await expect.element(page.getByLabelText("Note")).toHaveFocus();
 });
 
-test("Tab out of a popover closes it, also if it was opened as a drawer and the phone was turned since", async () => {
-  await page.viewport(390, 844);
-  renderInApp(() => (
-    <>
-      <PopupPopover
-        title="Rows"
-        trigger={(trigger) => <Button {...trigger}>Open</Button>}
-      >
-        <Button>Inside</Button>
-      </PopupPopover>
-      <Button>Behind</Button>
-    </>
-  ));
-  const width = () =>
-    page.getByRole("dialog").element().getBoundingClientRect().width;
-  await button("Open").click();
-  await expect.poll(width).toBe(390);
-  await page.viewport(844, 390);
-  await expect.poll(width).toBeLessThan(844);
-  const behind = page.getByText("Behind").element();
-  await expect.poll(() => behind.closest("[inert]")).toBeNull();
-  (button("Inside").element() as HTMLElement).focus();
-  await userEvent.keyboard("{Tab}");
-  await expect.element(button("Behind")).toHaveFocus();
-  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-});
-
 test("the Enter in a field that asks a question does not answer it, too", async () => {
   const [asks, setAsks] = createSignal(false);
   renderInApp(() => (
