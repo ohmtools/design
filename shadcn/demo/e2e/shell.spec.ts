@@ -202,3 +202,20 @@ test("the last button of the header can be reached with large text on a small ph
   await demo.mouse.wheel(1000, 0);
   await expect(settings.last()).toBeInViewport({ ratio: 1, timeout: 1000 });
 });
+
+test("a long word in the summary leaves the edit button in the window, with large text too", async ({
+  demo,
+  step,
+}) => {
+  test.skip(step !== "narrow", "elsewhere the word has room");
+  test.fail(true, "the summary does not break within a word");
+  await demo.setViewportSize({ width: 360, height: 740 });
+  const edit = button(demo, "Edit");
+  await edit.click();
+  await field(demo, "Name").fill("Wahrscheinlichkeitsrechnung");
+  await demo.keyboard.press("Escape");
+  await restingBox(edit);
+  await expect(edit).toBeInViewport({ ratio: 1 });
+  await demo.addStyleTag({ content: "html { font-size: 32px }" });
+  await expect(edit).toBeInViewport({ ratio: 1, timeout: 1000 });
+});
