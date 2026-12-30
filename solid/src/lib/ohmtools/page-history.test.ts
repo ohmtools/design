@@ -231,7 +231,7 @@ test("what is taken away and built anew in one task, the shell too, is one level
   expect([notes.asked, browser.depth]).toEqual([1, 0]);
 });
 
-test.each(["pointerup", "keydown"])(
+test.each(["pointerup", "keydown", "click"])(
   "a page open from the start gets its entry with the first press: %s",
   async (by) => {
     const browser = await FakeBrowser.at();
@@ -271,24 +271,17 @@ test("a page that stays gets a new entry, with the next tap", async () => {
   expect([dialog.asked, browser.gone]).toEqual([2, false]);
 });
 
-test.fails(
-  "after back a screen reader's press, a click and nothing else, gives what it opens its entry",
-  async () => {
-    const browser = await FakeBrowser.at();
-    const [help, contact] = pageWithView(browser);
-    await browser.tap(help.show);
-    await browser.back();
-    for (const one of [help, contact])
-      await browser.tap(one.show, { by: "click" });
-    expect(browser.depth).toBe(2);
-    await browser.back();
-    expect([contact.open, help.open, browser.gone]).toEqual([
-      false,
-      true,
-      false,
-    ]);
-  },
-);
+test("after back a screen reader's press, a click and nothing else, gives what it opens its entry", async () => {
+  const browser = await FakeBrowser.at();
+  const [help, contact] = pageWithView(browser);
+  await browser.tap(help.show);
+  await browser.back();
+  for (const one of [help, contact])
+    await browser.tap(one.show, { by: "click" });
+  expect(browser.depth).toBe(2);
+  await browser.back();
+  expect([contact.open, help.open, browser.gone]).toEqual([false, true, false]);
+});
 
 test("back closes a popup over a page alone, nested ones one by one", async () => {
   const browser = await FakeBrowser.at();
