@@ -17,6 +17,8 @@ add    copies components, what they import and the colours into src/, and names
 check  fails when a copy in src/ differs from the design`;
 
 const design = path.resolve(import.meta.dirname, "..");
+// The React components have no package.json of their own: their demo's names the versions.
+const MANIFESTS = { solid: "solid", shadcn: "shadcn/demo" };
 const MARKER = /^(?:\/\/|\/\*) ohmtools\/design: (\S+)/;
 const NOT_SHARED = /\.test\.|\/test\/|^src\/lib\/utils\.ts$/;
 const IMPORT =
@@ -104,7 +106,7 @@ function add(names, kind, force) {
     console.log(`${current === undefined ? "added" : "updated"}: ${target}`);
   }
   const installed = dependencies(".");
-  const versions = dependencies(path.join(design, kind));
+  const versions = dependencies(path.join(design, MANIFESTS[kind]));
   // A copy is written for exactly the version of a package that the design pins, such as a beta.
   const fits = (name) =>
     name in installed &&
