@@ -18,7 +18,8 @@ const add = (tag: string) =>
 const addPanel = () => {
   document.querySelector("aside")?.remove();
   const panel = add("aside");
-  panel.dataset.vt = "panel";
+  panel.dataset.cover = "column";
+  panel.style.setProperty("--column", "panel");
   panel.textContent = "Panel";
 };
 const transition = () => document.documentElement.dataset.transition;

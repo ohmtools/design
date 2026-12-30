@@ -240,6 +240,8 @@ function Region(
 
   const closing = () => (props.opening ? undefined : "");
   const still = () => (props.isInPlace ? "" : undefined);
+  // For `ohmtools.css`: with one name for two the browser would stretch the picture of one to the width of both.
+  const name = () => `column-${props.shown.order}`;
   const stacked = () => ({ "z-index": look() && String(props.shown.order) });
 
   return (
@@ -281,7 +283,7 @@ function Region(
           LOOK[props.as],
           props.class,
         )}
-        style={{ ...stacked(), width: props.width }}
+        style={{ ...stacked(), width: props.width, "--column": name() }}
       >
         {props.children}
       </div>

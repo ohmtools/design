@@ -143,11 +143,7 @@ export function AppShell(props: {
                 {props.children}
               </main>
             </div>
-            <div
-              ref={setAside}
-              data-vt="panel"
-              class="flex max-w-1/2 shrink-0 empty:hidden"
-            />
+            <div ref={setAside} class="flex max-w-1/2 shrink-0 empty:hidden" />
           </div>
           <div ref={setCovers} class="contents" />
           {/* iOS blurs the top of an installed app unless a fixed box over 10px high has one colour
