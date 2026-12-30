@@ -1006,26 +1006,23 @@ test("a mouse let go outside the window, which Firefox tells the document itself
   expect(errors).toEqual([]);
 });
 
-test.fails(
-  "an entry whose work takes a while closes its menu at once",
-  async () => {
-    renderInApp(() => (
-      <PopupMenu
-        title="Actions"
-        trigger={(trigger) => <Button {...trigger}>Act</Button>}
-      >
-        <PopupItem onSelect={() => new Promise(() => {})}>Send</PopupItem>
-      </PopupMenu>
-    ));
-    await button("Act").click();
-    await page.getByRole("menuitem", { name: "Send" }).click();
-    await expect
-      .element(page.getByRole("menu"), { timeout: 1000 })
-      .not.toBeInTheDocument();
-  },
-);
+test("an entry whose work takes a while closes its menu at once", async () => {
+  renderInApp(() => (
+    <PopupMenu
+      title="Actions"
+      trigger={(trigger) => <Button {...trigger}>Act</Button>}
+    >
+      <PopupItem onSelect={() => new Promise(() => {})}>Send</PopupItem>
+    </PopupMenu>
+  ));
+  await button("Act").click();
+  await page.getByRole("menuitem", { name: "Send" }).click();
+  await expect
+    .element(page.getByRole("menu"), { timeout: 1000 })
+    .not.toBeInTheDocument();
+});
 
-test.fails("an error in the work of an entry reaches the app", async () => {
+test("an error in the work of an entry reaches the app", async () => {
   const errors: unknown[] = [];
   const hear = (event: PromiseRejectionEvent) => {
     event.preventDefault();
