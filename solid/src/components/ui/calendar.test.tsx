@@ -28,6 +28,31 @@ test("several days are picked and given back in their order", async () => {
   expect(picked()).toEqual(["10"]);
 });
 
+test("a day the app sets is shown with its month, else the month one turned to stays", async () => {
+  type Plan = { day: string | null };
+  const [plan, setPlan] = createSignal<Plan>({ day: "2026-12-24" });
+  const set = (day: string | null) => flush(() => void setPlan({ day }));
+  renderInApp(() => (
+    <Calendar value={plan().day} onValueChange={set} defaultMonth="2026-11" />
+  ));
+  const month = () => screen.getByRole("grid").getAttribute("aria-label");
+  const turn = () =>
+    userEvent.click(screen.getByRole("button", { name: "Next month" }));
+  expect(month()).toBe("November 2026");
+  await turn();
+  await userEvent.click(day("Friday, January 1, 2027"));
+  expect(month()).toBe("January 2027");
+  await turn();
+  set("2027-01-01");
+  expect(month()).toBe("February 2027");
+  set("2026-12-10");
+  expect(month()).toBe("December 2026");
+  expect(day("Thursday, December 10, 2026").ariaSelected).toBe("true");
+  await turn();
+  set(null);
+  expect(month()).toBe("January 2027");
+});
+
 test("weekdays and week numbers stand over their column in a popup, whose text begins at the left", () => {
   renderInApp(() => (
     <div class="text-left">
