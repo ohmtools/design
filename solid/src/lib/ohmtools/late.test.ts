@@ -64,3 +64,17 @@ test("nor while the server only says that something is wrong with it", async () 
   await loaded;
   expect(lost()).toBe(before);
 });
+
+test("a server that brings the app by its page for unknown addresses is there, too", async () => {
+  const before = lost();
+  answer.mockResolvedValue(new Response("", { status: 404 }));
+  let isGone = true;
+  const loaded = untilLoaded(async () => {
+    if (isGone) throw new TypeError("Failed to fetch");
+  });
+  await vi.advanceTimersByTimeAsync(4000);
+  isGone = false;
+  await vi.advanceTimersByTimeAsync(2000);
+  await loaded;
+  expect(lost()).toBe(before + 1);
+});
