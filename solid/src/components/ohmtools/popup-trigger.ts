@@ -17,8 +17,6 @@ export type LateTrigger = {
   onOpenChange: (open: boolean, event?: Event) => void;
   /** Hands over what UI SDK makes of the trigger; called without one, too */
   renderTrigger: PopupTrigger;
-  /** The arrow key an opening before the popup's code was there stands for, once */
-  takeKey: () => string | undefined;
 };
 
 /**
@@ -35,23 +33,16 @@ export function createTrigger(
     setOwn(open);
     props.onOpenChange?.(open, event);
   };
-  let key: string | undefined;
   const early: ComponentProps<"button"> = {
     "aria-haspopup": kind,
     get "aria-expanded"() {
       return isOpen() ? "true" : "false";
     },
-    onClick: (event) => {
-      // Enter and Space lead to the first entry.
-      key = event.detail === 0 ? "ArrowDown" : undefined;
-      onOpenChange(!isOpen(), event);
-    },
+    onClick: (event) => onOpenChange(!isOpen(), event),
     onKeyDown: (event) => {
       if (kind === "dialog" || !/^Arrow(Up|Down)$/.test(event.key)) return;
       event.preventDefault();
-      if (isOpen()) return;
-      key = event.key;
-      onOpenChange(true, event);
+      if (!isOpen()) onOpenChange(true, event);
     },
   };
   const [current, setCurrent] = createSignal(early, { ownedWrite: true });
@@ -67,11 +58,6 @@ export function createTrigger(
     renderTrigger: (trigger) => {
       setCurrent(() => trigger);
       return undefined;
-    },
-    takeKey: () => {
-      const taken = key;
-      key = undefined;
-      return taken;
     },
   };
   const trigger = merge(() => current());
