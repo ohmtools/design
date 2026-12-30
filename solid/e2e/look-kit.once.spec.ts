@@ -118,32 +118,31 @@ test("what is switched on looks different from what the pointer is on", async ({
   }
 });
 
-test.fail(
-  "a filled button that is pressed keeps its text's contrast and looks different from before",
-  async ({ open }) => {
-    const page = await openKit(open);
-    for (const colorScheme of ["light", "dark"] as const) {
-      await page.emulateMedia({ colorScheme });
-      for (const name of GROUNDS)
-        for (const text of ["Save", "Delete"]) {
-          const one = button(ground(page, name), text);
-          const press = (now: boolean) =>
-            one.evaluate((button, now) => (button.ariaPressed = `${now}`), now);
-          await press(false);
-          const rest = await colours(one);
-          await press(true);
-          const pressed = await colours(one);
-          const at = `${text}, ${name}, ${colorScheme}`;
-          expect
-            .soft(contrast(pressed.text, pressed.ground), at)
-            .toBeGreaterThanOrEqual(4.5);
-          expect
-            .soft(difference(pressed.ground, rest.ground), at)
-            .toBeGreaterThan(10);
-        }
-    }
-  },
-);
+test("a filled button that is pressed keeps its text's contrast and looks different from before", async ({
+  open,
+}) => {
+  const page = await openKit(open);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const name of GROUNDS)
+      for (const text of ["Save", "Delete"]) {
+        const one = button(ground(page, name), text);
+        const press = (now: boolean) =>
+          one.evaluate((button, now) => (button.ariaPressed = `${now}`), now);
+        await press(false);
+        const rest = await colours(one);
+        await press(true);
+        const pressed = await colours(one);
+        const at = `${text}, ${name}, ${colorScheme}`;
+        expect
+          .soft(contrast(pressed.text, pressed.ground), at)
+          .toBeGreaterThanOrEqual(4.5);
+        expect
+          .soft(difference(pressed.ground, rest.ground), at)
+          .toBeGreaterThan(10);
+      }
+  }
+});
 
 test.fail(
   "a picked day is marked in the month after its own, too, also in forced colours",
