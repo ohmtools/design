@@ -30,6 +30,16 @@ const held = (page: Page, at: "start" | "end") =>
       }),
     at,
   );
+/** A view transition's lie over everything. */
+const picturesOverThePage = (page: Page) =>
+  page.evaluate(
+    () =>
+      document
+        .getAnimations()
+        .filter(({ effect }) =>
+          /view-transition/.test((effect as KeyframeEffect).pseudoElement!),
+        ).length,
+  );
 const goOn = (page: Page) =>
   page.evaluate(() =>
     document.getAnimations().forEach((animation) => animation.finish()),
@@ -74,17 +84,28 @@ test("the content takes clicks while a sidebar comes in beside it, and a popup o
   ).toBeGreaterThan(0);
   await button(panels, "Actions").click();
   await expect(panels.getByText("Add ten")).toBeVisible();
-  const overThePage = () =>
-    panels.evaluate(
-      () =>
-        document
-          .getAnimations()
-          .filter(({ effect }) =>
-            /view-transition/.test((effect as KeyframeEffect).pseudoElement!),
-          ).length,
-    );
-  await expect.poll(overThePage).toBe(0);
+  await expect.poll(() => picturesOverThePage(panels)).toBe(0);
 });
+
+test.fail(
+  "the settings opened while a sidebar comes in end the movement, too, and the sidebar stays",
+  async ({ panels, step }) => {
+    test.skip(step !== "wide", "elsewhere the panel covers their button");
+    await button(panels, "Groups").click();
+    await expect
+      .poll(async () => (await held(panels, "start")).length)
+      .toBeGreaterThan(0);
+    await button(panels, "Settings").click();
+    await expect(
+      panels.getByRole("dialog", { name: "Settings" }),
+    ).toBeVisible();
+    await expect
+      .poll(() => picturesOverThePage(panels), { timeout: 1000 })
+      .toBe(0);
+    await panels.keyboard.press("Escape");
+    await expect(panel(panels, "Groups")).toBeVisible();
+  },
+);
 
 test("a panel's button pressed again while the panel still comes in closes it", async ({
   panels,
