@@ -145,6 +145,19 @@ test.each(
     .toBe(true);
 });
 
+test.fails.each(Object.entries(KINDS))(
+  "%s: a second click before its code is there does not take the first back",
+  async (kind, show) => {
+    renderInApp(() => <div class="p-24">{show()}</div>);
+    await control(kind).click();
+    await control(kind).click();
+    arrive();
+    await expect
+      .element(page.getByText("Entry", { exact: true }), { timeout: 1000 })
+      .toBeVisible();
+  },
+);
+
 test("a popover beside what a key has pressed before its code is there has the focus, after a mouse it has not", async () => {
   const [open, setOpen] = createSignal(false);
   renderInApp(() => {
