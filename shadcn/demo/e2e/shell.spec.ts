@@ -170,7 +170,6 @@ test("a turned tablet keeps the focus in the field one types in, and gives it to
   step,
 }) => {
   test.skip(step !== "compact", "only a tablet turns into the wide step");
-  test.fail(true, "the field takes its text along, not the focus");
   const name = field(demo, "Name");
   await demo.setViewportSize({ width: 1194, height: 834 });
   await expect(name).toBeVisible();

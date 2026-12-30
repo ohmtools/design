@@ -169,8 +169,10 @@ function createHolder({ entered, left }: Moves): Holder {
     // Strict mode comes here twice, and a second time would lose the scroll position.
     if (content.parentNode !== place) place.append(content);
     at = { name, place };
-    if (lost?.name === name && lost.content === content.firstChild)
-      restore(lost, place);
+    const same = lost?.name === name;
+    // Shown elsewhere later, as an editor opened after the turn is, it must not take the focus.
+    if (lost && (same || moving) && lost.content === content.firstChild)
+      restore(same ? lost : { ...lost, around: null }, place);
     lost = undefined;
     entered(name);
   };
