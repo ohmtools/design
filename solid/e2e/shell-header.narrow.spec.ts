@@ -173,3 +173,17 @@ test("with a font twice as large a long name gives way until all buttons are in 
     expect.soft(x + width, one).toBeLessThanOrEqual(744);
   }
 });
+
+test.fail(
+  "the demo's name ends before the first button, with a font twice as large, too",
+  async ({ demo }) => {
+    await demo.setViewportSize({ width: 360, height: 740 });
+    const name = demo.getByText("Demo", { exact: true }).last();
+    for (const fontSize of ["16px", "32px"]) {
+      await demo.addStyleTag({ content: `html { font-size: ${fontSize} }` });
+      const { x, width } = await restingBox(name);
+      const first = await boxOf(demo, "Groups");
+      expect(x + width, fontSize).toBeLessThanOrEqual(first.x);
+    }
+  },
+);
