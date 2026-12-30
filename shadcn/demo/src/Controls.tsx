@@ -29,6 +29,11 @@ export function Controls() {
           <ToggleGroupItem value="bold">Bold</ToggleGroupItem>
           <ToggleGroupItem value="italic">Italic</ToggleGroupItem>
         </ToggleGroup>
+        <ToggleGroup aria-label="Days" spacing={0} defaultValue={["tue"]}>
+          <ToggleGroupItem value="mon">Mon</ToggleGroupItem>
+          <ToggleGroupItem value="tue">Tue</ToggleGroupItem>
+          <ToggleGroupItem value="wed">Wed</ToggleGroupItem>
+        </ToggleGroup>
         <Variants />
         <LanguageTabs
           locales={["de", "en"]}
