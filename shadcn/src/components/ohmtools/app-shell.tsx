@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { AppToaster } from "@/components/ohmtools/app-toaster";
 import { ThemeProvider } from "@/components/ohmtools/theme-provider";
 import { bottomBar, publishBarHeight } from "@/lib/ohmtools/bottom-bar-height";
+import { watchPresses } from "@/lib/ohmtools/double-press";
 import { fitsOneRow, showFocused, showPicked } from "@/lib/ohmtools/header-row";
 import {
   coverPages,
@@ -210,6 +211,7 @@ export function AppShell({
     [slots, lastPage, addPage],
   );
   useEffect(followHistory, []);
+  useEffect(watchPresses, []);
   useEffect(() => followFocus(header.current), []);
 
   const [wrap, setWrap] = useState(false);

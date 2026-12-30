@@ -118,7 +118,6 @@ export function ResponsiveSelect<Value extends string>({
                   aria-current={item.value === value || undefined}
                   className="h-auto min-h-11 w-full justify-start px-2 py-2 text-left font-normal wrap-anywhere whitespace-normal"
                   onClick={() => {
-                    if (!shown) return;
                     onValueChange(item.value);
                     setShown(false);
                   }}

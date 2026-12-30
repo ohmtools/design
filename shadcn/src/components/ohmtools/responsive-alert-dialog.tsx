@@ -51,9 +51,6 @@ export function ResponsiveAlertDialog({
   const popup = useRef<HTMLDivElement>(null);
   usePopupBack(open, dismiss, onOpenChange, opening);
   usePopupOpen(open, opening);
-  const actOnce = () => {
-    if (open) onAction();
-  };
 
   if (!inTurn) return null;
   if (narrow) {
@@ -69,13 +66,11 @@ export function ResponsiveAlertDialog({
           <>
             <Button
               variant="ghost"
-              onClick={() => {
-                if (open) leave(dismiss, onOpenChange);
-              }}
+              onClick={() => leave(dismiss, onOpenChange)}
             >
               {cancel}
             </Button>
-            <Button variant={variant} onClick={actOnce}>
+            <Button variant={variant} onClick={onAction}>
               {action}
             </Button>
           </>
@@ -102,7 +97,7 @@ export function ResponsiveAlertDialog({
         {children}
         <AlertDialogFooter>
           <AlertDialogCancel>{cancel}</AlertDialogCancel>
-          <Button variant={variant} onClick={actOnce}>
+          <Button variant={variant} onClick={onAction}>
             {action}
           </Button>
         </AlertDialogFooter>

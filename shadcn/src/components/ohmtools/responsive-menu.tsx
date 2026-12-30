@@ -178,8 +178,7 @@ export function ResponsiveMenuItem({
     const placed = requestAnimationFrame(showPicked);
     return () => cancelAnimationFrame(placed);
   }, [open]);
-  const selectOnce = () => {
-    if (!open) return;
+  const select = () => {
     onSelect();
     if (narrow) close();
   };
@@ -204,7 +203,7 @@ export function ResponsiveMenuItem({
             "h-auto min-h-11 w-full justify-start px-2 py-2 text-left font-normal wrap-anywhere whitespace-normal",
             destructive && "text-destructive hover:text-destructive",
           )}
-          onClick={selectOnce}
+          onClick={select}
         >
           {lead}
           {children}
@@ -218,7 +217,7 @@ export function ResponsiveMenuItem({
       variant={destructive ? "destructive" : "default"}
       disabled={disabled}
       aria-current={checked || undefined}
-      onClick={selectOnce}
+      onClick={select}
     >
       {lead}
       {children}

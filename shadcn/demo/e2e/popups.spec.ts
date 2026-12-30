@@ -84,7 +84,6 @@ test("a select shows what was picked", async ({ demo }) => {
 test("two presses at once on a dialog's button count as one", async ({
   demo,
 }) => {
-  test.fail(true, "only a question's buttons and a menu's items are guarded");
   await button(demo, "New item").click();
   await restingBox(demo.getByRole("dialog", { name: "New item" }));
   await button(demo, "Create").dblclick();
@@ -96,12 +95,14 @@ test("a second press just after a drawer's button does not reach the page under 
   step,
 }) => {
   test.skip(step !== "narrow", "elsewhere nothing lies under the button");
-  test.fail(true, "the page takes presses while the drawer is on its way out");
+  const tab = (await demo.getByRole("tab", { name: "Text" }).boundingBox())!;
   await button(demo, "New item").click();
   await restingBox(demo.getByRole("dialog", { name: "New item" }));
-  const tab = (await demo.getByText("Text", { exact: true }).boundingBox())!;
-  const press = () =>
-    demo.mouse.click(tab.x + tab.width / 2, tab.y + tab.height / 2);
+  const create = (await button(demo, "Create").boundingBox())!;
+  // Where the button lies over the tab
+  const y = (create.y + tab.y + tab.height) / 2;
+  expect(y).toBeGreaterThan(create.y);
+  const press = () => demo.mouse.click(tab.x + tab.width / 2, y);
   await press();
   await demo.waitForTimeout(200);
   await press();
@@ -111,7 +112,6 @@ test("a second press just after a drawer's button does not reach the page under 
 test("two presses at once on what opens a popup leave it open", async ({
   demo,
 }) => {
-  test.fail(true, "the second press closes what the first one opened");
   for (const name of ["New item", "Details"]) {
     await button(demo, name).dblclick();
     // Longer than it takes to close again
@@ -177,6 +177,8 @@ test.describe(() => {
     await demo.getByRole("combobox", { name: "Room" }).click();
     await demo.getByText("Room c").last().click();
     await expect(demo.getByText("Value: c")).toBeVisible();
+    // The button lies close to the item: sooner it is the second half of a double press.
+    await demo.waitForTimeout(500);
     await button(demo, "Shorten the list").click();
     await demo.waitForTimeout(300);
     await expect(demo.getByText("Value: c")).toBeVisible({ timeout: 1000 });
