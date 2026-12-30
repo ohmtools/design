@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { button, expect, restingBox, test } from "./demo";
 
 test.use({ scene: "controls" });
@@ -40,4 +40,32 @@ test("a checkbox in a locked group is locked, too", async ({ demo }) => {
   await locked.click({ force: true });
   await expect(locked).not.toBeChecked({ timeout: 1000 });
   await expect(locked).toBeDisabled({ timeout: 1000 });
+});
+
+test("in forced colours the focus has an outline, what is pressed or picked looks different and a popup has a border", async ({
+  demo,
+}) => {
+  test.fail(true, "no rule for forced colours");
+  const tab = (name: string) => demo.getByRole("tab", { name });
+  const pixel = async (one: Locator) => {
+    const { x, y, height } = (await one.boundingBox())!;
+    const clip = { x: x + 5, y: y + height / 2, width: 1, height: 1 };
+    return (await demo.screenshot({ clip })).toString("base64");
+  };
+  await demo.emulateMedia({ forcedColors: "active" });
+  for (const [on, off] of [
+    [button(demo, "Bold"), button(demo, "Italic")],
+    [tab("Deutsch"), tab("English")],
+  ] as const)
+    expect.soft(await pixel(on), String(on)).not.toBe(await pixel(off));
+  await demo.keyboard.press("Tab");
+  await expect
+    .soft(demo.locator(":focus"))
+    .toHaveCSS("outline-style", "solid", { timeout: 500 });
+  await button(demo, "Far down").click();
+  const popup = demo.getByRole("dialog", { name: "Far down" });
+  await restingBox(popup);
+  await expect
+    .soft(popup)
+    .toHaveCSS("border-top-width", "1px", { timeout: 500 });
 });
