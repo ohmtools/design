@@ -102,3 +102,56 @@ for (const size of ["16px", "32px"])
       await expect(popup).toHaveCount(0);
     }
   });
+
+test("a pressed button of every variant can be read and looks different from before, on glass, too", async ({
+  demo,
+  step,
+}) => {
+  test.skip(step !== "wide", "colours are the same on every screen");
+  await demo.addStyleTag({ content: "* { transition: none !important }" });
+  await button(demo, "Far down").click();
+  await restingBox(demo.getByRole("dialog", { name: "Far down" }));
+  for (const colorScheme of ["light", "dark"] as const) {
+    await demo.emulateMedia({ colorScheme });
+    for (const one of await demo.locator("[aria-label=Variants] > *").all()) {
+      const look = (pressed: boolean) => one.evaluate(pressedLook, pressed);
+      const at = `${await one.textContent()}, ${colorScheme}`;
+      const before = await look(false);
+      const after = await look(true);
+      const change = after.ground.map((part, i) => part - before.ground[i]!);
+      expect.soft(Math.max(...change.map(Math.abs)), at).toBeGreaterThan(10);
+      expect.soft(after.contrast, at).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
+
+/** What one sees of a button, with everything see-through laid over what is behind it */
+function pressedLook(button: Element, pressed: boolean) {
+  button.ariaPressed = String(pressed);
+  const pixel = new OffscreenCanvas(1, 1).getContext("2d", {
+    willReadFrequently: true,
+  })!;
+  const lay = (colour: string) => {
+    pixel.fillStyle = colour;
+    pixel.fillRect(0, 0, 1, 1);
+    return [...pixel.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  };
+  const light = (colour: number[]) => {
+    const [r, g, b] = colour.map((part) => {
+      const value = part / 255;
+      return value <= 0.04045
+        ? value / 12.92
+        : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! + 0.05;
+  };
+  const layers: Element[] = [];
+  for (let one: Element | null = button; one; one = one.parentElement)
+    layers.unshift(one);
+  let ground = lay("white");
+  for (const layer of layers)
+    ground = lay(getComputedStyle(layer).backgroundColor);
+  const text = lay(getComputedStyle(button).color);
+  const [dark, bright] = [light(ground), light(text)].sort((a, b) => a - b);
+  return { ground, contrast: bright! / dark! };
+}

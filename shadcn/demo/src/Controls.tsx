@@ -29,6 +29,7 @@ export function Controls() {
           <ToggleGroupItem value="bold">Bold</ToggleGroupItem>
           <ToggleGroupItem value="italic">Italic</ToggleGroupItem>
         </ToggleGroup>
+        <Variants />
         <LanguageTabs
           locales={["de", "en"]}
           value="de"
@@ -50,9 +51,31 @@ export function Controls() {
           trigger={<Button variant="outline">Far down</Button>}
         >
           <p>Room 101</p>
+          <Variants />
         </Popup>
       </div>
     </AppShell>
+  );
+}
+
+const VARIANTS = [
+  "default",
+  "outline",
+  "secondary",
+  "ghost",
+  "destructive",
+  "link",
+] as const;
+
+function Variants() {
+  return (
+    <div role="group" aria-label="Variants" className="flex flex-wrap gap-2">
+      {VARIANTS.map((variant) => (
+        <Button key={variant} variant={variant} aria-pressed={false}>
+          {variant}
+        </Button>
+      ))}
+    </div>
   );
 }
 
