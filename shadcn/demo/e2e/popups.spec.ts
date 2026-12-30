@@ -152,9 +152,7 @@ test.describe(() => {
 
   test("a dialog's buttons are all within reach, however long their names", async ({
     demo,
-    step,
   }) => {
-    test.fail(step !== "narrow", "the row does not wrap");
     await button(demo, "Long dialog").click();
     const dialog = demo.getByRole("dialog");
     const { x, width } = await restingBox(dialog);

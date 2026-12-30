@@ -115,7 +115,7 @@ function DialogFooter({
       data-slot="dialog-footer"
       // `compact:`, not shadcn's `sm:`: a phone on its side gets the row, too.
       className={cn(
-        "gap-2 flex flex-col-reverse compact:flex-row compact:justify-end",
+        "gap-2 flex flex-col-reverse compact:flex-row compact:flex-wrap compact:justify-end",
         className,
       )}
       {...props}
