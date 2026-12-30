@@ -9,13 +9,16 @@ const checkbox = (page: Page, name: string) =>
 test("a day typed over another is the one typed, though the app skips empty ones", async ({
   demo,
 }) => {
-  test.fail(true, "React writes the old day back between two keys");
-  const day = demo.getByLabel("Day");
+  const day = demo.getByLabel("Day", { exact: true });
   await day.fill("2027-02-03");
   await expect(day).toHaveValue("2027-02-03");
   await day.focus();
   await demo.keyboard.type("01052027");
   await expect(day).toHaveValue("2027-01-05", { timeout: 1000 });
+  await day.press("Delete");
+  await expect(day).toHaveValue("");
+  await day.blur();
+  await expect(day).toHaveValue("2027-01-05");
 });
 
 test("a checkbox shows what its form sends, after a reset, too", async ({
@@ -43,7 +46,6 @@ test("a checkbox in a locked group is locked, too", async ({ demo }) => {
 test("in forced colours the focus has an outline, what is pressed or picked looks different and a popup has a border", async ({
   demo,
 }) => {
-  test.fail(true, "no rule for forced colours");
   const tab = (name: string) => demo.getByRole("tab", { name });
   const pixel = async (one: Locator) => {
     const { x, y, height } = (await one.boundingBox())!;
