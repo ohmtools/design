@@ -61,8 +61,12 @@ export function ResponsiveSelect<Value extends string>({
       <Select
         actionsRef={actions}
         value={value}
-        onValueChange={(next) => {
-          if (next !== null) onValueChange(next as Value);
+        onValueChange={(next, details) => {
+          // Base UI puts another one in its place when the chosen item is gone.
+          const isGone =
+            value !== null && items.every((item) => item.value !== value);
+          if (isGone && details.reason === "none") details.cancel();
+          else if (next !== null) onValueChange(next as Value);
         }}
         items={items}
         disabled={disabled}

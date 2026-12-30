@@ -169,9 +169,7 @@ test.describe(() => {
 
   test("a select reports only what somebody picks, not that its item is gone", async ({
     demo,
-    step,
   }) => {
-    test.fail(step !== "narrow", "Base UI's own reset is passed on");
     await demo.getByRole("combobox", { name: "Room" }).click();
     await demo.getByText("Room c").last().click();
     await expect(demo.getByText("Value: c")).toBeVisible();
