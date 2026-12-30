@@ -219,3 +219,13 @@ test("a long word in the summary leaves the edit button in the window, with larg
   await demo.addStyleTag({ content: "html { font-size: 32px }" });
   await expect(edit).toBeInViewport({ ratio: 1, timeout: 1000 });
 });
+
+test("the button in a toast grows with the text size", async ({ demo }) => {
+  test.fail(true, "Sonner sets the button in fixed pixels");
+  await button(demo, "Actions").click();
+  await demo.getByText("Delete an item").click();
+  const undo = button(demo, "Undo");
+  await expect(undo).toHaveCSS("font-size", "12px");
+  await demo.addStyleTag({ content: "html { font-size: 32px }" });
+  await expect(undo).toHaveCSS("font-size", "24px", { timeout: 1000 });
+});
