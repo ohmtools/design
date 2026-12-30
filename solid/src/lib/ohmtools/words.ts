@@ -14,7 +14,6 @@ export const WORDS = {
     previousMonth: "Previous month",
     nextMonth: "Next month",
     week: "Week",
-    reload: "Part of the app is missing. Reload?",
   },
   de: {
     locale: "de",
@@ -29,7 +28,6 @@ export const WORDS = {
     previousMonth: "Vorheriger Monat",
     nextMonth: "Nächster Monat",
     week: "Woche",
-    reload: "Ein Teil der App fehlt. Neu laden?",
   },
 };
 

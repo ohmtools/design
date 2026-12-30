@@ -128,8 +128,7 @@ afterEach(() => TOASTS.forEach(({ dismiss }) => dismiss()));
 
 test("an app in one language has no name in another one left anywhere", async () => {
   const [german, english] = [await all("de"), await all("en")];
-  // `reload` shows only where the toasts fail to load.
-  const { locale: _, reload: __, ...words } = WORDS.en;
+  const { locale: _, ...words } = WORDS.en;
   for (const word of Object.values(words))
     expect([...english].filter((text) => text.startsWith(word))).not.toEqual(
       [],

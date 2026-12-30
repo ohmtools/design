@@ -36,25 +36,3 @@ test("where a part will not come any more, the page is offered anew and has it",
   await button(page, "Actions").click();
   await expect(page.getByText("Add ten")).toBeVisible();
 });
-
-test("the page is offered anew also where what will not come any more is needed to show a toast", async ({
-  page,
-}) => {
-  let isDown = true;
-  // What the toasts import: WebKit does not ask for it a second time.
-  await page.route(/\/(announce|pointer|shortcuts)-/, (route) =>
-    isDown ? route.abort() : route.continue(),
-  );
-  await page.goto("/?scene=late");
-  await expect(button(page, "Actions")).toBeVisible();
-  await page.waitForTimeout(3000);
-  isDown = false;
-  // Chromium and Firefox bring the toasts after all, and need no offer.
-  const reload = button(page, "Part of the app is missing. Reload?");
-  const toasts = page.locator("[data-slot=toast-region]");
-  await expect(reload.or(toasts.first())).toBeAttached({ timeout: 15_000 });
-  if (!(await reload.isVisible())) return;
-  await reload.click();
-  await expect(toasts).toHaveCount(3);
-  await expect(reload).toBeHidden();
-});
