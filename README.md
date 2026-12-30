@@ -58,6 +58,9 @@ React-Apps mit npm schreiben stattdessen
    @import "./styles/ohmtools.css";
    ```
 
+   In einer React-App ersetzen die beiden Zeilen alles, was `shadcn init` in das
+   CSS geschrieben hat.
+
 4. Weiter geht es in [`solid/README.md`](solid/README.md) oder
    [`shadcn/README.md`](shadcn/README.md) (Englisch).
 

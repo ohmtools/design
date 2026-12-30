@@ -55,6 +55,9 @@ instead.
    @import "./styles/ohmtools.css";
    ```
 
+   In a React app the two lines replace everything `shadcn init` has written into
+   the CSS.
+
 4. Go on in [`solid/README.md`](solid/README.md) or
    [`shadcn/README.md`](shadcn/README.md).
 
