@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bottomBar, publishBarHeight } from "../bottom-bar-height.ts";
+import {
+  bottomBar,
+  phoneDrawer,
+  publishBarHeight,
+} from "../bottom-bar-height.ts";
 
 let published;
 globalThis.document = {
@@ -12,6 +16,16 @@ globalThis.ResizeObserver = class {
   observe() {}
   unobserve() {}
 };
+
+let changed;
+globalThis.MutationObserver = class {
+  constructor(callback) {
+    changed = callback;
+  }
+  observe() {}
+  disconnect() {}
+};
+globalThis.getComputedStyle = ({ bottom }) => ({ bottom });
 
 const bar = (offsetHeight) => ({
   offsetHeight,
@@ -35,4 +49,25 @@ test("a toast stands on the bars in sight, not on the one a page covers", () => 
   assert.equal(published, "165px");
   stopShell();
   assert.equal(published, "0px");
+});
+
+test("a toast stands on the higher of the bar and an open drawer, not on one that closes", () => {
+  const stopBar = bottomBar(bar(100));
+  const drawer = {
+    offsetHeight: 80,
+    bottom: "0px",
+    closest(selector) {
+      return selector.includes("[data-closed]") && this.closed ? this : null;
+    },
+  };
+  const stopDrawer = phoneDrawer(drawer);
+  assert.equal(published, "100px");
+  drawer.bottom = "300px";
+  changed();
+  assert.equal(published, "380px");
+  drawer.closed = true;
+  changed();
+  assert.equal(published, "100px");
+  stopDrawer();
+  stopBar();
 });

@@ -144,14 +144,7 @@ test("the device decides between light and dark, also while the app is open", as
   await expect.poll(ground).toBe("rgb(0, 0, 0)");
 });
 
-test("a toast leaves the entries of an open menu free", async ({
-  demo,
-  step,
-}) => {
-  test.fail(
-    step === "narrow",
-    "the toast makes way for the bar only, not for a drawer",
-  );
+test("a toast leaves the entries of an open menu free", async ({ demo }) => {
   await button(demo, "Groups").click();
   await button(demo, "Group actions").click();
   const entry = demo.getByText("Copy the group");

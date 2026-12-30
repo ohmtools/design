@@ -12,6 +12,7 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from "@/components/ui/drawer";
+import { phoneDrawer } from "@/lib/ohmtools/bottom-bar-height";
 import {
   bringIntoSight,
   focusTakenAway,
@@ -158,6 +159,7 @@ export function PhoneDrawerContent({
   const scroller = useRef<HTMLDivElement>(null);
   return (
     <DrawerContent
+      ref={phoneDrawer}
       initialFocus={unlessFocused(scroller, initialFocus ?? scroller)}
       finalFocus={finalFocus}
     >
