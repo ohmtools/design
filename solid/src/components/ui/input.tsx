@@ -42,6 +42,7 @@ const Input = (props: InputProps) => {
       class={cn(
         TYPED_LOOK,
         "h-9 min-h-9 min-w-0 py-1 disabled:pointer-events-none",
+        "file:mr-2 file:h-6.5 file:rounded-sm file:border file:border-transparent file:bg-secondary file:px-2 file:text-sm file:font-medium file:text-secondary-foreground",
         // WebKit gives these fields a minimum width of its own: they ran out of their column.
         "[&[type=date]]:appearance-none [&[type=time]]:appearance-none [&::-webkit-date-and-time-value]:m-0 [&::-webkit-date-and-time-value]:min-w-0 [&::-webkit-date-and-time-value]:text-start",
         props.class,
