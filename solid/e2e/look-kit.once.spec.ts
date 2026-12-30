@@ -118,14 +118,14 @@ test("what is switched on looks different from what the pointer is on", async ({
   }
 });
 
-test("a filled button that is pressed keeps its text's contrast and looks different from before", async ({
+test("a button that is pressed keeps its text's contrast and looks different from before", async ({
   open,
 }) => {
   const page = await openKit(open);
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     for (const name of GROUNDS)
-      for (const text of ["Save", "Delete"]) {
+      for (const text of ["Save", "Example", "Later", "Cancel", "Delete"]) {
         const one = button(ground(page, name), text);
         const press = (now: boolean) =>
           one.evaluate((button, now) => (button.ariaPressed = `${now}`), now);
