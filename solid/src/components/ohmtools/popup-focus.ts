@@ -61,11 +61,16 @@ export function scrollToPicked(list: HTMLElement) {
 export function scrollToMiddle(one: HTMLElement) {
   const scroller = scrollerOf(one);
   if (!scroller) return;
-  const [entry, all] = [
-    one.getBoundingClientRect(),
-    scroller.getBoundingClientRect(),
-  ];
-  scroller.scrollTop += entry.top - all.top - (all.height - entry.height) / 2;
+  const scroll = () => {
+    const [entry, all] = [
+      one.getBoundingClientRect(),
+      scroller.getBoundingClientRect(),
+    ];
+    scroller.scrollTop += entry.top - all.top - (all.height - entry.height) / 2;
+  };
+  scroll();
+  // An anchored popup gets its height with the next picture.
+  requestAnimationFrame(scroll);
 }
 
 type Watched = {
