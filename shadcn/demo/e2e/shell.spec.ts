@@ -164,3 +164,22 @@ test("a toast leaves the entries of an open menu free", async ({
   await entry.click({ trial: true, timeout: 1000 });
   await expect(toast).toBeVisible();
 });
+
+test("a turned tablet keeps the focus in the field one types in, and gives it to none otherwise", async ({
+  demo,
+  step,
+}) => {
+  test.skip(step !== "compact", "only a tablet turns into the wide step");
+  test.fail(true, "the field takes its text along, not the focus");
+  const name = field(demo, "Name");
+  await demo.setViewportSize({ width: 1194, height: 834 });
+  await expect(name).toBeVisible();
+  await expect(name).not.toBeFocused();
+  await demo.setViewportSize({ width: 834, height: 1194 });
+  await button(demo, "Edit").click();
+  await name.fill("Grace");
+  await demo.setViewportSize({ width: 1194, height: 834 });
+  await expect(button(demo, "Edit")).toBeHidden();
+  await expect(name).toHaveValue("Grace");
+  await expect(name).toBeFocused({ timeout: 1000 });
+});
