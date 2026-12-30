@@ -1,5 +1,6 @@
 import { captureArtifact } from "../../../test/capture";
-import { createEffect, createSignal, flush, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createEffect, createSignal, flush, For, Repeat, Show } from "solid-js";
 import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "~/components/ui/button";
@@ -1048,3 +1049,62 @@ test.fails("an error in the work of an entry reaches the app", async () => {
   await page.getByRole("menuitem", { name: "Send" }).click();
   await expect.poll(() => errors, { timeout: 1000 }).toEqual(["offline"]);
 });
+
+const SCROLLING: Record<string, (content: () => JSX.Element) => JSX.Element> = {
+  dialog: (content) => (
+    <PopupDialog open title="Long">
+      {content()}
+    </PopupDialog>
+  ),
+  question: (content) => (
+    <PopupQuestion
+      open
+      title="Long"
+      action="Yes"
+      onAction={() => {}}
+      cancel="No"
+      onCancel={() => {}}
+    >
+      {content()}
+    </PopupQuestion>
+  ),
+  popover: (content) => (
+    <PopupPopover
+      open
+      title="Long"
+      trigger={(trigger) => <Button {...trigger}>Open</Button>}
+    >
+      {content()}
+    </PopupPopover>
+  ),
+};
+
+test.fails.each<[string, readonly [number, number]]>(
+  Object.keys(SCROLLING).flatMap((kind) => [
+    [kind, PHONE],
+    [kind, WIDE],
+  ]),
+)(
+  "a formula that scrolls sideways is as high in a %s that scrolls as in one that does not (%s)",
+  async (kind, size) => {
+    await page.viewport(...size);
+    const [lines, setLines] = createSignal(1);
+    renderInApp(() =>
+      SCROLLING[kind]!(() => (
+        <>
+          <pre class="overflow-x-auto">f(t) = 1</pre>
+          <Repeat count={lines()}>{(i) => <p>Line {i}</p>}</Repeat>
+        </>
+      )),
+    );
+    const formula = page.getByText("f(t) = 1");
+    await expect.element(formula).toBeVisible();
+    const height = () => formula.element().clientHeight;
+    const before = height();
+    expect(before).toBeGreaterThan(0);
+    flush(() => void setLines(60));
+    const scroller = formula.element().closest("[data-popup-scroller]")!;
+    expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+    expect(height()).toBe(before);
+  },
+);
