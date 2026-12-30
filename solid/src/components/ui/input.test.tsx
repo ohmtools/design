@@ -22,6 +22,33 @@ test("a date the app holds keeps its other parts while one of them is typed anew
     .toHaveValue(expect.stringMatching(/^2026-/));
 });
 
+test.fails(
+  "a number the app holds can be typed anew as if nobody held it",
+  async () => {
+    const [level, setLevel] = createSignal("-5");
+    renderInApp(() => (
+      <Input
+        type="number"
+        step="any"
+        aria-label="Level"
+        value={level()}
+        onValueChange={(value) => setLevel(value)}
+      />
+    ));
+    const field = page.getByLabelText("Level");
+    await userEvent.tab();
+    for (const [keys, typed] of [
+      ["{End}{Backspace}3", -3],
+      ["{ControlOrMeta>}a{/ControlOrMeta}1.5", 1.5],
+      ["{ControlOrMeta>}a{/ControlOrMeta}1e2", 100],
+    ] as const) {
+      await userEvent.keyboard(keys);
+      await expect.element(field, { timeout: 500 }).toHaveValue(typed);
+      expect(Number(level())).toBe(typed);
+    }
+  },
+);
+
 test("a date and a time show what the app says, at first and later", async () => {
   const [day, setDay] = createSignal("2026-02-20");
   const [time, setTime] = createSignal("08:15");
