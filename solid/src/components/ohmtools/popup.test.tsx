@@ -1,6 +1,6 @@
 import { captureArtifact } from "../../../test/capture";
 import { createEffect, createSignal, flush, For, Show } from "solid-js";
-import { beforeEach, expect, test, vi } from "vitest";
+import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "~/components/ui/button";
 import { Field, FieldLabel } from "~/components/ui/field";
@@ -1003,4 +1003,48 @@ test("a mouse let go outside the window, which Firefox tells the document itself
   document.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
   window.removeEventListener("error", hear);
   expect(errors).toEqual([]);
+});
+
+test.fails(
+  "an entry whose work takes a while closes its menu at once",
+  async () => {
+    renderInApp(() => (
+      <PopupMenu
+        title="Actions"
+        trigger={(trigger) => <Button {...trigger}>Act</Button>}
+      >
+        <PopupItem onSelect={() => new Promise(() => {})}>Send</PopupItem>
+      </PopupMenu>
+    ));
+    await button("Act").click();
+    await page.getByRole("menuitem", { name: "Send" }).click();
+    await expect
+      .element(page.getByRole("menu"), { timeout: 1000 })
+      .not.toBeInTheDocument();
+  },
+);
+
+test.fails("an error in the work of an entry reaches the app", async () => {
+  const errors: unknown[] = [];
+  const hear = (event: PromiseRejectionEvent) => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    errors.push(event.reason);
+  };
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  window.addEventListener("unhandledrejection", hear, true);
+  onTestFinished(() =>
+    window.removeEventListener("unhandledrejection", hear, true),
+  );
+  renderInApp(() => (
+    <PopupMenu
+      title="Actions"
+      trigger={(trigger) => <Button {...trigger}>Act</Button>}
+    >
+      <PopupItem onSelect={() => Promise.reject("offline")}>Send</PopupItem>
+    </PopupMenu>
+  ));
+  await button("Act").click();
+  await page.getByRole("menuitem", { name: "Send" }).click();
+  await expect.poll(() => errors, { timeout: 1000 }).toEqual(["offline"]);
 });
