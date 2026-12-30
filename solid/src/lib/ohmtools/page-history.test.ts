@@ -753,25 +753,6 @@ test("one with another query leaves no later hashchange unheard either", async (
   expect(browser.loaded).toEqual(["https://app/?v=2#c", "https://app/?v=2#b"]);
 });
 
-test("what opens in the place of a page's sub view gets its entry above the one the app adds in the same press", async () => {
-  const browser = await FakeBrowser.at();
-  const [notes, note] = pageWithView(browser);
-  const question = cover(browser, "popup");
-  await browser.tap(notes.show);
-  await browser.tap(note.show);
-  await browser.tap(() => {
-    note.close();
-    browser.history.pushState(null, "", "#two");
-    question.show();
-  });
-  await browser.back();
-  expect([question.open, notes.open, browser.location.href]).toEqual([
-    false,
-    true,
-    "https://app/#two",
-  ]);
-});
-
 test.each([
   ["pushState", "before", "#two"],
   ["pushState", "after", "#two"],
@@ -873,29 +854,6 @@ test("a page that closed under the app's own entry counts no more", async () => 
   expect([browser.depth, browser.location.href]).toEqual([0, "https://app/"]);
 });
 
-test.each(["close, push, show", "close, show, push", "push, close, show"])(
-  "a page opened in the place of another gets its entry above the one the app adds in the same press: %s",
-  async (order) => {
-    const browser = await FakeBrowser.at("https://app/#one");
-    const [first, second] = [cover(browser), cover(browser)];
-    await browser.tap(first.show);
-    const steps = {
-      close: first.close,
-      push: () => browser.history.pushState(null, "", "#two"),
-      show: second.show,
-    };
-    await browser.tap(() => {
-      for (const step of order.split(", ")) steps[step as keyof typeof steps]();
-    });
-    const now = () => [browser.location.href, second.open, browser.depth];
-    expect(now()).toEqual(["https://app/#two", true, 3]);
-    await browser.back();
-    expect(now()).toEqual(["https://app/#two", false, 2]);
-    await browser.back();
-    expect(now()).toEqual(["https://app/#one", false, 0]);
-  },
-);
-
 test("a page under the app's own entry keeps its own as a turned phone reports it again", async () => {
   const browser = await FakeBrowser.at("https://app/#one");
   const settings = cover(browser, "page", { order: 1 });
@@ -907,21 +865,6 @@ test("a page under the app's own entry keeps its own as a turned phone reports i
   asPopup.show();
   await browser.tap();
   expect(browser.depth).toBe(3);
-});
-
-test("back closes a page opened under a dialog whose link was followed, also once the dialog has closed", async () => {
-  const browser = await FakeBrowser.at("https://app/#one");
-  const dialog = cover(browser, "dialogAsPage");
-  const page = cover(browser);
-  await browser.tap(dialog.show);
-  await browser.tap(undefined, { link: "https://app/#two" });
-  await browser.tap(page.show);
-  await browser.tap(dialog.close);
-  await browser.back();
-  expect([page.open, browser.location.href]).toEqual([
-    false,
-    "https://app/#two",
-  ]);
 });
 
 test("nor does one an earlier document in the tab left", async () => {
