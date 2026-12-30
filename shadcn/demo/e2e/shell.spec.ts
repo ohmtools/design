@@ -183,3 +183,22 @@ test("a turned tablet keeps the focus in the field one types in, and gives it to
   await expect(name).toHaveValue("Grace");
   await expect(name).toBeFocused({ timeout: 1000 });
 });
+
+test("the last button of the header can be reached with large text on a small phone", async ({
+  demo,
+  step,
+}) => {
+  test.skip(step !== "narrow", "elsewhere the header has room");
+  test.fail(true, "the buttons neither shrink nor scroll");
+  await demo.setViewportSize({ width: 360, height: 740 });
+  const settings = button(demo, "Settings");
+  await settings.evaluate((last) => last.before(last.cloneNode(true)));
+  await expect(settings).toHaveCount(2);
+  await expect(settings.last()).toBeInViewport({ ratio: 1 });
+  await demo.addStyleTag({ content: "html { font-size: 32px }" });
+  const { x, y } = await restingBox(button(demo, "Groups"));
+  // As a finger would: `hover` and `scrollIntoView` also move what is clipped.
+  await demo.mouse.move(x + 20, y + 20);
+  await demo.mouse.wheel(1000, 0);
+  await expect(settings.last()).toBeInViewport({ ratio: 1, timeout: 1000 });
+});
