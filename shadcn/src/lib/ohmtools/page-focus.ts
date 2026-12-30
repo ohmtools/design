@@ -36,6 +36,12 @@ const LISTENERS: Record<string, (event: Event) => void> = {
     touched = (event as PointerEvent).pointerType === "touch";
     pressed = popupAround(event);
   },
+  // A page that moves is a picture: a press meets the document and would take the focus from it.
+  mousedown: (event) => {
+    const root = document.documentElement;
+    if (event.target === root && root.dataset.transition)
+      event.preventDefault();
+  },
   // Not every key: a phone's keyboard sends them, too.
   keydown: (event) => {
     if ((event as KeyboardEvent).key === "Tab") touched = false;

@@ -239,3 +239,25 @@ test("the app's name ends before the first button of the header, with large text
   await demo.addStyleTag({ content: "html { font-size: 32px }" });
   expect(await overlap()).toBeLessThanOrEqual(0);
 });
+
+test("a press while a page moves leaves the focus on the page, one on a page that stands takes it away", async ({
+  demo,
+  step,
+}) => {
+  test.skip(step === "wide", "a wide window has no pages");
+  const settings = demo.getByRole("region", { name: "Settings" });
+  const { width, height } = demo.viewportSize()!;
+  const press = () => demo.mouse.click(width / 2, height / 2);
+  await button(demo, "Settings").click();
+  await expect(settings).toBeFocused();
+  await press();
+  await expect(demo.locator("html")).not.toHaveAttribute("data-transition");
+  await expect(settings).toBeFocused();
+  await demo.keyboard.press("Escape");
+  await press();
+  await expect(settings).toBeHidden();
+  await expect(demo.locator("html")).not.toHaveAttribute("data-transition");
+  await expect(button(demo, "Settings")).toBeFocused();
+  await demo.mouse.click(width / 2, height - 200);
+  await expect(button(demo, "Settings")).not.toBeFocused();
+});
