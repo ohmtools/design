@@ -77,7 +77,7 @@ function Toaster(props: (typeof PLACES)[number]) {
       {(item) => (
         <ToastPrimitive.Toast
           data-surface=""
-          class="absolute inset-x-0 flex h-(--toast-height) popup-glass [translate:var(--toast-swipe-x,0px)_calc(var(--y)+var(--toast-swipe-y,0px))] flex-wrap items-center gap-1.5 rounded-lg border border-foreground/30 p-4 text-sm text-popover-foreground transition-[translate,opacity] duration-(--duration-out) ease-move outline-none select-none [--offset:calc(var(--toast-offset)+var(--toast-index)*0.75rem)] group-data-[side=bottom]/toaster:bottom-0 group-data-[side=bottom]/toaster:[--y:calc(-1*var(--offset))] group-data-[side=top]/toaster:top-0 group-data-[side=top]/toaster:[--y:var(--offset)] focus-visible:ring-3 focus-visible:ring-ring/50 data-ending-style:opacity-0 data-ending-style:duration-200 data-starting-style:opacity-0 group-data-[side=bottom]/toaster:data-starting-style:[--y:100%] group-data-[side=top]/toaster:data-starting-style:[--y:-100%] data-swiping:transition-none"
+          class="absolute inset-x-0 flex h-(--toast-height) popup-glass [translate:var(--toast-swipe-x,0px)_calc(var(--y)+var(--toast-swipe-y,0px))] flex-wrap items-center gap-1.5 rounded-lg border border-foreground/30 p-4 text-sm text-popover-foreground transition-[translate,opacity] duration-(--duration-out) ease-move outline-none select-none [--offset:calc(var(--toast-offset)+var(--toast-index)*0.75rem)] group-data-[side=bottom]/toaster:bottom-0 group-data-[side=bottom]/toaster:[--y:calc(-1*var(--offset))] group-data-[side=top]/toaster:top-0 group-data-[side=top]/toaster:[--y:var(--offset)] focus-visible:ring-3 focus-visible:ring-foreground/60 data-ending-style:opacity-0 data-ending-style:duration-200 data-starting-style:opacity-0 group-data-[side=bottom]/toaster:data-starting-style:[--y:100%] group-data-[side=top]/toaster:data-starting-style:[--y:-100%] data-swiping:transition-none"
         >
           <Dynamic
             component={ICONS[item.type]}
@@ -111,7 +111,7 @@ function Toaster(props: (typeof PLACES)[number]) {
           {item.duration === Infinity && (
             <ToastPrimitive.ToastClose
               aria-label={words().close}
-              class="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border border-foreground/30 bg-popover outline-none after:absolute after:-inset-2.5 focus-visible:ring-3 focus-visible:ring-ring/50"
+              class="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border border-foreground/30 bg-popover outline-none after:absolute after:-inset-2.5 focus-visible:ring-3 focus-visible:ring-foreground/60"
             >
               <X class="size-3" />
             </ToastPrimitive.ToastClose>
