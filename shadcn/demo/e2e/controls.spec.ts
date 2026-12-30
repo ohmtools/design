@@ -48,7 +48,6 @@ test("a checkbox in a locked group is locked, too", async ({ demo }) => {
 test("in forced colours the focus has an outline, what is pressed or picked looks different and a popup has a border", async ({
   demo,
 }) => {
-  test.fail(true, "no rule for forced colours");
   const tab = (name: string) => demo.getByRole("tab", { name });
   const pixel = async (one: Locator) => {
     const { x, y, height } = (await one.boundingBox())!;

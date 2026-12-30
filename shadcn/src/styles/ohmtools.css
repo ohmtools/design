@@ -204,6 +204,42 @@ html[data-transition="view-previous"]::view-transition-new(view) {
   animation-name: ohm-in-left;
 }
 
+/* Grounds and shadows are gone there: they told what is pressed or picked, where the focus is and
+   where a popup ends. */
+@media (forced-colors: active) {
+  [aria-pressed="true"],
+  [aria-current="page"],
+  [role="tab"][aria-selected="true"],
+  [role="gridcell"][aria-selected="true"] button {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    &,
+    * {
+      color: HighlightText;
+    }
+  }
+  .popup-glass,
+  [data-slot="tooltip-content"] {
+    border: 1px solid;
+  }
+  /* Lines are drawn as a ground. */
+  .bg-border {
+    background-color: CanvasText;
+  }
+  :is(
+    a,
+    button,
+    input,
+    textarea,
+    [tabindex="0"],
+    [role^="menuitem"],
+    [role="option"]
+  ):is(:focus-visible, [data-highlighted]) {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
