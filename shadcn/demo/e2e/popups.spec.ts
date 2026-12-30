@@ -188,10 +188,6 @@ test.describe(() => {
       step,
     }) => {
       test.skip(step !== "narrow", "only a phone is this low when turned");
-      test.fail(
-        reducedMotion === "reduce",
-        "places read just after the turn are still the old ones",
-      );
       await demo.emulateMedia({ reducedMotion });
       const trigger = button(demo, "Far down");
       await trigger.click();

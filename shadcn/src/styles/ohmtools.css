@@ -211,8 +211,8 @@ html[data-transition="view-previous"]::view-transition-new(view) {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0ms !important;
+    /* Not a short one: places read just after a change were still the old ones. */
+    transition-property: none !important;
   }
   ::view-transition-group(*),
   ::view-transition-image-pair(*),
