@@ -36,6 +36,9 @@ bunx github:ohmtools/design add app-shell   # kopiert, mit allem, was dazugehör
 bunx github:ohmtools/design check           # für die CI: Sind die Kopien unverändert?
 ```
 
+`bunx` behält das Design bis zu einen Tag lang im Zwischenspeicher:
+Nach `bun pm cache rm` holt es eine neuere Fassung sofort.
+
 React-Apps mit npm schreiben stattdessen
 `npx --yes --allow-git=root github:ohmtools/design`.
 

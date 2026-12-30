@@ -35,6 +35,9 @@ bunx github:ohmtools/design add app-shell   # copies it, with all that belongs t
 bunx github:ohmtools/design check           # for the CI: are the copies unchanged?
 ```
 
+`bunx` keeps the design in its cache for up to a day: after `bun pm cache rm` it
+fetches a newer one at once.
+
 React apps with npm write `npx --yes --allow-git=root github:ohmtools/design`
 instead.
 
