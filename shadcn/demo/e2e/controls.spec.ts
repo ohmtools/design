@@ -21,7 +21,6 @@ test("a day typed over another is the one typed, though the app skips empty ones
 test("a checkbox shows what its form sends, after a reset, too", async ({
   demo,
 }) => {
-  test.fail(true, "Base UI does not listen to reset");
   const news = checkbox(demo, "News");
   const send = button(demo, "Send");
   await news.click();

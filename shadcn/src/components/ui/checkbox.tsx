@@ -1,13 +1,32 @@
+import * as React from "react";
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { cn } from "@/lib/utils";
 import { CheckIcon, MinusIcon } from "lucide-react";
 
-function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
+function Checkbox({
+  ref: appRef,
+  className,
+  ...props
+}: CheckboxPrimitive.Root.Props) {
+  // Base UI does not hear of a reset: built anew, it begins with the value the form sends again.
+  const [resets, setResets] = React.useState(0);
+  const ref = React.useRef<HTMLButtonElement>(null);
+  React.useImperativeHandle(appRef, () => ref.current!, [resets]);
+  React.useEffect(() => {
+    const onReset = (event: Event) => {
+      if (!event.defaultPrevented && event.target === ref.current?.form)
+        setResets((count) => count + 1);
+    };
+    document.addEventListener("reset", onReset);
+    return () => document.removeEventListener("reset", onReset);
+  }, []);
   return (
     <CheckboxPrimitive.Root
       // A locked `<fieldset>` locks a button, but not Base UI's own `span`.
       nativeButton
       render={<button />}
+      key={resets}
+      ref={ref}
       data-slot="checkbox"
       className={cn(
         // The border is all there is to see of an empty box, and shadcn's was not seen at 1.3:1.
