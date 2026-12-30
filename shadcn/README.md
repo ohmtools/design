@@ -30,6 +30,8 @@ const settings = useArea();
   the mode in sync. The viewport has
   `viewport-fit=cover, interactive-widget=resizes-visual`.
 - `keepFieldsAboveKeyboard()` is called once at the start.
+- `main` reaches both edges of the window: on a phone turned sideways its content
+  keeps clear of the camera with `env(safe-area-inset-left)` and `-right`.
 - A region that scrolls is `relative`; else hidden text in it makes the document
   taller, and the page scrolls.
 - The browser's back closes what lies over a page. A page of the app's own

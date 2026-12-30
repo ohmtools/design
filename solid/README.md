@@ -65,6 +65,8 @@ What an app sees to itself:
 - Its server sends neither `Cross-Origin-Opener-Policy` nor
   `Cross-Origin-Embedder-Policy`: WebKit starts two more processes for them
   before the first picture.
+- `main` reaches both edges of the window: on a phone turned sideways its content
+  keeps clear of the camera with `env(safe-area-inset-left)` and `-right`.
 - A region that scrolls is `relative`; else hidden text in it makes the document
   taller, and the page scrolls.
 - A swipe reads touch events, not pointer events: iOS cancels those as soon as
