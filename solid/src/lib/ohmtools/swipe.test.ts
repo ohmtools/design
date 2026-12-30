@@ -1,4 +1,4 @@
-import { expect, onTestFinished, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { exitDuration, leaves, swipeAway } from "./swipe";
 
 test("a drawer let go leaves after a fast swipe or past its half, and only downwards", () => {
@@ -59,24 +59,4 @@ test("on a page made larger with two fingers one finger moves the picture, not t
   expect(pulls("button")).toBe(false);
   scale.mockReturnValue(1);
   expect(pulls("button")).toBe(true);
-});
-
-test("a drawer is let go with the finger, also if what the finger began on is gone by then", () => {
-  const drawer = document.createElement("div");
-  drawer.innerHTML = "<p>Loading</p>";
-  document.body.append(drawer);
-  onTestFinished(() => drawer.remove());
-  swipeAway(drawer, { may: () => true, leave: () => false });
-  // The browser sends all of a touch to the element it began on.
-  const on = drawer.firstElementChild!;
-  const touch = (type: string, touches: object[]) =>
-    on.dispatchEvent(
-      Object.assign(new Event(type, { bubbles: true }), { touches }),
-    );
-  touch("touchstart", [{ clientX: 100, clientY: 100 }]);
-  touch("touchmove", [{ clientX: 100, clientY: 130 }]);
-  expect(getComputedStyle(drawer).translate).toBe("0px 30px");
-  drawer.replaceChildren("Loaded");
-  touch("touchend", []);
-  expect(drawer.style.translate).toBe("");
 });

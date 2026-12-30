@@ -52,14 +52,6 @@ export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
     drawer.style.removeProperty("--sheet-drag");
   };
 
-  // The rest of a touch goes to what it began on, also once that has been taken out of the drawer.
-  const goOnAlone = (event: TouchEvent) => {
-    if (drawer.contains(event.currentTarget as Element)) return;
-    if (event.type === "touchmove") pull(event);
-    else if (event.type === "touchend") release(event);
-    else cancel();
-  };
-
   drawer.addEventListener(
     "touchstart",
     (event) => {
@@ -77,10 +69,6 @@ export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
       scrollers = scrollersBetween(target, drawer);
       pulled = 0;
       speed.reset();
-      for (const type of ["touchmove", "touchend", "touchcancel"] as const)
-        target.addEventListener(type, goOnAlone as EventListener, {
-          passive: false,
-        });
     },
     { passive: true },
   );
