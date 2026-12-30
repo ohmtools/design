@@ -1079,7 +1079,7 @@ const SCROLLING: Record<string, (content: () => JSX.Element) => JSX.Element> = {
   ),
 };
 
-test.fails.each<[string, readonly [number, number]]>(
+test.each<[string, readonly [number, number]]>(
   Object.keys(SCROLLING).flatMap((kind) => [
     [kind, PHONE],
     [kind, WIDE],
