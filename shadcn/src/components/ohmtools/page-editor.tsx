@@ -31,7 +31,7 @@ export function PageEditor({
         <KeptHere keep={keep} name="page" />
       ) : (
         <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">{summary}</div>
+          <div className="min-w-0 wrap-anywhere">{summary}</div>
           <Button
             variant="outline"
             className="h-10 compact:h-9"

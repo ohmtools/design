@@ -200,7 +200,6 @@ test("a long word in the summary leaves the edit button in the window, with larg
   step,
 }) => {
   test.skip(step !== "narrow", "elsewhere the word has room");
-  test.fail(true, "the summary does not break within a word");
   await demo.setViewportSize({ width: 360, height: 740 });
   const edit = button(demo, "Edit");
   await edit.click();
