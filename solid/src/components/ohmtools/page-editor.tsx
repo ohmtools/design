@@ -12,7 +12,6 @@ import {
 } from "solid-js";
 import { Button } from "~/components/ui/button";
 import { late } from "~/lib/ohmtools/late";
-import { createUnprinted } from "~/lib/ohmtools/printing";
 import { createStep } from "~/lib/ohmtools/steps";
 import { swipeAway } from "~/lib/ohmtools/swipe";
 import { WordsContext } from "~/lib/ohmtools/words-context";
@@ -35,8 +34,7 @@ export function PageEditor(props: {
 }) {
   const words = useContext(WordsContext);
   const step = createStep();
-  const kept = createUnprinted(() => props.fits ?? step() === "wide");
-  const fits = createMemo(() => kept().value);
+  const fits = createMemo(() => props.fits ?? step() === "wide");
   let surface!: HTMLDivElement;
   let closeButton: HTMLButtonElement | undefined;
   const [isThere, setThere] = createSignal(true, { ownedWrite: true });
