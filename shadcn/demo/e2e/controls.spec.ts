@@ -74,7 +74,6 @@ for (const size of ["16px", "32px"])
     step,
   }) => {
     test.skip(step !== "narrow", "drawers are for phones");
-    test.fail(size === "32px", "neither words nor buttons break");
     await demo.emulateMedia({ reducedMotion: "reduce" });
     await demo.setViewportSize({ width: 360, height: 780 });
     await demo.addStyleTag({ content: `html { font-size: ${size} }` });

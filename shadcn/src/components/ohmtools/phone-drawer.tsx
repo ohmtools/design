@@ -167,7 +167,7 @@ export function PhoneDrawerContent({
         ref={scroller}
         tabIndex={-1}
         className={cn(
-          "relative flex flex-col gap-4 overflow-y-auto outline-none px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
+          "relative flex flex-col gap-4 wrap-anywhere overflow-y-auto outline-none px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
           className,
         )}
       >
@@ -186,7 +186,7 @@ export function PhoneDrawerContent({
         </div>
         {children}
         {footer && (
-          <div className="flex flex-col-reverse gap-2 pt-2 *:data-[slot=button]:h-11 *:data-[slot=button]:w-full">
+          <div className="flex flex-col-reverse gap-2 pt-2 *:data-[slot=button]:h-auto *:data-[slot=button]:min-h-11 *:data-[slot=button]:w-full *:data-[slot=button]:py-2 *:data-[slot=button]:whitespace-normal">
             {footer}
           </div>
         )}

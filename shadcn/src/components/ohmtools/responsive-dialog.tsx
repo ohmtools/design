@@ -288,7 +288,7 @@ function DialogPage({
             target.removeAttribute("tabindex");
         }}
         className={cn(
-          "relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 [&[tabindex]]:outline-none",
+          "relative flex min-h-0 flex-1 flex-col gap-4 wrap-anywhere overflow-y-auto px-4 pb-4 [&[tabindex]]:outline-none",
           className,
         )}
       >
@@ -302,7 +302,7 @@ function DialogPage({
       {footer && (
         <div
           ref={bottomBar}
-          className="flex shrink-0 flex-col-reverse gap-2 border-t px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] *:data-[slot=button]:h-11 *:data-[slot=button]:w-full"
+          className="flex shrink-0 flex-col-reverse gap-2 border-t px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] wrap-anywhere *:data-[slot=button]:h-auto *:data-[slot=button]:min-h-11 *:data-[slot=button]:w-full *:data-[slot=button]:py-2 *:data-[slot=button]:whitespace-normal"
         >
           {footer}
         </div>
