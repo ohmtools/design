@@ -143,3 +143,24 @@ test("the device decides between light and dark, also while the app is open", as
   await demo.emulateMedia({ colorScheme: "dark" });
   await expect.poll(ground).toBe("rgb(0, 0, 0)");
 });
+
+test("a toast leaves the entries of an open menu free", async ({
+  demo,
+  step,
+}) => {
+  test.fail(
+    step === "narrow",
+    "the toast makes way for the bar only, not for a drawer",
+  );
+  await button(demo, "Groups").click();
+  await button(demo, "Group actions").click();
+  const entry = demo.getByText("Copy the group");
+  await entry.click();
+  await expect(entry).toBeHidden();
+  const toast = demo.getByText("Group copied");
+  await expect(toast).toBeVisible();
+  await button(demo, "Group actions").click();
+  await restingBox(entry);
+  await entry.click({ trial: true, timeout: 1000 });
+  await expect(toast).toBeVisible();
+});
