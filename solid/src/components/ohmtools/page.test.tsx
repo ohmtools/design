@@ -100,24 +100,21 @@ test("a view that takes the focused control along leaves the focus on the conten
   await expectFocusedContent();
 });
 
-test.fails(
-  "beside a closed editor, too, a button that goes as it is pressed leaves the focus on the content",
-  async () => {
-    const [draft, setDraft] = createSignal(true);
-    inShell(() => (
-      <Page open title="Notes" onClose={() => {}}>
-        <PageEditor title="Name" summary="Ada">
-          <input aria-label="Name" />
-        </PageEditor>
-        <Show when={draft()}>
-          <Button onClick={() => setDraft(false)}>Discard</Button>
-        </Show>
-      </Page>
-    ));
-    await button("Discard").click();
-    await expectFocusedContent({ timeout: 1000 });
-  },
-);
+test("beside a closed editor, too, a button that goes as it is pressed leaves the focus on the content", async () => {
+  const [draft, setDraft] = createSignal(true);
+  inShell(() => (
+    <Page open title="Notes" onClose={() => {}}>
+      <PageEditor title="Name" summary="Ada">
+        <input aria-label="Name" />
+      </PageEditor>
+      <Show when={draft()}>
+        <Button onClick={() => setDraft(false)}>Discard</Button>
+      </Show>
+    </Page>
+  ));
+  await button("Discard").click();
+  await expectFocusedContent({ timeout: 1000 });
+});
 
 test("what a panel shows in turn begins at its beginning, with the focus of what it replaces", async () => {
   await page.viewport(...WIDE);
