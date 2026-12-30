@@ -69,3 +69,34 @@ test("in forced colours the focus has an outline, what is pressed or picked look
     .soft(popup)
     .toHaveCSS("border-top-width", "1px", { timeout: 500 });
 });
+
+for (const size of ["16px", "32px"])
+  test(`on a phone long words stay in the drawer and on their button (text at ${size})`, async ({
+    demo,
+    step,
+  }) => {
+    test.skip(step !== "narrow", "drawers are for phones");
+    test.fail(size === "32px", "neither words nor buttons break");
+    await demo.emulateMedia({ reducedMotion: "reduce" });
+    await demo.setViewportSize({ width: 360, height: 780 });
+    await demo.addStyleTag({ content: `html { font-size: ${size} }` });
+    const tooWide = () =>
+      demo
+        .locator("[data-base-ui-portal] *")
+        .evaluateAll((all) =>
+          all
+            .filter(
+              (one) =>
+                one.scrollWidth > one.clientWidth + 1 && one.clientWidth > 1,
+            )
+            .map((one) => `${one.tagName} ${one.textContent}`),
+        );
+    for (const name of ["Long dialog", "Long question"]) {
+      await button(demo, name).click();
+      const popup = demo.locator("[data-base-ui-portal] [role*=dialog]");
+      await restingBox(popup);
+      expect.soft(await tooWide(), name).toEqual([]);
+      await demo.keyboard.press("Escape");
+      await expect(popup).toHaveCount(0);
+    }
+  });
