@@ -167,4 +167,17 @@ test.describe(() => {
       expect.soft(box.x + box.width, name).toBeLessThanOrEqual(x + width);
     }
   });
+
+  test("a select reports only what somebody picks, not that its item is gone", async ({
+    demo,
+    step,
+  }) => {
+    test.fail(step !== "narrow", "Base UI's own reset is passed on");
+    await demo.getByRole("combobox", { name: "Room" }).click();
+    await demo.getByText("Room c").last().click();
+    await expect(demo.getByText("Value: c")).toBeVisible();
+    await button(demo, "Shorten the list").click();
+    await demo.waitForTimeout(300);
+    await expect(demo.getByText("Value: c")).toBeVisible({ timeout: 1000 });
+  });
 });
