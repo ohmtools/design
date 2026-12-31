@@ -6,7 +6,7 @@ be more frequent or worse than it says here. The commit tells the reasons and
 how it was mended before. An entry goes when its case is gone; open tasks do not
 belong here.
 
-All are about `solid/`.
+All but the last section are about `solid/`.
 
 ## Toasts
 
@@ -17,8 +17,8 @@ All are about `solid/`.
 - Safari before 26 and Firefox before 147 place toasts over a bar with one row,
   not over a higher bar or a drawer. (`c948b43`)
 - F6 does not lead to a message at the top or the bottom centre. (`c648779`)
-- F6 pressed in an open popover: after the way back from the toast the focus is
-  on nothing. (`1d14710`)
+- F6, or "Undo" pressed with the mouse, while a popover is open: after the way
+  back from the toast the focus is on nothing. (`1d14710`)
 - The message that a part of the app is missing stays, though the part has come
   after all. (`9979914`)
 - If the file with the toasts itself does not load, nothing says so.
@@ -38,6 +38,18 @@ All are about `solid/`.
   is turned or the on-screen keyboard goes. (`71d5be5`)
 - A popover opened on a phone stays open after a turn though Tab has left it.
   (`fd24a6a`)
+- Two buttons pressed before the code of their popups is there open both, one
+  over the other. Esc closes them in turn. (`c61a847`)
+- A `PopupSelect` without options opens an empty strip of 8px: an app disables
+  it then. (`c7f7156`)
+
+## Back and focus
+
+- Back several times without a press between leaves the app if a level stayed
+  open on the way: a page whose `onBack` goes several steps, or one that asks
+  before it closes. (`01762ce`)
+- If the very first press in an app removes its own button and opens a page, the
+  focus is on nothing once that page closes. (`11401f4`)
 
 ## Back and PageEditor
 
@@ -49,3 +61,10 @@ history or uses `PageEditor`.
 - An editor under a page that has opened over it can only be left by Esc or
   back. (`7b2aa76`)
 - An editor that changes its place can lose the focus. (`98fc7a0`)
+
+## React (`shadcn/`)
+
+- If the whole `AppShell` crashes while something is open, back does nothing
+  once for each open level. (`92e905d`)
+- A second finger on the edge of a panel that is being dragged makes the panel
+  jump, and the drag ends as that finger is lifted. (`9a6443e`)
