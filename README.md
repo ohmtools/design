@@ -35,6 +35,9 @@ bunx github:ohmtools/design add app-shell   # kopiert, mit allem, was dazugehör
 bunx github:ohmtools/design check           # für die CI: Sind die Kopien unverändert?
 ```
 
+`bunx` behält das Design bis zu einen Tag lang im Zwischenspeicher:
+Nach `bun pm cache rm` holt es eine neuere Fassung sofort.
+
 1. Eine App mit einer von
    [Solids Vorlagen](https://github.com/solidjs/templates) (`solid-v2`) aufsetzen,
    mit Tailwind v4 und `cn` in `src/lib/utils.ts`. Welche Einstellungen sie dazu

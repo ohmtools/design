@@ -1,9 +1,10 @@
 import { captureArtifact } from "../../../test/capture";
 import { render } from "@solidjs/testing-library";
 import { createSignal, flush, onSettled, Show } from "solid-js";
-import { beforeEach, expect, onTestFinished, test } from "vitest";
+import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { createPanels } from "~/lib/ohmtools/open-state";
+import { toast } from "~/lib/ohmtools/toasts";
 import { Button } from "~/components/ui/button";
 import { AppShell } from "./app-shell";
 import { Panel } from "./panel";
@@ -72,6 +73,29 @@ test("a column that shows something else in turn has that one's width and rememb
   expect(widthOf(panel("List"))).toBe(wider);
 });
 
+test("a column whose least width is over half the window is in it as a whole", async () => {
+  await page.viewport(1024, 768);
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <p>Content</p>
+      <Panel
+        open
+        onClose={() => {}}
+        title="Map"
+        storageKey="test.map"
+        width={{ min: 560 }}
+      >
+        Text
+      </Panel>
+    </AppShell>
+  ));
+  await expect.element(panel("Map")).toBeVisible();
+  const { left, right } = panel("Map").element().getBoundingClientRect();
+  expect([left, right]).toEqual([464, 1024]);
+  const text = page.getByText("Content").element().getBoundingClientRect();
+  expect(text.right).toBe(left);
+});
+
 test("a sheet that shows something else in turn stays where it is: no two pass each other", async () => {
   await page.viewport(...COMPACT);
   const show = showInTurn();
@@ -106,6 +130,44 @@ test("two panels open from the start stand in the order the app names them", asy
   const left = (name: string) =>
     panel(name).element().getBoundingClientRect().left;
   expect(left("B")).toBeLessThan(left("A"));
+});
+
+test("a column opens and closes without movement as long as a toast stands, which it would lie over", async () => {
+  function App() {
+    const panels = createPanels<"notes">();
+    return (
+      <AppShell
+        locale="en"
+        title="App"
+        brand="App"
+        actions={
+          <Button {...panels.button("notes")} aria-label="Notes">
+            N
+          </Button>
+        }
+      >
+        <Panel {...panels.panel("notes")} title="Notes" storageKey="test.notes">
+          Text
+        </Panel>
+      </AppShell>
+    );
+  }
+  render(() => <App />);
+  const button = page.getByRole("button", { name: "Notes" }).element();
+  const move = vi.spyOn(document, "startViewTransition");
+  const press = () => change(() => (button as HTMLElement).click());
+  const id = toast("Saved", { duration: Infinity });
+  await expect.element(page.getByRole("listitem")).toBeVisible();
+  press();
+  await expect.element(panel("Notes")).toBeVisible();
+  press();
+  await expect.element(panel("Notes")).not.toBeInTheDocument();
+  expect(move).not.toHaveBeenCalled();
+  toast.dismiss(id);
+  await expect.element(page.getByRole("listitem")).not.toBeInTheDocument();
+  press();
+  await expect.element(panel("Notes")).toBeVisible();
+  expect(move).toHaveBeenCalledOnce();
 });
 
 test("the header's button of a panel shows whether it is open and gets the focus as it closes, also of one open from the start", async () => {

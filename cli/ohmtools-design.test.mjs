@@ -70,6 +70,15 @@ test("a component brings what it imports, the colours and the names of missing p
   expect(run("add", "app-shell").text).not.toContain("added");
 });
 
+test("every missing package is named in the version the design is made with", () => {
+  const [, missing] = run("add", "--all").text.split("still to install: ");
+  const without = missing
+    .trim()
+    .split(" ")
+    .filter((one) => !/.@[\^~]?\d/.test(one));
+  expect(without).toEqual([]);
+});
+
 test("a package the design pins is named if the app has another version of it, others are not", () => {
   const { dependencies } = JSON.parse(
     fs.readFileSync(path.join(design, "solid/package.json"), "utf8"),

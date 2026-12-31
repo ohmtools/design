@@ -1,10 +1,11 @@
-import type { Locator, Page } from "@playwright/test";
-import { button, expect, field, test } from "./test";
+import type { Locator } from "@playwright/test";
+import { button, expect, field, hasFocus, test } from "./test";
 import {
   openKit,
   GROUNDS,
   ground,
   checkbox,
+  change,
   type Colour,
   colours,
   contrast,
@@ -118,6 +119,65 @@ test("what is switched on looks different from what the pointer is on", async ({
   }
 });
 
+test("a button that is pressed keeps its text's contrast and looks different from before", async ({
+  open,
+}) => {
+  const page = await openKit(open);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const name of GROUNDS)
+      for (const text of ["Save", "Example", "Later", "Cancel", "Delete"]) {
+        const one = button(ground(page, name), text);
+        const press = (now: boolean) =>
+          one.evaluate((button, now) => (button.ariaPressed = `${now}`), now);
+        await press(false);
+        const rest = await colours(one);
+        await press(true);
+        const pressed = await colours(one);
+        const at = `${text}, ${name}, ${colorScheme}`;
+        expect
+          .soft(contrast(pressed.text, pressed.ground), at)
+          .toBeGreaterThanOrEqual(4.5);
+        expect
+          .soft(difference(pressed.ground, rest.ground), at)
+          .toBeGreaterThan(10);
+      }
+  }
+});
+
+test("a picked day is marked in the month after its own, too, also in forced colours", async ({
+  open,
+}) => {
+  const page = await openKit(open);
+  const day = (name: string) => page.getByRole("gridcell", { name });
+  await day("December 31").click();
+  await button(ground(page, "On the glass"), "Next month").click();
+  await expect(page.getByText("January 2027")).toBeVisible();
+  for (const forcedColors of ["none", "active"] as const) {
+    await page.emulateMedia({ forcedColors });
+    const picked = await colours(day("December 31"));
+    const other = await colours(day("December 30"));
+    expect(
+      difference(picked.ground, other.ground),
+      `forced colours: ${forcedColors}`,
+    ).toBeGreaterThan(10);
+  }
+});
+
+test("the button of a file field looks different from the file's name beside it", async ({
+  open,
+}) => {
+  const page = await open("look-long-words");
+  const look = await page
+    .getByLabel("Stundenplan", { exact: true })
+    .evaluate((field) => {
+      const style = getComputedStyle(field, "::file-selector-button");
+      return [style.backgroundColor, style.borderTopWidth, style.fontWeight];
+    });
+  const plainText = ["rgba(0, 0, 0, 0)", "0px", "400"];
+  expect(look).not.toEqual(plainText);
+});
+
 test("a field with a mistake is red and says what is wrong with it", async ({
   open,
 }) => {
@@ -181,39 +241,6 @@ test("who asks for more contrast sees the edge of what has the focus on every gr
   }
 });
 
-/** The strongest contrast between what one sees at the same place in two pictures */
-const change = (page: Page, before: Buffer, after: Buffer) =>
-  page.evaluate(
-    async (pictures) => {
-      const [one, other] = await Promise.all(
-        pictures.map(async (picture) => {
-          const image = new Image();
-          image.src = `data:image/png;base64,${picture}`;
-          await image.decode();
-          const { width, height } = image;
-          const canvas = new OffscreenCanvas(width, height).getContext("2d")!;
-          canvas.drawImage(image, 0, 0);
-          const { data } = canvas.getImageData(0, 0, width, height);
-          return Array.from({ length: width * height }, (_, i) => {
-            const [r, g, b] = [0, 1, 2].map((part) => {
-              const value = data[4 * i + part]! / 255;
-              return value <= 0.04045
-                ? value / 12.92
-                : ((value + 0.055) / 1.055) ** 2.4;
-            });
-            return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! + 0.05;
-          });
-        }),
-      );
-      return one!.reduce(
-        (most, light, i) =>
-          Math.max(most, light / other![i]!, other![i]! / light),
-        1,
-      );
-    },
-    [before, after].map((picture) => picture.toString("base64")),
-  );
-
 test("who asks for more contrast sees which row of the settings and which entry of a menu has the focus, too", async ({
   open,
   page,
@@ -248,6 +275,10 @@ test("who asks for more contrast sees which row of the settings and which entry 
   await open("popup-lists");
   await page.getByRole("button", { name: "Actions" }).focus();
   await page.keyboard.press("ArrowDown");
+  const menu = page.getByRole("menu", { name: "Actions" });
+  await expect.poll(() => hasFocus(menu)).toBe(true);
+  // Opened before its code is there, the menu has the focus itself (KNOWN_ISSUES.md).
+  await page.keyboard.press("Home");
   const entry = page.getByRole("menuitem", { name: "Rename" });
   expect
     .soft(await seen(entry, "ArrowDown", "ArrowUp"), "an entry of a menu")

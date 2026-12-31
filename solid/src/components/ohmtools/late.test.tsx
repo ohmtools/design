@@ -19,6 +19,8 @@ const [arrived, setArrived] = vi.hoisted(() => {
   const state = {
     set: (() => {}) as (now: boolean) => void,
     get: () => true as boolean,
+    /** Its code stays away longer: a part of the name of its file */
+    hold: (() => {}) as (part: string | undefined) => void,
   };
   return [state, (now: boolean) => state.set(now)] as const;
 });
@@ -27,12 +29,14 @@ vi.mock("~/lib/ohmtools/late", async (original) => {
   const { late, everythingLate } =
     await original<typeof import("~/lib/ohmtools/late")>();
   const [there, setThere] = createSignal(true, { ownedWrite: true });
-  Object.assign(arrived, { get: there, set: setThere });
+  const [held, hold] = createSignal<string>();
+  Object.assign(arrived, { get: there, set: setThere, hold });
   return {
     everythingLate,
     late: (load: Parameters<typeof late>[0]) => {
       const parts = late(load);
-      return () => (parts(), there() ? parts() : undefined);
+      const isHeld = () => held() !== undefined && `${load}`.includes(held()!);
+      return () => (parts(), there() && !isHeld() ? parts() : undefined);
     },
   };
 });
@@ -40,6 +44,7 @@ vi.mock("~/lib/ohmtools/late", async (original) => {
 beforeEach(async () => {
   await page.viewport(1200, 800);
   setArrived(false);
+  arrived.hold(undefined);
 });
 
 const arrive = () => {
@@ -144,6 +149,19 @@ test.each(
     )
     .toBe(true);
 });
+
+test.each(Object.entries(KINDS))(
+  "%s: a second click before its code is there does not take the first back",
+  async (kind, show) => {
+    renderInApp(() => <div class="p-24">{show()}</div>);
+    await control(kind).click();
+    await control(kind).click();
+    arrive();
+    await expect
+      .element(page.getByText("Entry", { exact: true }), { timeout: 1000 })
+      .toBeVisible();
+  },
+);
 
 test("a popover beside what a key has pressed before its code is there has the focus, after a mouse it has not", async () => {
   const [open, setOpen] = createSignal(false);
@@ -449,4 +467,88 @@ test("a menu opened by the arrow up begins at its last entry", async () => {
   await expect
     .element(page.getByRole("menuitem", { name: "Last" }), { timeout: 5000 })
     .toHaveFocus();
+});
+
+const hold = (part: string | undefined) => {
+  arrived.hold(part);
+  flush();
+};
+
+/** The app holds the state of the first. */
+const Two = () => {
+  const [open, setOpen] = createSignal(false);
+  return (
+    <div class="flex gap-96 p-24">
+      <PopupPopover
+        open={open()}
+        onOpenChange={setOpen}
+        title="First"
+        trigger={(trigger) => <Button {...trigger}>First</Button>}
+      >
+        <p>In the first</p>
+      </PopupPopover>
+      <PopupMenu
+        title="Second"
+        trigger={(trigger) => <Button {...trigger}>Second</Button>}
+      >
+        <PopupItem onSelect={() => {}}>In the second</PopupItem>
+      </PopupMenu>
+    </div>
+  );
+};
+const first = () => page.getByRole("button", { name: "First", exact: true });
+const second = () => page.getByRole("button", { name: "Second", exact: true });
+const inFirst = () => page.getByText("In the first");
+const inSecond = () => page.getByText("In the second");
+
+test.each([390, 1200])(
+  "of two buttons pressed before their code is there the last one wins, on %i px",
+  async (width) => {
+    await page.viewport(width, 800);
+    renderInApp(Two);
+    await first().click();
+    await second().click();
+    await first().click();
+    await second().click();
+    arrive();
+    await expect.element(inSecond()).toBeVisible();
+    await expect.element(inFirst()).not.toBeInTheDocument();
+    expect(first().query()?.ariaExpanded ?? "false").toBe("false");
+  },
+);
+
+test("a popup whose code is late does not open over one asked for after it", async () => {
+  hold("popup-popover-parts");
+  renderInApp(Two);
+  arrive();
+  await first().click();
+  await second().click();
+  await expect.element(inSecond()).toBeVisible();
+  hold(undefined);
+  await expect.element(inSecond()).toBeVisible();
+  await expect.element(inFirst()).not.toBeInTheDocument();
+});
+
+test("a button in an open popup that is pressed before its code is there leaves that one open", async () => {
+  hold("popup-menu-parts");
+  renderInApp(() => (
+    <PopupPopover
+      title="First"
+      trigger={(trigger) => <Button {...trigger}>First</Button>}
+    >
+      <p>In the first</p>
+      <PopupMenu
+        title="Second"
+        trigger={(trigger) => <Button {...trigger}>Second</Button>}
+      >
+        <PopupItem onSelect={() => {}}>In the second</PopupItem>
+      </PopupMenu>
+    </PopupPopover>
+  ));
+  arrive();
+  await first().click();
+  await second().click();
+  hold(undefined);
+  await expect.element(inSecond()).toBeVisible();
+  await expect.element(inFirst()).toBeVisible();
 });

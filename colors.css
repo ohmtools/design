@@ -30,7 +30,8 @@
   --accent-red: #dc2626;
   --accent-red-foreground: #ffffff;
 
-  /* Red text, for errors and what destroys something. Amber text, for warnings */
+  /* Red text, for errors and what destroys something, but not on `muted` or `accent`:
+     in light mode it falls just below 4.5:1 there. Amber text, for warnings */
   --destructive: #dc2626;
   --warning: #b45309;
 

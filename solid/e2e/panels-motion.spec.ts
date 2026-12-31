@@ -30,6 +30,16 @@ const held = (page: Page, at: "start" | "end") =>
       }),
     at,
   );
+/** A view transition's lie over everything. */
+const picturesOverThePage = (page: Page) =>
+  page.evaluate(
+    () =>
+      document
+        .getAnimations()
+        .filter(({ effect }) =>
+          /view-transition/.test((effect as KeyframeEffect).pseudoElement!),
+        ).length,
+  );
 const goOn = (page: Page) =>
   page.evaluate(() =>
     document.getAnimations().forEach((animation) => animation.finish()),
@@ -74,16 +84,56 @@ test("the content takes clicks while a sidebar comes in beside it, and a popup o
   ).toBeGreaterThan(0);
   await button(panels, "Actions").click();
   await expect(panels.getByText("Add ten")).toBeVisible();
-  const overThePage = () =>
-    panels.evaluate(
-      () =>
-        document
-          .getAnimations()
-          .filter(({ effect }) =>
-            /view-transition/.test((effect as KeyframeEffect).pseudoElement!),
-          ).length,
+  await expect.poll(() => picturesOverThePage(panels)).toBe(0);
+});
+
+test("the settings opened while a sidebar comes in end the movement, too, and the sidebar stays", async ({
+  panels,
+  step,
+}) => {
+  test.skip(step !== "wide", "elsewhere the panel covers their button");
+  await button(panels, "Groups").click();
+  await expect.poll(() => picturesOverThePage(panels)).toBeGreaterThan(0);
+  await held(panels, "start");
+  await button(panels, "Settings").click();
+  await expect(panels.getByRole("dialog", { name: "Settings" })).toBeVisible();
+  await expect
+    .poll(() => picturesOverThePage(panels), { timeout: 1000 })
+    .toBe(0);
+  await panels.keyboard.press("Escape");
+  await expect(panel(panels, "Groups")).toBeVisible();
+});
+
+test("a sidebar keeps its width while another one comes in beside it or goes", async ({
+  panels,
+  step,
+}) => {
+  test.skip(step !== "wide", "elsewhere there is one at a time");
+  await panels.setViewportSize({ width: 1700, height: 900 });
+  const widths = async (at: "start" | "end") => {
+    await held(panels, at);
+    return panels.evaluate(() =>
+      document.getAnimations().flatMap(({ effect }) => {
+        const { target, pseudoElement } = effect as KeyframeEffect;
+        return pseudoElement?.startsWith("::view-transition-group")
+          ? [[pseudoElement, getComputedStyle(target!, pseudoElement).width]]
+          : [];
+      }),
     );
-  await expect.poll(overThePage).toBe(0);
+  };
+  await button(panels, "Groups").click();
+  await expect(panel(panels, "Groups")).toBeVisible();
+  await still(panels);
+  for (const press of [
+    button(panels, "Notes"),
+    button(panel(panels, "Notes"), "Close"),
+  ]) {
+    await press.click();
+    await expect.poll(() => widths("start")).not.toEqual([]);
+    expect(await widths("end")).toEqual(await widths("start"));
+    await goOn(panels);
+    await still(panels);
+  }
 });
 
 test("a panel's button pressed again while the panel still comes in closes it", async ({

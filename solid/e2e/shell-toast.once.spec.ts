@@ -1,4 +1,5 @@
 import { button, expect, test, toast } from "./test";
+import { change } from "./look-kit-help";
 import { toastBox } from "./shell-toast-help";
 
 test("a screen reader finds the app's name as the one heading of the first level and hears of toasts in a region with a name", async ({
@@ -62,3 +63,30 @@ test("a toast is set in the app's type, not in the system's", async ({
     fontSize: "12px",
   });
 });
+
+for (const colorScheme of ["light", "dark"] as const)
+  test(`over a darkened page, too, one sees that a toast or its close button has the focus (${colorScheme})`, async ({
+    page,
+    open,
+  }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await open("shell");
+    await button(page, "New entry").click();
+    await button(page, "Check entry").click();
+    await toastBox(page, "Entry checked");
+    const item = page
+      .getByRole("listitem")
+      .filter({ hasText: "Entry checked" });
+    const { x, y, width, height } = (await item.boundingBox())!;
+    const clip = { x, y: y - 12, width: width + 12, height: height + 16 };
+    const without = await page.screenshot({ clip });
+    const seen = async () =>
+      change(page, without, await page.screenshot({ clip }));
+    await page.keyboard.press("F6");
+    await expect(item).toBeFocused();
+    expect.soft(await seen(), "the toast").toBeGreaterThanOrEqual(3);
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(item.getByRole("button", { name: "Close" })).toBeFocused();
+    expect.soft(await seen(), "its button").toBeGreaterThanOrEqual(3);
+  });

@@ -37,6 +37,26 @@ test("on a phone on its side popups fit the window, and their last button can be
   await expectInWindow(page, await restingBox(popup(page, "Lines")));
 });
 
+test("on a phone on its side a menu begins at its picked entry, as on a tablet", async ({
+  open,
+  page,
+}) => {
+  const window = page.viewportSize()!;
+  await open("popup-lists");
+  for (const size of [window, { width: 844, height: 390 }]) {
+    await page.setViewportSize(size);
+    await page.getByRole("button", { name: /^Picked: / }).click();
+    const list = popup(page, "Country");
+    await restingBox(list);
+    await expect(entry(list, "Country 40")).toBeInViewport({
+      ratio: 1,
+      timeout: 1000,
+    });
+    await page.keyboard.press("Escape");
+    await expect(list).toBeHidden();
+  }
+});
+
 test("on a tablet what a finger hits in a popup is as high as on a phone", async ({
   open,
 }) => {

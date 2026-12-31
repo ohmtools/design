@@ -1,6 +1,7 @@
 import { captureArtifact } from "../../../test/capture";
-import { createEffect, createSignal, flush, For, Show } from "solid-js";
-import { beforeEach, expect, test, vi } from "vitest";
+import type { JSX } from "@solidjs/web";
+import { createEffect, createSignal, flush, For, Repeat, Show } from "solid-js";
+import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "~/components/ui/button";
 import { Field, FieldLabel } from "~/components/ui/field";
@@ -1004,3 +1005,103 @@ test("a mouse let go outside the window, which Firefox tells the document itself
   window.removeEventListener("error", hear);
   expect(errors).toEqual([]);
 });
+
+test("an entry whose work takes a while closes its menu at once", async () => {
+  renderInApp(() => (
+    <PopupMenu
+      title="Actions"
+      trigger={(trigger) => <Button {...trigger}>Act</Button>}
+    >
+      <PopupItem onSelect={() => new Promise(() => {})}>Send</PopupItem>
+    </PopupMenu>
+  ));
+  await button("Act").click();
+  await page.getByRole("menuitem", { name: "Send" }).click();
+  await expect
+    .element(page.getByRole("menu"), { timeout: 1000 })
+    .not.toBeInTheDocument();
+});
+
+test("an error in the work of an entry reaches the app", async () => {
+  const errors: unknown[] = [];
+  const hear = (event: PromiseRejectionEvent) => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    errors.push(event.reason);
+  };
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  window.addEventListener("unhandledrejection", hear, true);
+  onTestFinished(() =>
+    window.removeEventListener("unhandledrejection", hear, true),
+  );
+  renderInApp(() => (
+    <PopupMenu
+      title="Actions"
+      trigger={(trigger) => <Button {...trigger}>Act</Button>}
+    >
+      <PopupItem onSelect={() => Promise.reject("offline")}>Send</PopupItem>
+    </PopupMenu>
+  ));
+  await button("Act").click();
+  await page.getByRole("menuitem", { name: "Send" }).click();
+  await expect.poll(() => errors, { timeout: 1000 }).toEqual(["offline"]);
+});
+
+const SCROLLING: Record<string, (content: () => JSX.Element) => JSX.Element> = {
+  dialog: (content) => (
+    <PopupDialog open title="Long">
+      {content()}
+    </PopupDialog>
+  ),
+  question: (content) => (
+    <PopupQuestion
+      open
+      title="Long"
+      action="Yes"
+      onAction={() => {}}
+      cancel="No"
+      onCancel={() => {}}
+    >
+      {content()}
+    </PopupQuestion>
+  ),
+  popover: (content) => (
+    <PopupPopover
+      open
+      title="Long"
+      trigger={(trigger) => <Button {...trigger}>Open</Button>}
+    >
+      {content()}
+    </PopupPopover>
+  ),
+};
+
+test.each<[string, readonly [number, number]]>(
+  Object.keys(SCROLLING).flatMap((kind) => [
+    [kind, PHONE],
+    [kind, WIDE],
+  ]),
+)(
+  "a formula that scrolls sideways is as high in a %s that scrolls as in one that does not (%s)",
+  async (kind, size) => {
+    await page.viewport(...size);
+    const [lines, setLines] = createSignal(1);
+    renderInApp(() =>
+      SCROLLING[kind]!(() => (
+        <>
+          <pre class="overflow-x-auto">f(t) = 1</pre>
+          <Repeat count={lines()}>{(i) => <p>Line {i}</p>}</Repeat>
+        </>
+      )),
+    );
+    const formula = page.getByText("f(t) = 1");
+    await expect.element(formula).toBeVisible();
+    const height = () => formula.element().clientHeight;
+    const before = height();
+    expect(before).toBeGreaterThan(0);
+    flush(() => void setLines(60));
+    const scroller = formula.element().closest("[data-popup-scroller]")!;
+    expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+    expect(height()).toBe(before);
+  },
+);

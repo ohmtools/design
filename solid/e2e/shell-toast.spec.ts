@@ -44,6 +44,30 @@ test("on a page over the bar a toast stands on that page's own bar, not above th
     .toBeLessThan((await tabs.boundingBox())!.y);
 });
 
+test("on a page longer than the screen a toast stands on the bar where it sticks, however far it is scrolled", async ({
+  open,
+  step,
+}) => {
+  test.skip(step !== "narrow", "only phones have pages with a bar");
+  const page = await open("shell");
+  await page.setViewportSize({ width: 360, height: 400 });
+  await button(page, "Long form").click();
+  await button(page, "Check entry").click();
+  await toastBox(page, "Entry checked");
+  const content = page.locator("[data-page] > [data-popup-scroller]");
+  for (const part of [0, 0.5, 1]) {
+    await content.evaluate((one, to) => {
+      const room = one.scrollHeight - one.clientHeight;
+      if (room < 40) throw new Error("the page does not scroll");
+      one.scrollTop = to * room;
+    }, part);
+    const check = await restingBox(button(page, "Check entry"));
+    const { bottom } = await toastBox(page, "Entry checked");
+    expect(bottom, `scrolled ${part}`).toBeLessThan(check.y);
+    expect(check.y - bottom, `scrolled ${part}`).toBeLessThan(48);
+  }
+});
+
 test("a toast stands above a phone's drawer, and the buttons of both can be pressed", async ({
   open,
   step,

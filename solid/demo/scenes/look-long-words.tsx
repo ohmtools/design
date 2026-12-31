@@ -122,6 +122,7 @@ export default function LongWords() {
           <FieldDescription>{WORD}</FieldDescription>
           <FieldError>{WORD}</FieldError>
         </Field>
+        <Input type="file" aria-label="Stundenplan" />
         <Room />
         <Empty class="p-0">
           <EmptyHeader>

@@ -66,6 +66,28 @@ test("a press on the button drawn onto an entry picks that", async ({
   }
 });
 
+test("a list opened with a finger begins at the picked entry, as a menu does", async ({
+  open,
+  step,
+}) => {
+  test.skip(step === "wide", "needs touch");
+  const page = await open("popup-lists");
+  for (const [name, opener] of [
+    ["Country", page.getByRole("button", { name: /^Picked: / })],
+    ["Day", select(page, "Day")],
+  ] as const) {
+    await opener.tap();
+    const list = popup(page, name);
+    await restingBox(list);
+    await expect(entry(list, `${name} 40`)).toBeInViewport({
+      ratio: 1,
+      timeout: 1000,
+    });
+    await page.keyboard.press("Escape");
+    await expect(list).toBeHidden();
+  }
+});
+
 test("a finger held on the button opens the drawer and picks nothing", async ({
   open,
   step,
