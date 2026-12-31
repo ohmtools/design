@@ -38,8 +38,6 @@ All are about `solid/`.
   is turned or the on-screen keyboard goes. (`71d5be5`)
 - A popover opened on a phone stays open after a turn though Tab has left it.
   (`fd24a6a`)
-- Two buttons pressed before the code of their popups is there open both, one
-  over the other. Esc closes them in turn. (`c61a847`)
 - A `PopupSelect` without options opens an empty strip of 8px: an app disables
   it then. (`c7f7156`)
 

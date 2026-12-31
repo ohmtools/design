@@ -19,6 +19,9 @@ export type LateTrigger = {
   renderTrigger: PopupTrigger;
 };
 
+/** Takes back the popup asked for last, if its code is still not there */
+let takeBack: (() => void) | undefined;
+
 /**
  * The state of a popup and its trigger, which stands from the start and becomes a real one with the popup's
  * code. A press before that counts.
@@ -30,6 +33,11 @@ export function createTrigger(
   const [own, setOwn] = createSignal(false);
   const isOpen = () => props.open ?? own();
   const onOpenChange = (open: boolean, event?: Event) => {
+    // It would open later, over or against this one.
+    if (open) {
+      takeBack?.();
+      takeBack = () => !isReal() && isOpen() && onOpenChange(false);
+    }
     setOwn(open);
     props.onOpenChange?.(open, event);
   };
