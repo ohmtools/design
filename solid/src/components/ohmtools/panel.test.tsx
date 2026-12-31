@@ -72,6 +72,29 @@ test("a column that shows something else in turn has that one's width and rememb
   expect(widthOf(panel("List"))).toBe(wider);
 });
 
+test("a column whose least width is over half the window is in it as a whole", async () => {
+  await page.viewport(1024, 768);
+  render(() => (
+    <AppShell locale="en" title="App" brand="App">
+      <p>Content</p>
+      <Panel
+        open
+        onClose={() => {}}
+        title="Map"
+        storageKey="test.map"
+        width={{ min: 560 }}
+      >
+        Text
+      </Panel>
+    </AppShell>
+  ));
+  await expect.element(panel("Map")).toBeVisible();
+  const { left, right } = panel("Map").element().getBoundingClientRect();
+  expect([left, right]).toEqual([464, 1024]);
+  const text = page.getByText("Content").element().getBoundingClientRect();
+  expect(text.right).toBe(left);
+});
+
 test("a sheet that shows something else in turn stays where it is: no two pass each other", async () => {
   await page.viewport(...COMPACT);
   const show = showInTurn();
