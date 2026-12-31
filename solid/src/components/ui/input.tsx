@@ -9,17 +9,18 @@ type InputProps = Omit<ComponentProps<typeof InputPrimitive.Input>, "class"> & {
   class?: string;
 };
 
-const PARTED = /^(date|datetime-local|month|number|time|week)$/;
+// What stands in such a field is not always what it says as its value.
+const REWORDED = /^(date|datetime-local|email|month|number|time|url|week)$/;
 
 const Input = (props: InputProps) => {
   let input: HTMLInputElement | undefined;
-  const isParted = () => PARTED.test(String(props.type));
-  const held = () => (isParted() ? props.value : undefined);
+  const isReworded = () => REWORDED.test(String(props.type));
+  const held = () => (isReworded() ? props.value : undefined);
   const show = (value: string | undefined) => {
     if (input && value !== undefined && input.value !== value)
       input.value = value;
   };
-  // Half typed such a field says `""`, and with that written back it would lose its other parts.
+  // Written back, that would take away the other parts of a half typed date, or a typed space in an address.
   // So what the app refuses stays until the field is left.
   createEffect(held, show);
   const leave = () => show(untrack(held));
@@ -30,7 +31,7 @@ const Input = (props: InputProps) => {
   };
   const own = merge(props, {
     get value() {
-      return isParted() ? undefined : props.value;
+      return isReworded() ? undefined : props.value;
     },
     get ref() {
       return [listen, props.ref];

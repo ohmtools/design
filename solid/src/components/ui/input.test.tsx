@@ -111,3 +111,35 @@ test("an app can take the date only as the field is left, and one nobody holds s
   }
   expect(day()).toBe("2026-03-01");
 });
+
+test("a space typed into an address the app holds stays where it was typed", async () => {
+  const [address, setAddress] = createSignal("");
+  const [mail, setMail] = createSignal("");
+  renderInApp(() => (
+    <>
+      <Input
+        type="url"
+        aria-label="Address"
+        value={address()}
+        onValueChange={(value) => setAddress(value)}
+      />
+      <Input
+        type="email"
+        aria-label="Mail"
+        value={mail()}
+        onValueChange={(value) => setMail(value)}
+      />
+    </>
+  ));
+  await page.getByLabelText("Address").click();
+  await userEvent.keyboard("ab cd");
+  await expect.element(page.getByLabelText("Address")).toHaveValue("ab cd");
+  await page.getByLabelText("Mail").click();
+  await userEvent.keyboard(" x@y.de");
+  await expect.element(page.getByLabelText("Mail")).toHaveValue("x@y.de");
+  expect(mail()).toBe("x@y.de");
+  setAddress("https://ohm.de");
+  await expect
+    .element(page.getByLabelText("Address"))
+    .toHaveValue("https://ohm.de");
+});
