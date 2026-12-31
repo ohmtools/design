@@ -1,13 +1,6 @@
 import { ChevronLeft, ChevronRight } from "@lucide/solid";
 import * as CalendarPrimitive from "@ui-sdk/solid/calendar";
-import {
-  createMemo,
-  createSignal,
-  For,
-  Show,
-  untrack,
-  useContext,
-} from "solid-js";
+import { For, Show, useContext } from "solid-js";
 
 import { buttonVariants } from "~/components/ui/button";
 import { isoWeek } from "~/lib/ohmtools/iso-week";
@@ -38,14 +31,6 @@ type CalendarProps = (
 
 const Calendar = (props: CalendarProps) => {
   const words = useContext(WordsContext);
-  // A memo: the month one turned to stays until the day is another one.
-  const day = createMemo(() =>
-    typeof props.value === "string" ? props.value : undefined,
-  );
-  const [month, setMonth] = createSignal<string | undefined>((shown) => {
-    const own = day()?.slice(0, 7);
-    return shown ? (own ?? shown) : (untrack(() => props.defaultMonth) ?? own);
-  });
   return (
     <CalendarPrimitive.Calendar
       mode={props.mode}
@@ -53,9 +38,8 @@ const Calendar = (props: CalendarProps) => {
       onValueChange={(value) =>
         (props.onValueChange as (value: unknown) => void)(value)
       }
-      month={month()}
-      onMonthChange={(month) => void setMonth(month)}
       today={props.today}
+      defaultMonth={props.defaultMonth}
       locale={words().locale}
       weekStartsOn={1}
       weekdayFormat="two-letter"
