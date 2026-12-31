@@ -6,7 +6,7 @@ be more frequent or worse than it says here. The commit tells the reasons and
 how it was mended before. An entry goes when its case is gone; open tasks do not
 belong here.
 
-All but the last section are about `solid/`.
+All are about `solid/`.
 
 ## Toasts
 
@@ -61,10 +61,3 @@ history or uses `PageEditor`.
 - An editor under a page that has opened over it can only be left by Esc or
   back. (`7b2aa76`)
 - An editor that changes its place can lose the focus. (`98fc7a0`)
-
-## React (`shadcn/`)
-
-- If the whole `AppShell` crashes while something is open, back does nothing
-  once for each open level. (`92e905d`)
-- A second finger on the edge of a panel that is being dragged makes the panel
-  jump, and the drag ends as that finger is lifted. (`9a6443e`)

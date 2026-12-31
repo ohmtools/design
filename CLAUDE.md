@@ -1,7 +1,7 @@
 # OhmTools design: working notes
 
-`README.md` says what is where. Read `solid/README.md` or `shadcn/README.md`
-before touching the components there.
+`README.md` says what is where. Read `solid/README.md` before touching
+the components there.
 
 ## Rules
 
@@ -14,18 +14,16 @@ before touching the components there.
   for which repo.
 - Components and colours come from zeiteisen, never from another repo.
 - A colour is changed in `colors.css` and nowhere else.
-- No dependencies outside `shadcn/demo/` and `solid/`: apps run
-  `cli/ohmtools-design.mjs` straight from git, the React ones with Node.
+- No dependencies outside `solid/`: apps run `cli/ohmtools-design.mjs` straight
+  from git.
 - `solid/` follows Solid's own recommendations (its skill in
   `solid/node_modules/solid-js/skills/`, its templates, Solid UI, UI SDK) and
-  takes a well-kept library before logic of its own. Nothing is translated from
-  `shadcn/` (user decisions, 2026-12-24).
+  takes a well-kept library before logic of its own (user decision, 2026-12-24).
 
 ## Checks
 
 ```sh
 bun fmt && bun run test
-(cd shadcn/demo && bun ci && bun run build && bun run test:e2e)
 cd solid && bun ci && bun lint && bun run build && bun run test --run && bun run test:e2e
 ```
 

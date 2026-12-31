@@ -16,19 +16,18 @@ nichts: die Farben, das Verhalten der Oberfläche, keine Großbuchstaben, keine
 scharfen Ecken, das Logo und die Grundregeln der Barrierefreiheit. Alles Übrige
 gehört dem jeweiligen Projekt.
 
-|                            |                                                                              |
-| -------------------------- | ---------------------------------------------------------------------------- |
-| [`DESIGN.md`](DESIGN.md)   | die Regeln (Englisch)                                                        |
-| [`colors.css`](colors.css) | die Farben, hell und dunkel: Die Themes für Solid und React bauen darauf auf |
-| [`solid/`](solid/)         | die Komponenten für Solid mit Theme, Demo und Tests                          |
-| [`shadcn/`](shadcn/)       | die Komponenten für React, ebenso                                            |
-| [`assets/`](assets/)       | das Logo und die Vorlage für App-Icons                                       |
-| [`cli/`](cli/)             | der Befehl `ohmtools-design`, der die Komponenten in eine App kopiert        |
+|                            |                                                                       |
+| -------------------------- | --------------------------------------------------------------------- |
+| [`DESIGN.md`](DESIGN.md)   | die Regeln (Englisch)                                                 |
+| [`colors.css`](colors.css) | die Farben, hell und dunkel: Das Theme für Solid baut darauf auf      |
+| [`solid/`](solid/)         | die Komponenten für Solid mit Theme, Demo und Tests                   |
+| [`assets/`](assets/)       | das Logo und die Vorlage für App-Icons                                |
+| [`cli/`](cli/)             | der Befehl `ohmtools-design`, der die Komponenten in eine App kopiert |
 
 ## Verwendung
 
-Wie bei shadcn/ui liegen die Komponenten als Kopie in der App. Der Befehl
-erkennt an `solid-js` in der `package.json`, welche Fassung sie braucht:
+Wie bei shadcn/ui liegen die Komponenten als Kopie in der App. Sie braucht
+[Solid](https://v2.solidjs.com):
 
 ```sh
 bunx github:ohmtools/design list            # was es gibt
@@ -39,14 +38,10 @@ bunx github:ohmtools/design check           # für die CI: Sind die Kopien unver
 `bunx` behält das Design bis zu einen Tag lang im Zwischenspeicher:
 Nach `bun pm cache rm` holt es eine neuere Fassung sofort.
 
-React-Apps mit npm schreiben stattdessen
-`npx --yes --allow-git=root github:ohmtools/design`.
-
 1. Eine App mit einer von
-   [Solids Vorlagen](https://github.com/solidjs/templates) (`solid-v2`) oder für
-   React nach [shadcns Anleitung](https://ui.shadcn.com/docs/installation/vite)
-   aufsetzen, mit Tailwind v4 und `cn` in `src/lib/utils.ts`. Welche
-   Einstellungen eine Solid-App dazu braucht, steht in
+   [Solids Vorlagen](https://github.com/solidjs/templates) (`solid-v2`) aufsetzen,
+   mit Tailwind v4 und `cn` in `src/lib/utils.ts`. Welche Einstellungen sie dazu
+   braucht, steht in
    [`solid/README.md`](solid/README.md#in-an-app).
 2. `add ohmtools app-shell views panel` und was sie sonst braucht aufrufen und
    die Pakete installieren, die der Befehl am Ende nennt.
@@ -58,11 +53,7 @@ React-Apps mit npm schreiben stattdessen
    @import "./styles/ohmtools.css";
    ```
 
-   In einer React-App ersetzen die beiden Zeilen alles, was `shadcn init` in das
-   CSS geschrieben hat.
-
-4. Weiter geht es in [`solid/README.md`](solid/README.md) oder
-   [`shadcn/README.md`](shadcn/README.md) (Englisch).
+4. Weiter geht es in [`solid/README.md`](solid/README.md) (Englisch).
 
 Kopien werden in der App nie bearbeitet. Eine Änderung kommt zuerst hierher,
 dann holt `add` sie in jede App. Eine Seite ohne die Komponenten nimmt nur
@@ -71,17 +62,17 @@ dann holt `add` sie in jede App. Eine Seite ohne die Komponenten nimmt nur
 ## Das Design ändern
 
 Gebraucht wird nur [Bun](https://bun.com) ab 1.5. Farben stehen in `colors.css`,
-Komponenten in `solid/src/` und `shadcn/src/`.
+Komponenten in `solid/src/`.
 
 ```sh
 bun fmt && bun run test      # im Wurzelverzeichnis
 
-cd solid                     # oder shadcn/demo
+cd solid
 bun install
 bunx playwright install chromium webkit firefox
 bun dev                      # die Demo ansehen
 bun run build
-bun run test --run           # nur in solid/
+bun run test --run
 bun run test:e2e
 ```
 
