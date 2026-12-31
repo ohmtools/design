@@ -43,6 +43,11 @@ All are about `solid/`.
 - A `PopupSelect` without options opens an empty strip of 8px: an app disables
   it then. (`c7f7156`)
 
+## Calendar
+
+- An open `Calendar` for one day stays at its month if the app itself sets a day
+  in another one. No app is concerned today. (`19f996a`)
+
 ## Back and focus
 
 - Back several times without a press between leaves the app if a level stayed
