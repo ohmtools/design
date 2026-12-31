@@ -103,7 +103,7 @@ Ask in this order; the first yes decides:
 | Editing in the page | in the page where it fits, else a drawer | in the page where it fits, else a sheet from the right | in the page                                                |
 | Panel               | page of its own                          | sheet from the right, over the content                 | sidebar beside the content, as wide as the person drags it |
 | Area                | page of sections                         | page of sections                                       | large dialog                                               |
-| Toast               | above the bar                            | bottom right, in low windows left                      | bottom right, in low windows left                          |
+| Toast               | above the bar                            | bottom right                                           | bottom right                                               |
 | Expanding           | in the page                              | in the page                                            | in the page                                                |
 | Popup               | drawer from the bottom                   | menu, popover, dialog or question                      | menu, popover, dialog or question                          |
 

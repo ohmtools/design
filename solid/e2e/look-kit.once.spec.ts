@@ -1,4 +1,4 @@
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { button, expect, field, hasFocus, test } from "./test";
 import {
   openKit,
