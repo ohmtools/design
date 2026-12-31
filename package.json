@@ -11,6 +11,6 @@
     "ohmtools-design": "cli/ohmtools-design.mjs"
   },
   "scripts": {
-    "test": "bun test --isolate cli shadcn/src"
+    "test": "bun test --isolate cli"
   }
 }

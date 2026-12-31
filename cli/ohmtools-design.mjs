@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copies the shared components into an app. The React apps run it with Node.
+// Copies the shared components into an app.
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -8,8 +8,7 @@ const USAGE = `usage: ohmtools-design list
        ohmtools-design add [--force] <component>... | --all
        ohmtools-design check
 
-Run it in the app's folder. With solid-js in the package.json it takes the
-components in solid/, else those in shadcn/.
+Run it in the folder of an app with Solid.
 
 list   the shared components and what each one imports
 add    copies components, what they import and the colours into src/, and names
@@ -49,12 +48,11 @@ function copyOf(source) {
   return `${line}\n${read(path.join(design, source))}`;
 }
 
-/** What the design shares with apps of this kind (`solid` or `shadcn`). */
-function components(kind) {
+function components() {
   const list = [
     { source: "colors.css", target: "src/styles/colors.css" },
-    ...filesIn(path.join(design, kind, "src")).map((file) => ({
-      source: `${kind}/src/${file}`,
+    ...filesIn(path.join(design, "solid/src")).map((file) => ({
+      source: `solid/src/${file}`,
       target: `src/${file}`,
     })),
   ].filter(({ target }) => !NOT_SHARED.test(target));
@@ -90,8 +88,8 @@ function pick(names, list) {
   return list.filter((c) => picked.has(c.name));
 }
 
-function add(names, kind, force) {
-  const picked = pick(names, components(kind));
+function add(names, force) {
+  const picked = pick(names, components());
   for (const { target, text } of picked) {
     const current = fs.existsSync(target) ? read(target) : undefined;
     if (current === text) continue;
@@ -104,7 +102,7 @@ function add(names, kind, force) {
     console.log(`${current === undefined ? "added" : "updated"}: ${target}`);
   }
   const installed = dependencies(".");
-  const versions = dependencies(path.join(design, kind));
+  const versions = dependencies(path.join(design, "solid"));
   // A copy is written for exactly the version of a package that the design pins, such as a beta.
   const fits = (name) =>
     name in installed &&
@@ -155,16 +153,17 @@ if (!hasManifest(".")) {
     app = path.dirname(app);
   if (hasManifest(app)) fail(2, `run it in the app's folder: ${app}`);
 }
-const kind = "solid-js" in dependencies(".") ? "solid" : "shadcn";
 
 if (command === "list") {
-  for (const { name, target, uses } of components(kind))
+  for (const { name, target, uses } of components())
     console.log(
       `${name.padEnd(24)} ${target}${uses.size ? ` (uses ${[...uses].join(", ")})` : ""}`,
     );
 } else if (command === "add" && (all || names.length)) {
-  if (all) names.push(...components(kind).map((c) => c.name));
-  add(names, kind, force);
+  if (!("solid-js" in dependencies(".")))
+    fail(2, "no solid-js in the package.json: the components are for Solid");
+  if (all) names.push(...components().map((c) => c.name));
+  add(names, force);
 } else if (command === "check") {
   check();
 } else {

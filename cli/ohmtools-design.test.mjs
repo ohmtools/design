@@ -11,6 +11,7 @@ const COLORS = "src/styles/colors.css";
 let app;
 beforeEach(() => {
   app = fs.mkdtempSync(path.join(os.tmpdir(), "ohmtools-design-"));
+  manifest({ "solid-js": "^2.0.0" });
 });
 afterEach(() => fs.rmSync(app, { recursive: true }));
 
@@ -28,43 +29,36 @@ function run(...args) {
   return { code: result.status, text: result.stdout + result.stderr };
 }
 
-for (const [kind, dependencies] of [
-  ["shadcn", { react: "^19.0.0" }],
-  ["solid", { "solid-js": "^2.0.0" }],
-]) {
-  test(`${kind}: everything is copied, every import resolves, nothing of a test comes along`, () => {
-    manifest(dependencies);
-    expect(run("add", "--all").code).toBe(0);
-    expect(run("check")).toMatchObject({ code: 0 });
+test("everything is copied, every import resolves, nothing of a test comes along", () => {
+  expect(run("add", "--all").code).toBe(0);
+  expect(run("check")).toMatchObject({ code: 0 });
 
-    const copies = fs
-      .readdirSync(file("src"), { recursive: true })
-      .filter((name) => path.extname(name));
-    expect(copies.filter((name) => /test/.test(name))).toEqual([]);
-    expect(copies).not.toContain("lib/utils.ts");
-    const unresolved = copies.flatMap((name) =>
-      [...read(`src/${name}`).matchAll(/from "((?:[@~]|\.\.?)\/[^"]+)"/g)]
-        .map(([, specifier]) =>
-          /^[@~]/.test(specifier)
-            ? specifier.slice(2)
-            : path.join(path.dirname(name), specifier),
-        )
-        .filter((base) => base !== "lib/utils")
-        .filter((base) =>
-          [base, `${base}.ts`, `${base}.tsx`].every(
-            (target) => !copies.includes(target),
-          ),
+  const copies = fs
+    .readdirSync(file("src"), { recursive: true })
+    .filter((name) => path.extname(name));
+  expect(copies.filter((name) => /test/.test(name))).toEqual([]);
+  expect(copies).not.toContain("lib/utils.ts");
+  const unresolved = copies.flatMap((name) =>
+    [...read(`src/${name}`).matchAll(/from "((?:[@~]|\.\.?)\/[^"]+)"/g)]
+      .map(([, specifier]) =>
+        /^[@~]/.test(specifier)
+          ? specifier.slice(2)
+          : path.join(path.dirname(name), specifier),
+      )
+      .filter((base) => base !== "lib/utils")
+      .filter((base) =>
+        [base, `${base}.ts`, `${base}.tsx`].every(
+          (target) => !copies.includes(target),
         ),
-    );
-    expect(unresolved).toEqual([]);
+      ),
+  );
+  expect(unresolved).toEqual([]);
 
-    const names = copies.map((name) => path.parse(name).name);
-    expect(names).toHaveLength(new Set(names).size);
-  });
-}
+  const names = copies.map((name) => path.parse(name).name);
+  expect(names).toHaveLength(new Set(names).size);
+});
 
 test("a component brings what it imports, the colours and the names of missing packages", () => {
-  manifest({ "solid-js": "^2.0.0" });
   const { text } = run("add", "app-shell");
   expect(text).toContain(`added: ${COLORS}`);
   expect(text).toContain(`added: ${BUTTON}`);
@@ -94,7 +88,7 @@ test("an app's own file stays unless --force", () => {
   expect(run("add", "button").text).toContain("kept");
   expect(read(BUTTON)).toBe("export const Button = 1;\n");
   run("add", "--force", "button");
-  expect(read(BUTTON)).toStartWith("// ohmtools/design: shadcn/");
+  expect(read(BUTTON)).toStartWith("// ohmtools/design: solid/");
 });
 
 test("a name the design does not have copies nothing, beside --all, too", () => {
@@ -142,7 +136,24 @@ test("a file from a Windows editor is the same copy", () => {
 test("wrong use and unknown names end with 2 and copy nothing", () => {
   for (const args of [[], ["add"], ["new"], ["add", "--what"], ["add", "nope"]])
     expect(run(...args).code).toBe(2);
-  expect(fs.readdirSync(app)).toEqual([]);
+  expect(fs.readdirSync(app)).toEqual(["package.json"]);
+});
+
+test("an app without Solid gets nothing copied, and its old copies are named as gone", () => {
+  manifest({ react: "^19.0.0" });
+  const old = "// ohmtools/design: shadcn/src/components/ui/button.tsx\n";
+  fs.mkdirSync(path.dirname(file(BUTTON)), { recursive: true });
+  fs.writeFileSync(file(BUTTON), old);
+  for (const what of ["button", "--all"])
+    expect(run("add", what)).toMatchObject({
+      code: 2,
+      text: expect.stringContaining("solid-js"),
+    });
+  expect(read(BUTTON)).toBe(old);
+  expect(run("check")).toEqual({
+    code: 1,
+    text: `${BUTTON}: the design no longer has it, delete it\n`,
+  });
 });
 
 test("light and dark name the same colours", () => {
@@ -157,18 +168,14 @@ test("light and dark name the same colours", () => {
   expect(dark).toEqual(light);
 });
 
-test("in a folder below the app's nothing is copied to a wrong place, and no component of the other kind", () => {
-  manifest({ "solid-js": "^2.0.0" });
+test("in a folder below the app's nothing is copied to a wrong place", () => {
   fs.mkdirSync(file("src"));
   const script = path.join(design, "cli/ohmtools-design.mjs");
   spawnSync("node", [script, "add", "button"], { cwd: file("src") });
   expect(fs.existsSync(file("src/src"))).toBe(false);
-  if (fs.existsSync(file(BUTTON)))
-    expect(read(BUTTON)).toStartWith("// ohmtools/design: solid/");
 });
 
 test("the list names what a component uses once each", () => {
-  manifest({ "solid-js": "^2.0.0" });
   const twice = [...run("list").text.matchAll(/^(\S+) .*\(uses (.*)\)$/gm)]
     .map(([, name, uses]) => [name, uses.split(", ")])
     .filter(([, uses]) => new Set(uses).size < uses.length)

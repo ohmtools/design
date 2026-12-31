@@ -73,9 +73,9 @@ On paper type, spacing and radii shrink together, in the same ratio.
 
 What makes the web apps work alike: the same job is done by the same kind of
 element in every app, and each screen size has its own element for it. Apps take
-these elements from the shared components, for Solid in [`solid/`](solid/), for
-React in [`shadcn/`](shadcn/). They are not rebuilt or restyled per app. What an
-app puts inside them, and its whole content area, is the app's own design.
+these elements from the shared components in [`solid/`](solid/). They are not
+rebuilt or restyled per app. What an app puts inside them, and its whole content
+area, is the app's own design.
 
 | Step                 | When                                           | Devices                                              |
 | -------------------- | ---------------------------------------------- | ---------------------------------------------------- |

@@ -1,5 +1,0 @@
-@import "./styles/colors.css";
-@import "./styles/ohmtools.css";
-
-/* Tailwind passes over what git ignores, and the copies are ignored. */
-@source "./components";
