@@ -10,6 +10,9 @@ All are about `solid/`.
 
 ## Toasts
 
+- On a phone on its side a toast covers the main button of an open dialog until
+  it goes or is swiped away. At the bottom left it covered buttons of the page,
+  at the top the dialog's title and first field. (`3c2f8ec`)
 - Three toasts at once with text at 200 % are higher than a phone, and several
   cover the upper part of a drawer. (`c948b43`)
 - On phones and tablets a message at the bottom centre lies over a toast of the
